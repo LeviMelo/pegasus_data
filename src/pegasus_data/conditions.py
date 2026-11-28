@@ -453,31 +453,19 @@ def _mention_scan(b: Bound) -> Any:
 
 
 def _tokens_hit(column: Any, prefixes: Sequence[str], rule: Mapping[str, Any] | None) -> Any:
-    """Per row: does some code of the cell start with one of ``prefixes``? The cell is split by the variable's
-    ``token_rule`` (on any of its ``delimiter`` characters, else in ``width`` chunks), else read whole."""
-    import re
+    """Per row: does some code of the cell start with one of ``prefixes``? The cell is split by its variable's
+    ``token_rule`` (`lookups.split_cells`, the renderer's own tokenizer)."""
+    from .lookups import split_cells
 
-    text = _trim(column)
-    rule = rule or {}
-    delimiter = str(rule.get("delimiter") or "")
-    width = int(rule.get("width") or 0)
-    if delimiter:
-        parts = pc.split_pattern_regex(pc.fill_null(text, ""), pattern=f"[{re.escape(delimiter)}]")
-        flat = pc.utf8_trim_whitespace(pc.list_flatten(parts))
-        owner = pc.list_parent_indices(parts)
-        one: Any = pa.repeat(_FALSE, len(flat))
-        for prefix in prefixes:
-            one = pc.or_(one, pc.fill_null(pc.starts_with(flat, pattern=prefix), False))
-        rows = pa.table({"row": owner, "hit": one}).group_by("row").aggregate([("hit", "any")])
-        at = pc.index_in(pa.array(range(len(text)), owner.type), value_set=rows.column("row"))
-        return pc.fill_null(pc.take(rows.column("hit_any"), at), False)
-    longest = pc.max(pc.utf8_length(text)).as_py() or 0
-    out: Any = pa.repeat(_FALSE, len(text))
-    for start in (range(0, longest, width) if width > 0 else (0,)):
-        piece = pc.utf8_slice_codeunits(text, start, start + width) if width > 0 else text
-        for prefix in prefixes:
-            out = pc.or_(out, pc.fill_null(pc.starts_with(piece, pattern=prefix), False))
-    return out
+    parts = split_cells(column, rule)
+    flat = parts.flatten()
+    owner = pc.list_parent_indices(parts)
+    one: Any = pa.repeat(_FALSE, len(flat))
+    for prefix in prefixes:
+        one = pc.or_(one, pc.fill_null(pc.starts_with(flat, pattern=prefix), False))
+    rows = pa.table({"row": owner, "hit": one}).group_by("row").aggregate([("hit", "any")])
+    at = pc.index_in(pa.array(range(len(column)), owner.type), value_set=rows.column("row"))
+    return pc.fill_null(pc.take(rows.column("hit_any"), at), False)
 
 
 def _mention_state(b: Bound, table: pa.Table, names: Mapping[str, str],

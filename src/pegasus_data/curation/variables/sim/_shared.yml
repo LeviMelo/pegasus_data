@@ -70,9 +70,11 @@ variables:
     code_system: none
     # how to split it into codes, for a condition's `mentions` (the cell stays raw text when rendered): DATASUS separates
     # the certificate's lines with '/', a line's codes with '*' and sometimes a space, a code of 3 or 4 characters
-    # (SIM-DO 2022: J960/C349*F172, A419/N189*I10 E118; 2026-11-28)
+    # (SIM-DO 2022: J960/C349*F172, A419/N189*I10 E118; 2026-11-28). A piece that is codes written together with no
+    # separator (I64E149: 11 cells in SIM-DO 2015-2026) is cut by the ICD-10 code's shape; a fragment is left as written.
     token_rule:
       delimiter: '/* '
+      pattern: '[A-Z][0-9]{2}[0-9X]?'
     source: layout_doc
     source_ref: '[ESTRUTURA-SIM] sim2025.txt — Estrutura do SIM (CGIAE/DASNT/SVS, atualizado
       07/2025), campo ATESTADO'
@@ -367,6 +369,14 @@ variables:
       of where hospitals are. Codelist choice: not CADMUN despite the name — CADMUN as
       ingested is a DBF lookup whose label column resolved to OBSERV, blank for 5,517 of
       its 5,579 rows; MUNICBR holds the six-character IBGE codes.'
+    derived:
+    - name: CODMUNOCOR_municipio
+      from: [CODMUNOCOR]
+      place: municipality
+      rule: The municipality as one of IBGE's, by the one placing rule (geography.place_six, ADR-0249); a code of a state
+        of one municipality is that municipality (the Federal District, Brasília 530010); a 7-digit code is placed by its
+        first six; a code that places no municipality (XX0000, a state with its municipality unknown) is null, and said in
+        the report. CODMUNOCOR itself is never changed.
   CODMUNRES:
     official_name: Município de residência
     translated_name: Municipality of residence
@@ -387,6 +397,14 @@ variables:
     notes: 'Codelist choice: not CADMUN despite the name — CADMUN as ingested is a DBF
       lookup whose label column resolved to OBSERV, blank for 5,517 of its 5,579 rows;
       MUNICBR holds the six-character IBGE codes.'
+    derived:
+    - name: CODMUNRES_municipio
+      from: [CODMUNRES]
+      place: municipality
+      rule: The municipality as one of IBGE's, by the one placing rule (geography.place_six, ADR-0249); a code of a state
+        of one municipality is that municipality (the Federal District, Brasília 530010); a 7-digit code is placed by its
+        first six; a code that places no municipality (XX0000, a state with its municipality unknown) is null, and said in
+        the report. CODMUNRES itself is never changed.
   COMUNSVOIM:
     official_name: Município do SVO ou IML
     translated_name: SVO/IML municipality

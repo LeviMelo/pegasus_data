@@ -5107,6 +5107,14 @@ variables:
       fonte notificadora) que realizou a notificação | Campo Chave | ID_MUNICIP"
 
       '
+    derived:
+    - name: ID_MUNICIP_municipio
+      from: [ID_MUNICIP]
+      place: municipality
+      rule: The municipality as one of IBGE's, by the one placing rule (geography.place_six, ADR-0249); a code of a state
+        of one municipality is that municipality (the Federal District, Brasília 530010); a 7-digit code is placed by its
+        first six; a code that places no municipality (XX0000, a state with its municipality unknown) is null, and said in
+        the report. ID_MUNICIP itself is never changed.
   ID_MUNI_RE:
     official_name: Município de residência
     translated_name: Municipality of residence

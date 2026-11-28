@@ -160,7 +160,7 @@ _DERIVED = obj("age bridge category date digits from hierarchy lookup name place
 _VARIABLE = obj(
     "asserted_by code_system codelist codelists codes depends_on derived description key label_from label_via modifies "
     "multi_valued notes official_name per_form reasoning source source_ref token_rule translated_name vintage_note",
-    sub={"codes": free(ANY), "derived": seq(_DERIVED), "token_rule": obj("delimiter width")})
+    sub={"codes": free(ANY), "derived": seq(_DERIVED), "token_rule": obj("delimiter pattern width")})
 _FIELD_DECL = obj("by declares grain label law measure outcome over population_label rows unit unpivot what where years")
 _SOURCE = obj(
     "citation column_patterns columns compare dictionary dictionary_columns fields gotchas known_biases official_name one_row origin period place series "

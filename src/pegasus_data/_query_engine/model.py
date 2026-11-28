@@ -324,6 +324,16 @@ def _enrichments(values: Sequence[str | EnrichmentRequest] | None) -> tuple[Enri
     return tuple(out)
 
 
+def _selected(name: str) -> str:
+    """A selected column as the read names it: a field upper case (DATASUS's spelling), a column of the lake itself
+    (``uf``, ``year``, the provenance: `readplan.LAKE_COLUMNS`) as the lake writes it. ``uf`` is the state of the
+    publication a record was read from; upper-cased it named a record field ``UF`` that SIM and SINAN do not have, and
+    came back all null (2026-11-28)."""
+    from .readplan import LAKE_COLUMNS
+
+    return name if name in LAKE_COLUMNS else name.upper()
+
+
 def _spec(
     dataset: str,
     *,
@@ -349,7 +359,7 @@ def _spec(
         dataset=dataset,
         period=_period(period),
         geography=_geography(geography),
-        select=tuple(str(item).upper() for item in select) if select else None,
+        select=tuple(_selected(str(item)) for item in select) if select else None,
         labels=labels,
         dimensions=_dimensions(dimensions),
         enrichments=_enrichments(enrich),

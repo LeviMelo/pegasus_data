@@ -684,6 +684,48 @@ def expand(
     return pa.chunked_array(pieces or [flat_values.slice(0, 0)], type=flat_values.type)
 
 
+_CUT = "\x1f"
+_AFTER_MATCH = r"\1" + _CUT
+
+
+def split_cells(cells: pa.Array | pa.ChunkedArray, rule: Mapping[str, Any] | None) -> pa.ListArray:
+    """Each multi-valued cell as its codes, in order, by its variable's ``token_rule``: split on any of ``delimiter``'s
+    characters, else in ``width`` chunks, else read whole; then a piece that is two or more codes of ``pattern`` written
+    together (SIM's ATESTADO ``I64E149``: ``[A-Z][0-9]{2}[0-9X]?``) is cut into them. Only a piece that is codes and
+    nothing else is cut, so a truncated or malformed piece (``E1``, ``E 440``) stays as written and no code is made from
+    its fragments. Blank pieces are dropped; a null cell has no codes. Order carries meaning (a certificate's sequence
+    is the causal chain): nothing is sorted or deduplicated. The one tokenizer of the renderer and of ``mentions``."""
+    rule = rule or {}
+    text = pc.utf8_trim_whitespace(pc.fill_null(pc.cast(contiguous(cells), pa.string()), ""))
+    if isinstance(text, pa.ChunkedArray):
+        text = text.combine_chunks()
+    delimiter = str(rule.get("delimiter") or "")
+    width = int(rule.get("width") or 0)
+    if delimiter:
+        parts = pc.split_pattern_regex(text, pattern=f"[{re.escape(delimiter)}]")
+    elif width > 0:
+        parts = pc.split_pattern(pc.replace_substring_regex(text, pattern=f"(.{{1,{width}}})",
+                                                           replacement=_AFTER_MATCH), pattern=_CUT)
+    else:
+        parts = pc.split_pattern(text, pattern=_CUT)
+    flat = pc.utf8_trim_whitespace(pc.list_flatten(parts))
+    owner = pc.list_parent_indices(parts)
+    pattern = rule.get("pattern")
+    if pattern:
+        glued = pc.match_substring_regex(flat, pattern=f"^(?:{pattern}){{2,}}$")
+        cut = pc.if_else(glued, pc.replace_substring_regex(flat, pattern=f"({pattern})", replacement=_AFTER_MATCH), flat)
+        pieces = pc.split_pattern(cut, pattern=_CUT)
+        owner = pc.take(owner, pc.list_parent_indices(pieces))
+        flat = pc.list_flatten(pieces)
+    kept = pc.greater(pc.utf8_length(flat), 0)
+    flat, owner = pc.filter(flat, kept), pc.filter(owner, kept)
+    import numpy as np
+
+    counts = np.bincount(np.asarray(owner, dtype=np.int64), minlength=len(text))
+    offsets = np.concatenate([[0], np.cumsum(counts)]).astype(np.int32)
+    return pa.ListArray.from_arrays(pa.array(offsets, pa.int32()), flat)
+
+
 def joined(columns: list[pa.ChunkedArray], separator: str = "") -> pa.ChunkedArray:
     """The text columns of one table joined row by row (``binary_join_element_wise``), in pieces of rows whose joined
     text cannot reach ``PIECE_BYTES`` (the join of three columns each under the limit can be over it)."""

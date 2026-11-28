@@ -47,9 +47,9 @@ def race_reliability(table: pa.Table, *, root: str | Path | None = None) -> pa.T
     admissions); 1,297 suspect in 278.
     """
 
+    from .api import levels
     from .config import curation_root
     from .linkage.roles import dataset_roles
-    from .semantics.categories import code_labels
     from .semantics.column_roles import column_of
     from .semantics.curation import read_yaml
 
@@ -75,7 +75,7 @@ def race_reliability(table: pa.Table, *, root: str | Path | None = None) -> pa.T
         for (year,) in con.execute("SELECT DISTINCT substr(ym, 1, 4) FROM r WHERE ym IS NOT NULL").fetchall():
             codes = [c for (c,) in con.execute(
                 "SELECT DISTINCT code FROM r WHERE code IS NOT NULL AND substr(ym, 1, 4) = ?", [year]).fetchall()]
-            for code, label in code_labels(dataset, race, int(year), codes, root).items():
+            for code, label in levels(dataset, race, codes, year=int(year), root=root).items():
                 category = categories.get(label.strip().lower())
                 if category in (spec["asian"], spec["brown"]):
                     meaning.append((year, code, "asian" if category == spec["asian"] else "brown"))

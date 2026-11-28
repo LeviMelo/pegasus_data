@@ -389,7 +389,7 @@ Every module is named here; `scripts/check_docs.py` fails when one is not.
 - `retrieve.py`: `fetch()`, DATASUS to a table in one call; the de facto read engine.
 - `_request.py`: what a request asks for, checked before a byte is fetched: the dataset spec, axis refusals, state/month/year cleaning, and the errors `fetch` raises.
 - `view.py`: rendering into the canonical form: codelist selection, `_label` companions, derived columns.
-- `lookups.py`: code → label maps, read per vintage, cached per table version, merged in authority order, and applied at exact width (§6.2). Also the one place a column is built row by row from a few distinct values (`expand`, `joined`, `dictionary_of`), in pieces under Arrow's 2 GiB-per-array limit: rendering and presentation use these and never flatten a column.
+- `lookups.py`: code → label maps, read per vintage, cached per table version, merged in authority order, and applied at exact width (§6.2). `split_cells` is the one tokenizer of a multi-valued cell (`token_rule`: delimiters, width, a code `pattern`; the renderer and `mentions`, ADR-0253). Also the one place a column is built row by row from a few distinct values (`expand`, `joined`, `dictionary_of`), in pieces under Arrow's 2 GiB-per-array limit: rendering and presentation use these and never flatten a column.
 - `population_extension.py`: a population series carried past its base's last year by another series' growth
   (`populations.yml` `builder: extended`): `POPSVS_extended` is POPSVS, then each later year times IBGE's projected
   growth by state, sex and age (ADR-0252); only the estimated years are files, `load_population` reads the base's for
@@ -553,8 +553,9 @@ true, false, unknown: declared `missing` codes, values outside the `domain`, bla
   (`scripts/validate_curation.py --schema` checks all). A new curation file declares its kind there.
 - `semantics/categories.py`: the one reading of a category from its whole label (`curation/categories.yml`: `canonical`,
   sex and race; shared by linkage's `sex` type and `categories: race`, the population account and the derived
-  `category:` columns, `RACA_COR_categoria` and its kind, ADR-0250; a label outside the map is unknown) and of a code's label in a
-  dataset and year (`code_labels`). Thresholds and cause groups of the quality checks are declared in `curation/quality.yml`.
+  `category:` columns, `RACA_COR_categoria` and its kind, ADR-0250; a label outside the map is unknown); a code's label in a dataset
+  and year is `api.levels`'s (the renderer's choice for the family covering the year; `code_labels` beside it passed no
+  family and labelled nothing for SIM's sex or SIH's race, ADR-0253). Thresholds and cause groups of the quality checks are declared in `curation/quality.yml`.
 - `semantics/epoch.py`: the curation epoch (the curation directory in use and the digest of its content, once per process) and `@curated`, the one memo for everything a process derives from the curation files (roles, event types, grids, inline codelists, the ontology, the declared fields, relations, the care flows): built once per epoch and shared, dropped together by `forget_curation()` (ADR-0187).
 - `_geometry.py`: the repair of the municipal mesh's geometries (`polygonal`), shared by `proximity` and `sources.ibge_grade`.
 - `proximity.py`: proximity graphs as edge lists (`proximity.parquet`, `municipality_areas.parquet`, `regic_cities.parquet`, built from IBGE's 2022 mesh, the Grade Estatística 2022 (ADR-0203) and REGIC 2018) and care flows counted from records; `care_flows` is the one flow mechanism (per year, `share`, municipality or CNES destination, every event accounted for, ADR-0144); which datasets have a flow, and its columns, are derived from the column roles (`flows()`: the residence stratum to the event entity's `where` municipality, ADR-0166), not listed. Mobility layers built in the data home (`MOBILITY_LAYERS`, ADR-0211) are read by the same `proximity_graph`. `measure=<role>` adds a quantity's state (`<role>_n`, `<role>_sum`) to the edges, read as a condition reads a number (`conditions.measurement`, `role_column`; ADR-0201).

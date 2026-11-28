@@ -31,7 +31,6 @@ can read.
 
 from __future__ import annotations
 
-import re
 import warnings
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -57,6 +56,7 @@ from .lookups import (
     contiguous,
     dictionary_of,
     expand,
+    split_cells,
 )
 from .normalize.time import parse_date_array
 from .persist.reference import collecting, read_reference_table
@@ -267,35 +267,6 @@ def codelist_levels(
     return {c: lbl for c, lbl in zip(rendered.column(field).to_pylist(), labels, strict=True) if lbl}
 
 
-def _tokenize(value: str, rule: Mapping[str, Any]) -> list[str]:
-    """Split a packed multi-valued cell into its codes, in order.
-
-    Order carries meaning — on a death certificate the sequence *is* the causal
-    chain — so nothing here sorts or deduplicates.
-    """
-    text = (value or "").strip()
-    if not text:
-        return []
-    delimiter = rule.get("delimiter")
-    if delimiter:
-        # A rule may name SEVERAL separators, and one column needs it: SIM's
-        # ATESTADO writes "T07/X366*Y96", mixing '/' and '*' in a single cell.
-        # Splitting on one of them leaves the other embedded in a token and the
-        # whole value reads as malformed.
-        chars = str(delimiter)
-        if len(chars) > 1:
-            parts = [p.strip() for p in re.split(f"[{re.escape(chars)}]", text)]
-        else:
-            parts = [p.strip() for p in text.split(chars)]
-        return [p for p in parts if p]
-    width = int(rule.get("width") or 0)
-    if width <= 0:
-        return [text]
-    return [
-        chunk for chunk in (text[i : i + width].strip() for i in range(0, len(text), width)) if chunk
-    ]
-
-
 def _strip_code(label: str, code: str) -> str:
     """A label without a leading copy of its own code ("I64 Acidente…" -> "Acidente…")."""
     head, _, rest = label.partition(" ")
@@ -321,13 +292,13 @@ def _render_multi_valued(
     rendered: list[str | None] = []
     code_lists: list[list[str]] = []
     unmatched: list[int] = []
-    for value in distinct:
+    tokens_of = split_cells(cells, rule).to_pylist()
+    for value, tokens in zip(distinct, tokens_of, strict=True):
         if value is None:
             rendered.append(None)
             code_lists.append([])
             unmatched.append(0)
             continue
-        tokens = _tokenize(str(value), rule)
         misses = 0
         pieces: list[str] = []
         for token in tokens:

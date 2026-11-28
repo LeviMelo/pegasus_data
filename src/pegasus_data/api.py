@@ -692,8 +692,11 @@ def levels(
     own = catalog is None
     cat = catalog or Catalog(root=root, settings=settings)
     try:
+        # The family whose files cover ``year``: a schema generation may code a field its own way (SINASC 2014 wrote
+        # sex M/F). Without a year, or with none covering it, the latest.
         candidates = resolve_family(cat.store, system, series, field)
-        family_id = candidates[0]["family_id"] if candidates else None
+        covering = [c for c in candidates if year is not None and (c.get("time_min") or 0) <= year <= (c.get("time_max") or 9999)]
+        family_id = (covering or candidates)[0]["family_id"] if candidates else None
         return codelist_levels(field, store=cat.store, lake_root=cat.settings.lake_dir, system=system,
                                family_id=family_id, year=year, codes=list(codes),
                                registries=cat.settings.registries_dir)

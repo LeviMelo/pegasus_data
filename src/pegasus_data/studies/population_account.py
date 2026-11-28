@@ -221,10 +221,11 @@ def sex_of(dataset: str, column: str, year: int, codes: list[str | None], root: 
     never read as a sex by itself. A code whose label is neither (ignorado) is None."""
     import pyarrow as pa
 
-    from ..semantics.categories import canonical_sex, code_labels
+    from ..api import levels
+    from ..semantics.categories import canonical_sex
 
     present = sorted({str(c).strip() for c in codes if c is not None and str(c).strip()})
-    labels = code_labels(dataset, column, year, present, root)
+    labels = levels(dataset, column, present, year=year, root=root)
     sex = dict(zip(present, canonical_sex(pa.array([labels.get(c) for c in present], pa.string())).to_pylist(), strict=True))
     return [sex.get(str(c).strip()) if c is not None else None for c in codes]
 
