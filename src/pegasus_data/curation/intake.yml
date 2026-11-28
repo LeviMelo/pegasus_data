@@ -4333,3 +4333,51 @@ sources:
     place: {column: MUNICIPIO, type: municipality_name, uf: UF}
     period: {type: file, grain: year}
 
+  cgu_transfers:
+    system: CGU
+    series: TRANSFERENCIAS
+    system_name:
+      official_name: Portal da Transparência do Governo Federal
+      translated_name: Federal Government Transparency Portal
+      authority: Controladoria-Geral da União (CGU)
+      what_it_is: >-
+        The CGU's publication of federal spending, including every transfer from the Union to states, municipalities and other
+        recipients, as monthly open-data files.
+    official_name: Transferências (dados abertos, mensal)
+    translated_name: Federal transfers (monthly open data)
+    what: >
+      Every federal transfer of a month (constitutional and royalties, legal, voluntary, fundo a fundo of the SUS...) by recipient,
+      with the budget classification the FNS's workbook lacks: function, subfunction, programme, action, expense group,
+      application modality, element and plano orçamentário, and the amount transferred. One zipped CSV a month,
+      dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/transferencias/YYYYMM_Transferencias.zip, 2014-01 to 2026-10.
+    one_row: one transfer line of a month (a recipient x action x budget classification)
+    unit_of_analysis: transfer line x month
+    use: context
+    why_no_event_type: Money transferred by the Union in a month, not events that happened to people.
+    known_biases: >-
+      What the Union transferred, by the month of the transfer; not what the recipient spent. Every federal transfer, not health
+      only: function 10 (Saúde) and the FNS's actions are a subset. The latest month is replaced while the CGU completes it.
+    gotchas:
+      - "The municipality is coded by SIAFI (CÓDIGO MUNICÍPIO SIAFI, 2785 = Maceió), not IBGE: it is placed by NOME MUNICÍPIO and UF (IBGE's names by year, ADR-0244); a recipient that is a state or the Union has no municipality and is unplaced, counted."
+      - "Function 10 with the FNS's actions matches the FNS's net values (VALOR LÍQUIDO) to the cent where both are by payment: Maceió's municipal fund, January 2024, 36,426,754.27 (nees-gt-ms, 2026-11-28)."
+      - "'-1' with 'Sem informação' is the file's sign for a classification not given; 'Sem informa' cut at 12 characters in the localizer columns."
+      - "Values are written with a decimal comma (VALOR TRANSFERIDO)."
+      - "The server answers 405 (not 403 or 429) when it refuses a client that asks too fast: read one file at a time."
+    citation: Controladoria-Geral da União, Portal da Transparência, Transferências (dados abertos)
+    dictionary: https://portaldatransparencia.gov.br/pagina-interna/603399-dicionario-de-dados-transferencias
+    origin:
+      kind: files
+      format: csv
+      csv: {sep: ";", encoding: latin1}
+      pattern: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/transferencias/{period}_Transferencias.zip"
+      months: 201401-202610
+      # one at a time: with four at once the server answered 405 to every request after the 29th (2026-11-28), and a single
+      # ranged GET of the same files answered 206 a minute later
+      workers: 1
+    columns:
+      ANO_MES: {description: "year and month of the transfer, YYYYMM (ANO / MÊS)", aliases: ["ANO / MÊS"], type: code}
+      UF: {description: state of the recipient, type: code}
+      NOME_MUNICIPIO: {description: "municipality of the recipient (NOME MUNICÍPIO), without accents", aliases: ["NOME MUNICÍPIO"], type: label}
+      VALOR_TRANSFERIDO: {description: "amount transferred, reais (VALOR TRANSFERIDO)", aliases: ["VALOR TRANSFERIDO"], type: number, decimal: ","}
+    place: {column: NOME_MUNICIPIO, type: municipality_name, uf: UF}
+    period: {type: month, column: ANO_MES}

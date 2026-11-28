@@ -16,6 +16,7 @@ holds) and means what its declaration says, judged against a figure the publishe
 | `siconfi_entes` (SICONFI-ENTES) | 5,598 entities | the answer's `count` | equal |
 | `siconfi_dca_functions` (SICONFI-DCA_I_E) | 2013 whole (949,241 rows, 5,450 entities) and 2014 under way when written; the rest resumes by unit | Maceió 2024 10.305 empenhada R$ 69,644,671.31 (nees-gt-ms probe) | equal, read through the declaration (also liquidada 69,120,797.19, paga 68,567,166.70); function 10 empenhada 2013 equals SIOPS's D.Total to R$ 1 for 2,523 of 5,347 municipalities, SIOPS 1.9% larger in sum |
 | `fns_transfers` (FNS-REPASSES) | 1998-2007 (263 of 756 state-years, 4,448,132 rows, all placed) when written; resumes by unit | each sheet's TOTAL GERAL (VALOR LÍQUIDO); AL 2024 21,844 rows | every sheet's total equal to its rows to the cent; AL 2024 21,844 rows (scratch); Maceió's municipal fund 2024 683,534,215.07 gross = the probe |
+| `cgu_transfers` (CGU-TRANSFERENCIAS), optional | 2014-01 to 2016-05 (29 months, 3,558,754 rows); 125 months refused | Maceió's municipal fund, function 10, January 2024 (scratch home) against the FNS's net value 36,426,754.27 | equal; then every request of this client answered 405 with a "Human Verification" page: not passed, not worked around |
 
 **Dengue, MGDI against SINAN.** MGDI_MS_NHM, category TC, 2024: Maceió 731.449 per 100,000 against 7,274 resident
 notifications in SINAN-DENG 2024 (an implied population of 994,464); Brazil 3,087.5 against 6,564,924 notifications

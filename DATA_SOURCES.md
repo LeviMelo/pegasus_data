@@ -1431,6 +1431,16 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   municipality placed, every sheet's TOTAL GERAL equal to its rows' net sum) when written; `pegasus-data intake fns_transfers`
   resumes by unit.
 
+- **CGU, Transferências.** `dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/transferencias/YYYYMM_Transferencias.zip`,
+  201401 on (201312 answers 403; 202611, the current month, exists), about 2.2 MB a month, Latin-1, `;`, decimal comma,
+  36 columns: the budget classification (function, subfunction, programme, action, group, modality, element, plano
+  orçamentário, localizer), the recipient (CNPJ, name) and the municipality by SIAFI code and name. Function 10, the
+  municipal health fund of Maceió, January 2024: 36,426,754.27, the FNS's net value. On 2026-11-28 the server served 29
+  months to four requests at once and then answered every request of this client with 405 and a "Human Verification"
+  page (a plain client still received the file): a bot check, not passed or worked around. 2014-01 to 2016-05 are landed
+  (3,558,754 rows; 161,067 unplaced: state and federal recipients; 1,184 unallocated: names such as "SERRA CAIADA
+  (EX-PRESIDENTE JUSCELINO)" under UF "BR").
+
 ## SINAN residence codes and representations (measured 2026-10-24; ADR-0207)
 
 - `ID_MN_RESI` (SINAN-DENG 2010-2026) writes Federal District residents with region codes as well as 530010: 5300xx (530020-530180, as SIH did before 2018) and SINAN's 5399xx (539901-539934), 22,958 rows, 13,585 of them in 2024; DATASUS's TabWin tables AGLBR and BR_CAPITAL map 530000-539999 to Brasília. `XX0000` is the state with its municipality unknown (BR_DIVADM: "Município ignorado - UF").
