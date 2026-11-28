@@ -1327,7 +1327,9 @@ def _version_outcome(
         table = read_version(pipeline.catalog, pipeline.settings.lake_dir, logical_source_id(path, member), digest)
     except VersionUnavailable as exc:
         return {"position": position, "path": path, "item": item, "failure": f"VersionUnavailable: {exc}"}
-    table = table.drop_columns([c for c in _BUILD_ONLY if c in table.column_names])
+    # the lake's form carries the record key it was built with: a decode computes it afresh (or leaves it null), so the
+    # held one goes with the build-only columns (an ``as_of`` read of SINAN dengue 2026 had it twice, 2026-11-28)
+    table = table.drop_columns([c for c in (*_BUILD_ONLY, "_record_key") if c in table.column_names])
     batches = []
     for batch in table.to_batches(max_chunksize=131_072):
         keys = record_keys(batch) if record_key else pa.nulls(batch.num_rows, pa.string())
