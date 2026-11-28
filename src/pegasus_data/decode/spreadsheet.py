@@ -43,6 +43,16 @@ def cell_text(value: Any) -> str | None:
     return text or None
 
 
+#: The first bytes of the workbooks `sheets` reads: .xlsx and .ods are zips, .xls is an OLE2 compound file.
+_WORKBOOK_MAGIC = (b"PK", bytes.fromhex("d0cf11e0a1b11ae1"))
+
+
+def is_workbook(data: bytes) -> bool:
+    """Whether ``data`` begins like a workbook `sheets` can read (by its magic bytes, not its name): a server that answers
+    a request for a workbook with a page or an error body is told apart before the body is kept."""
+    return data.startswith(_WORKBOOK_MAGIC)
+
+
 def sheets(source: str | Path | Any, sheet: Any = None) -> dict[Any, list[list[str | None]]]:
     """Every sheet of a workbook (or the one named, by name or index) as rows of text cells. ``source`` is a path or an
     open binary file; ``.xls``, ``.xlsx`` and ``.ods`` are read by the engine pandas picks for each."""
@@ -58,7 +68,7 @@ def sheets(source: str | Path | Any, sheet: Any = None) -> dict[Any, list[list[s
     else:
         magic = source.read(8)
         source.seek(0)
-    quiet = {"engine_kwargs": {"logfile": io.StringIO()}} if magic == bytes.fromhex("d0cf11e0a1b11ae1") else {}
+    quiet = {"engine_kwargs": {"logfile": io.StringIO()}} if magic == _WORKBOOK_MAGIC[1] else {}
     grids = pd.read_excel(source, sheet_name=sheet, header=None, dtype=object, **quiet)
     grids = grids if isinstance(grids, dict) else {sheet: grids}
     return {name: [[cell_text(v) for v in row] for row in grid.itertuples(index=False, name=None)]

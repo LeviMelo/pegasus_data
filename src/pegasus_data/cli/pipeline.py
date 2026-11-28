@@ -173,7 +173,8 @@ def intake(
 ) -> None:
     """Land a declared intake source's records in the lake, every column kept, with no field built: for a source that is
     records first (the Census 2010 sample's four record types, `census2010_*`). Units already landed as declared are skipped.
-    The answer's ``landed`` counts how each unit was landed (current, from_lake, fetched, not_held, absent)."""
+    The answer's ``landed`` counts how each unit was landed (current, from_lake, fetched, not_held, absent, failed); a unit
+    that failed is named under ``failed``, the others land anyway, and the exit status is 1."""
     from ..intake import build_source
 
     if held and refresh:
@@ -181,6 +182,8 @@ def intake(
     with console.status(f"landing {source}…"):
         result = build_source(_writer(root), source, [], _parse_years(years), refresh=refresh, units=unit or None, fetch=not held)
     _emit(result, as_json, "intake")
+    if result.get("failed"):     # the others landed; a script waiting on the run still learns that some did not
+        raise typer.Exit(1)
 
 
 @app.command(name="intake-periods", rich_help_panel="MAINTENANCE")

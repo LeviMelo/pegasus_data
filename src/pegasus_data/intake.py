@@ -1425,20 +1425,24 @@ def _posted(origin: dict[str, Any], unit: dict[str, Any], destination: Path) -> 
         answer = request(unit["url"], method="POST", content=json.dumps(body).encode(),
                          headers={"Content-Type": "application/json", "Accept": "*/*"},
                          timeout=float(origin["post"].get("timeout", 600)))
-        if answer.content and _whole(answer.content, unit["url"]):
+        if answer.content and _whole(answer.content, unit["url"], origin.get("format")):
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(answer.content)
             return destination
-    # an empty or broken body three times (the FNS answered workbooks that failed their CRC with two requests at once,
-    # 2026-11-28): a recorded gap, not a file
+    # an empty, broken or foreign body three times (the FNS answered workbooks that failed their CRC with two requests at
+    # once, and once a body that was no workbook at all, 2026-11-28): a recorded gap, not a file
     raise SourceAbsent(unit["url"], 204, f"no whole answer to {body} in three tries")
 
 
-def _whole(data: bytes, url: str) -> bool:
-    """Whether a body that is an archive (an xlsx is a zip) opens and every member reads back with its checksum; any
-    other body is taken as it is."""
+def _whole(data: bytes, url: str, fmt: str | None = None) -> bool:
+    """Whether a body is what was asked for: of the declared ``fmt`` where the format has a signature (``excel``: a
+    workbook, `spreadsheet.is_workbook`), and, if an archive (an xlsx is a zip), one that opens with every member reading
+    back with its checksum. Any other body is taken as it is."""
     from .decode.archives import Archive, detect_container
+    from .decode.spreadsheet import is_workbook
 
+    if fmt == "excel" and not is_workbook(data):
+        return False
     if detect_container(data) is None:
         return True
     try:
@@ -1882,12 +1886,20 @@ def build_source(settings: Any, source: str, names: list[str] | None = None, yea
         report["units"]["api"] = _land_api(settings, source, spec, refresh)
     else:
         absent: dict[str, SourceAbsent] = {}
+        failed: dict[str, Exception] = {}
         from .concurrency import Pace, adaptive_map
 
-        def land(unit: dict[str, Any]) -> tuple[str, dict[str, Any] | SourceAbsent]:
+        def land(unit: dict[str, Any]) -> tuple[str, dict[str, Any] | Exception]:
             try:
                 return unit["key"], _land_unit(settings, source, spec, unit, refresh, fetch)
             except SourceAbsent as exc:            # a month not yet published: a recorded gap, not the end of the build
+                return unit["key"], exc
+            except MemoryError:
+                raise                              # the machine's, not the unit's: stop before the next unit asks again
+            except Exception as exc:  # noqa: BLE001 - one unit's failure is that unit's: the run goes on and reports it
+                # Units are independent: one that fails (the FNS answered one request with a body that was no workbook,
+                # 2026-11-28, and the whole run stopped with 300 units still to land) is reported under ``failed``
+                # and, holding no sidecar, is landed by the next run; the others land meanwhile.
                 return unit["key"], exc
 
         # Units of a file source are independent (each its own download, DuckDB connection and part files, named by the
@@ -1906,6 +1918,9 @@ def build_source(settings: Any, source: str, names: list[str] | None = None, yea
             if isinstance(outcome, SourceAbsent):
                 absent[key] = outcome
                 report["units"][key] = {"absent": outcome.status, "url": outcome.url}
+            elif isinstance(outcome, Exception):
+                failed[key] = outcome
+                report["units"][key] = {"failed": f"{type(outcome).__name__}: {outcome}"}
             else:
                 report["units"][key] = outcome
         report["pace"] = pace.as_dict()
@@ -1913,15 +1928,20 @@ def build_source(settings: Any, source: str, names: list[str] | None = None, yea
             first = next(iter(absent.values()))
             raise SourceAbsent(first.url, first.status, f"{source}: all {len(absent)} units are absent")
         report["absent"] = sorted(absent)
+        if failed:
+            if len(failed) == len(report["units"]):     # nothing landed: the failure is the run's, raised as it was
+                raise next(iter(failed.values()))
+            report["failed"] = {k: report["units"][k]["failed"] for k in sorted(failed)}
     # How this run landed each unit: `current` (as declared already, untouched), `from_lake` (derived again from its own
     # held records, nothing downloaded), `fetched` (read from the source), `not_held` (``fetch=False`` and nothing to
     # derive from), `absent` (the source does not publish it). A plain run of SNGPC's compounded sales meant to derive 34
     # held months again also downloaded the 69 declared months the home had never held, and its answer did not tell them
     # apart (2026-11-28). `replaced_held`: the fetched units the lake already held, with why they were not derivable.
-    how = [("absent" if "absent" in u else "current" if u.get("cached") else "not_held" if u.get("not_held")
+    how = [("absent" if "absent" in u else "failed" if "failed" in u else "current" if u.get("cached") else "not_held" if u.get("not_held")
             else "from_lake" if u.get("relanded_from_lake") else "fetched") for k, u in report["units"].items() if k != "api"]
     if how:
-        report["landed"] = {name: how.count(name) for name in ("current", "from_lake", "fetched", "not_held", "absent") if name in how}
+        report["landed"] = {name: how.count(name) for name in ("current", "from_lake", "fetched", "not_held", "absent", "failed")
+                            if name in how}
         replaced = {k: u["replaced_held"] for k, u in report["units"].items() if u.get("replaced_held")}
         if replaced:
             report["replaced_held"] = replaced
