@@ -4184,3 +4184,91 @@ sources:
     place: {column: uf, type: code, as: UF}
     period: {type: year, column: ano}
 
+  siconfi_entes:
+    system: SICONFI
+    series: ENTES
+    system_name:
+      official_name: Sistema de Informações Contábeis e Fiscais do Setor Público Brasileiro
+      translated_name: Public Sector Accounting and Fiscal Information System
+      authority: Secretaria do Tesouro Nacional (STN)
+      what_it_is: >-
+        The Tesouro's system that receives the accounts (DCA), budget execution (RREO) and fiscal management (RGF) reports of the
+        Union, the states, the Federal District and every municipality.
+    official_name: Entes da Federação
+    translated_name: Federation entities
+    what: Every entity that reports to SICONFI (5,598 on 2026-11-28; 5,570 municipalities, 26 states, the Federal District, the Union), with its IBGE code, state, sphere, population and CNPJ.
+    one_row: one entity
+    unit_of_analysis: entity
+    use: reference
+    why_no_event_type: A list of the reporting governments, a reference for the DCA's reads, not events.
+    gotchas:
+      - "cod_ibge is 7 digits for a municipality, 2 for a state (the state's IBGE code), 53 for the Distrito Federal and 1 for the Union; esfera M, E, D, U."
+      - "populacao and exercicio are SICONFI's current figures (exercicio 2026 on 2026-11-28), not a series."
+    citation: Tesouro Nacional, SICONFI API (apidatalake.tesouro.gov.br/ords/siconfi/tt/entes)
+    dictionary: https://apidatalake.tesouro.gov.br/docs/siconfi/
+    origin:
+      kind: api
+      base: https://apidatalake.tesouro.gov.br/ords/siconfi/tt
+      endpoint: /entes
+      paging: {rows: items, size: 5000}
+    columns:
+      cod_ibge: {description: "IBGE code: 7 digits a municipality, 2 a state, 1 the Union", type: code}
+      ente: {description: name, type: label}
+      uf: {description: "state abbreviation (BR for the Union)", type: code}
+      esfera: {description: "sphere: M municipality, E state, D Distrito Federal, U Union", type: code}
+      populacao: {description: population SICONFI holds now, type: integer}
+      cnpj: {description: CNPJ of the entity, type: code}
+    period: {type: file}
+
+  siconfi_dca_functions:
+    system: SICONFI
+    series: DCA_I_E
+    official_name: Declaração de Contas Anuais, Anexo I-E (despesas por função e subfunção)
+    translated_name: Annual accounts statement, annex I-E (spending by function and subfunction)
+    what: >
+      Every entity's annual accounts statement (DCA) annex I-E as delivered to the Tesouro, 2013 on: spending by function and
+      subfunction (10 Saúde, 10.301 Atenção Básica, 10.302 Assistência Hospitalar e Ambulatorial...) in the columns Despesas
+      Empenhadas, Liquidadas, Pagas and Inscrição de Restos a Pagar Processados and Não Processados, one row per account and column.
+      Read entity by entity (id_ente is mandatory), units by year and state.
+    one_row: one account (function, subfunction or total) x one column of one entity's DCA of the year
+    unit_of_analysis: entity x year x account x stage of expenditure
+    use: context
+    why_no_event_type: "Government spending by function as declared in the annual accounts, budget figures, not events."
+    known_biases: >-
+      The entity's own statement to the Tesouro (it can be rectified; the latest year is incomplete until the deadline of 30
+      April for municipalities). An entity that did not deliver has no rows, never zeros (`extrato_entregas` says what was
+      delivered). The same health spending is declared to SIOPS (SIOPS-MUNICIPAL, SIOPS-SUBFUNCAO): the two disagree for about a
+      third of municipality-years (OQ 102) and are kept as separate claims, never filled from one another.
+    gotchas:
+      - "Function 10 holds only the subfunctions the entity used; a subfunction absent is not declared, not zero."
+      - "The annex is named 'Anexo I-E' in 2013 and 'DCA-Anexo I-E' from 2014 (params_when)."
+      - "The account is in conta, its code first ('10.305 - Vigilância Epidemiológica'); cod_conta is TotalDespesas on every row. 'Despesas Exceto Intraorçamentárias' (2013: 'Despesas (Exceto Intra-Orçamentárias)') is the entity's total, 'FU10 - Demais Subfunções' the rest of function 10: never add the total to the functions."
+      - "valor is in reais, current; the five columns are stages of the same spending (empenhada >= liquidada >= paga), never summed across columns."
+    citation: Tesouro Nacional, SICONFI API (apidatalake.tesouro.gov.br/ords/siconfi/tt/dca), Anexo I-E
+    dictionary: https://apidatalake.tesouro.gov.br/docs/siconfi/
+    origin:
+      kind: api
+      base: https://apidatalake.tesouro.gov.br/ords/siconfi/tt
+      endpoint: /dca
+      across: {an_exercicio: 2013-2025, uf: {source: siconfi_entes, column: uf}}
+      each: [{param: id_ente, source: siconfi_entes, column: cod_ibge, match: {uf: uf}}]
+      params: {no_anexo: DCA-Anexo I-E}
+      params_when: [{if: {an_exercicio: 2013}, set: {no_anexo: Anexo I-E}}]
+      paging: {rows: items, more: hasMore}
+      # eight at once answered 429 past five tries (2026-11-28)
+      workers: 3
+    columns:
+      exercicio: {description: year of the accounts, type: year}
+      instituicao: {description: the reporting institution, type: label}
+      cod_ibge: {description: "IBGE code of the entity (7 digits a municipality; 2 a state; 1 the Union)", type: code}
+      uf: {description: state abbreviation, type: code}
+      anexo: {description: the annex as named that year, type: code}
+      rotulo: {description: "the block of the statement (Total Geral da Despesa por Função, Despesas Intraorçamentárias...)", type: label, optional: true}
+      coluna: {description: "stage: Despesas Empenhadas, Liquidadas, Pagas, Inscrição de Restos a Pagar Processados / Não Processados", type: code}
+      cod_conta: {description: "the API's account key: TotalDespesas on every row of the annex (2024), so it does not tell accounts apart", type: code}
+      conta: {description: "the account, its code first: '10 - Saúde', '10.301 - Atenção Básica', 'FU10 - Demais Subfunções', 'Despesas Exceto Intraorçamentárias'", type: label}
+      valor: {description: reais, type: number}
+      populacao: {description: population the statement carries, type: integer}
+    place: {column: cod_ibge, type: municipality}
+    period: {type: year, column: exercicio}
+

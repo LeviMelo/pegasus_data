@@ -1255,6 +1255,20 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   Restos a Pagar (processados and não processados), one row per account (`10 - Saúde`, `10.301 - Atenção Básica`, ...), about 280 rows per municipality-year; function 10 holds only the subfunctions the entity used.
   **The RREO has no Anexo 12** (ASPS) for São Paulo 2019/2023, Rio Branco 2018/2023 or Acre 2023 (anexos 01-04, 06, 07, 09-11, 13, 14 only), and a municipality under 50,000 files `RREO Simplificado` (Acrelândia 2023:
   anexos 01, 02, 06): the ASPS statement reaches SIOPS, not SICONFI. A municipality that has not delivered the DCA has no rows (`extrato_entregas` says what was delivered).
+- **SICONFI's DCA I-E, landed** (2026-11-28; intake `siconfi_entes`, `siconfi_dca_functions`; ADR-0248). `entes` lists
+  5,598 entities in one answer (`limit` 6000; `uf` BR for the Union, id 1; the states by their 2-digit code). The DCA is
+  read one request per entity (`id_ente` mandatory; a request without it answers `count` 0), units by year and state
+  (`across` an_exercicio x the entes' `uf`, 364 units), `no_anexo` "Anexo I-E" in 2013 and "DCA-Anexo I-E" after
+  (`params_when`). Every row of an annex carries `cod_conta` TotalDespesas: the account is the text of `conta`
+  ("10.305 - Vigilância Epidemiológica", "FU10 - Demais Subfunções", the total "Despesas Exceto Intraorçamentárias").
+  Maceió 2024 (332 rows) read through the declaration: 10.305 empenhada 69,644,671.31, liquidada 69,120,797.19, paga
+  68,567,166.70, as the probe. The server answered 429 past five tries with eight requests at once and throttles three to
+  under two requests a second, so the 72,800 requests of 2013-2025 take hours; the FINBRA bulk page
+  (`siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf`, years 2013-2026, scopes Estados/DF,
+  Municípios, Municípios do Estado, Capitais) is a PrimeFaces form with session state, not read.
+  Against SIOPS (OQ 102), 2013, all municipalities landed: function 10 empenhada equals SIOPS-MUNICIPAL's D.Total Saúde to R$ 1
+  for 2,523 of 5,347 municipalities, and SIOPS is 1.9% larger in sum. Landing in progress on 2026-11-28 (units by year, 2013
+  first; `pegasus-data intake siconfi_dca_functions` resumes where it stopped).
 - **Between the two.** SIOPS D.Total Saúde equals DCA function 10 empenhada to R$ 1 for 198 of 289 AC and SE municipality-years (2018, 2021, 2023) and differs both ways otherwise (ratio 0.946-1.721; larger in total by
   3-8%); the cause is untested (OQ 102). They are different declarations of the same spending, not one figure: do not add them or fill one from the other.
 - **Landed.** `siops_subfunction` (`SIOPS-SUBFUNCAO`) and `siops_subfunction_states` (`SIOPS-SUBFUNCAO_UF`), see above; `siops_municipal` (dataset `SIOPS-MUNICIPAL`, fields `siops_health_spending`, `_own_resources`, `_transfers_sus`, `_tax_base`, `_spending_personnel`, `siops_declarations`). National command in
