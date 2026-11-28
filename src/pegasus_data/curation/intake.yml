@@ -4077,3 +4077,110 @@ sources:
     place: {column: CO_IBGE, type: municipality}
     period: {type: date, column: COMPETENCIA}
 
+  siops_subfunction:
+    system: SIOPS
+    series: SUBFUNCAO
+    official_name: Despesa total em saúde por fonte e subfunção (municípios)
+    translated_name: Health spending by funding source and subfunction (municipalities)
+    what: >
+      Each municipality's declared health spending of the year by subfunction (301 atenção básica, 302 assistência hospitalar e
+      ambulatorial, 303 suporte profilático e terapêutico, 304 vigilância sanitária, 305 vigilância epidemiológica, 306
+      alimentação e nutrição, outras subfunções), current and capital, and the total, in ten columns by funding source: own
+      resources, federal and state fundo-a-fundo SUS transfers, agreements, credit, royalties, others and the total. SIOPS's
+      public consultation API (siops-consulta-publica-api.saude.gov.br/v1, CC0), the annual period (6th bimester), 2020 on.
+    one_row: one line of one municipality's table of the year (a subfunction and economic category, or the TOTAL)
+    unit_of_analysis: municipality x year x subfunction line
+    use: context
+    why_no_event_type: >-
+      A municipality's declared health spending of a year by subfunction and source of funds: budget figures, not events that
+      happened to people.
+    known_biases: >-
+      The municipality's own declaration to SIOPS, the version SIOPS holds when read (a past year can be retified, the latest is
+      provisional). A municipality that did not declare is absent (the API answers an empty list), never zero. The same spending
+      is declared to the Tesouro in SICONFI's DCA (OQ 102): the two are different claims and are kept apart.
+    gotchas:
+      - "The meaning of columns 7 to 10 changes after 2020 (SIOPS MetaDados.pdf, Oct 2024): in 2020 VL_COLUNA7 is oil royalties, VL_COLUNA8 other resources, VL_COLUNA9 the TOTAL and VL_COLUNA10 0; from 2021 VL_COLUNA7 is the federal transfers of LC 173/2020 art. 5 I, VL_COLUNA8 royalties, VL_COLUNA9 other resources and VL_COLUNA10 the TOTAL. Read the total as VL_COLUNA9 for 2020 and VL_COLUNA10 after."
+      - "VL_COLUNA3 is the federal fundo-a-fundo transfers of the SUS spent in the line (the FNS transfers as spent, not as received); VL_COLUNA2 the own resources (impostos e transferências de impostos - saúde); VL_COLUNA1 recursos ordinários - fonte livre."
+      - "The TOTAL line (grupo 17, coItem 115) is the sum of the other lines, column by column: never add it to them."
+      - "Only from 2020: the endpoint answers an empty list for 2002-2019. The years before are SIOPS-MUNICIPAL's totals (no subfunction)."
+      - "Brasília (530010) answers 404: the Distrito Federal declares as a state (SIOPS-SUBFUNCAO_UF)."
+      - "SIOPS-MUNICIPAL (TabNet) and the API's indicador/municipal are the same declaration's indicators; spending by subfunction is only here."
+    citation: Ministério da Saúde, SIOPS, Consulta Pública (siops-consulta-publica-api.saude.gov.br/v1/despesas-por-subfuncao), CC0
+    dictionary: https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIOPS/MetaDados.pdf
+    origin:
+      kind: api
+      base: https://siops-consulta-publica-api.saude.gov.br/v1
+      endpoint: "/despesas-por-subfuncao/{uf}/{municipio}/{ano}/2"
+      across: {ano: 2020-2025, uf: {values: uf_code}}
+      each: [{param: municipio, values: municipality, within: uf}]
+      workers: 8
+    columns:
+      uf: {description: IBGE code of the state, type: code}
+      municipio: {description: IBGE code of the municipality (6 digits), type: municipality}
+      ano: {description: year of the declaration, type: year}
+      periodo: {description: "period: 2 = 6th bimester, the whole year", type: code}
+      quadro: {description: the report's internal table code, type: code}
+      grupo: {description: "line group: 1-14 the subfunctions 301-306 and others, odd current and even capital; 17 the TOTAL", type: code}
+      ordem: {description: order of the line within its group, type: code}
+      coItem: {description: the report's internal line code, type: code}
+      dsItem: {description: "the line: '301 - Atenção Básica - Corrente' ... 'TOTAL'", type: label}
+      vl_coluna1: {description: "recursos ordinários - fonte livre, reais", type: number}
+      vl_coluna2: {description: "receitas de impostos e de transferência de impostos - saúde (own resources), reais", type: number}
+      vl_coluna3: {description: "transferências fundo a fundo de recursos do SUS do governo federal, reais", type: number}
+      vl_coluna4: {description: "transferências fundo a fundo de recursos do SUS do governo estadual, reais", type: number}
+      vl_coluna5: {description: "transferências de convênios destinadas à saúde, reais", type: number}
+      vl_coluna6: {description: "operações de crédito vinculadas à saúde, reais", type: number}
+      vl_coluna7: {description: "2020: royalties do petróleo; from 2021: transferências da União, LC 173/2020 art. 5 I; reais", type: number}
+      vl_coluna8: {description: "2020: outros recursos destinados à saúde; from 2021: royalties do petróleo; reais", type: number}
+      vl_coluna9: {description: "2020: the TOTAL; from 2021: outros recursos destinados à saúde; reais", type: number}
+      vl_coluna10: {description: "2020: 0; from 2021: the TOTAL; reais", type: number}
+    place: {column: municipio, type: municipality}
+    period: {type: year, column: ano}
+
+  siops_subfunction_states:
+    system: SIOPS
+    series: SUBFUNCAO_UF
+    official_name: Despesa total em saúde por fonte e subfunção (estados e Distrito Federal)
+    translated_name: Health spending by funding source and subfunction (states and the Federal District)
+    what: >
+      The same table as SIOPS-SUBFUNCAO for each state's own spending (the state government, not its municipalities) and the
+      Distrito Federal, 2020 on, the annual period; the columns are named valor1 to valor10 here.
+    one_row: one line of one state's table of the year
+    unit_of_analysis: state x year x subfunction line
+    use: context
+    why_no_event_type: A state's declared health spending of a year by subfunction and source of funds, not events.
+    known_biases: The state's own declaration to SIOPS, the version held when read; the latest year is provisional.
+    gotchas:
+      - "Columns valor7 to valor10 change meaning after 2020 exactly as SIOPS-SUBFUNCAO's VL_COLUNA7 to 10: the total is valor9 in 2020 and valor10 after."
+      - "The state's own spending only: never add it to its municipalities' to make a state total without saying so (transfers from the state to the municipalities are spent by both declarations' sides: VALOR4 of the municipalities)."
+    citation: Ministério da Saúde, SIOPS, Consulta Pública (siops-consulta-publica-api.saude.gov.br/v1/despesas-por-subfuncao/{uf}), CC0
+    dictionary: https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SIOPS/MetaDados.pdf
+    origin:
+      kind: api
+      base: https://siops-consulta-publica-api.saude.gov.br/v1
+      endpoint: "/despesas-por-subfuncao/{uf}/{ano}/2"
+      across: {ano: 2020-2025}
+      each: [{param: uf, values: uf_code}]
+      workers: 8
+    columns:
+      uf: {description: IBGE code of the state, type: code}
+      ano: {description: year of the declaration, type: year}
+      periodo: {description: "period: 2 = 6th bimester, the whole year", type: code}
+      quadro: {description: the report's internal table code, type: code}
+      grupo: {description: "line group: 1-14 the subfunctions, 17 the TOTAL", type: code}
+      ordem: {description: order of the line within its group, type: code}
+      item: {description: the report's internal line code, type: code}
+      descricao: {description: the line, type: label}
+      valor1: {description: "recursos ordinários - fonte livre, reais", type: number}
+      valor2: {description: "receitas de impostos e de transferência de impostos - saúde, reais", type: number}
+      valor3: {description: "transferências fundo a fundo de recursos do SUS do governo federal, reais", type: number}
+      valor4: {description: "transferências fundo a fundo de recursos do SUS do governo estadual, reais", type: number}
+      valor5: {description: "transferências de convênios destinadas à saúde, reais", type: number}
+      valor6: {description: "operações de crédito vinculadas à saúde, reais", type: number}
+      valor7: {description: "2020: royalties do petróleo; from 2021: transferências da União, LC 173/2020 art. 5 I; reais", type: number}
+      valor8: {description: "2020: outros recursos; from 2021: royalties do petróleo; reais", type: number}
+      valor9: {description: "2020: the TOTAL; from 2021: outros recursos; reais", type: number}
+      valor10: {description: "2020: 0; from 2021: the TOTAL; reais", type: number}
+    place: {column: uf, type: code, as: UF}
+    period: {type: year, column: ano}
+

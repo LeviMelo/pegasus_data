@@ -11,6 +11,8 @@ holds) and means what its declaration says, judged against a figure the publishe
 |---|---|---|---|
 | `mgdi_indicators` (MGDI-INDICATOR) | 969 indicators, 938 fichas, 31 listed and 404 | the listing's `count` 969 | equal |
 | `mgdi_values` (MGDI-VALUES) | 503 files (466 answer 403), 110,733,411 rows, 55 families; 116,970 undated and some values null where a file writes `None` | each file's lines less the header (checked per unit); SINAN-DENG 2024 | every unit equal to its lines; Maceió and Brazil 2024 dengue as below |
+| `siops_subfunction` (SIOPS-SUBFUNCAO), scratch home then the one home (equal) | 2020-2025, 5,564-5,570 municipalities a year, 501,045 lines | each table's TOTAL line; SIOPS-MUNICIPAL D.Total Saúde; the probe of Maceió 2024 | TOTAL = sum of lines for every municipality-year; D.Total equal to R$ 1 for 2,759-3,067 of ~5,566 a year, totals within 1.4% (2020) and 0.4% (after); Maceió 2024 1,371,862,333.19 in both and in the probe |
+| `siops_subfunction_states` (SIOPS-SUBFUNCAO_UF) | 2,430 lines, 27 x 6 years | 15 lines per state-year | equal |
 
 **Dengue, MGDI against SINAN.** MGDI_MS_NHM, category TC, 2024: Maceió 731.449 per 100,000 against 7,274 resident
 notifications in SINAN-DENG 2024 (an implied population of 994,464); Brazil 3,087.5 against 6,564,924 notifications

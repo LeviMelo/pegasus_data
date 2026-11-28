@@ -1257,8 +1257,27 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   anexos 01, 02, 06): the ASPS statement reaches SIOPS, not SICONFI. A municipality that has not delivered the DCA has no rows (`extrato_entregas` says what was delivered).
 - **Between the two.** SIOPS D.Total Saúde equals DCA function 10 empenhada to R$ 1 for 198 of 289 AC and SE municipality-years (2018, 2021, 2023) and differs both ways otherwise (ratio 0.946-1.721; larger in total by
   3-8%); the cause is untested (OQ 102). They are different declarations of the same spending, not one figure: do not add them or fill one from the other.
-- **Landed.** `siops_municipal` (dataset `SIOPS-MUNICIPAL`, fields `siops_health_spending`, `_own_resources`, `_transfers_sus`, `_tax_base`, `_spending_personnel`, `siops_declarations`). National command in
+- **Landed.** `siops_subfunction` (`SIOPS-SUBFUNCAO`) and `siops_subfunction_states` (`SIOPS-SUBFUNCAO_UF`), see above; `siops_municipal` (dataset `SIOPS-MUNICIPAL`, fields `siops_health_spending`, `_own_resources`, `_transfers_sus`, `_tax_base`, `_spending_personnel`, `siops_declarations`). National command in
   RUNBOOK ("Subnational health spending").
+
+- **SIOPS's REST API** (measured 2026-11-28; intake `siops_subfunction`, `siops_subfunction_states`; ADR-0248).
+  `siops-consulta-publica-api.saude.gov.br/v1/` (no key, CC0, "atualização diária"; dictionary `MetaDados.pdf` on the
+  Portal's S3, v1.4.3, Oct 2024; no OpenAPI document: `/swagger.json`, `/v3/api-docs` answer 404). Endpoints: `ente/anos`
+  (periods 12, 14, 1, 18, 20, 2 = bimesters 1-6, 1 = first semester, 2 = the year), `ente/estados`, `ente/municipal`,
+  `populacao`, `indicador/{municipal,estadual,df,uniao}` (numerator, denominator and the value as text, "20,78 %"),
+  `rreo/...` (the RREO health annex, layout varying by year) and `despesas-por-subfuncao/{uf}/{municipio}/{ano}/{periodo}`
+  (a municipality) or `/{uf}/{ano}/{periodo}` (the state's own). The subfunction table holds 15 lines (301-306 and
+  others, current and capital, and TOTAL, grupo 17) in ten source columns; columns 7-10 change meaning after 2020 (2020:
+  royalties, others, TOTAL, 0; 2021 on: LC 173 transfers, royalties, others, TOTAL); column 3 is the federal fundo-a-fundo
+  SUS transfers as spent. Only from 2020: 2002-2019 answer `[]`. A municipality that did not declare answers 404
+  (2024: 150630, 260545, 510183), as does Brasília (the DF declares as a state). About 0.2-0.8 s a request.
+  Landed 2020-2025 for 5,564-5,570 municipalities a year (501,045 lines) and the 27 states (2,430): every municipality-year's
+  TOTAL equals the sum of its lines to the cent. **One holding model with SIOPS-MUNICIPAL**: the same system SIOPS, one
+  dataset per table; TabNet stays the route for the indicators (2000 on), the API for the subfunctions (2020 on). The
+  subfunction TOTAL equals SIOPS-MUNICIPAL's D.Total Saúde to R$ 1 for about half of municipality-years (2,765-3,067 of
+  ~5,566) and the totals agree to 1.4% (2020) and 0.1-0.4% after; Maceió 2024 is 1,371,862,333.19 in both. The API's
+  `indicador/municipal` is the same declaration read today (Maceió 2024 3.2 = 20.78%, TabNet of 2026-11-23 20.79%; 3.1
+  97.02% against 97.19%): the declarations are revised between reads.
 
 ## 19. SIH billing routes and the records of one stay (measured 2026-11-24; docs/evaluation/2026-11-24-sih-stay-continuation.md)
 
