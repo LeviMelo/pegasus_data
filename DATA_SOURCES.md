@@ -1344,6 +1344,42 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   landed). 2024: SIM missed 1.0% of deaths nationally, 1.2% in the North, 3.1% in Acre. The host refuses non-browser
   clients (403), as WebFetch met it.
 
+## 21. The Ministry's indicator registry, MGDI (measured 2026-11-28; intake `mgdi_indicators`, `mgdi_values`; ADR-0248)
+
+- **The registry.** `apgt.saude.gov.br/api-prd` (OpenAPI at `/api-prd/json`, no key; answers a browser User-Agent):
+  `GET /indicador?limit&offset` lists 969 indicators (`{count, rows}`), `GET /indicador/{codigo}` answers one ficha (UTF-8
+  JSON; concept, method, formula in LaTeX, procedure, sources, interpretation, uses, limitations, analysis, notes and
+  references as HTML; polarity, periodicities, granularity, spatial units, unit of measure, markers, DOI, dates).
+  31 listed codes have no ficha (404, `codret 1001 "Indicador ... não encontrado"`: MGDI_MS_0I2, MGDI_MS_ZGU and 29 other
+  MGDI_MS codes). `data_atualizacao_dado` is 2025-10-03 on all 728 listing rows that fill it. Polarity: 454 higher-better,
+  206 lower-better, 278 none (0), 31 without ficha. Defects of content: MGDI_MS_NHM (dengue incidence) carries a malaria
+  method and interpretation and a ×1,000 formula for a rate per 100,000; MGDI_MS_T6V's formula is an internal note;
+  MGDI_MS_SIK has no source, method or formula. `GET /indicador/{codigos}/resultset` (values) answered 502 and 1021 on
+  2026-11-28: not used. The API answers UTF-8 (the probe copies kept by nees-gt-ms on 2026-11-28 are not UTF-8: re-encoded when saved).
+- **The values.** `demas-dados-abertos.s3.amazonaws.com/csv/<codigo lower case>.csv.zip`, one CSV per code: 503 of 969
+  answer (1.53 GB zipped, 17.5 GB of CSV, every file modified in 2026); the others 403. Headers surveyed by ranged reads
+  of each zip's first member (no file downloaded to look): 55 layouts. The **panel** (461 files): a period column
+  (`co_anomes` YYYYMM, `co_ano`, `co_anobim` year and bimester number, `co_anoqua` year and quadrimester), the place codes
+  and names of every level, `vl_indicador_calculado_` mun, rs, ms, uf, reg, br, al (Amazônia Legal) or dsei,
+  `dt_competencia` (first day of the period's last month: an annual value is dated December; `co_anobim` 202604 is
+  dated 2026-08-01), `dt_atualizacao`, unit, granularity (MN, UF, BR, DS) and category (`sg_categoria` TC "Todas as
+  categorias", FXETC1 age band, PESSOA1 sex). The **RIPSA** layout (42 files): the IDB code (`Indicador`), year, place
+  (`Municipio`, `UF`, `Código Município`), strata (sex, age band, colour or race, education, income class, procedure
+  group) and named numerators, denominators and the multiplier. All UTF-8.
+- **Pitfalls.** The panel's values above the municipality repeat on every row of the level and are the Ministry's own
+  rates, not sums. In MGDI_MS_NHM the FXETC1 and PESSOA1 rows carry no item column: several rows per municipality-year
+  under one category, the age band or sex not stated (only TC is readable). RIPSA files have a "Município ignorado" per
+  state (UF0000) and a national row 000000. Some files write a missing value as the text `None` (the period of
+  RIPSA009MB and MGDI_MS_O5I, 116,970 rows undated; values of RIPSA002/003/009-013DM): null in the typed column, kept in
+  `__RAW`.
+- **Landed** (2026-11-28): 503 files, 466 answering 403, 110,733,411 rows in 55 families; 54,768 rows unplaced (files of
+  states, Brazil or DSEIs) and 211,716 unallocated (the RIPSA "ignored" and national codes). Read one indicator with
+  `query("MGDI-VALUES", rows={"CODIGO": [...], "SG_CATEGORIA": ["TC"], "_MUNICIPALITY": [...]}, select=[...])`.
+- **Checked.** Dengue incidence (MGDI_MS_NHM, TC) for Maceió 2024 is 731.449 per 100,000 = the 7,274 SINAN dengue
+  notifications of residents in the home's SINAN-DENG 2024 (an implied population of 994,464); Brazil 2024 is 3,087.5 against
+  6,564,924 notifications (3,088.2 over about 212.6 million): the published value is the notifications (the public file
+  holds no discarded case) over IBGE's estimate.
+
 ## SINAN residence codes and representations (measured 2026-10-24; ADR-0207)
 
 - `ID_MN_RESI` (SINAN-DENG 2010-2026) writes Federal District residents with region codes as well as 530010: 5300xx (530020-530180, as SIH did before 2018) and SINAN's 5399xx (539901-539934), 22,958 rows, 13,585 of them in 2024; DATASUS's TabWin tables AGLBR and BR_CAPITAL map 530000-539999 to Brasília. `XX0000` is the state with its municipality unknown (BR_DIVADM: "Município ignorado - UF").

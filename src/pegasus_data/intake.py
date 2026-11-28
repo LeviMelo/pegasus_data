@@ -226,10 +226,45 @@ def _as_table(rows: list[dict], schema: pa.Schema, required: list[str] | tuple[s
     return pa.Table.from_pylist(clean, schema=schema)
 
 
+def _text(value: Any) -> str | None:
+    """A JSON value as the text it lands as: an object or a list as JSON (the ficha's ``Polaridade`` {codigo, descricao}),
+    never Python's repr of it; a scalar as its string."""
+    if value is None:
+        return None
+    if isinstance(value, dict | list):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return str(value)
+
+
 def _as_strings(rows: list[dict], columns: list[str] | None = None) -> pa.Table:
     """Rows as an all-string table over ``columns`` (default: every key seen, in order of appearance)."""
     names = columns or list(dict.fromkeys(k for r in rows for k in r))
-    return pa.table({c: pa.array([None if _get(r, c) is None else str(_get(r, c)) for r in rows], pa.string()) for c in names})
+    return pa.table({c: pa.array([_text(_get(r, c)) for r in rows], pa.string()) for c in names})
+
+
+def _detailed(origin: dict[str, Any], rows: list[dict]) -> list[dict]:
+    """The listed rows completed by their detail answers (``origin.detail`` {endpoint: a path with ``{key}``, key: the row's
+    column that fills it, workers}): a list endpoint names the items and a detail endpoint answers each one whole (the
+    Ministry's indicator registry: ``/indicador`` lists 969 indicators, ``/indicador/{codigo}`` is each one's ficha). The
+    detail's keys are added to the row's; ``DETAIL_STATUS`` is 200, or the status of an item listed and not served (a 404
+    is the registry's own gap, kept and counted, never dropped)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    detail = origin["detail"]
+    base = origin["base"].rstrip("/")
+
+    def one(row: dict) -> dict:
+        path = detail["endpoint"].format(**{detail["key"]: _get(row, detail["key"])})
+        try:
+            answer = get_json(base + path)
+        except SourceAbsent as exc:
+            return {**row, "DETAIL_STATUS": exc.status}
+        if not isinstance(answer, dict):
+            raise ValueError(f"{base}{path}: the detail answer is not one object: {type(answer).__name__}")
+        return {**row, **answer, "DETAIL_STATUS": 200}
+
+    with ThreadPoolExecutor(int(detail.get("workers") or 8)) as pool:
+        return list(pool.map(one, rows))
 
 
 def read_slice(source: str, filters: dict[str, Any], *, root: str | Path | None = None, name: str | None = None, refresh: bool = False) -> pa.Table:
@@ -409,6 +444,9 @@ def _flag(expr: str, decl: dict[str, Any]) -> str:
 def _records_sql(spec: dict[str, Any], columns: list[str], unit: dict[str, Any], source_path: str, read_on: str) -> str:
     """The SELECT that turns a relation ``raw`` (all VARCHAR, the source's own column names) into the lake's records."""
     declared = {c.upper(): (d or {}) for c, d in (spec.get("columns") or {}).items()}
+    # `column_patterns` {regex: declaration}: the declaration of every undeclared column whose name matches, for a source whose
+    # files each name their own measures (the RIPSA indicator files: "Numerador - Obitos p/neoplasias", "Denominador - ...")
+    patterns = [(re.compile(rx, re.I), d or {}) for rx, d in (spec.get("column_patterns") or {}).items()]
     # a header is read under its canonical name: the declared name, or any of its ``aliases`` (another header generation
     # of the same column: "Código IBGE" for CO_MUNICIPIO_IBGE), compared without case, accents or punctuation
     alias = {}
@@ -428,7 +466,7 @@ def _records_sql(spec: dict[str, Any], columns: list[str], unit: dict[str, Any],
     raw = {u: f"NULLIF(trim(raw.{_ident(c)}), '')" for u, c in actual.items()}
     out: list[str] = []
     for upper, expr in raw.items():
-        decl = declared.get(upper, {})
+        decl = declared.get(upper) or next((d for rx, d in patterns if rx.search(upper)), {})
         typed = _typed(expr, decl)
         if typed:
             out.append(f"{typed} AS {_ident(upper)}")
@@ -438,6 +476,21 @@ def _records_sql(spec: dict[str, Any], columns: list[str], unit: dict[str, Any],
         else:
             out.append(f"{expr} AS {_ident(upper)}")
     place, period = spec.get("place") or {}, spec.get("period") or {"type": "file"}
+    # an optional place or period column a file does not have (the indicator files of states have no municipality; the RIPSA
+    # files date by a year): its records are unplaced or undated, counted, and the column is null in every row
+    for decl in (place, period):
+        for key in ("column", "year", "month", "uf"):
+            name = str(decl.get(key) or "").upper()
+            if name and name not in raw and declared.get(name, {}).get("optional"):
+                raw[name] = NULL_TEXT
+                out.append(f"{NULL_TEXT} AS {_ident(name)}")
+    # the unit's `across` values as columns (`origin.axis_columns` {axis: COLUMN}): a file per item whose rows do not name the
+    # item (the indicator files carry no indicator code)
+    for axis, column in ((spec.get("origin") or {}).get("axis_columns") or {}).items():
+        if str(column).upper() in raw:          # derived again from held records, which carry it already
+            continue
+        value = str((unit.get("axes") or {}).get(axis) or "").replace("'", "''")
+        out.append(f"'{value}' AS {_ident(str(column).upper())}")
     joins = ""
     if place.get("type") == "municipality":
         text = f"regexp_replace({raw[place['column'].upper()]}, '\\.0+$', '')"
@@ -454,7 +507,7 @@ def _records_sql(spec: dict[str, Any], columns: list[str], unit: dict[str, Any],
     kind = period.get("type", "file")
     if kind == "date":
         column = period["column"].upper()
-        date = _typed(raw[column], declared[column])
+        date = _typed(raw[column], declared[column]) if raw[column] != NULL_TEXT else "CAST(NULL AS DATE)"
         year, month = f"year({date})", f"month({date})"
     elif kind == "parts":
         y = f"regexp_replace({raw[period['year'].upper()]}, '\\.0+$', '')"
@@ -480,6 +533,10 @@ def _records_sql(spec: dict[str, Any], columns: list[str], unit: dict[str, Any],
     out.append(f"'{read_on}' AS _READ_ON")
     out.append(f"CAST(COALESCE({year}, 0) AS INTEGER) AS year")
     return "SELECT " + ", ".join(out) + f" FROM raw{joins}"
+
+
+#: The raw expression of a declared optional column a file does not have.
+NULL_TEXT = "CAST(NULL AS VARCHAR)"
 
 
 class _LostRecords(ValueError):
@@ -881,23 +938,64 @@ def _units(spec: dict[str, Any], years: list[int] | None) -> list[dict[str, Any]
     if origin.get("listing"):
         out.extend(_listed_units(origin["listing"], years))
     if origin.get("pattern"):
-        # `across` names further axes of the pattern (ANS files each month by state: {uf: [AC, AL, ...]}): one unit per combination
-        across = origin.get("across") or {}
-        for period in _span(origin["years"] if origin.get("years") else origin["months"]):
-            if not origin.get("years") and month_of(period) is None:
+        # `across` names further axes of the pattern (ANS files each month by state: {uf: [AC, AL, ...]}): one unit per
+        # combination. A pattern with neither `years` nor `months` is one file per combination, not dated by its name (the
+        # Ministry's indicator files: one per indicator code, every period inside)
+        across = {axis: _axis_values(values) for axis, values in (origin.get("across") or {}).items()}
+        dated = bool(origin.get("years") or origin.get("months"))
+        for period in _span(origin["years"] if origin.get("years") else origin["months"]) if dated else [None]:
+            if dated and not origin.get("years") and month_of(period) is None:
                 continue                     # a span of YYYYMM months ("201401-202110") holds no month 13 to 00
-            year = period if origin.get("years") else year_of(period)
+            year = period if origin.get("years") or not dated else year_of(period)
             for combination in itertools.product(*across.values()):
                 axes = dict(zip(across, map(str, combination), strict=True))
-                out.append({"key": "-".join([str(period), *axes.values()]),
-                            "url": origin["pattern"].format(year=year, period=period, month=f"{period % 100:02d}",
-                                                            month_pt="" if origin.get("years") else MONTHS_PT[period % 100 - 1],
-                                                            **axes), "year": year,
-                            "month": None if origin.get("years") else period})
+                spelled = {a: _axis_spelling(origin, a, v) for a, v in axes.items()}
+                out.append({"key": "-".join([*([str(period)] if dated else []), *axes.values()]),
+                            "url": origin["pattern"].format(year=year, period=period,
+                                                            month=f"{period % 100:02d}" if period else "",
+                                                            month_pt="" if origin.get("years") or not dated else MONTHS_PT[period % 100 - 1],
+                                                            **spelled), "year": year,
+                            "month": None if origin.get("years") or not dated else period, "axes": axes})
     for unit in out:
         unit["path"] = unit["url"]
-        unit["extension"] = unit.get("extension") or Path(urlsplit(unit["url"]).path).suffix.lstrip(".").lower()
+        unit["extension"] = (unit.get("extension") or origin.get("extension")
+                             or Path(urlsplit(unit["url"]).path).suffix.lstrip(".").lower())
     return [u for u in out if not years or u["year"] is None or u["year"] in years]
+
+
+def _axis_values(values: Any) -> list[Any]:
+    """The values an ``across`` axis takes: a list as declared, a span of years, a partition level, or ``{source, column}``, the values of that column in the
+    listing of another declared API source (one paged read of its endpoint): a publisher that lists its items in a registry
+    and serves one file per item (the Ministry's 969 indicator codes, one CSV each) is read by its own list, never a copy
+    typed here."""
+    if isinstance(values, str | int):
+        return _span(values)                 # a span of years: "2020-2025"
+    if not isinstance(values, dict):
+        return list(values)
+    # a partition level ({values: uf_sigla}: the states from the geography pack) or another source's listing
+    return _listed_values(values, {}) if values.get("source") else _partition_values(values, {})
+
+
+@functools.lru_cache(maxsize=8)
+def _listing(source: str) -> tuple[dict, ...]:
+    """The rows of a declared API source's endpoint, read once per process (a registry several units are cut by)."""
+    return tuple(api_rows(source))
+
+
+def _listed_values(level: dict[str, Any], params: dict[str, str]) -> list[str]:
+    """The values of ``level['column']`` in the listing of the API source ``level['source']``, keeping the rows whose
+    columns named in ``match`` {listing column: unit parameter} equal the unit's (the entities of the unit's state)."""
+    match = level.get("match") or {}
+    rows = [r for r in _listing(level["source"]) if all(str(_get(r, c)) == str(params[p]) for c, p in match.items())]
+    return sorted({str(_get(r, level["column"])) for r in rows if _get(r, level["column"]) not in (None, "")})
+
+
+def _axis_spelling(origin: dict[str, Any], axis: str, value: str) -> str:
+    """An axis value as the pattern writes it: ``case: lower`` or ``upper`` of the axis declaration (the indicator files are
+    named ``mgdi_ms_nhm.csv.zip`` for the registry's ``MGDI_MS_NHM``); the unit keeps the value as listed."""
+    declared = (origin.get("across") or {}).get(axis)
+    case = declared.get("case") if isinstance(declared, dict) else None
+    return value.lower() if case == "lower" else value.upper() if case == "upper" else value
 
 
 #: Portuguese month names as file names write them (without the accent: "marco"), and their three-letter forms
@@ -987,7 +1085,8 @@ def _fingerprint(spec: dict[str, Any], unit: dict[str, Any]) -> str:
     columns = {c: {k: (d or {})[k] for k in LANDED_KEYS if (d or {}).get(k) is not None} for c, d in (spec.get("columns") or {}).items()}
     place = spec.get("place") or {}
     names = _names_version(json.dumps([place.get("aliases"), place.get("truncated")], sort_keys=True)) if place.get("type") == "municipality_name" else None
-    return _digest({"columns": columns, **{k: spec.get(k) for k in ("place", "period", "origin")}}, unit.get("url"), unit.get("key"),
+    return _digest({"columns": columns, **{k: spec.get(k) for k in ("place", "period", "origin")},
+                    **({"column_patterns": spec["column_patterns"]} if spec.get("column_patterns") else {})}, unit.get("url"), unit.get("key"),
                    *([{"period_derivation": version}] if version else []), *([{"names": names}] if names else []))
 
 
@@ -1166,9 +1265,26 @@ def _excel_to_parquet(path: Path, excel: dict[str, Any], unit: dict[str, Any]) -
     finally:
         if source is not path:
             source.unlink(missing_ok=True)
-    table = pa.table({n: pa.array([r[i] for r in found.rows], pa.string()) for i, n in enumerate(found.names)})
+    rows = found.rows
     total = excel.get("total")
-    if total:
+    if total and total.get("row"):
+        # a total printed as the table's last rows (the FNS's "TOTAL GERAL" under the VALOR columns): those rows are not
+        # records; the rows' sum is compared with it to the cent per row. `enforced: false` where the publisher's total is
+        # known to be wrong in some editions: the comparison is then recorded in the unit's statistics, never silent
+        pattern = re.compile(str(total["row"]))
+        marked = [i for i, r in enumerate(rows) if any(c is not None and pattern.search(c) for c in r)]
+        if len(marked) != 1:
+            raise ValueError(f"{path.name}: {len(marked)} rows match the total {total['row']!r}")
+        stated_row, rows = rows[marked[0]], rows[:marked[0]] + rows[marked[0] + 1:]
+        at = [n.upper() for n in found.names].index(str(total["column"]).upper())
+        summed = round(sum(float(r[at]) for r in rows if r[at] not in (None, "")), 2)
+        stated = round(float(stated_row[at]), 2) if stated_row[at] not in (None, "") else None
+        unit["total_check"] = {"column": total["column"], "stated": stated, "summed": summed, "agrees": stated is not None
+                               and abs(stated - summed) <= 0.01 * max(1, len(rows))}
+        if not unit["total_check"]["agrees"] and total.get("enforced", True):
+            raise _LostRecords(f"{path.name}: the sheet's total {stated} is not its rows' sum {summed}")
+    table = pa.table({n: pa.array([r[i] for r in rows], pa.string()) for i, n in enumerate(found.names)})
+    if total and not total.get("row"):
         r, c = total["cell"]
         stated = found.cells[r][c] if r < len(found.cells) and c < len(found.cells[r]) else None
         summed = pc.sum(pc.cast(table.column(str(total["column"]).upper()), pa.int64())).as_py() or 0
@@ -1292,6 +1408,48 @@ def _tabnet_csv(origin: dict[str, Any], unit: dict[str, Any], destination: Path)
     return destination
 
 
+def _posted(origin: dict[str, Any], unit: dict[str, Any], destination: Path) -> Path:
+    """A file a server builds on request (``origin.post`` {json: the body, its strings formatted with the unit's ``year``
+    and ``across`` values}): the FNS's consolidated transfers of a state and year are a POST of {"ano", "sgUf"} answered
+    with a workbook. The answer is held in memory (a state-year is a few MB) and written whole; a page in place of the
+    file is refused below like any download's."""
+    from .transport import request
+
+    def filled(value: Any) -> Any:
+        if isinstance(value, str):
+            return value.format(year=unit.get("year"), **(unit.get("axes") or {}))
+        return value
+
+    body = {k: filled(v) for k, v in (origin["post"].get("json") or {}).items()}
+    for _attempt in range(3):
+        answer = request(unit["url"], method="POST", content=json.dumps(body).encode(),
+                         headers={"Content-Type": "application/json", "Accept": "*/*"},
+                         timeout=float(origin["post"].get("timeout", 600)))
+        if answer.content and _whole(answer.content, unit["url"]):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(answer.content)
+            return destination
+    # an empty or broken body three times (the FNS answered workbooks that failed their CRC with two requests at once,
+    # 2026-11-28): a recorded gap, not a file
+    raise SourceAbsent(unit["url"], 204, f"no whole answer to {body} in three tries")
+
+
+def _whole(data: bytes, url: str) -> bool:
+    """Whether a body that is an archive (an xlsx is a zip) opens and every member reads back with its checksum; any
+    other body is taken as it is."""
+    from .decode.archives import Archive, detect_container
+
+    if detect_container(data) is None:
+        return True
+    try:
+        with Archive(data, path=url) as archive:
+            for member in archive.members():
+                archive.read(member.name)
+    except Exception:  # noqa: BLE001 - a body that does not read back whole is retried, whatever the reader raised
+        return False
+    return True
+
+
 def _land_unit(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, Any], refresh: bool,
                fetch: bool = True) -> dict[str, Any]:
     root = settings.root
@@ -1312,7 +1470,8 @@ def _land_unit(settings: Any, source: str, spec: dict[str, Any], unit: dict[str,
         return {"not_held": True, "url": unit["url"], **({"held_not_derivable": declined} if declined else {})}
     origin = _origin(spec)
     target = _raw_path(source, root, origin, unit)
-    raw = _tabnet_csv(origin, unit, target) if origin.get("kind") == "tabnet" else download(unit["url"], target)
+    raw = (_tabnet_csv(origin, unit, target) if origin.get("kind") == "tabnet" else _posted(origin, unit, target)
+           if origin.get("post") else download(unit["url"], target))
     counted = origin.get("format", "csv") == "csv"
     if counted and raw.suffix.lower() != ".zip":
         with raw.open("rb") as handle:
@@ -1344,6 +1503,8 @@ def _land_unit(settings: Any, source: str, spec: dict[str, Any], unit: dict[str,
             elif counted:
                 lines = _lines(path)
                 expected, found = lines - 1, {"file_lines": lines, "rows_equal_lines": True}
+            if unit.get("total_check"):
+                found["total_check"] = unit["total_check"]
             return {**_land(settings, source, spec, unit, con, relation, datetime.now(UTC).date().isoformat(), sidecar=side, expect_rows=expected), **found}
 
         try:
@@ -1498,6 +1659,18 @@ def _api_units(origin: dict[str, Any]) -> Iterator[tuple[str, str, Any]]:
     its short last page (the endpoint may grow)."""
     base, endpoint = origin["base"].rstrip("/"), origin["endpoint"]
     size = _paging(origin)["size"]
+    if origin.get("across"):
+        # one unit per combination of the `across` axes (a year and a state), each read as one request per value of its
+        # `each` levels (every municipality of the state): an API that answers one entity's whole table per request
+        # (SIOPS's spending by subfunction: /despesas-por-subfuncao/{uf}/{municipio}/{ano}/{periodo})
+        axes = {axis: _axis_values(values) for axis, values in origin["across"].items()}
+        for combination in itertools.product(*axes.values()):
+            fixed = dict(zip(axes, map(str, combination), strict=True))
+
+            def read_across(fixed: dict[str, str] = fixed) -> tuple[list[dict], list[str], bool]:
+                return _requested(origin, fixed), [], True
+            yield f"api-{'-'.join(fixed.values())}", f"{base}{endpoint.format_map(_Partial(fixed))}", read_across
+        return
     if origin.get("partition"):
         level, rest = origin["partition"][0], origin["partition"][1:]
         for value in _partition_values(level, {}):
@@ -1516,10 +1689,60 @@ def _api_units(origin: dict[str, Any]) -> Iterator[tuple[str, str, Any]]:
                 if count == PIECE_PAGES:
                     # all of the unit's pages were read; it is final if its last page is full (a growing table appends
                     # beyond it) or another page follows (a short page inside the table: the limit applies before de-duplication)
-                    return rows, [], len(page) >= size or next(pages, None) is not None
-            return rows, [], False
+                    final = len(page) >= size or next(pages, None) is not None
+                    return (_detailed(origin, rows) if origin.get("detail") else rows), [], final
+            return (_detailed(origin, rows) if origin.get("detail") else rows), [], False
         yield f"api-{start:010d}", f"{base}{endpoint}?offset={start}&pages={PIECE_PAGES}", read
         start += size * PIECE_PAGES
+
+
+class _Partial(dict):
+    """A ``format_map`` mapping that leaves a placeholder it does not know as written (a unit's URL before its `each` values)."""
+
+    def __missing__(self, key: str) -> str:
+        return "{" + key + "}"
+
+
+def _requested(origin: dict[str, Any], fixed: dict[str, str]) -> list[dict]:
+    """Every row of a unit of an ``across`` API origin: one request per combination of its `each` levels (each level a
+    partition level, `within` naming the axis that bounds it: the municipalities of the unit's state), the endpoint's
+    ``{placeholders}`` filled from the unit's axes and the level's values, the rest sent as query parameters. An answer
+    that is a list is the rows (``paging.rows`` names the key of one that is an object); an empty list is an entity with
+    nothing declared (absent, not zero); a 4xx is the same, an entity the server does not hold. Requests run ``workers`` at once."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    combos = [dict(fixed)]
+    for level in origin.get("each") or []:
+        combos = [{**c, level["param"]: v} for c in combos
+                  for v in (_listed_values(level, c) if level.get("source") else _partition_values(level, c))]
+    base, endpoint = origin["base"].rstrip("/"), origin["endpoint"]
+    paging = origin.get("paging") or {}
+    key = paging.get("rows")
+
+    def one(params: dict[str, str]) -> list[dict]:
+        # fixed query parameters (`params`), and those a unit's axis values set (`params_when`: SICONFI names the DCA's
+        # annex "Anexo I-E" in 2013 and "DCA-Anexo I-E" after)
+        extra = dict(origin.get("params") or {})
+        for rule in origin.get("params_when") or []:
+            if all(str(params.get(k)) == str(v) for k, v in rule["if"].items()):
+                extra.update(rule["set"])
+        query = {**extra, **{k: v for k, v in params.items() if "{" + k + "}" not in endpoint}}
+        url = base + endpoint.format(**params)
+        try:
+            # a server that throttles (SICONFI's 429 under eight requests at once) is waited out longer than a page read
+            answer = get_json(url, query or None, retries=10)
+        except SourceAbsent:
+            return []
+        if isinstance(answer, list):
+            return answer
+        rows = rows_of(answer, cast(str, key), url)
+        if paging.get("more") and answer.get(paging["more"]):
+            # one entity's table is one page here; a longer one must not end silently at its first page
+            raise ValueError(f"{url} {query}: the answer says {paging['more']} after {len(rows)} rows")
+        return rows
+
+    with ThreadPoolExecutor(int(origin.get("workers") or 8)) as pool:
+        return [row for rows in pool.map(one, combos) for row in rows]
 
 
 def _is_complete(known: dict[str, Any], capacity: int | None) -> bool:
@@ -1537,7 +1760,7 @@ def _land_api(settings: Any, source: str, spec: dict[str, Any], refresh: bool) -
     origin = _origin(spec)
     total: dict[str, Any] = {"rows": 0, "undated": 0, "unplaced": 0, "unallocated": 0, "units": 0, "incomplete": [], "unstable": [],
                              "empty_answers": []}
-    capacity = None if origin.get("partition") else _paging(origin)["size"] * PIECE_PAGES
+    capacity = None if origin.get("partition") or origin.get("across") else _paging(origin)["size"] * PIECE_PAGES
     static = bool(origin.get("static"))
     # A table without a period of its own (a reference, a current state) stands for the year it was read.
     year = datetime.now(UTC).year if (spec.get("period") or {}).get("type", "file") == "file" else None
@@ -1577,7 +1800,7 @@ def _land_api(settings: Any, source: str, spec: dict[str, Any], refresh: bool) -
         if not complete:
             total["incomplete"].append(key)
         # an empty unit, or one the answer ended inside, is the end of an offset read
-        if not origin.get("partition") and (stats.get("rows", 0) == 0 or not complete):
+        if not origin.get("partition") and not origin.get("across") and (stats.get("rows", 0) == 0 or not complete):
             return total
     return total
 

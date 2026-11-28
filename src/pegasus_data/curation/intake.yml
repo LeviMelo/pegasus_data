@@ -3940,3 +3940,140 @@ sources:
           IBGE's estimated total deaths and the shares missing from the civil registry and from SIM, per municipality of residence and
           year: the record of the coverage check a SIM death rate is read against. Sum estimated_total x share / 100 to pool places.
         years: 2015-2024
+
+  mgdi_indicators:
+    system: MGDI
+    series: INDICATOR
+    system_name:
+      official_name: Modelo de Governança e Desenvolvimento de Indicadores (MGDI) do Ministério da Saúde
+      translated_name: Ministry of Health indicator registry (MGDI)
+      authority: Ministério da Saúde / DEMAS (Departamento de Monitoramento, Avaliação e Disseminação de Informações Estratégicas)
+      what_it_is: >-
+        The Ministry's registry of the indicators it monitors (the "fichas de qualificação"), served by the API behind its indicator
+        portal (apgt.saude.gov.br/api-prd), with the values of about half of them published as one CSV per indicator.
+    official_name: Fichas de qualificação dos indicadores
+    translated_name: Indicator qualification sheets
+    what: >
+      Every indicator the registry lists (GET /indicador: 969 on 2026-11-28), each completed by its ficha (GET /indicador/{codigo}):
+      title, concept, method and formula of calculation, operational procedure, data sources, interpretation, uses, limitations,
+      polarity, periodicities, granularity, spatial units of analysis, unit of measure, classification, markers, responsible units,
+      DOI and dates. One row per indicator, read as the registry stands on the day of the read.
+    one_row: one indicator of the registry, its listing entry and its ficha
+    unit_of_analysis: indicator
+    use: reference
+    why_no_event_type: >-
+      A registry: what each indicator is and how it is calculated, the metadata of the values in MGDI-VALUES, not an event.
+    known_biases: >-
+      The fichas are the Ministry's own text and are not checked against the published values: a ficha can describe another
+      indicator than its title (MGDI_MS_NHM), or hold an internal note in place of a formula (MGDI_MS_T6V). Listed is not served:
+      an indicator can be in the listing with no ficha (404), and most have no published values (466 of 969 files answer 403).
+    gotchas:
+      - "Text fields (conceituacao, metodo_calculo, formula_calculo, procedimento_operacional, fonte_dados, interpretacao, usos, limitacoes, analise, notas, referencia_bibliografica) hold HTML, and formulas LaTeX between $$; they are kept as filed."
+      - "Nested fields (Polaridade, Granularidade, UnidadeMedida, PeriodicidadeAtualizacao/Avaliacao/Monitoramento, Marcadores, Tags, ResponsavelTecnico/Gerencial, TipoFicha...) land as JSON text."
+      - "co_polaridade: 1 'Maior - melhor', -1 'Menor - melhor' (the ficha's Polaridade); 0 or null where none is stated."
+      - "DETAIL_STATUS is 200 where the ficha answered, 404 where the indicator is listed and its ficha is not served (31 of 969 on 2026-11-28, MGDI_MS_0I2, MGDI_MS_ZGU and 29 other MGDI_MS codes, each answering codret 1001 'Indicador ... não encontrado'); such a row holds the listing fields only."
+      - "MGDI_MS_NHM (Taxa de incidência de dengue) has a method and an interpretation that describe malaria (positive exams, LVC) and a formula with x 1.000, while its unit is per 100,000 inhabitants: a copied ficha not corrected (2026-11-28)."
+      - "MGDI_MS_T6V's formula and method hold an internal note ('NECESSÁRIO AVALIAR COM A ANAHP...'); MGDI_MS_SIK has no source, method or formula."
+      - "data_atualizacao_dado is 2025-10-03 on all 728 listing rows that fill it (2026-11-28): a migration date, not when each indicator's data were updated; the values' own dt_atualizacao (MGDI-VALUES) says that."
+      - "The values endpoint GET /indicador/{codigos}/resultset answered 502 and 1021 on 2026-11-28; the values are read from the published files instead (mgdi_values)."
+    citation: Ministério da Saúde, registro de indicadores (MGDI), API apgt.saude.gov.br/api-prd (/indicador, /indicador/{codigo})
+    dictionary: https://apgt.saude.gov.br/api-prd/json (OpenAPI of the API)
+    origin:
+      kind: api
+      base: https://apgt.saude.gov.br/api-prd
+      endpoint: /indicador
+      paging: {rows: rows, size: 1000}
+      detail: {endpoint: "/indicador/{codigo}", key: codigo, workers: 6}
+    columns:
+      codigo: {description: "the indicator's code in the registry (MGDI_MS_NHM, RIPSA002CB, DENCOINC...): the key of MGDI-VALUES's CODIGO", type: code}
+      titulo: {description: title, type: label}
+      descricao: {description: one-sentence description, type: label}
+      prefixo: {description: "the code of the indicator in another catalogue where it has one (the RIPSA/IDB code: MRB.2.13)", type: code}
+      conceituacao: {description: concept (HTML), type: label, optional: true}
+      metodo_calculo: {description: "method of calculation, numerator and denominator (HTML)", type: label, optional: true}
+      formula_calculo: {description: "formula (LaTeX between $$, then HTML notes)", type: label, optional: true}
+      fonte_dados: {description: data sources (HTML), type: label, optional: true}
+      interpretacao: {description: interpretation (HTML), type: label, optional: true}
+      limitacoes: {description: limitations (HTML), type: label, optional: true}
+      co_polaridade: {description: "polarity: 1 the higher the better, -1 the lower the better", type: code, optional: true}
+      descritivo_unidade_medida: {description: "the unit as worded (por 100.000 habitantes)", type: label}
+      UnidadesEspaciaisAnalise: {description: "levels the indicator is analysed at, a JSON list of the registry's siglas (BR, RG region, UF, MR macro-region, RS health region, MN municipality, DS DSEI)", type: label, optional: true}
+      dt_atualizacao: {description: when the ficha was last updated, type: date, take: 10, optional: true}
+      dt_inclusao: {description: when the indicator entered the registry, type: date, take: 10}
+      data_atualizacao_dado: {description: "the listing's data-update date (2025-10-03 wherever filled: see gotchas)", type: date, take: 10, optional: true}
+      DETAIL_STATUS: {description: "status of the ficha's request: 200 served, 404 listed and not served", type: code}
+    period: {type: file}
+
+  mgdi_values:
+    system: MGDI
+    series: VALUES
+    official_name: Valores dos indicadores (arquivos de dados abertos)
+    translated_name: Indicator values (open-data files)
+    what: >
+      The values of the registry's indicators as the Ministry publishes them, one zipped CSV per indicator code
+      (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip; 503 of the 969 codes have a file, 1.53 GB zipped, all written in
+      2026), landed as filed with the indicator's code in CODIGO. Two layouts: the panel (co_anomes / co_ano / co_anobim / co_anoqua,
+      the place codes and names of every level, vl_indicador_calculado_<level> for the row's municipality (mun), health region (rs),
+      macro-region (ms), state (uf), region (reg), Brazil (br) and Amazônia Legal (al), or a DSEI (co_dsei, vl_..._dsei), unit,
+      granularity and category) and the RIPSA layout (the IDB code, year, place, strata such as sex and age band, and the
+      numerators, denominators and multiplier).
+    one_row: >-
+      panel: one place (municipality, state, DSEI or Brazil, the file's granularity) x period x category of one indicator, with the
+      value of the place and of each level above it; RIPSA: one place x year x stratum of one indicator, its numerators and denominators
+    unit_of_analysis: indicator x place x period (x category or stratum)
+    use: context
+    why_no_event_type: >-
+      Published indicator values (rates, proportions, counts) by place and period, already aggregated by the Ministry: context and
+      a check against what pegasus_data computes from the records, not events.
+    known_biases: >-
+      The panel files hold finished rates: a value above the municipality (vl_..._uf, _br) is the Ministry's own figure for that
+      level, repeated on every row of the level; it is not, and must not be computed as, a sum or a mean of the municipal values.
+      Only about half of the registry has values; the rest answers 403. Values are rewritten by the publisher (all files were
+      modified in 2026): a read is the version of its day (dt_atualizacao in each row).
+    gotchas:
+      - "Read one indicator at a time: query('MGDI-VALUES', where={'CODIGO': ['MGDI_MS_NHM']}); the files differ in columns (55 header layouts on 2026-11-28), each landing as its own family, and a column a file does not have is null."
+      - "The period is COMPETENCIA, the file's dt_competencia (the first day of the period's last month: an annual value is dated December, YYYY12 in co_anomes) or the RIPSA year (January 1st of it). co_anobim is the year and the bimester number (202604 = 4th bimester, dt_competencia 2026-08-01), not a month. The indicator's periodicity is its ficha's (MGDI-INDICATOR)."
+      - "CO_IBGE is the municipality (6 digits) of panel files of municipal granularity (sg_granularidade MN) and the Municipio or Código Município of the RIPSA files; files of states (UF), Brazil (BR) or DSEIs (DS) have none and are unplaced: read them by CO_UF or CO_DSEI."
+      - "sg_categoria / ds_categoria: TC 'Todas as categorias' is the total; other categories (FXETC1 age band...) are strata of the same indicator, with co_item_categoria and ds_item_categoria where present. Filter TC for the headline value."
+      - "Every row of the RIPSA files is a stratum (sex, age band, colour or race, education...), with numerators, denominators and the multiplier: the indicator is the sum of numerators over the sum of denominators x multiplier over the strata wanted, never a mean of stratum rates."
+      - "A file with only Brazil (vl_indicador_calculado_br and the period) is a national series."
+      - "Some files write a missing value as the text None (the period of RIPSA009MB and MGDI_MS_O5I; values of RIPSA002/003/009-013DM): the typed column is null and the text stays in __RAW."
+    citation: Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)
+    origin:
+      kind: files
+      format: csv
+      csv: {sep: ",", encoding: utf8}
+      pattern: "https://demas-dados-abertos.s3.amazonaws.com/csv/{codigo}.csv.zip"
+      across:
+        codigo: {source: mgdi_indicators, column: codigo, case: lower}
+      axis_columns: {codigo: CODIGO}
+      # one file at a time: four large files landing at once crashed the process twice in DuckDB (access violation in
+      # raw_text.choose's sample of a 270-410 MB CSV, DuckDB 1.5.5, 2026-11-28)
+      workers: 1
+    columns:
+      COMPETENCIA:
+        description: "the period of the value: dt_competencia of the panel files, the year (Ano) of the RIPSA files"
+        aliases: [dt_competencia, Ano]
+        type: date
+        formats: ["%Y-%m-%d %H:%M:%S", "%Y"]
+        optional: true
+      CO_IBGE:
+        description: "IBGE code of the municipality, 6 digits (co_ibge; Municipio or Código Município of the RIPSA files)"
+        aliases: [Municipio, Município, Código Município]
+        type: municipality
+        optional: true
+      vl_indicador_calculado_mun: {description: value for the municipality (co_ibge), type: number, optional: true}
+      vl_indicador_calculado_rs: {description: "value for the row's health region (co_regiao_saude)", type: number, optional: true}
+      vl_indicador_calculado_ms: {description: "value for the row's health macro-region (co_macro)", type: number, optional: true}
+      vl_indicador_calculado_uf: {description: "value for the row's state (co_uf)", type: number, optional: true}
+      vl_indicador_calculado_reg: {description: "value for the row's region of the country (co_regiao_brasil)", type: number, optional: true}
+      vl_indicador_calculado_br: {description: value for Brazil, type: number, optional: true}
+      vl_indicador_calculado_al: {description: value for the Amazônia Legal, type: number, optional: true}
+      vl_indicador_calculado_dsei: {description: value for the DSEI (co_dsei), type: number, optional: true}
+      dt_atualizacao: {description: when the publisher computed the row, type: date, take: 10, optional: true}
+    column_patterns:
+      "^(NUMERADOR|DENOMINADOR)": {description: "a numerator or denominator of a RIPSA file, as its header names it", type: number}
+      "^(MULTIPLICADOR|FATOR)$": {description: "the multiplier of a RIPSA file (100, 1000, 100000)", type: number}
+    place: {column: CO_IBGE, type: municipality}
+    period: {type: date, column: COMPETENCIA}
+

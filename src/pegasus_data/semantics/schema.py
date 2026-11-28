@@ -163,9 +163,10 @@ _VARIABLE = obj(
     sub={"codes": free(ANY), "derived": seq(_DERIVED), "token_rule": obj("delimiter width")})
 _FIELD_DECL = obj("by declares grain label law measure outcome over population_label rows unit unpivot what where years")
 _SOURCE = obj(
-    "citation columns compare dictionary dictionary_columns fields gotchas known_biases official_name one_row origin period place series "
+    "citation column_patterns columns compare dictionary dictionary_columns fields gotchas known_biases official_name one_row origin period place series "
     "snapshot system system_name translated_name unit_of_analysis use what why_no_event_type",
-    sub={"columns": free(obj("aliases codelist codes decimal derived description format from implied_decimals key label_from optional positions take type zero_tokens")),
+    sub={"columns": free(obj("aliases codelist codes decimal derived description format formats from implied_decimals key label_from optional positions take type zero_tokens")),
+         "column_patterns": free(obj("decimal description type")),
          "fields": free(_FIELD_DECL), "place": obj("aliases as column states truncated type uf", sub={"aliases": free(free())}),
          "period": obj("column format grain month type valid year"),
          "system_name": obj("authority official_name translated_name what_it_is")})
