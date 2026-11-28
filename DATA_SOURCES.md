@@ -1443,6 +1443,8 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
 
   On 2026-11-28 at 15:00 the server answered one request (2015-PR) with a body that was no workbook; the same request
   answered whole at 16:35. A foreign body is asked again (ADR-0254).
+  The structuring amendments of 2022-2025 are written one cell short (no ACAO DETALHADA): realigned by
+  `excel.short_rows` (ADR-0255); before that, 41 units' sums missed the sheet's total by orders of magnitude.
 - **CGU, Transferências.** `dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/transferencias/YYYYMM_Transferencias.zip`,
   201401 on (201312 answers 403; 202611, the current month, exists), about 2.2 MB a month, Latin-1, `;`, decimal comma,
   36 columns: the budget classification (function, subfunction, programme, action, group, modality, element, plano

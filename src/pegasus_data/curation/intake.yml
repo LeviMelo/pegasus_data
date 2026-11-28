@@ -4315,7 +4315,11 @@ sources:
       years: 1998-2025
       across: {uf: {values: uf_sigla}}
       post: {json: {ano: "{year}", sgUf: "{uf}", coMunicipioIbge: null, coTipoRepasse: null}}
-      excel: {header: "^UF$", total: {row: "^TOTAL GERAL$", column: VALOR LÍQUIDO, enforced: false}}
+      excel:
+        header: "^UF$"
+        total: {row: "^TOTAL GERAL$", column: VALOR LÍQUIDO, enforced: false}
+        # the structuring amendments (2022-2025) are written without ACAO DETALHADA: their competência sits under it
+        short_rows: {when: {column: ACAO DETALHADA, matches: '^(\d{1,2}/\d{1,2} em \d{4}|\d{1,2} de \d{1,2}/\d{4}|\w?nica em \d{4})$'}, missing: ACAO DETALHADA}
       # one request at a time: with two the FNS answered workbooks that failed their CRC (2026-11-28)
       workers: 1
     columns:

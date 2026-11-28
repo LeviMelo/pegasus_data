@@ -1266,6 +1266,24 @@ def _excel_to_parquet(path: Path, excel: dict[str, Any], unit: dict[str, Any]) -
         if source is not path:
             source.unlink(missing_ok=True)
     rows = found.rows
+    short = excel.get("short_rows")
+    if short:
+        # a row the publisher wrote without one cell (the FNS's structuring amendments carry no ACAO DETALHADA: every
+        # cell after it sits one column to the left, the competência under ACAO DETALHADA and the process number under
+        # VALOR LÍQUIDO, 2022-2025): recognised by what its cells hold (``when``: a column and a regex its value matches
+        # in such a row and never in a whole one), it gets an empty cell at ``missing`` and the rest move back right.
+        # The row's last cell must be empty, so nothing is pushed out; the rows moved are counted (``realigned``)
+        names_up = [n.upper() for n in found.names]
+        test, at_when = re.compile(str(short["when"]["matches"])), names_up.index(str(short["when"]["column"]).upper())
+        at_missing = names_up.index(str(short["missing"]).upper())
+        moved = 0
+        for i, r in enumerate(rows):
+            if r[at_when] is not None and test.search(r[at_when]):
+                if r[-1] not in (None, ""):
+                    raise ValueError(f"{path.name}: row {i} looks short of {short['missing']} but its last cell holds {r[-1]!r}")
+                rows[i] = r[:at_missing] + [None] + r[at_missing:-1]
+                moved += 1
+        unit["realigned"] = moved
     total = excel.get("total")
     if total and total.get("row"):
         # a total printed as the table's last rows (the FNS's "TOTAL GERAL" under the VALOR columns): those rows are not
@@ -1509,6 +1527,8 @@ def _land_unit(settings: Any, source: str, spec: dict[str, Any], unit: dict[str,
                 expected, found = lines - 1, {"file_lines": lines, "rows_equal_lines": True}
             if unit.get("total_check"):
                 found["total_check"] = unit["total_check"]
+            if unit.get("realigned"):
+                found["realigned"] = unit["realigned"]
             return {**_land(settings, source, spec, unit, con, relation, datetime.now(UTC).date().isoformat(), sidecar=side, expect_rows=expected), **found}
 
         try:
