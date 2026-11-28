@@ -94,8 +94,10 @@ $PY scripts/live.py --list                        # the live scenarios (§5)
 - **Decide.** Architectural and semantic calls are the agent's. Adjudicate,
   write the decision down with its evidence (an ADR), and proceed. Do not hand
   the user a menu.
-- **Never act outward as the user.** Pushing to GitHub, publishing to PyPI or
-  contacting anyone needs explicit authorisation, each time.
+- **Never act outward as the user.** Pushing to the owner's own GitHub remote
+  (`origin`, github.com/LeviMelo/pegasus_data) is allowed by default; publishing
+  to PyPI, pushing to any other remote or contacting anyone needs explicit
+  authorisation, each time (user, 2026-11-28).
 - **Replace, never build beside.** Before adding a mechanism, find the one that
   already does the job (`ARCHITECTURE.md`; `python scripts/homes.py WORD` names
   the home of a recurring job). A second mechanism for the same job is a
@@ -220,8 +222,8 @@ Stored aggregates are sums and counts, never finished means.
   and say so there.
 - **Commits and merges (user, 2026-10-14).** The agent manages branches and merges its own verified
   work into the working branch at once, so a change is live before anything runs on it: a fix
-  waiting for a merge had left live runs measuring outdated code. Pushing to GitHub, publishing or
-  contacting anyone still needs explicit authorisation, each time (§4).
+  waiting for a merge had left live runs measuring outdated code. Pushing to the owner's own GitHub is
+  allowed; publishing, other remotes or contacting anyone still need explicit authorisation, each time (§4).
 
 ---
 
