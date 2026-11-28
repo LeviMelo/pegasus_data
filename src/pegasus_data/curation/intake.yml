@@ -4272,3 +4272,64 @@ sources:
     place: {column: cod_ibge, type: municipality}
     period: {type: year, column: exercicio}
 
+  fns_transfers:
+    system: FNS
+    series: REPASSES
+    system_name:
+      official_name: Fundo Nacional de Saúde
+      translated_name: National Health Fund
+      authority: Ministério da Saúde / Fundo Nacional de Saúde (FNS)
+      what_it_is: >-
+        The Ministry's fund that pays the federal SUS transfers to the state and municipal health funds (fundo a fundo), published
+        payment by payment in its public consultation (consultafns.saude.gov.br).
+    official_name: Repasses fundo a fundo, consulta consolidada (planilha)
+    translated_name: Fund-to-fund transfers, consolidated consultation (workbook)
+    what: >
+      Every payment order (ordem bancária) the FNS made to the health funds of a state in a year (the state fund and every
+      municipal fund), with its entity, CNPJ, block, group, action and detailed action, competência/parcel, payment date, bank,
+      gross value, discount and net value. One workbook per state and year, built on request (POST consulta-consolidada/planilha
+      {"ano", "sgUf"}), 1998-2025.
+    one_row: one payment order line (an entity x action x parcel paid on a date)
+    unit_of_analysis: payment
+    use: context
+    why_no_event_type: Money paid by the federal fund to a health fund, not an event that happened to a person.
+    known_biases: >-
+      What was paid, by payment order, not what was spent (spending is SIOPS's and SICONFI's): a transfer paid in one year can
+      be for a competência of another, and discounts (DESCONTO) net some of it. The workbook names the place by its name only;
+      the state fund is placed at the capital (its seat). The FNS's other views do not add up to this one exactly (Maceió's
+      municipal fund 2024: 683.53 million here, 687.42 million in the payment detail of the same consultation; the difference is
+      in action 65060 and is unexplained, 2026-11-28).
+    gotchas:
+      - "The layout changes in 2018: until 2017 BLOCO (the six blocks of Portaria 204/2007: atenção básica, média e alta complexidade, vigilância, assistência farmacêutica, gestão, investimentos), COMPONENTE and ACAO/SERVICO/ESTRATEGIA (18 columns); from 2018 BLOCO (Manutenção or Estruturação, Portaria 3.992/2017), GRUPO, ACAO and ACAO DETALHADA (19 columns). Each layout lands as its own family."
+      - "VALOR_TOTAL is gross, DESCONTO the deductions, VALOR_LIQUIDO what reached the fund; sum VALOR_LIQUIDO for money received."
+      - "COMPETENCIA/PARCELA ('04 de 12/2017', '12/12 em 2024', 'Única em 2024') is the parcel and the period it pays, not the payment date (DATA_OB); the unit's year is the year the FNS files the payment under."
+      - "Text has its accents stripped (MACEIO, Manutencao); MUNICIPIO is placed by name and state (IBGE's names by year, ADR-0244); an entity whose name does not place is unallocated, counted."
+      - "The sheet ends with a TOTAL GERAL row: it is not landed; the rows' VALOR LÍQUIDO is compared with it and the comparison kept in the unit's statistics (total_check), because the FNS's total is wrong in some old editions."
+      - "CPF/CNPJ is the fund's CNPJ (a municipality can have more than one fund or entity receiving)."
+    citation: Ministério da Saúde, Fundo Nacional de Saúde, consulta de repasses fundo a fundo (consultafns.saude.gov.br, consulta consolidada)
+    origin:
+      kind: files
+      format: excel
+      extension: xlsx
+      pattern: "https://consultafns.saude.gov.br/recursos/consulta-consolidada/planilha"
+      years: 1998-2025
+      across: {uf: {values: uf_sigla}}
+      post: {json: {ano: "{year}", sgUf: "{uf}", coMunicipioIbge: null, coTipoRepasse: null}}
+      excel: {header: "^UF$", total: {row: "^TOTAL GERAL$", column: VALOR LÍQUIDO, enforced: false}}
+      # one request at a time: with two the FNS answered workbooks that failed their CRC (2026-11-28)
+      workers: 1
+    columns:
+      UF: {description: state abbreviation, type: code}
+      MUNICIPIO: {description: "name of the municipality of the receiving fund (without accents; the capital for the state fund)", type: label}
+      ENTIDADE: {description: "the receiving entity (FUNDO MUNICIPAL DE SAUDE, FUNDO ESTADUAL DE SAUDE...)", type: label}
+      CPF/CNPJ: {description: CNPJ of the receiving entity, type: code}
+      BLOCO: {description: "financing block (six blocks until 2017; Manutenção or Estruturação from 2018)", type: label}
+      COMPETENCIA/PARCELA: {description: "the parcel and the period it pays ('04 de 12/2017', '12/12 em 2024')", type: label}
+      NO OB: {description: "number of the payment order", type: code}
+      DATA OB: {description: date of the payment order, type: date, format: "%d/%m/%Y"}
+      VALOR TOTAL: {description: "gross value, reais", type: number}
+      DESCONTO: {description: "deductions, reais", type: number}
+      VALOR_LIQUIDO: {description: "net value paid, reais (VALOR LÍQUIDO)", aliases: [VALOR LÍQUIDO], type: number}
+    place: {column: MUNICIPIO, type: municipality_name, uf: UF}
+    period: {type: file, grain: year}
+

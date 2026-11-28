@@ -1413,6 +1413,24 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   6,564,924 notifications (3,088.2 over about 212.6 million): the published value is the notifications (the public file
   holds no discarded case) over IBGE's estimate.
 
+## 22. Federal health transfers: the FNS's payments and the CGU's monthly transfers (measured 2026-11-28; intake `fns_transfers`, `cgu_transfers`; ADR-0248)
+
+- **FNS, consulta consolidada.** `POST consultafns.saude.gov.br/recursos/consulta-consolidada/planilha` with
+  `{"ano", "sgUf", "coMunicipioIbge": null, "coTipoRepasse": null}` answers an xlsx of every payment order of the state's
+  funds in the year (AL 2024: 21,844 rows, 2.8 MB, 7 s); 1997 answers 500, 1998 on answers; a national request answered
+  500. The sheet: four title rows, the header (`UF`, `MUNICIPIO`, `ENTIDADE`, `CPF/CNPJ`, `BLOCO`, then until 2017
+  `COMPONENTE`, `ACAO/SERVICO/ESTRATEGIA` and from 2018 `GRUPO`, `ACAO`, `ACAO DETALHADA`, then `COMPETENCIA/PARCELA`,
+  `NO OB`, `DATA OB`, bank, agency, account, `VALOR TOTAL`, `DESCONTO`, `VALOR LÍQUIDO`, `PROCESSO`, `NO PROPOSTA`) and a
+  last row `TOTAL GERAL`. No IBGE code: the place is the name (accents stripped) and the state, placed by IBGE's names
+  (ADR-0244); the state fund is written at the capital. Two requests at once returned workbooks that failed their CRC
+  (and one that pandas could not identify): one at a time, and an answer that does not read back whole is asked again.
+  Maceió 2024: the municipal fund 683,534,215.07 gross (VALOR TOTAL, the figure of the probe), 56,472,366.75 discounted,
+  627,061,848.32 net; the state fund 713,692,717.63 gross. The consultation's payment detail gives 687.42 million for the
+  municipal fund (action 65060 differs); unexplained.
+  Landed 1998 on by state and year, one request at a time; 263 of 756 state-years (1998-2007, 4,448,132 rows, every
+  municipality placed, every sheet's TOTAL GERAL equal to its rows' net sum) when written; `pegasus-data intake fns_transfers`
+  resumes by unit.
+
 ## SINAN residence codes and representations (measured 2026-10-24; ADR-0207)
 
 - `ID_MN_RESI` (SINAN-DENG 2010-2026) writes Federal District residents with region codes as well as 530010: 5300xx (530020-530180, as SIH did before 2018) and SINAN's 5399xx (539901-539934), 22,958 rows, 13,585 of them in 2024; DATASUS's TabWin tables AGLBR and BR_CAPITAL map 530000-539999 to Brasília. `XX0000` is the state with its municipality unknown (BR_DIVADM: "Município ignorado - UF").
