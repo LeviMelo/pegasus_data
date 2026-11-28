@@ -725,6 +725,7 @@ columns:
     note: role from SIM-DO
   LINHAB:
     role: death.certificate_line_b
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -739,6 +740,7 @@ columns:
     note: role from SIM-DO
   LINHAC:
     role: death.certificate_line_c
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -753,6 +755,7 @@ columns:
     note: role from SIM-DO
   LINHAD:
     role: death.certificate_line_d
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -767,6 +770,7 @@ columns:
     note: role from SIM-DO
   LINHAII:
     role: death.certificate_part_ii
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical

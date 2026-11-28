@@ -525,6 +525,14 @@ def _agree_with_linkage(declared: dict[str, tuple[ColumnRole, ...]]) -> None:
             if name != column.role and name not in column.also:
                 raise ValueError(f"roles/{dataset}.yml: {role.column} is {column.role}, but linkage reads it as {name}; "
                                  "add it to `also` or correct one of them")
+            if role.type == "codes":
+                # a group of code columns (every diagnosis of an admission) is one role in both readers: linkage
+                # gathers them, a condition's `mentions` reads each column that states the role
+                for extra in role.also:
+                    other = columns.get(extra.upper())
+                    if other is None or (name != other.role and name not in other.also):
+                        raise ValueError(f"roles/{dataset}.yml: linkage role {name} gathers {extra}, which does not state "
+                                         f"it: add {name} to its `also`")
 
 
 def undeclared_fact_domains(dataset: str | None = None) -> list[tuple[str, str]]:

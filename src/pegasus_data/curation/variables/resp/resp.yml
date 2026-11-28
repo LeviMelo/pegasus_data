@@ -656,6 +656,14 @@ variables:
     source: layout_doc
     source_ref: http://tabnet.datasus.gov.br/cgi/RESP/NIT_RESP.pdf
   RACACOR:
+    derived:
+    - name: RACACOR_categoria
+      from: [RACACOR]
+      category: race
+      rule: IBGE's colour or race of the code's label (curation/categories.yml race, ADR-0250) - white, black, brown,
+        asian, indigenous, read from the label so that the codes each system gives them agree (SIH and SIA code 03
+        parda, 04 amarela; SIM, SINASC, SINAN and SIVEP 3 amarela, 4 parda). A code labelled ignored or not recorded,
+        or one no codelist labels, is null; RACACOR itself is never changed.
     official_name: Cor ou raca declarada
     translated_name: Declared race/color
     description: 'Self-declared race/color of the mother, using the IBGE five-category scheme

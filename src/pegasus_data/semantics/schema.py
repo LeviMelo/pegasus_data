@@ -155,7 +155,7 @@ _DATASETS = obj("datasets shared shared_by_system", sub={
                   sub={"aggregate": _AGGREGATE, "event_types": seq(_EVENT), "semantic_axes": _AXES}),
     "shared_by_system": free(obj("semantic_axes", sub={"semantic_axes": _AXES}))})
 _CODED_FIELD = obj("annex codes label source_ref table type width", sub={"codes": free(ANY)})
-_DERIVED = obj("age bridge date digits from hierarchy lookup municipalities_only name ranges remap rule to valid",
+_DERIVED = obj("age bridge category date digits from hierarchy lookup name place rule to",
                required="name from rule")
 _VARIABLE = obj(
     "asserted_by code_system codelist codelists codes depends_on derived description key label_from label_via modifies "
@@ -283,7 +283,7 @@ KINDS: tuple[tuple[str, Any], ...] = (
         ("populations.yml", obj("populations series", sub={
             "populations": free(obj("documents limitations method producer reference_date state_totals title vintage "
                                     "years")),
-            "series": free(obj("age_codes authority axes builder kind notes source"))})),
+            "series": free(obj("age_codes authority axes builder extends kind notes source"))})),
         ("treatments.yml", obj("treatments", sub={"treatments": free(obj("conditions note source substances", sub={
             "substances": seq(obj("catmat name reads use", required="name"))}))})),
         ("captures.yml", obj("captures", sub={"captures": free(obj("conditions description lists", sub={

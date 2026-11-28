@@ -68,6 +68,11 @@ variables:
     description: The ICD codes as written on the certificate, in one 70-character string.
       Raw text; CAUSABAS holds the selected underlying cause.
     code_system: none
+    # how to split it into codes, for a condition's `mentions` (the cell stays raw text when rendered): DATASUS separates
+    # the certificate's lines with '/', a line's codes with '*' and sometimes a space, a code of 3 or 4 characters
+    # (SIM-DO 2022: J960/C349*F172, A419/N189*I10 E118; 2026-11-28)
+    token_rule:
+      delimiter: '/* '
     source: layout_doc
     source_ref: '[ESTRUTURA-SIM] sim2025.txt — Estrutura do SIM (CGIAE/DASNT/SVS, atualizado
       07/2025), campo ATESTADO'
@@ -1781,6 +1786,14 @@ variables:
     source_ref: '[ESTRUTURA-SIM] sim2025.txt — Estrutura do SIM (CGIAE/DASNT/SVS, atualizado
       07/2025), campo QTDFILVIVO'
   RACACOR:
+    derived:
+    - name: RACACOR_categoria
+      from: [RACACOR]
+      category: race
+      rule: IBGE's colour or race of the code's label (curation/categories.yml race, ADR-0250) - white, black, brown,
+        asian, indigenous, read from the label so that the codes each system gives them agree (SIH and SIA code 03
+        parda, 04 amarela; SIM, SINASC, SINAN and SIVEP 3 amarela, 4 parda). A code labelled ignored or not recorded,
+        or one no codelist labels, is null; RACACOR itself is never changed.
     official_name: Raça Cor
     translated_name: Race/colour
     description: >

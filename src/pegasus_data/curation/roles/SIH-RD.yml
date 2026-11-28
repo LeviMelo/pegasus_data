@@ -266,6 +266,7 @@ columns:
     - 2026
   DIAGSEC1:
     role: admission.secondary_diagnosis_1
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -279,6 +280,7 @@ columns:
     - 2026
   DIAGSEC2:
     role: admission.secondary_diagnosis_2
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -292,6 +294,7 @@ columns:
     - 2026
   DIAGSEC3:
     role: admission.secondary_diagnosis_3
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -305,6 +308,7 @@ columns:
     - 2026
   DIAGSEC4:
     role: admission.secondary_diagnosis_4
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -318,6 +322,7 @@ columns:
     - 2026
   DIAGSEC5:
     role: admission.secondary_diagnosis_5
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -331,6 +336,7 @@ columns:
     - 2026
   DIAGSEC6:
     role: admission.secondary_diagnosis_6
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -344,6 +350,7 @@ columns:
     - 2026
   DIAGSEC7:
     role: admission.secondary_diagnosis_7
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -357,6 +364,7 @@ columns:
     - 2026
   DIAGSEC8:
     role: admission.secondary_diagnosis_8
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -370,6 +378,7 @@ columns:
     - 2026
   DIAGSEC9:
     role: admission.secondary_diagnosis_9
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: text
     model: mark
     fact_domain: clinical
@@ -435,6 +444,7 @@ columns:
     missing: ['0000']
     # every record from 2015 holds '0000', no ICD code (measured SE 2015, 2024; 2026-11-22)
     role: admission.secondary_diagnosis
+    also: [admission.diagnoses, admission.secondary_diagnoses]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -959,7 +969,7 @@ columns:
     - 2008
     - 2026
   RACA_COR:
-    compare: {patient.race: {type: label, categories: {white: [branca], black: [preta], brown: [parda], asian: [amarela], indigenous: [indígena]}}}
+    compare: {patient.race: {type: label, categories: race}}
     missing: ['00', '99']
     # 99 'Sem informação' (SISAIH01 RACA/COR '99-Sem informação'; RACACOR.CNV labels 00 and 06-98 so too, none held)
     role: patient.race

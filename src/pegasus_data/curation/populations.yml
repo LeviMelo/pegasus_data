@@ -71,6 +71,28 @@ series:
       Revisão 2024); single years of age 0-89 and 90 standing for 90 and over; not municipal, so it complements rather than
       replaces POPSVS
 
+  # POPSVS to the current year: the published files, then each later year estimated (ADR-0252). Only the estimated years
+  # are files here; `load_population` reads POPSVS's own for the rest, so a POPSVS year published later replaces its
+  # estimate. Built after POPSVS and projpop (`pegasus-data population --series POPSVS_extended`).
+  POPSVS_extended:
+    kind: denominator
+    authority: Ministério da Saúde / SVS (POPSVS) to its last file; later years estimated from IBGE's projections
+    source: built
+    builder: extended
+    extends:
+      series: POPSVS
+      by: projpop
+      method: >-
+        A year after POPSVS's last file is the year before in each municipality, sex and single age, times the growth
+        from that year in IBGE's projection (projpop, Revisão 2024) for the municipality's state, sex and age, the ages
+        from POPSVS's open age (80 and over) summed as one. POPSVS's municipal sums by state, sex and age are the
+        projection's (2025, 4,368 of 4,374 strata), so the state is IBGE's and the split between its municipalities is
+        the last published year's. Method of nees-gt-ms ADR-0071 (2026-10-25).
+    axes: [municipality, year, sex, age]
+    notes: >-
+      POPSVS where it is published, an estimate after it (the metadata's estimated_years); population is float64 in
+      every year, the estimates being fractional
+
   # Named apart from CENSO: the two directories differed only by case, so on a case-insensitive volume the covariates and the SIDRA
   # census were one folder (the later write erased the earlier) and the covariates were offered as an age-standardisable denominator.
   census_covariates:

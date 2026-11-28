@@ -10,7 +10,15 @@ column: the same role is another column in another layout (a birth's gestation i
      {"role": "birth.delivery", "in": ["2"]}]                 # the operator may be the key itself
     [{"role": "deceased.age_years", "op": "<", "value": 28, "unit": "days"}]
 
-``op`` is one of ``<  <=  >  >=  ==  in  not in``. ``unit`` (days, weeks, months, years) restates a value in time for a
+``op`` is one of ``<  <=  >  >=  ==  in  not in  mentions``. ``mentions`` (ADR-0251) takes code prefixes, true when some code
+of the record starts with one of them, in any column that carries the role in the record's year (a group role: SIH-RD's
+``admission.diagnoses`` is DIAG_PRINC, DIAG_SECUN and DIAGSEC1-9; SIM-DO's ``death.causes`` the certificate lines), each
+cell split into codes by its variable's ``token_rule`` (SIM's ``*J960``, ATESTADO's ``J960/C349*F172``); false when a
+code is recorded and none starts so; unknown when every column is blank or a ``missing`` code::
+
+    [{"role": "admission.secondary_diagnoses", "mentions": ["E10", "E11", "E12", "E13", "E14"]}]
+
+``unit`` (days, weeks, months, years) restates a value in time for a
 role measured in years; without it the value is in the role's own unit (``birth.weight``: grams).
 
 Three values, never two. A clause is true, false, or UNKNOWN, and a record is unknown when no clause is false and some
@@ -61,7 +69,7 @@ CONDITION = "_condition"
 #: Schema-metadata key a result carries when a condition was applied: JSON ``{"clauses", "satisfied", "unknown", "unit"}``.
 CONDITION_META = b"pegasus.condition"
 
-OPS = ("<", "<=", ">", ">=", "==", "in", "not in")
+OPS = ("<", "<=", ">", ">=", "==", "in", "not in", "mentions")
 _ORDER = ("<", "<=", ">", ">=")
 _OP_NAMES = {"not_in": "not in", "=": "==", "eq": "=="}
 _TIME_UNITS = ("days", "weeks", "months", "years")
@@ -118,7 +126,12 @@ def _clause(spec: Any, i: int) -> Clause:
     unit = spec.get("unit")
     if unit is not None and unit not in _TIME_UNITS:
         raise ValueError(f"{where}: unit {unit!r} is not one of {list(_TIME_UNITS)}")
-    if op in ("in", "not in"):
+    if op == "mentions":
+        if (isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple, set, frozenset)) or not value
+                or not all(isinstance(v, str) and v.strip() for v in value)):
+            raise ValueError(f"{where}: 'mentions' takes a non-empty list of code prefixes (strings, as filed)")
+        value = tuple(dict.fromkeys(v.strip() for v in (sorted(value) if isinstance(value, (set, frozenset)) else value)))
+    elif op in ("in", "not in"):
         if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple, set, frozenset)) or not value:
             raise ValueError(f"{where}: '{op}' takes a non-empty list")
         items = tuple(dict.fromkeys(sorted(value, key=str) if isinstance(value, (set, frozenset)) else value))
@@ -139,7 +152,8 @@ def _clause(spec: Any, i: int) -> Clause:
 
 @dataclass(frozen=True, slots=True)
 class Bound:
-    """A clause on the column of one dataset and year that carries its role."""
+    """A clause on the column of one dataset and year that carries its role (a ``mentions`` clause: every such column,
+    the first in ``role``, the rest in ``others``)."""
 
     clause: Clause
     role: ColumnRole
@@ -149,10 +163,15 @@ class Bound:
     derived: bool
     #: the clause's value in the role's own unit (numbers) or the codes (categories)
     operand: tuple[float, ...] | tuple[str, ...]
+    others: tuple[ColumnRole, ...] = ()
 
     @property
     def column(self) -> str:
         return self.role.column
+
+    @property
+    def columns(self) -> tuple[str, ...]:
+        return (self.role.column, *(o.column for o in self.others))
 
 
 def _in_role_unit(value: float, unit: str | None, role: ColumnRole, where: str) -> float:
@@ -236,6 +255,10 @@ class Condition:
                     f"{' (' + role.missing_unknown + ')' if role.missing_unknown else ''}; a condition cannot tell a "
                     "measurement from a filler without it")
             return tuple(_in_role_unit(v, clause.unit, role, where) for v in cast("Sequence[float]", raw))
+        if clause.op == "mentions":
+            if role.kind not in ("code_tree", "category", "text", "codes"):
+                raise ValueError(f"{where}: {role.role} ({role.column}) has kind {role.kind}; 'mentions' reads codes")
+            return tuple(cast("Sequence[str]", raw))
         if role.kind in ("date", "identifier"):
             raise ValueError(f"{where}: {role.role} ({role.column}) has kind {role.kind}; a condition tests a number or a category")
         if role.kind == "number" and clause.op in _ORDER:
@@ -260,6 +283,13 @@ class Condition:
         out: list[Bound | None] = []
         for i, clause in enumerate(self.clauses):
             where = f"condition[{i}] ({clause.role})"
+            if clause.op == "mentions":
+                found = [c for c in _candidates(self._columns, clause.role) if _covers(c, year)]
+                if not found:
+                    out.append(None)
+                    continue
+                out.append(Bound(clause, found[0], False, False, self._operand(clause, found[0], where), tuple(found[1:])))
+                continue
             role = role_column(self._columns, clause.role, year, f"{where}: {self.dataset}")
             if role is None:
                 out.append(None)
@@ -298,12 +328,15 @@ class Condition:
         """The lake scan's predicate: the records the raw columns do not rule out (true or unknown). A derived column
         is not in the scan; a clause whose column the family lacks cannot rule anything out."""
         by_year: dict[int | None, tuple[Bound | None, ...]] = {y: self.bind(y) for y in years} or {None: self.bind(None)}
-        signatures = {tuple(b.column if b is not None else None for b in bound) for bound in by_year.values()}
+        signatures = {tuple(b.columns if b is not None else None for b in bound) for bound in by_year.values()}
         if len(signatures) != 1:
             return None                     # the columns change inside the family's years: tested after the read
         out = None
         for b in next(iter(by_year.values())):
             if b is None or b.derived:
+                continue
+            if b.clause.op == "mentions":
+                out = _mention_scan(b) if out is None else (out & _mention_scan(b))
                 continue
             keep = pc.coalesce(_state(b, ds.field(b.column)), _TRUE)
             out = keep if out is None else (out & keep)
@@ -325,7 +358,7 @@ class Condition:
         groups: dict[tuple[str | None, ...], list[Any]] = {}
         for y in cast("list[int | None]", held) or [None]:
             bound = self.bind(y)
-            groups.setdefault(tuple(b.column if b else None for b in bound), []).append(y)
+            groups.setdefault(tuple(b.columns if b else None for b in bound), []).append(y)
         if len(groups) == 1:
             return _combine(table, names, self.bind(held[0] if held else None), docs)
         if column is None:
@@ -396,12 +429,87 @@ def _state(b: Bound, x: Any) -> Any:
     return pc.if_else(known, hit, _UNKNOWN)
 
 
+def _blank(role: ColumnRole, x: Any) -> Any:
+    """Where ``x`` (an array or a scan expression) records no code: null, blank, or a ``missing`` code of ``role``."""
+    text = _trim(x)
+    out = pc.coalesce(pc.equal(text, ""), _TRUE)
+    if role.missing:
+        out = pc.or_kleene(out, pc.coalesce(pc.is_in(text, value_set=pa.array(tuple(role.missing), pa.string())), _FALSE))
+    return out
+
+
+def _mention_scan(b: Bound) -> Any:
+    """The scan's predicate of a ``mentions`` clause: the records some column of which holds a prefix anywhere in its
+    text (a superset of the codes that start with it; the read decides) or whose columns are all blank (unknown)."""
+    hit = blank = None
+    for role in (b.role, *b.others):
+        field = ds.field(role.column).cast(pa.string())
+        for prefix in b.operand:
+            one = pc.coalesce(pc.match_substring(field, pattern=str(prefix)), _FALSE)
+            hit = one if hit is None else (hit | one)
+        empty = _blank(role, field)
+        blank = empty if blank is None else (blank & empty)
+    return hit | blank
+
+
+def _tokens_hit(column: Any, prefixes: Sequence[str], rule: Mapping[str, Any] | None) -> Any:
+    """Per row: does some code of the cell start with one of ``prefixes``? The cell is split by the variable's
+    ``token_rule`` (on any of its ``delimiter`` characters, else in ``width`` chunks), else read whole."""
+    import re
+
+    text = _trim(column)
+    rule = rule or {}
+    delimiter = str(rule.get("delimiter") or "")
+    width = int(rule.get("width") or 0)
+    if delimiter:
+        parts = pc.split_pattern_regex(pc.fill_null(text, ""), pattern=f"[{re.escape(delimiter)}]")
+        flat = pc.utf8_trim_whitespace(pc.list_flatten(parts))
+        owner = pc.list_parent_indices(parts)
+        one: Any = pa.repeat(_FALSE, len(flat))
+        for prefix in prefixes:
+            one = pc.or_(one, pc.fill_null(pc.starts_with(flat, pattern=prefix), False))
+        rows = pa.table({"row": owner, "hit": one}).group_by("row").aggregate([("hit", "any")])
+        at = pc.index_in(pa.array(range(len(text)), owner.type), value_set=rows.column("row"))
+        return pc.fill_null(pc.take(rows.column("hit_any"), at), False)
+    longest = pc.max(pc.utf8_length(text)).as_py() or 0
+    out: Any = pa.repeat(_FALSE, len(text))
+    for start in (range(0, longest, width) if width > 0 else (0,)):
+        piece = pc.utf8_slice_codeunits(text, start, start + width) if width > 0 else text
+        for prefix in prefixes:
+            out = pc.or_(out, pc.fill_null(pc.starts_with(piece, pattern=prefix), False))
+    return out
+
+
+def _mention_state(b: Bound, table: pa.Table, names: Mapping[str, str],
+                   docs: Mapping[str, Any] | Callable[[], Mapping[str, Any]]) -> Any:
+    """A ``mentions`` clause on the records read: true where some column has a code starting with a prefix, false where
+    a code is recorded and none does, null where nothing is recorded (or the layout lacks every column)."""
+    hit: Any = pa.repeat(_FALSE, table.num_rows)
+    recorded: Any = pa.repeat(_FALSE, table.num_rows)
+    present = False
+    resolved = docs() if callable(docs) else docs
+    for role in (b.role, *b.others):
+        name = names.get(role.column.upper())
+        if name is None:
+            continue
+        present = True
+        column = table.column(name).combine_chunks()
+        doc = resolved.get(role.column) or resolved.get(role.column.upper())
+        hit = pc.or_(hit, _tokens_hit(column, cast("Sequence[str]", b.operand), getattr(doc, "token_rule", None)))
+        recorded = pc.or_(recorded, pc.invert(_blank(role, column)))
+    if not present:
+        return pa.nulls(table.num_rows, pa.bool_())
+    return pc.if_else(hit, _TRUE, pc.if_else(recorded, _FALSE, _UNKNOWN))
+
+
 def _combine(table: pa.Table, names: Mapping[str, str], bound: Sequence[Bound | None],
              docs: Mapping[str, Any] | Callable[[], Mapping[str, Any]]) -> pa.Array:
     out: Any = pa.repeat(_TRUE, table.num_rows)
     for b in bound:
         if b is None:
             state: Any = pa.nulls(table.num_rows, pa.bool_())
+        elif b.clause.op == "mentions":
+            state = _mention_state(b, table, names, docs)
         elif b.derived:
             number = table.column(names[b.column.upper()]) if b.column.upper() in names else None
             if number is None or not pa.types.is_floating(number.type):

@@ -703,6 +703,7 @@ columns:
     - 2026
   LINHAB:
     role: death.certificate_line_b
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -716,6 +717,7 @@ columns:
     - 2026
   LINHAC:
     role: death.certificate_line_c
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -729,6 +731,7 @@ columns:
     - 2026
   LINHAD:
     role: death.certificate_line_d
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -742,6 +745,7 @@ columns:
     - 2026
   LINHAII:
     role: death.certificate_part_ii
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -1023,7 +1027,7 @@ columns:
     - 1996
     - 2026
   RACACOR:
-    compare: {deceased.race: {type: label, categories: {white: [branca], black: [preta], brown: [parda], asian: [amarela], indigenous: [indígena]}}}
+    compare: {deceased.race: {type: label, categories: race}}
     missing: []
     # the layout lists 1-5 and no code for ignored (sources/sim2025.txt, campo 11): a blank is missing, and 9 (5 of
     # 3.9 million deaths of 2010, 2016, 2023) is no category, left undecoded

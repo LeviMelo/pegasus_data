@@ -796,14 +796,13 @@ variables:
     derived:
     - name: MUNIC_MOV_municipio
       from: [MUNIC_MOV]
-      remap: {"530020": "530010", "530030": "530010", "530040": "530010", "530050": "530010", "530060": "530010", "530070": "530010", "530080": "530010", "530090": "530010", "530100": "530010", "530110": "530010", "530120": "530010", "530130": "530010", "530135": "530010", "530140": "530010", "530150": "530010", "530160": "530010", "530170": "530010", "530180": "530010"}
-      valid: {from: 200801, to: 201712}
-      rule: Brasília is the Federal District's only municipality (530010). Its hospitals are written with their
-        administrative-region code (530020 to 530180, and 530135) as MUNIC_RES writes its residents, in the same
-        years (DF files of the lake, 2026-11-22, 111,115 to 125,592 rows a year in 2010-2017 against 58,027 to 84,919
-        written 530010; none from 2018, which writes 530010 only). The window is MUNIC_RES's, measured on its files
-        from 2008-01 (years before 2010 of MUNIC_MOV are not in the lake). This column maps those codes to 530010
-        inside the window and leaves every other code as written; MUNIC_MOV itself is never changed.
+      place: municipality
+      rule: The municipality as one of IBGE's, by the one placing rule (geography.place_six, ADR-0249); the Federal
+        District has one municipality, Brasília (530010), so its administrative-region codes (DATASUS's DISTRFEDERAL
+        table, 530005-530180 to 2011, 5399xx and 530000 since) are Brasília in every year; a 7-digit code is placed by
+        its first six; a code that places no municipality (XX0000, a state with its municipality unknown) is null, and
+        said in the report. MUNIC_MOV itself is never changed. SIH-RD writes the hospitals' regions in the same years
+        as MUNIC_RES (DATA_SOURCES).
   MUNIC_RES:
     official_name: Município de Residência do Paciente
     translated_name: Municipality of residence
@@ -825,13 +824,13 @@ variables:
     derived:
     - name: MUNIC_RES_municipio
       from: [MUNIC_RES]
-      remap: {"530020": "530010", "530030": "530010", "530040": "530010", "530050": "530010", "530060": "530010", "530070": "530010", "530080": "530010", "530090": "530010", "530100": "530010", "530110": "530010", "530120": "530010", "530130": "530010", "530135": "530010", "530140": "530010", "530150": "530010", "530160": "530010", "530170": "530010", "530180": "530010"}
-      valid: {from: 200801, to: 201712}
-      rule: Brasília is the Federal District's only municipality (530010). In the files read from 2008-01
-        to 2017-12 its residents are written with their administrative-region code (530020 to 530180,
-        and 530135), which no municipality list holds; January 2018 and later write 530010. This column
-        maps those codes to 530010 inside the window and leaves every other code, and every code outside
-        it, as written (before 2008-01 is unmeasured). MUNIC_RES itself is never changed. Measured on DF files, DATA_SOURCES.
+      place: municipality
+      rule: The municipality as one of IBGE's, by the one placing rule (geography.place_six, ADR-0249); the Federal
+        District has one municipality, Brasília (530010), so its administrative-region codes (DATASUS's DISTRFEDERAL
+        table, 530005-530180 to 2011, 5399xx and 530000 since) are Brasília in every year; a 7-digit code is placed by
+        its first six; a code that places no municipality (XX0000, a state with its municipality unknown) is null, and
+        said in the report. MUNIC_RES itself is never changed. SIH-RD writes the regions in 2008-01 to 2017-12 (DF
+        files; DATA_SOURCES).
   NACIONAL:
     official_name: Código da nacionalidade do paciente
     translated_name: Patient nationality
@@ -962,6 +961,14 @@ variables:
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
       Layout dos arquivos RD*.dbf, SEQ 22'
   RACA_COR:
+    derived:
+    - name: RACA_COR_categoria
+      from: [RACA_COR]
+      category: race
+      rule: IBGE's colour or race of the code's label (curation/categories.yml race, ADR-0250) - white, black, brown,
+        asian, indigenous, read from the label so that the codes each system gives them agree (SIH and SIA code 03
+        parda, 04 amarela; SIM, SINASC, SINAN and SIVEP 3 amarela, 4 parda). A code labelled ignored or not recorded,
+        or one no codelist labels, is null; RACA_COR itself is never changed.
     official_name: Raça/Cor do paciente
     translated_name: Race/colour
     description: Patient's race or colour as self-declared under the IBGE categories, in two digits - 01 Branca, 02

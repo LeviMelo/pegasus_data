@@ -30,7 +30,7 @@ LAYERS: list[tuple[str, str]] = [
                 "persist.reference persist.decisions normalize"),
     # one dataset's records, from the lake or the published files, labelled
     ("read", "representations view render_groups presentation conditions crosswalk providers retrieve api "
-             "_query_engine extract snapshot pipeline build intake sources.bnafar sources.demas_api "
+             "_query_engine extract snapshot pipeline build intake sources.bnafar sources.demas_api population_extension "
              "_explore _availability _dictionary"),
     # tables made from records: cubes, aggregates, graphs, links
     ("derive", "cubes fields measures _aggregate rates quality proximity careflow concepts linkage capabilities "

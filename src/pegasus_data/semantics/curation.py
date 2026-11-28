@@ -741,6 +741,30 @@ def note_curation_loaded(catalog: CatalogStore, root: Path) -> None:
     )
 
 
+def refresh_catalog(catalog_path: Path) -> None:
+    """Bring the catalog at ``catalog_path`` up to the shipped curation before a reader reads its curated text: `info`
+    and every `query` (a lake read called nothing here before 2026-11-28, so a YAML edit reached it only after a fetch or
+    an `info`). A read-only check first; a locked catalog still answers, with what it has."""
+    if not Path(catalog_path).exists():
+        return
+    try:
+        from ..config import curation_root
+
+        reader = CatalogStore(catalog_path, read_only=True)
+        try:
+            if curation_is_current(reader, curation_root()):
+                return
+        finally:
+            reader.close()
+        writer = CatalogStore(catalog_path)
+        try:
+            ensure_current(writer, curation_root())
+        finally:
+            writer.close()
+    except Exception:  # noqa: BLE001 - a locked catalog still answers, with what it has
+        return
+
+
 def ensure_current(catalog: CatalogStore, root: Path) -> dict[str, object] | None:
     """Load the shipped curation when it changed since this catalog last loaded it.
 

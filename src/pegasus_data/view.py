@@ -58,7 +58,7 @@ from .lookups import (
     dictionary_of,
     expand,
 )
-from .normalize.time import parse_date_array, year_bounds
+from .normalize.time import parse_date_array
 from .persist.reference import collecting, read_reference_table
 from .semantics.curation import VariableDoc, form_types_a_date, is_coded, load_variable_docs, read_yaml
 from .semantics.label_bindings import (
@@ -1247,7 +1247,7 @@ def _render_table(
     if settings_profile.derived or named:
         rendered_table = _apply_derived(
             rendered_table, table, docs, bindings, lake, year, derived, report, store,
-            system, competencia, as_code=codes_only,
+            system, family_id=family_id, competencia=competencia, as_code=codes_only,
         )
 
     # ONE warning, not one per finding. A wide dataset with many unresolved or
@@ -1264,59 +1264,43 @@ def _render_table(
     return rendered_table, report
 
 
-def _remapped(codes: object, recipe: Mapping[str, Any], *, year: int | None, competencia: int | None,
-              report: RenderReport) -> pa.Array:
-    """``codes`` through the recipe's ``remap`` (exact codes) and ``ranges`` (a declared range of codes to one code) where
-    its ``valid`` window (YYYYMM) holds; with ``municipalities_only`` a code that ends as no IBGE municipality is null and
-    said in the report.
+def _categorised(codes: object, recipe: Mapping[str, Any], *, column: str, store: CatalogStore, lake: Path,
+                  system: str, family_id: str | None, year: int | None, competencia: int | None,
+                  report: RenderReport) -> pa.Array:
+    """``codes`` as the ``recipe["category"]`` category (``race``) their labels name: each distinct code labelled by the
+    codelist the renderer chooses for this family and year (`codelist_levels`), the label read whole by
+    `semantics.categories.canonical`. A code no codelist labels, or a label outside the category ("Ignorado", "Sem
+    informação"), is null; the raw column keeps the code."""
+    from .semantics.categories import canonical
 
-    The window is judged by the file's competence; a year alone decides only when the whole
-    year is inside or outside it. Where it cannot be settled the code stays as written and
-    the report says so: an unremapped code is visibly the source's own, a guess is not.
-    """
-    table = {str(k): str(v) for k, v in dict(recipe["remap"] or {}).items()}
-    # a declared range of codes that all stand for one (SINAN writes the Federal District's 53xxxx region codes where
-    # Brasília, its one municipality, is 530010; DATASUS's own AGLBR and BR_CAPITAL tables map 530000-539999 to it)
-    ranges = [(str(r["from"]), str(r["to"]), str(r["code"])) for r in recipe.get("ranges") or ()]
-    only = None
-    if recipe.get("municipalities_only"):
-        from .geography import municipalities
+    distinct = sorted({str(v).strip() for v in _distinct(codes) if str(v).strip()})
+    labels = codelist_levels(column, store=store, lake_root=lake, system=system, family_id=family_id, year=year,
+                             competencia=competencia, codes=distinct)
+    named = dict(zip(distinct, canonical(str(recipe["category"]), pa.array([labels.get(c) for c in distinct],
+                                                                          pa.string())).to_pylist(), strict=True))
+    unlabelled = [c for c in distinct if c not in labels]
+    if unlabelled:
+        report.warnings.append(f"{recipe.get('name')}: {len(unlabelled)} distinct codes have no label and are null "
+                               f"(first {unlabelled[:5]}); the raw column keeps them")
+    return _per_distinct(codes, lambda v: named.get(str(v).strip()))
 
-        only = set(municipalities())
 
-    def mapped(value: Any) -> str | None:
-        code = str(value).strip()
-        if not code:
-            return None
-        out = table.get(code)
-        if out is None:
-            out = next((target for lo_, hi_, target in ranges if len(code) == len(lo_) and lo_ <= code <= hi_), code)
-        if only is not None and out not in only:
-            unplaced[code] = unplaced.get(code, 0) + 1
-            return None
-        return out
+def _placed(codes: object, recipe: Mapping[str, Any], *, report: RenderReport) -> pa.Array:
+    """``codes`` as the 6-digit code of the IBGE municipality each places, by the one placing rule
+    (`geography.place_six`): a 6- or 7-digit code by its first six; a code of a state of one municipality is that
+    municipality (the Federal District's administrative regions, 5300xx and 5399xx in DATASUS's DISTRFEDERAL table,
+    are Brasília, 530010, in every year and system); ``geography.yml``'s ``legacy_places``. A code that places no
+    municipality (a state with its municipality unknown, ``350000``) is null here, never guessed, and said in the
+    report; the raw column keeps it."""
+    from .geography import place_six
 
-    unplaced: dict[str, int] = {}
-    window = recipe.get("valid") or {}
-    lo, hi = int(window.get("from") or 0), int(window.get("to") or 999912)
-    applies = None
-    if competencia is not None:
-        applies = lo <= int(competencia) <= hi
-    elif year is not None:
-        first, last = year_bounds(year)
-        applies = True if lo <= first and last <= hi else False if last < lo or first > hi else None
-    if applies is None:
-        report.warnings.append(
-            f"{recipe.get('name')}: the window {lo}-{hi} cuts the year read, so the codes stand as written")
-    if not applies:
-        return _per_distinct(codes, lambda v: str(v).strip() or None)
-    out = _per_distinct(codes, mapped)
+    distinct = sorted({str(v).strip() for v in _distinct(codes) if str(v).strip()})
+    placed = dict(zip(distinct, place_six(distinct), strict=True))
+    unplaced = sorted(code for code, out in placed.items() if out is None)
     if unplaced:
-        # a code no municipality list holds (a state with its municipality unknown, ``350000``) is null here, never
-        # guessed; the raw column keeps it
-        report.warnings.append(f"{recipe.get('name')}: {len(unplaced)} distinct codes are no IBGE municipality and are null "
-                               f"(first {sorted(unplaced)[:5]}); the raw column keeps them")
-    return out
+        report.warnings.append(f"{recipe.get('name')}: {len(unplaced)} distinct codes place no IBGE municipality and are "
+                               f"null (first {unplaced[:5]}); the raw column keeps them")
+    return _per_distinct(codes, lambda v: placed.get(str(v).strip()))
 
 
 def _apply_derived(
@@ -1330,8 +1314,9 @@ def _apply_derived(
     report: RenderReport,
     store: CatalogStore,
     system: str,
-    competencia: int | None = None,
     *,
+    family_id: str | None = None,
+    competencia: int | None = None,
     as_code: bool = False,
 ) -> pa.Table:
     """Add the columns that resolve multi-column semantics into one usable value.
@@ -1389,12 +1374,18 @@ def _apply_derived(
                 rendered = rendered.append_column(column_name, parse_date_array(codes_in, order=order))
                 report.derived_added.append(column_name)
                 continue
-            if recipe.get("remap") is not None or recipe.get("ranges"):
-                # A code the source wrote for a thing the canonical list names otherwise,
-                # inside a declared window (SIH-RD before 2018 writes the Federal District's
-                # administrative regions where Brasília is 530010). The raw column is untouched;
-                # outside the window, or where the window is not settled, the code stands.
-                rendered_codes = _remapped(codes_in, recipe, year=year, competencia=competencia, report=report)
+            if recipe.get("category"):
+                # The category a code's label names (`semantics.categories`, curation/categories.yml), beside the raw
+                # code: the one colour or race across systems that code it differently.
+                rendered = rendered.append_column(column_name, _categorised(
+                    codes_in, recipe, column=inputs[0], store=store, lake=lake, system=system, family_id=family_id,
+                    year=year, competencia=competencia, report=report))
+                report.derived_added.append(column_name)
+                continue
+            if recipe.get("place") == "municipality":
+                # A code as the municipality it places, by the one placing rule (`_placed`); the raw column is
+                # untouched.
+                rendered_codes = _placed(codes_in, recipe, report=report)
                 derived_column = None if as_code else _labelled_codes(
                     lake, str(recipe.get("to") or "MUNICBR"), rendered_codes)
                 if derived_column is None:

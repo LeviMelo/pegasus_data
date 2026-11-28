@@ -131,11 +131,18 @@ def load_roles() -> dict[str, DatasetRoles]:
                                  "the reference date in the one `also` column")
             if "." not in name:
                 raise ValueError(f"roles/{dataset}.yml: {dataset}.{name}: a role is <entity>.<property>")
-            categories = tuple(
-                (str(variant).lower(), str(canonical))
-                for canonical, variants in (spec.get("categories") or {}).items()
-                for variant in variants
-            )
+            declared = spec.get("categories") or {}
+            if isinstance(declared, str):
+                # a shared category (`categories: race`): curation/categories.yml, the one list every reader uses
+                from ..semantics.categories import spellings
+
+                categories = tuple(zip(*spellings(declared), strict=True))
+            else:
+                categories = tuple(
+                    (str(variant).lower(), str(canonical))
+                    for canonical, variants in declared.items()
+                    for variant in variants
+                )
             roles[name] = Role(name, str(spec["column"]), kind, fmt, categories,
                                tuple(str(c) for c in spec.get("also") or ()), spec.get("_missing") or ())
         setting = body.get("setting")
@@ -220,30 +227,24 @@ def _normalise(role: Role, table: pa.Table) -> pa.Array:
         return canonical_sex(raw if labels is None else labels)      # the whole label, as curation/categories.yml spells it
     if role.type in ("municipality", "facility"):
         width = 6 if role.type == "municipality" else 7
-        valid = pc.and_(pc.utf8_is_digit(raw), pc.equal(pc.utf8_length(raw), width))
+        length = pc.utf8_length(raw)
+        valid = pc.and_(pc.utf8_is_digit(raw), pc.equal(length, width) if role.type == "facility"
+                        else pc.or_(pc.equal(length, 6), pc.equal(length, 7)))
         ignored = _ignored(labels)
         if ignored is not None:
             valid = pc.and_(valid, pc.invert(ignored))
         place = pc.if_else(valid, raw, pa.scalar(None, pa.string()))
         if role.type == "municipality":
-            # A file that writes IBGE's 7-digit code (SINASC to 2005: every birth of 2000) is placed by the one rule
-            # (`geography.place_six`), never cut: until 2026-11-21 such a code was no municipality here, so a residence
-            # key met no partner and the link returned nothing, without a word.
-            seven = pc.and_(pc.utf8_is_digit(raw), pc.equal(pc.utf8_length(raw), 7))
-            if ignored is not None:
-                seven = pc.and_(seven, pc.invert(ignored))
-            seven = pc.fill_null(seven, False)
-            if pc.any(seven).as_py():
-                from ..geography import place_six
+            # Every municipality code is placed by the one rule (`geography.place_six`, ADR-0249): a 7-digit code
+            # (SINASC to 2005) by its first six, never cut; the Federal District's administrative regions (SIH-RD's
+            # 530020-530180 to 2017-12, SINAN's 5399xx) as Brasília, 530010, so a DF resident pairs with SIM and
+            # SINASC. A 6-digit code that places no municipality stays as filed, as before; a 7-digit one is none.
+            from ..geography import place_six
 
-                codes = pc.unique(pc.filter(raw, seven))
-                placed = pa.array(place_six(codes.to_pylist()), pa.string())
-                place = pc.if_else(seven, pc.take(placed, pc.index_in(raw, value_set=codes)), place)
-            # The Federal District has one municipality, Brasília (530010). SIH-RD writes its residents'
-            # administrative-region codes (530020 ... 530180) up to 2017-12 (2017: 140,876 of 151,901 DF rows,
-            # DATA_SOURCES), so a residence key could never pair a DF resident with SIM or SINASC (530010). Any 53xxxx
-            # is Brasília, as the recipe `MUNIC_RES_municipio` and pegasus_core's `_residence_sql` have it.
-            place = pc.if_else(pc.starts_with(place, "53"), pa.scalar("530010"), place)
+            codes = pc.unique(pc.drop_null(place))
+            placed = pa.array([p or (c if len(c) == 6 else None)
+                               for p, c in zip(place_six(codes.to_pylist()), codes.to_pylist(), strict=True)], pa.string())
+            place = pc.take(placed, pc.index_in(place, value_set=codes))
         return place
     if role.type == "integer":
         digits = pc.utf8_is_digit(raw)

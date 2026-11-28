@@ -874,6 +874,7 @@ columns:
       (variable note).
   LINHAB:
     role: death.certificate_line_b
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -901,6 +902,7 @@ columns:
       (variable note).
   LINHAC:
     role: death.certificate_line_c
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -928,6 +930,7 @@ columns:
       (variable note).
   LINHAD:
     role: death.certificate_line_d
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical
@@ -955,6 +958,7 @@ columns:
       (variable note).
   LINHAII:
     role: death.certificate_part_ii
+    also: [death.causes]
     kind: code_tree
     model: mark
     fact_domain: clinical

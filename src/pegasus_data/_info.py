@@ -33,6 +33,7 @@ from typing import Any
 from .catalog.store import CatalogStore as _Store
 from .config import Settings, load_settings
 from .ontology import DatasetNode, Ontology, SystemNode
+from .semantics.curation import refresh_catalog
 
 
 @dataclass
@@ -331,29 +332,6 @@ def _wrap(text: str, width: int) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def _refresh_curation(catalog_path: Path) -> None:
-    """Bring the catalog's curated text up to the shipped curation before reading it."""
-    if not Path(catalog_path).exists():
-        return
-    try:
-        from .config import curation_root
-        from .semantics.curation import curation_is_current, ensure_current
-
-        reader = _Store(catalog_path, read_only=True)
-        try:
-            if curation_is_current(reader, curation_root()):
-                return
-        finally:
-            reader.close()
-        writer = _Store(catalog_path)
-        try:
-            ensure_current(writer, curation_root())
-        finally:
-            writer.close()
-    except Exception:  # noqa: BLE001 - a locked catalog still answers, with what it has
-        return
-
-
 def info(
     target: str | None = None,
     *,
@@ -370,7 +348,7 @@ def info(
     it is unambiguous.
     """
     cfg = settings or load_settings(root=Path(root) if root else None)
-    _refresh_curation(cfg.catalog_path)
+    refresh_catalog(cfg.catalog_path)
     store = _Store(cfg.catalog_path, read_only=True)
     onto = Ontology.load()
     try:

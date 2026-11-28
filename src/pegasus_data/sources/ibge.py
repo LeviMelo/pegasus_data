@@ -100,6 +100,9 @@ class PopulationSeries:
     #: whose two groups are the first and last age of the code, ``open_from`` (the age that stands for "and over") and
     #: ``source`` (the table that says so). Empty: the age is a number.
     age_codes: dict[str, object] = field(default_factory=dict)
+    #: A series carried past another's last year (``builder: extended``): ``series`` (the base), ``by`` (the series
+    #: whose growth carries it), ``through`` (the last year, else the current one) and ``method`` (`population_extension`).
+    extends: dict[str, object] = field(default_factory=dict)
 
     def supports(self, by: Sequence[str]) -> tuple[bool, list[str]]:
         missing = [b for b in by if b not in self.stratifications]
@@ -119,7 +122,7 @@ def _declared() -> dict[str, PopulationSeries]:
             name=str(name), authority=str(d["authority"]), kind=str(d["kind"]),
             directory=str(source["ftp"]) if isinstance(source, dict) else "", builder=str(d.get("builder") or ""),
             stratifications=tuple(str(a) for a in d["axes"]), notes=" ".join(str(d.get("notes") or "").split()),
-            age_codes=dict(d.get("age_codes") or {}))
+            age_codes=dict(d.get("age_codes") or {}), extends=dict(d.get("extends") or {}))
     # the names are directory names: two that differ only by case are one folder on a case-insensitive volume
     if len({n.casefold() for n in out}) != len(out):
         raise ValueError("population series names must differ by more than case: they are directory names")

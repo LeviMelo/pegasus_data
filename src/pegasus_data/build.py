@@ -950,6 +950,12 @@ class Builder:
 
                 counts[name] = build_census(Sidra(settings=self.settings), self.settings.population_dir)
                 continue
+            if spec.builder == "extended":
+                # a series carried past its base's last year by another's growth (POPSVS by IBGE's projection)
+                from .population_extension import build_extension
+
+                counts[name] = build_extension(name, self.settings)
+                continue
             if not spec.directory:
                 notes.append(f"{name}: declared with no FTP directory and no builder")
                 continue

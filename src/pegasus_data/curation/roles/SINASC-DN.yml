@@ -829,7 +829,7 @@ columns:
     - 2010
     - 2026
   RACACOR:
-    compare: {baby.race: {type: label, categories: {white: [branca], black: [preta], brown: [parda], asian: [amarela], indigenous: [indígena]}}}
+    compare: {baby.race: {type: label, categories: race}}
     missing: []
     # proposed from DATASUS's labels (2022): no value labelled as not recorded
     role: baby.race
@@ -842,7 +842,7 @@ columns:
     - 1994
     - 2026
   RACACORMAE:
-    compare: {mother.race: {type: label, categories: {white: [branca], black: [preta], brown: [parda], asian: [amarela], indigenous: [indígena]}}}
+    compare: {mother.race: {type: label, categories: race}}
     role: mother.race
     kind: category
     model: stratum

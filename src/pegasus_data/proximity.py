@@ -275,8 +275,8 @@ class FlowGeneration:
 
 @curated
 def _municipality_remaps() -> dict[tuple[str, str], str]:
-    """``(system, column) -> the derived column that remaps its codes to municipalities``, from the variables' own
-    ``derived`` declarations (a ``remap`` derived from that one column)."""
+    """``(system, column) -> the derived column that places its codes as municipalities``, from the variables' own
+    ``derived`` declarations (a ``place: municipality`` derived from that one column)."""
     from .semantics.curation import iter_curation_files, parse_variable_file, read_yaml
 
     root = curation_root()
@@ -289,7 +289,7 @@ def _municipality_remaps() -> dict[tuple[str, str], str]:
             continue
         for doc in parse_variable_file(path, data):
             for recipe in doc.derived:
-                if ((recipe.get("remap") is not None or recipe.get("ranges"))
+                if (recipe.get("place") == "municipality"
                         and [str(f).upper() for f in recipe.get("from") or ()] == [doc.field_name]):
                     out[(doc.system, doc.field_name)] = str(recipe["name"])
     return out

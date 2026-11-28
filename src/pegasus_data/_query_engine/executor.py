@@ -110,6 +110,9 @@ def _shared_request(
     # ONE request for both sources (the lake's years and the fetched ones), checked before any file moves: an empty
     # row filter, a role the dataset does not declare, a number compared with a code, an ambiguous column. Derived
     # columns travel with labels; under the codes presentation only the ones the caller selected are built, as codes.
+    from ..semantics.curation import refresh_catalog
+
+    refresh_catalog(resolved.catalog_path)
     with shared_catalog(resolved) as known_store:
         request = ReadRequest.build(
             known_store, retrieval.system, retrieval.series, columns=requested_columns, rows=rows,
@@ -287,8 +290,6 @@ def _read_fetched(
     allow_partial: bool, as_of: str | date | datetime | None,
 ) -> None:
     """Read each fetched year from the published files; tables and reports are appended, a short year is warned."""
-    from .._request import _as_years, _clean_months, _clean_ufs
-    from ..retrieve import read_source
 
     from ..retrieve import NothingPublished, PublishedEmpty
 

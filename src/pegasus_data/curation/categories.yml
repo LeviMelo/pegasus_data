@@ -7,3 +7,14 @@
 sex:
   M: [masculino, m, mas]
   F: [feminino, f, fem]
+# IBGE's five colours or races. Read from the label, never the code: SIH-RD (RACA_COR) and SIA (AP_RACACOR,
+# PA_RACACOR) code parda 03 and amarela 04, SIM, SINASC, SINAN and SIVEP (RACACOR, RACACORMAE, CS_RACA) amarela 3 and
+# parda 4 (their codelists, 2026-11-28). RESP's RACACOR labels 2 "Negra". SINAN's "Ign/Branco" (0, 9), SIH's "Sem
+# informação" (99) and SIA's "Raça/cor não exigido" (00) are no category. The keys are the linkage roles' since
+# 2026-10 (white ... indigenous), so a role table built before reads the same.
+race:
+  white: [branca]
+  black: [preta, negra]
+  brown: [parda]
+  asian: [amarela]
+  indigenous: [indígena, indigena]

@@ -1150,6 +1150,14 @@ variables:
 
       '
   RACACOR:
+    derived:
+    - name: RACACOR_categoria
+      from: [RACACOR]
+      category: race
+      rule: IBGE's colour or race of the code's label (curation/categories.yml race, ADR-0250) - white, black, brown,
+        asian, indigenous, read from the label so that the codes each system gives them agree (SIH and SIA code 03
+        parda, 04 amarela; SIM, SINASC, SINAN and SIVEP 3 amarela, 4 parda). A code labelled ignored or not recorded,
+        or one no codelist labels, is null; RACACOR itself is never changed.
     official_name: Raça cor do recém nascido
     translated_name: Race/colour of the newborn
     description: 'Colour or race of the NEWBORN as recorded on the declaration: branca, preta,
@@ -1165,6 +1173,14 @@ variables:
     source_ref: '[ESTRUTURA-2019] Estrutura do SINASC (CGIAE/DASNT/SVS, atualizado 12/2019),
       vendored as sources/Estrutura_SINASC_2019.txt, campo RACACOR'
   RACACORMAE:
+    derived:
+    - name: RACACORMAE_categoria
+      from: [RACACORMAE]
+      category: race
+      rule: IBGE's colour or race of the code's label (curation/categories.yml race, ADR-0250) - white, black, brown,
+        asian, indigenous, read from the label so that the codes each system gives them agree (SIH and SIA code 03
+        parda, 04 amarela; SIM, SINASC, SINAN and SIVEP 3 amarela, 4 parda). A code labelled ignored or not recorded,
+        or one no codelist labels, is null; RACACORMAE itself is never changed.
     official_name: Raça/cor da mãe
     translated_name: Mother's race/colour
     description: 'Race/colour of the mother as declared: 1 Branca, 2 Preta, 3 Amarela, 4 Parda,

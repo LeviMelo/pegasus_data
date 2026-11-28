@@ -711,7 +711,7 @@ def _keeps_companions(profile: str, companions: bool | Sequence[str] | None) -> 
 
 def _scan_columns(condition: Any, years: Sequence[int]) -> set[str]:
     """The raw columns the scan predicate tests (a derived column is not in the scan)."""
-    return {b.column for y in years for b in condition.bind(y) if b is not None and not b.derived}
+    return {c for y in years for b in condition.bind(y) if b is not None and not b.derived for c in b.columns}
 
 
 def _read_generations(
@@ -1042,6 +1042,8 @@ def load_population(
     if not supported:
         raise UnsupportedStratification(series, missing, spec.stratifications)
     resolved = catalog.settings if catalog is not None else (settings or load_settings(root=Path(root) if root else None))
+    if spec.extends:
+        return _load_extended(series, spec, uf=uf, years=years, by=by, settings=resolved)
     directory = resolved.population_dir / series
     held = materialised(directory) if directory.exists() else None
     if held is None:
@@ -1050,6 +1052,54 @@ def load_population(
         raise UnsupportedStratification(series, [b for b in by if not held.has(b)], held.stratifications(spec.stratifications))
     if years is not None and (absent := [y for y in years if y not in held.years]):
         raise ValueError(f"population series {series!r} holds no population for {absent}; it holds {list(held.years)}")
+    table = _read_series(directory, series, uf, years, held)
+    # the series' own description travels with its numbers: a methods paragraph quotes it
+    described = {"series": series, "authority": spec.authority, "directory": spec.directory, "notes": spec.notes,
+                 "kind": spec.kind, "years": list(held.years), "municipality_code_widths": list(held.code_widths),
+                 "documentation": series_documentation(series) or "undocumented: no document has been read"}
+    return table.replace_schema_metadata({**(table.schema.metadata or {}),
+                                          SERIES_METADATA: json.dumps(described, ensure_ascii=False).encode("utf-8")})
+
+
+def _load_extended(series: str, spec: Any, *, uf: list[str] | None, years: list[int] | None, by: Sequence[str],
+                   settings: Settings) -> pa.Table:
+    """A series carried past its base's last year (``extends``): the base's own files for the years it holds, the
+    estimated files for the rest (`population_extension`); ``population`` as float64 in every year, the estimated years
+    and their method in the metadata (``estimated_years``, ``method``)."""
+    import pyarrow.compute as pc
+
+    from .population_extension import estimated_years, method_text
+
+    base = str(spec.extends["series"])
+    base_held = materialised(settings.population_dir / base)
+    own_dir = settings.population_dir / series
+    if base_held is None:
+        raise FileNotFoundError(f"population series {base!r} is not in the lake; run `pegasus-data population`")
+    estimated = estimated_years(series, settings) if own_dir.exists() else ()
+    if not estimated and not own_dir.exists():
+        raise FileNotFoundError(f"population series {series!r} is not built; run `pegasus-data population --series {series}`")
+    every = sorted({*base_held.years, *estimated})
+    if years is not None and (absent := [y for y in years if y not in every]):
+        raise ValueError(f"population series {series!r} holds no population for {absent}; it holds {every}")
+    wanted = list(years) if years is not None else every
+    parts = []
+    if published := [y for y in wanted if y in base_held.years]:
+        parts.append(load_population(series=base, uf=uf, years=published, by=by, settings=settings))
+    if guessed := [y for y in wanted if y in estimated]:
+        own = materialised(own_dir)
+        parts.append(_read_series(own_dir, series, uf, guessed, own))
+    columns = ["municipality", "year", "sex", "age", "population"]
+    table = pa.concat_tables([pa.table({c: (pc.cast(t.column(c), pa.float64()) if c == "population" else t.column(c))
+                                        for c in columns}) for t in parts])
+    described = {"series": series, "authority": spec.authority, "base": base, "by": spec.extends.get("by"),
+                 "notes": spec.notes, "kind": spec.kind, "years": every, "estimated_years": list(estimated),
+                 "method": method_text(series), "municipality_code_widths": list(base_held.code_widths),
+                 "documentation": series_documentation(base) or "undocumented: no document has been read"}
+    return table.replace_schema_metadata({SERIES_METADATA: json.dumps(described, ensure_ascii=False).encode("utf-8")})
+
+
+def _read_series(directory: Path, series: str, uf: list[str] | None, years: list[int] | None, held: Any) -> pa.Table:
+    """One series directory's rows for ``uf`` (two-digit codes; None: the nation) and ``years``, sex in one coding."""
     import pyarrow.dataset as pads
 
     dataset = pads.dataset(directory, format="parquet", partitioning="hive")
@@ -1082,13 +1132,7 @@ def load_population(
     if years is not None and "year" in dataset.schema.names:
         year_filter = pads.field("year").isin(list(years))
         expression = year_filter if expression is None else (expression & year_filter)
-    table = _one_sex_coding(dataset.to_table(filter=expression))
-    # the series' own description travels with its numbers: a methods paragraph quotes it
-    described = {"series": series, "authority": spec.authority, "directory": spec.directory, "notes": spec.notes,
-                 "kind": spec.kind, "years": list(held.years), "municipality_code_widths": list(held.code_widths),
-                 "documentation": series_documentation(series) or "undocumented: no document has been read"}
-    return table.replace_schema_metadata({**(table.schema.metadata or {}),
-                                          SERIES_METADATA: json.dumps(described, ensure_ascii=False).encode("utf-8")})
+    return _one_sex_coding(dataset.to_table(filter=expression))
 
 
 def _state_codes(values: Sequence[str]) -> list[str] | None:

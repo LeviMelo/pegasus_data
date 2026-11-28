@@ -3337,6 +3337,14 @@ variables:
     source: layout_doc
     source_ref: portalsinan.saude.gov.br Tetano_Acidental_v5.pdf, campo 38 "Opistótono"
   CS_RACA:
+    derived:
+    - name: CS_RACA_categoria
+      from: [CS_RACA]
+      category: race
+      rule: IBGE's colour or race of the code's label (curation/categories.yml race, ADR-0250) - white, black, brown,
+        asian, indigenous, read from the label so that the codes each system gives them agree (SIH and SIA code 03
+        parda, 04 amarela; SIM, SINASC, SINAN and SIVEP 3 amarela, 4 parda). A code labelled ignored or not recorded,
+        or one no codelist labels, is null; CS_RACA itself is never changed.
     official_name: Raça/Cor
     translated_name: Race/skin colour
     description: 'Self-declared race/colour: 1 branca, 2 preta, 3 amarela, 4 parda, 5 indígena,
@@ -5069,17 +5077,13 @@ variables:
     derived:
     - name: ID_MN_RESI_municipio
       from: [ID_MN_RESI]
-      remap: {}
-      ranges:
-      - {from: "530000", to: "539999", code: "530010"}
-      municipalities_only: true
-      rule: The municipality of residence as one of IBGE's municipalities. The Federal District has one
-        municipality, Brasília (530010); SINAN writes its residents with region codes too (5300xx, 5399xx,
-        530000), which DATASUS's own tables AGLBR and BR_CAPITAL map, the whole range 530000-539999, to
-        Brasília, and this column does the same. A code no IBGE municipality holds is null here, never
-        guessed (a state with its municipality unknown, XX0000, which BR_DIVADM reads "Município ignorado";
-        a code of no municipality), and said in the report. ID_MN_RESI itself is never changed. Measured on
-        SINAN-DENG 2010-2026 (docs/evaluation/2026-10-24-dengue-issues.md).
+      place: municipality
+      rule: The municipality as one of IBGE's, by the one placing rule (geography.place_six, ADR-0249); the Federal
+        District has one municipality, Brasília (530010), so its administrative-region codes (DATASUS's DISTRFEDERAL
+        table, 530005-530180 to 2011, 5399xx and 530000 since) are Brasília in every year; a 7-digit code is placed by
+        its first six; a code that places no municipality (XX0000, a state with its municipality unknown) is null, and
+        said in the report. ID_MN_RESI itself is never changed. SINAN writes 5300xx, 5399xx and 530000 (SINAN-DENG
+        2010-2026) and, in 2000-2006, IBGE's 7-digit code.
   ID_MUNICIP:
     official_name: Município de Notificação
     translated_name: Municipality of notification

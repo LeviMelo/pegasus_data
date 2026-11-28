@@ -661,17 +661,13 @@ variables:
     derived:
     - name: AP_MUNPCN_municipio
       from: [AP_MUNPCN]
-      remap: {"530020": "530010", "530030": "530010", "530040": "530010", "530050": "530010", "530060": "530010", "530070": "530010", "530080": "530010", "530090": "530010", "530100": "530010", "530110": "530010", "530120": "530010", "530130": "530010", "530135": "530010", "530140": "530010", "530150": "530010", "530160": "530010", "530170": "530010", "530180": "530010"}
-      valid: {from: 200801, to: 202112}
-      rule: Brasília is the Federal District's only municipality (530010). In APAC files the patient's
-        residence is written with an administrative-region code (530020 to 530180, 530135) in some
-        years, which no municipality list holds. Measured on DF files by processing year (rows with such
-        a code; AQ unless noted) - 2008 308 of 20,086; 2012 17,892 of 26,173; 2016 13,880 of 23,633;
-        2018 425 of 37,919; 2019 961 of 46,896; 2020 248 of 44,185; 2021 91 of 44,606; 2022 and 2023 none;
-        AR 2017 276 of 775, none in 2009, 2018, 2023; AN 2013 8,013 of 14,736. This column maps those codes
-        to 530010 inside the window (YYYYMM) and leaves every other code as written; AP_MUNPCN itself is
-        never changed. The facility column AP_UFMUN also holds 530180 for a second Brasília unit in AQ 2017
-        and AN 2008-2014 (AN 2010 3,213 of 13,266) and is not remapped.
+      place: municipality
+      rule: The municipality as one of IBGE's, by the one placing rule (geography.place_six, ADR-0249); the Federal
+        District has one municipality, Brasília (530010), so its administrative-region codes (DATASUS's DISTRFEDERAL
+        table, 530005-530180 to 2011, 5399xx and 530000 since) are Brasília in every year; a 7-digit code is placed by
+        its first six; a code that places no municipality (XX0000, a state with its municipality unknown) is null, and
+        said in the report. AP_MUNPCN itself is never changed. The APACs write them 2008-2025 (AQ 2022-2025, 89-96
+        rows a year). The facility column AP_UFMUN also holds 530180 and has no derived column.
   AP_MVM:
     official_name: Data de Processamento / Movimento
     translated_name: Processing (movimento) month
@@ -779,6 +775,14 @@ variables:
       field block repeated across all APAC sub-layouts (AM/AN/AQ/AR/AB/ACF/ATD), sections
       3.4.2-3.4.8'
   AP_RACACOR:
+    derived:
+    - name: AP_RACACOR_categoria
+      from: [AP_RACACOR]
+      category: race
+      rule: IBGE's colour or race of the code's label (curation/categories.yml race, ADR-0250) - white, black, brown,
+        asian, indigenous, read from the label so that the codes each system gives them agree (SIH and SIA code 03
+        parda, 04 amarela; SIM, SINASC, SINAN and SIVEP 3 amarela, 4 parda). A code labelled ignored or not recorded,
+        or one no codelist labels, is null; AP_RACACOR itself is never changed.
     official_name: Raca/Cor do paciente
     translated_name: Patient's race/color
     description: 'Self-declared race/color per the standard Brazilian categories: 01-Branca
