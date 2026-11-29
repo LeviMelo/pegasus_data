@@ -120,6 +120,7 @@ def _shared_request(
             years=[*retrieval.lake_years, *retrieval.fetch_years, *(retrieval.years or ())],
             profile="audit" if labels else "codes", render=render, companions=False,
             derived=labels or list(query_plan.spec.select or []), on_missing_column="null_fill",
+            edition=retrieval.edition,
         )
     return request, requested_columns
 
@@ -203,6 +204,7 @@ def _new_report(query_plan: Any) -> QueryReport:
         source_strategy=retrieval.source_strategy,
         publication_resolution=retrieval.publication_resolution,
         adaptations=[asdict(item) for item in retrieval.adaptations],
+        edition=retrieval.edition,
     )
 
 
@@ -217,7 +219,8 @@ def _require_known_columns(
         # a column NO generation of the dataset carries is a typo or a renamed field: refused here, for the lake and
         # the fetch path alike, instead of coming back as an all-null column with a warning
         with shared_catalog(resolved) as known_store:
-            request.require_known(known_store, resolve_family(known_store, retrieval.system, retrieval.series, None))
+            request.require_known(known_store, resolve_family(
+                known_store, retrieval.system, retrieval.series, None, retrieval.edition))
 
 
 def _month_range(period: Any) -> tuple[int, int] | None:
@@ -498,6 +501,7 @@ def query(
     render: Mapping[str, Any] | None = None,
     rows: Mapping[str, Sequence[str]] | None = None,
     condition: object = None,
+    edition: str | None = None,
     _keep_unknown: bool = False,
 ) -> pa.Table | tuple[pa.Table, QueryReport]:
     """Run a query. ``as_of`` reads each source file as the snapshot history
@@ -515,7 +519,11 @@ def query(
     the role pegasus_data derives in years. The raw columns are tested in the lake's scan, a derived one after the read,
     both before anything is rendered. Records the condition cannot decide (a missing weight is not "under 2,500") are not in the
     result; their number is ``report.condition["unknown"]`` and the table's `conditions.condition_report`.
-    ``_keep_unknown`` (the event readers') leaves them in, each record's answer in ``conditions.CONDITION``."""
+    ``_keep_unknown`` (the event readers') leaves them in, each record's answer in ``conditions.CONDITION``.
+
+    ``edition`` names the publication channel (`semantics.editions`, ADR-0256): None is the dataset's default (the
+    DATASUS tree, as every query before); ``"dados_abertos"`` reads SINAN's Dados Abertos exports, which carry the
+    discarded notifications and other columns. A query never mixes two editions; the report's plan names the one read."""
     from ..presentation import resolve as resolve_presentation
 
     resolved = settings or load_settings(root=Path(root) if root else None)
@@ -531,7 +539,7 @@ def query(
         dimensions=dimensions, enrich=enrich, provenance=provenance,
         resource_policy=resource_policy, time_policy=time_policy,
         allow_unbounded=allow_unbounded,
-        root=root, settings=settings, rows=rows,
+        root=root, settings=settings, rows=rows, edition=edition,
     )
     retrieval = query_plan.retrieval
 

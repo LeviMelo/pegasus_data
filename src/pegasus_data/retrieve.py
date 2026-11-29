@@ -329,16 +329,21 @@ def read_source(
             uf=bool(want_ufs), years=bool(want_years), months=bool(want_months),
             report=fetch_report,
         )
-        families = _families(pipeline.catalog, system, series_name)
+        prepared = prepare_edition(settings, system, series_name, request.edition, want_years) if discover else {}
+        if prepared.get("placed"):
+            fetch_report.warnings.append(
+                f"edition {request.edition}: {prepared['placed']} file(s) placed in families of their own (ADR-0256)")
+        families = _families(pipeline.catalog, system, series_name, request.edition)
         if not families and discover:
             _discover(
                 pipeline, system, fetch_report, on_progress,
                 series=series_name, years=want_years,
             )
-            families = _families(pipeline.catalog, system, series_name)
+            families = _families(pipeline.catalog, system, series_name, request.edition)
         if not families:
             raise DatasetUnknown(
                 f"nothing catalogued for system={system!r} series={series_name!r}"
+                + (f" in edition {request.edition!r}" if request.edition else "")
                 + ("" if discover else "; discovery is off, so nothing was looked up")
             )
         columns = request.source_columns
@@ -524,8 +529,12 @@ def fetch(
     rows: Mapping[str, Sequence[str]] | None = None,
     rows_join: str = "all",
     condition: object = None,
+    edition: str | None = None,
 ) -> pa.Table | tuple[Any, ...]:
     """Download, decode, normalise and label a DATASUS dataset in one call.
+
+    ``edition`` names the publication channel (`semantics.editions`, ADR-0256): None is the dataset's default (the
+    DATASUS tree); ``"dados_abertos"`` reads SINAN's Dados Abertos exports, with the discarded notifications.
 
     ``dataset`` takes the shorthand people use — ``"SIH-RD"``, ``"SIM-DO"``,
     ``"SINASC-DN"`` — or a bare system for all of its series.
@@ -592,6 +601,7 @@ def fetch(
         profile=profile if labels else "codes", render=render, companions=companions, derived=derived,
         strict_labels=strict_labels, historical_labels=historical_labels,
         allow_borrowed_labels=allow_borrowed_labels, on_missing_column=on_missing_column, filters_join=rows_join,
+        edition=edition,
     )
     rendered, fetch_report = read_source(
         dataset, request, uf=want_ufs, years=want_years, months=want_months, settings=resolved_settings,
@@ -726,8 +736,11 @@ def _ensure_reference_tables(pipeline: Pipeline, report: FetchReport) -> None:
     )
 
 
-def _families(catalog: CatalogStore, system: str, series: str | None) -> list[dict[str, Any]]:
-    """Every family belonging to this dataset, resolved through the ontology.
+def _families(
+    catalog: CatalogStore, system: str, series: str | None, edition: str | None = None,
+) -> list[dict[str, Any]]:
+    """Every family belonging to this dataset in one edition (None: the default; ADR-0256), resolved through the
+    ontology.
 
     An exact ``series = ?`` match is wrong here, and measurably so. ``series`` is
     derived from filenames, so one dataset is spread across many spellings of
@@ -742,6 +755,10 @@ def _families(catalog: CatalogStore, system: str, series: str | None) -> list[di
     for. Falling back to the plain match keeps this working if the ontology
     cannot name the dataset — a narrower answer beats an exception.
     """
+    from .representations import family_editions
+    from .semantics.editions import resolve as resolve_edition
+
+    wanted, facts = resolve_edition(edition), family_editions(catalog)
     rows = [
         dict(r)
         for r in catalog.query(
@@ -749,6 +766,7 @@ def _families(catalog: CatalogStore, system: str, series: str | None) -> list[di
             "WHERE system = ? ORDER BY family_id",
             [system],
         )
+        if facts.get(str(r["family_id"]), ("", wanted))[1] == wanted
     ]
     if not series:
         return rows
@@ -764,6 +782,86 @@ def _families(catalog: CatalogStore, system: str, series: str | None) -> list[di
         if bound:
             return bound
     return [r for r in rows if str(r["series"]) == series]
+
+
+def prepare_edition(
+    settings: Settings, system: str, series: str | None, edition: str | None, years: Sequence[int] = (),
+) -> dict[str, int]:
+    """Place a dataset's files of a non-default edition in strata and families of their own, when they are not yet.
+
+    A catalog derived before editions (the one home until its SINAN inventory was rerun, a fresh install's seed) hangs
+    SINAN's Dados Abertos exports on the DBC's families, so they have no family of their own and no plan of their own
+    columns (ADR-0256). The first read of the edition re-derives the system's strata (no network), reads the headers of
+    the new strata it needs (a few KB by range each, `inventory.schemas`) and the families. ``years`` empty: every year.
+    Returns ``{"files": n, "placed": n, "unplaced": n}``; nothing for the default edition, or when all are placed.
+    """
+    from .semantics.curation import system_spellings
+    from .semantics.editions import editions as declared_editions
+    from .semantics.editions import resolve as resolve_edition
+
+    declared = declared_editions()
+    wanted = resolve_edition(edition)
+    if wanted == declared.default or not series:
+        return {}
+    prefix = declared.named(wanted).path_prefix
+    onto = _ontology()
+    found = onto.resolve(f"{system}.{series}") if onto else None
+    code = found[1].code if found and found[0] == "dataset" else None
+    year_set = {int(y) for y in years or ()}
+    spellings = system_spellings(system)
+    pipeline = Pipeline(settings)
+    try:
+        catalog = pipeline.catalog
+
+        def unplaced() -> tuple[list[str], int]:
+            marks = ",".join("?" for _ in spellings)
+            rows = catalog.query(
+                f"SELECT fa.path, fa.system, fa.series_prefix, fa.year FROM file_facts fa JOIN files f ON f.path = fa.path "
+                f"WHERE fa.system IN ({marks}) AND fa.role = 'data' AND f.gone_at IS NULL AND fa.path LIKE ?",
+                [*spellings, prefix + "%"])
+            mine = [str(r["path"]) for r in rows
+                    if (not year_set or r["year"] in year_set) and declared.of(str(r["path"]), str(r["system"])) == wanted
+                    and (onto.bind(str(r["system"]), str(r["series_prefix"] or "")).dataset == code if code
+                         else str(r["series_prefix"] or "") == series)]
+            placed: set[str] = set()
+            for start in range(0, len(mine), 500):
+                chunk = mine[start:start + 500]
+                placed |= {str(r["path"]) for r in catalog.query(
+                    f"SELECT ff.path FROM family_files ff JOIN families fam ON fam.family_id = ff.family_id "
+                    f"WHERE fam.edition = ? AND ff.path IN ({','.join('?' for _ in chunk)})", [wanted, *chunk])}
+            return [p for p in mine if p not in placed], len(mine)
+
+        missing, total = unplaced()
+        if not missing:
+            return {"files": total, "placed": 0, "unplaced": 0} if total else {}
+        crawled = sorted({str(r["system"]) for r in catalog.query(
+            f"SELECT DISTINCT system FROM file_facts WHERE path IN ({','.join('?' for _ in missing[:500])})", missing[:500])})
+        pipeline.inventory(systems=crawled)
+        strata: set[str] = set()
+        for start in range(0, len(missing), 500):
+            chunk = missing[start:start + 500]
+            strata |= {str(r["stratum_id"]) for r in catalog.query(
+                f"SELECT DISTINCT m.stratum_id FROM stratum_members m JOIN strata s ON s.stratum_id = m.stratum_id "
+                f"WHERE s.schema_signature IS NULL AND m.path IN ({','.join('?' for _ in chunk)})", chunk)}
+        if strata:
+            # a member already in the blob store is the sample: describing it costs nothing (the one home keeps
+            # DENGBR26.parquet.zip from an earlier read); the rest are landed by the census below
+            for stratum_id in sorted(strata):
+                held = [str(r["path"]) for r in catalog.query(
+                    "SELECT m.path, fe.sha256 FROM stratum_members m JOIN files f ON f.path = m.path "
+                    "JOIN fetches fe ON fe.source_path = m.path AND fe.byte_size = f.size "
+                    "WHERE m.stratum_id = ? ORDER BY m.path", (stratum_id,)) if pipeline.blobs.has(str(r["sha256"]))]
+                if held:
+                    catalog.execute("UPDATE strata SET sampled_path = ? WHERE stratum_id = ?", (held[0], stratum_id))
+            # the sample of each new stratum is landed whole and described from disk: the read that follows downloads
+            # it anyway (it is then the cached representation), where a ranged read of a zip's middle cost 60-90 s
+            # per request on the DATASUS server (2026-11-29)
+            pipeline.schemas(systems=crawled, stratum_ids=sorted(strata), whole_file_limit=1 << 31)
+        pipeline.families()
+        left, _ = unplaced()
+        return {"files": total, "placed": len(missing) - len(left), "unplaced": len(left)}
+    finally:
+        pipeline.close()
 
 
 def _discover(

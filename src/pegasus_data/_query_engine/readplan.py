@@ -23,8 +23,11 @@ from ..view import COMPANION_SUFFIXES
 from .coverage import declared_widths, one_reading
 
 
-def resolve_family(store: CatalogStore, system: str, series: str | None, field_name: str | None) -> list[dict[str, Any]]:
-    """Families of one logical dataset, resolved the way ``fetch()`` resolves it.
+def resolve_family(
+    store: CatalogStore, system: str, series: str | None, field_name: str | None, edition: str | None = None,
+) -> list[dict[str, Any]]:
+    """Families of one logical dataset in one edition (None: the default; ADR-0256), resolved the way ``fetch()``
+    resolves it.
 
     This used to match ``series = ?`` exactly, while ``retrieve._families()``
     resolved through the ontology — two resolvers for the package's central
@@ -44,6 +47,11 @@ def resolve_family(store: CatalogStore, system: str, series: str | None, field_n
     `describe("SIHSUS", "RD")` worked, and `fetch("SIH-RD")` worked throughout.
     Every spelling the declaration knows is asked for instead.
     """
+    from ..representations import family_editions
+    from ..semantics.editions import resolve as resolve_edition
+
+    wanted = resolve_edition(edition)
+
     def resolve() -> list[dict[str, Any]]:
         spellings = system_spellings(system)
         rows = store.query(
@@ -52,7 +60,8 @@ def resolve_family(store: CatalogStore, system: str, series: str | None, field_n
             "ORDER BY COALESCE(time_max, 0) DESC",
             spellings,
         )
-        families = [dict(r) for r in rows]
+        facts = family_editions(store)
+        families = [dict(r, edition=wanted) for r in rows if facts.get(str(r["family_id"]), ("", wanted))[1] == wanted]
         if series:
             from .._request import _ontology
 
@@ -84,7 +93,7 @@ def resolve_family(store: CatalogStore, system: str, series: str | None, field_n
 
     # remembered until the catalog changes: the same dataset is resolved by every read of it (0.1-0.2 s on
     # SIA-PA's 736 spellings), and callers get their own copies
-    return [dict(f) for f in store.memo(("family", system, series, field_name), resolve)]
+    return [dict(f) for f in store.memo(("family", system, series, field_name, wanted), resolve)]
 
 
 #: Structural columns every lake partition carries, whatever the source schema
@@ -201,6 +210,7 @@ def plan_lake_read(
     uf: Sequence[str] | None,
     years: Sequence[int] | None,
     partitions: Sequence[LakePartition] | None = None,
+    edition: str | None = None,
 ) -> LakeRead:
     """Which schema generations answer this request, which files they are, and what fields they carry.
 
@@ -210,12 +220,12 @@ def plan_lake_read(
     the planner chose (``RetrievalPlan.lake_partitions``); without them the catalog's list is narrowed to ``uf`` and
     ``years``, and with no state asked a year held as a national file and as its state files reads the national one.
     """
-    families = resolve_family(store, system, series, None)
+    families = resolve_family(store, system, series, None, edition)
     if not families:
         from ..retrieve import DatasetUnknown
 
         raise DatasetUnknown(
-            f"no family found for system={system!r} series={series!r}"
+            f"no family found for system={system!r} series={series!r}" + (f" in edition {edition!r}" if edition else "")
         )
     if family_id:
         narrowed = [f for f in families if f["family_id"] == family_id]

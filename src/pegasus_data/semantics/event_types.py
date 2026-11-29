@@ -1029,7 +1029,7 @@ def _state_reads(dataset: str, event: EventType, period: object, geography: obje
 
     try:
         retrieval = plan(dataset, period=period, geography=geography, root=query_kwargs.get("root"),
-                         rows=query_kwargs.get("rows")).retrieval
+                         rows=query_kwargs.get("rows"), edition=query_kwargs.get("edition")).retrieval
     except Exception:  # noqa: BLE001 - a request the plan cannot split is read whole, as before
         return None
     ufs = {str(p.uf).upper() for p in retrieval.lake_partitions}

@@ -218,10 +218,16 @@ def build_inventory(
         str(r["path"]): r["size"]
         for r in catalog.query("SELECT path, size FROM files WHERE size IS NOT NULL")
     }
+    # A file's edition is its path's and its system's (curation/editions.yml, ADR-0256): another edition's files are
+    # their own strata, sampled from their own files, so they never hang on the default edition's family.
+    from ..semantics.editions import editions
+
+    declared = editions()
     strata_rows = [
         {
             "path": f[0], "system": f[1], "series_prefix": f[2], "year": f[7],
             "logical_id": f[11], "size": sizes.get(f[0]),
+            "edition": None if (edition := declared.of(f[0], f[1])) == declared.default else edition,
         }
         for f in facts
         if f[10] == "data"

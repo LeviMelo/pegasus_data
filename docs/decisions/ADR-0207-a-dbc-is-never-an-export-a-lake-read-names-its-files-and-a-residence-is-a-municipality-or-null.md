@@ -2,6 +2,8 @@
 
 2026-10-24. Status: active. Amends ADR-0135 (native files before exports) and the `remap` recipe of derived columns.
 
+**Superseded in part by ADR-0256 (2026-11-29):** SINAN's Dados Abertos exports are another edition, read by name and never a candidate beside the DBC; what this record says of them as an alternative representation no longer holds.
+
 ## Context
 
 The dengue spatio-temporal project (`dengue-espaco-tempo/PEGASUS_ISSUES.md`, items 1, 2 and 8) found:

@@ -581,8 +581,13 @@ class Builder:
         on_file: Callable[[str, str], None] | None = None,
         release: bool | None = None,
         paths: Sequence[str] | None = None,
+        edition: str | None = None,
     ) -> StageResult:
         """Decode and normalise into the lake.
+
+        The families built are those of ``edition`` (`semantics.editions`; None: the default edition), unless
+        ``family_ids`` names them: a build of SINAN-DENG reads the DBCs, and the Dados Abertos export only when asked
+        by name (ADR-0256).
 
         ``rebuild=True`` forces every selected partition to be written again.
         The default skips a partition whose sources and normalisation plan are
@@ -646,6 +651,12 @@ class Builder:
         families = self.catalog.query(
             f"SELECT family_id, system, series, schema_signature, field_count FROM families{where}", params
         )
+        if not family_ids:
+            from .representations import family_editions
+            from .semantics.editions import resolve as resolve_edition
+
+            wanted, facts = resolve_edition(edition), family_editions(self.catalog)
+            families = [f for f in families if facts.get(str(f["family_id"]), ("", wanted))[1] == wanted]
 
         # one reading of every selected family's files (the choice among representations is made across them all)
         publications = select_publications(
@@ -1144,7 +1155,7 @@ def _year_from_path(catalog: CatalogStore, path: str) -> int | None:
 
 
 def build_lake(dataset: str, years: Sequence[int], *, root: str | None = None, labels: bool = False,
-               release: bool | None = None) -> dict[str, Any]:
+               release: bool | None = None, edition: str | None = None) -> dict[str, Any]:
     """The lake for one dataset's years (``pegasus-data build`` for a caller that is not the command line).
 
     A partition whose sources and normalisation plan are unchanged and whose Parquet is on disk is kept, so a second
@@ -1153,14 +1164,20 @@ def build_lake(dataset: str, years: Sequence[int], *, root: str | None = None, l
     324 DBC files and reads in 12 s from the lake (18.9 M records).
 
     ``release`` is `Builder.build`'s: by default the downloaded files these partitions hold are deleted once verified
-    (``released`` in the counts), so a downloaded gigabyte does not cost disk twice; a rebuild fetches them again."""
+    (``released`` in the counts), so a downloaded gigabyte does not cost disk twice; a rebuild fetches them again.
+
+    ``edition`` names the publication channel (`semantics.editions`; None: the dataset's default): another edition's
+    files are placed in families of their own first (`retrieve.prepare_edition`, ADR-0256)."""
     from ._request import parse_dataset
+    from .retrieve import prepare_edition
 
     system, series = parse_dataset(dataset)
-    pipeline = Pipeline(load_settings(root=Path(root) if root else None))
+    settings = load_settings(root=Path(root) if root else None)
+    prepare_edition(settings, system, series, edition, list(years))
+    pipeline = Pipeline(settings)
     try:
         result = Builder(pipeline).build(systems=[system], series=[series] if series else None, years=list(years),
-                                         emit_labels=labels, release=release)
+                                         emit_labels=labels, release=release, edition=edition)
         return dict(result.counts)
     finally:
         pipeline.close()

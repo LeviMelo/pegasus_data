@@ -280,6 +280,8 @@ KINDS: tuple[tuple[str, Any], ...] = (
                              required="area blocking question verification_procedure")),
             "settled": free(obj("area question resolution", required="area question resolution"))})),
         ("snapshots.yml", obj("snapshots", sub={"snapshots": free(obj("directories months pattern ufs what"))})),
+        ("editions.yml", obj("default editions", required="default editions", sub={"editions": free(obj(
+            "path_prefix systems what_it_is", sub={"systems": free(obj("differs evidence"))}))})),
         ("populations.yml", obj("populations series", sub={
             "populations": free(obj("documents limitations method producer reference_date state_totals title vintage "
                                     "years")),

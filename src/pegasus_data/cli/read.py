@@ -1062,6 +1062,11 @@ def query_cmd(
         str | None,
         typer.Option("--as-of", help="Read each file as `pegasus-data snapshot` kept it on this date (2026-09-30); no network"),
     ] = None,
+    edition: Annotated[
+        str | None,
+        typer.Option("--edition", help="Publication channel (curation/editions.yml): dados_abertos reads SINAN's "
+                     "Dados Abertos exports, discarded notifications included; default: the DATASUS tree"),
+    ] = None,
     root: RootOpt = None,
     as_json: JsonOpt = False,
 ) -> None:
@@ -1084,14 +1089,14 @@ def query_cmd(
         span = tuple(part.strip() for part in period.split("..")) if ".." in period else period.strip()
     try:
         console.print(plan_query(dataset, period=span, geography=geography, settings=settings,
-                                 allow_unbounded=allow_unbounded).explain())
+                                 allow_unbounded=allow_unbounded, edition=edition).explain())
         with console.status(f"querying {dataset}…"):
             # The canonical form first: the dictionary is written from it, and
             # the presentation is applied to it once, below.
             table, report = run_query(
                 dataset, period=span, geography=geography, select=select, present="analysis",
                 allow_unbounded=allow_unbounded, allow_partial=allow_partial, settings=settings,
-                return_report=True, as_of=as_of,
+                return_report=True, as_of=as_of, edition=edition,
             )
     except (DatasetUnknown, NothingPublished, ValueError, FileNotFoundError) as exc:
         console.print(f"[red]{exc}[/red]")
@@ -1173,6 +1178,11 @@ def build(
             "a file whose records a verified partition holds is deleted after the build; a rebuild fetches it again.",
         ),
     ] = None,
+    edition: Annotated[
+        str | None,
+        typer.Option("--edition", help="Build this edition's families (curation/editions.yml); default: the DATASUS "
+                     "tree's. --family names families of any edition"),
+    ] = None,
     as_json: JsonOpt = False,
 ) -> None:
     """Normalise families into the partitioned Parquet lake."""
@@ -1190,6 +1200,7 @@ def build(
                 emit_labels=labels,
                 rebuild=rebuild,
                 release=None if keep_downloads is None else not keep_downloads,
+                edition=edition,
             )
         _emit(result.counts, as_json, "build")
         if result.counts.get("errors"):

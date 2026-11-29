@@ -223,9 +223,10 @@ datasets:
       - >-
         A row is a notification, not a confirmed case. CLASSI_FIN is a column in 82 of 110 files (catalog
         2026-09-30). The DBCs carry no discarded notification (CLASSI_FIN 5), none in DENGBR 2012, 2014 or 2015-2026
-        (measured 2026-11-29). The Dados Abertos export of a year does (DENG 2020 CSV, 538,654 discarded of 1,495,117
-        rows; DATA_SOURCES, SINAN residence codes and representations), and the two are read as one publication
-        (OPEN_QUESTIONS 117).
+        (measured 2026-11-29). The Dados Abertos export of a year does (DENG 2020, 538,654 discarded of 1,495,117
+        rows; DATA_SOURCES, SINAN residence codes and representations): it is another edition, read by name with
+        edition="dados_abertos" (query, load, cube, build_lake; `--edition` on the command line), never mixed with the
+        DBC's (ADR-0256).
       - >-
         An open notification (CLASSI_FIN blank) that is discarded leaves the next DBC; in the 2026 preliminary versions
         49% of open notifications stayed. A class given with CRITERIO 3 (em investigação), or class or criterion 0, is

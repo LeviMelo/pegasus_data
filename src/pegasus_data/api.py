@@ -861,6 +861,7 @@ def read_lake(
     store = cat.store
     resolved = plan_lake_read(
         store, request.system, request.series, family_id=family_id, uf=uf, years=years, partitions=partitions,
+        edition=request.edition,
     )
     # A column NO generation carries is a typo or a renamed field, never a structural absence to fill with nulls;
     # likewise a row filter on one. (A column some generations lack stays the recorded, null-filled case.)
@@ -938,8 +939,10 @@ def load(
     rows: Mapping[str, Sequence[str]] | None = None,
     partitions: Sequence[LakePartition] | None = None,
     condition: object = None,
+    edition: str | None = None,
 ) -> pa.Table | tuple[pa.Table, RenderReport]:
-    """Read a family out of the lake, rendered for reading. ``partitions`` are the files to read, chosen by the planner
+    """Read a family out of the lake, rendered for reading. ``edition`` names the publication channel
+    (`semantics.editions`, ADR-0256); None is the dataset's default, and the lake keeps each edition's families apart. ``partitions`` are the files to read, chosen by the planner
     (``plan(...).retrieval.lake_partitions``, which ``query`` passes); without them the catalog's list is narrowed to
     ``uf`` and ``years``. ``rows`` (``{column: code prefixes}``) keeps only the rows
     whose columns start with one of their codes, pushed into the scan, before anything is rendered or derived: a code
@@ -986,7 +989,7 @@ def load(
             cat.store, system, series, columns=columns, rows=rows, condition=condition, years=list(years or ()),
             profile=profile, render=render, companions=companions, derived=derived, strict_labels=strict_labels,
             historical_labels=historical_labels, allow_borrowed_labels=allow_borrowed_labels,
-            on_missing_column=on_missing_column,
+            on_missing_column=on_missing_column, edition=edition,
         )
         rendered, render_report = read_lake(
             cat, request, uf=uf, years=years, family_id=family_id, partitions=partitions)

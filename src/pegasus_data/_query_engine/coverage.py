@@ -348,7 +348,7 @@ def _source_identities(
     multi-member archive contributed.
     """
     from ..decode.base import logical_source_id
-    from ..representations import other_edition
+    from ..representations import other_revision
 
     def built(row: dict[str, Any]) -> bool:
         family = str(row.get("family_id") or "")
@@ -362,7 +362,7 @@ def _source_identities(
     return {
         _publication_identity(row)
         for row in selected
-        if any(built(other) and not other_edition(other, row) for other in by_identity.get(_publication_identity(row), ()))
+        if any(built(other) and not other_revision(other, row) for other in by_identity.get(_publication_identity(row), ()))
     }
 
 
@@ -429,9 +429,9 @@ def _has_publications(store: CatalogStore, family_ids: Sequence[str]) -> bool:
 
 def _catalog_coverage(
     store: CatalogStore, settings: Settings, system: str, series: str | None, years: tuple[int, ...],
-    ufs_asked: tuple[str, ...], period: Period | None = None,
+    ufs_asked: tuple[str, ...], period: Period | None = None, edition: str | None = None,
 ) -> _Coverage:
-    """The part of the coverage the catalog decides, with the lake files each lake year rests on.
+    """The part of the coverage the catalog decides, for the families of ``edition`` (None: the default), with the lake files each lake year rests on.
 
     Pure in the catalog state, so remembered until it changes; whether those files are still on disk is not a
     catalog fact and is checked by :func:`_coverage` on every call. A ``period`` given in months narrows the files of
@@ -444,7 +444,7 @@ def _catalog_coverage(
 
     declaration = _compiled_capability(settings, system, series)
     declared_physical_uf = bool((declaration or {}).get("physical_geography") == "uf")
-    families = resolve_family(store, system, series, None)
+    families = resolve_family(store, system, series, None, edition)
     ids = [str(item["family_id"]) for item in families]
     # every year's publications are only needed to say whether the dataset is cut by state when no year is asked
     publications = _publication_rows(store, ids, years)
@@ -585,8 +585,9 @@ def _coverage(
     years: Sequence[int],
     geography: Geography | None,
     period: Period | None = None,
+    edition: str | None = None,
 ) -> _Coverage:
-    """Resolve source-publication capabilities and exact local coverage.
+    """Resolve source-publication capabilities and exact local coverage of one edition (None: the default).
 
     The catalog's answer is remembered until the catalog changes; the lake's files are looked at every time. A year the
     catalog lists as lake-complete whose partition files are gone (a pruned or moved lake, a rebuild caught between
@@ -595,8 +596,8 @@ def _coverage(
     ufs_asked = tuple(geography.ufs) if geography else ()
     months = period if period is not None and period.precision == "month" else None
     coverage = store.memo(
-        ("coverage", system, series, tuple(years), ufs_asked, months),
-        lambda: _catalog_coverage(store, settings, system, series, tuple(years), ufs_asked, months),
+        ("coverage", system, series, tuple(years), ufs_asked, months, edition),
+        lambda: _catalog_coverage(store, settings, system, series, tuple(years), ufs_asked, months, edition),
     )
     lake_dir = Path(settings.lake_dir)
     gone = tuple(sorted({p.year for p in coverage.lake_partitions if not (lake_dir / p.relative_path).is_file()}))
@@ -622,6 +623,7 @@ def download_estimate(
     ufs: Sequence[str],
     year_ufs: dict[int, tuple[str, ...]] | None = None,
     held: frozenset[str] = frozenset(),
+    edition: str | None = None,
 ) -> tuple[int | None, int | None, int | None]:
     """(bytes the fetch would select, bytes of those already cached, bytes of those an extract holds for the query's
     row filter: ``held``, `extract.held_files`, read from the extract and never downloaded).
@@ -636,7 +638,7 @@ def download_estimate(
     from ..representations import choose_representations
     from .readplan import resolve_family
 
-    ids = [str(f["family_id"]) for f in resolve_family(store, system, series, None)]
+    ids = [str(f["family_id"]) for f in resolve_family(store, system, series, None, edition)]
     if not ids:
         return None, None, None
     wanted_all = {u.upper() for u in ufs}

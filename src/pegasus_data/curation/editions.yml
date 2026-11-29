@@ -1,0 +1,27 @@
+# Editions: the channels through which a publisher issues a dataset, each under its own content rule (which records,
+# which columns, when refreshed). Two editions of a publication are never collapsed as formats of one file, and a read
+# never mixes them: each is read by name (`edition=` on query, load, fetch, build_lake, cube and the CLI; ADR-0256).
+# A representation (.dbc, .csv, .xml of one edition) is still the same records in another form, and one is read.
+#
+# A file belongs to the first edition whose `path_prefix` its path starts with AND that lists its system; every other
+# file belongs to the `default` edition. Adding a system to an edition is a change here, with its evidence.
+default: datasus
+editions:
+  datasus:
+    what_it_is: >-
+      The DATASUS dissemination tree (ftp.datasus.gov.br/dissemin/publicos/<SYSTEM>/), the files TabWin and TabNet
+      read: DBC and DBF, and the other formats a system publishes in its own tree. The default edition of every dataset.
+  dados_abertos:
+    what_it_is: >-
+      The Dados Abertos exports (dissemin/publicos/Dados_Abertos/), one agravo-year as CSV, JSON, Parquet and XML zips,
+      refreshed on their own calendar.
+    path_prefix: /dissemin/publicos/Dados_Abertos/
+    systems:
+      SINAN:
+        differs:
+          - "Carries the discarded notifications (CLASSI_FIN 5), which no DBC of 2012-2026 holds: DENG 2020 1,495,117 rows, 538,654 discarded, against the DBC's 975,842. Not every year: DENG 2026's Parquet of 2026-10-10 holds 470,451 rows and none (OPEN_QUESTIONS 118)."
+          - "Other columns: ZIKA 2016 has CS_SUSPEIT, CS_FLXRET, FLXRECEBI and lacks ID_UNIDADE, ANO_NASC, DT_DIGITA; CHIK 2016 has 38 of the DBC's 122 columns. DENG 2020's CSV has the DBC's 121 columns, DT_DIGITA blank on every row."
+          - "Other rows: ZIKA 2016 281,464 against 273,904; LEPT 2015-2024 412 more, TOXG 46 fewer."
+          - "Its own refresh calendar: DENG 2026's export of 2026-09-26 (Parquet 2026-10-10), the DBC of 2026-11-23 (509,493 rows)."
+          - "Values as the export writes them: leading zeros stripped (ACBI TIPO_ACID '8' for '08'), SIFA 2023 with Python bytes reprs (b'2'), IEXO 2023 with 66 of the DBC's 80-82 columns (ADR-0135)."
+        evidence: "DATA_SOURCES.md, 'SINAN residence codes and representations' and 'Dengue closures across DBC versions'; ADR-0135, ADR-0190, ADR-0207; docs/evaluation/2026-11-29-editions.md."

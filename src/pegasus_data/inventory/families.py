@@ -38,8 +38,12 @@ DECODE_COST_RANK: dict[str, int] = {fmt: rank for fmt, (rank, _) in CONTAINERS.i
 READER_FOR_FORMAT: dict[str, str] = {fmt: reader for fmt, (_, reader) in CONTAINERS.items() if reader}
 
 
-def family_id_for(system: str, series: str | None, schema_signature: str) -> str:
+def family_id_for(system: str, series: str | None, schema_signature: str, edition: str | None = None) -> str:
     """The family identifier, derivable before ``families`` has run.
+
+    ``edition`` is None in the default edition, whose ids are what they always were; another edition's family carries
+    its name (``SINAN_DENG_dados_abertos_<signature>``), so its partitions never meet the default's in the lake even
+    when the columns are the same (ADR-0256).
 
     Families are built *after* profiling (that inversion is what makes schema
     generations visible), but the profiler still needs somewhere to write each
@@ -47,7 +51,16 @@ def family_id_for(system: str, series: str | None, schema_signature: str) -> str
     profiled stratum already knows, the profiler can address the right family
     before the row exists, and the families stage fills it in.
     """
-    return f"{system}_{series or 'NA'}_{schema_signature[:10]}"
+    return f"{system}_{series or 'NA'}_{edition + '_' if edition else ''}{schema_signature[:10]}"
+
+
+def file_edition(path: str, system: str) -> str | None:
+    """The edition of one file as strata and families key it: None in the default edition (ADR-0256)."""
+    from ..semantics.editions import editions
+
+    declared = editions()
+    edition = declared.of(path, system)
+    return None if edition == declared.default else edition
 
 
 def schema_signature(field_names: Sequence[str]) -> str:
@@ -73,6 +86,8 @@ class Family:
     geos: set[str] = field(default_factory=set)
     formats: dict[str, int] = field(default_factory=dict)
     label: str | None = None
+    #: The edition its files are in; None is the default (ADR-0256).
+    edition: str | None = None
     #: 'profile' when any stratum behind it was decoded, 'header' when the
     #: schema is known only from the census. A family with both is 'profile':
     #: something in it has actually been read.
@@ -80,7 +95,7 @@ class Family:
 
     @property
     def family_id(self) -> str:
-        return family_id_for(self.system, self.series, self.schema_signature)
+        return family_id_for(self.system, self.series, self.schema_signature, self.edition)
 
     @property
     def time_min(self) -> int | None:
@@ -133,7 +148,8 @@ def _path_glob(paths: Iterable[str]) -> str:
 def build_families(catalog: CatalogStore) -> list[Family]:
     """Assemble families from every stratum whose schema is known.
 
-    A family is ``(system, series, schema_signature)``, and the signature is the
+    A family is ``(system, series, edition, schema_signature)``: a stratum is of one edition (`build_strata`), and its
+    families are that edition's (ADR-0256). Within it, and the signature is the
     same fact however it was learned — the census tests assert that a header read
     lands on exactly the signature a full decode produces. So a stratum read by
     the census is legitimate grounds for a family.
@@ -151,7 +167,7 @@ def build_families(catalog: CatalogStore) -> list[Family]:
     family's columns is not knowing its values, and ``schema_source`` is what
     keeps those apart downstream.
     """
-    families: dict[tuple[str, str | None, str], Family] = {}
+    families: dict[tuple[str, str | None, str | None, str], Family] = {}
 
     stratum_rows = catalog.query(
         """
@@ -180,12 +196,12 @@ def build_families(catalog: CatalogStore) -> list[Family]:
         )
     }
 
-    def _family(system: str, series: str | None, signature: str, field_count: int) -> Family:
-        key = (system, series, signature)
+    def _family(system: str, series: str | None, edition: str | None, signature: str, field_count: int) -> Family:
+        key = (system, series, edition, signature)
         fam = families.get(key)
         if fam is None:
             fam = families[key] = Family(
-                system=system, series=series, schema_signature=signature, field_count=field_count
+                system=system, series=series, schema_signature=signature, field_count=field_count, edition=edition
             )
         return fam
 
@@ -198,7 +214,8 @@ def build_families(catalog: CatalogStore) -> list[Family]:
         series = row["series"]
         if sampled_member:
             series = member_kind(sampled_path, sampled_member, archive_series) or series
-        fam = _family(row["system"], series, row["schema_signature"], row["field_count"] or 0)
+        edition = file_edition(sampled_path, str(row["system"])) if sampled_path else None
+        fam = _family(row["system"], series, edition, row["schema_signature"], row["field_count"] or 0)
         fam.strata.append(row["stratum_id"])
         if row["sample_status"] == "ok":
             # One decoded stratum is enough to say the family has been read.
@@ -227,7 +244,7 @@ def build_families(catalog: CatalogStore) -> list[Family]:
             if own and own[0] != fam.schema_signature:
                 # This file's own header differs from the stratum's sample: it
                 # belongs to the family of its own schema (SINASC DNR 1995).
-                target = _family(row["system"], series, own[0], own[1])
+                target = _family(row["system"], series, edition, own[0], own[1])
                 if row["stratum_id"] not in target.strata:
                     target.strata.append(row["stratum_id"])
                 if row["year"] is not None:
@@ -274,9 +291,10 @@ def persist_families(catalog: CatalogStore, families: Sequence[Family]) -> int:
         """
         INSERT INTO families (family_id, system, series, schema_signature, field_count,
                               time_min, time_max, geo_coverage, file_count, stratum_count,
-                              schema_source, label)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+                              schema_source, label, edition)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(family_id) DO UPDATE SET
+            edition=excluded.edition,
             field_count=excluded.field_count,
             time_min=excluded.time_min,
             time_max=excluded.time_max,
@@ -290,7 +308,7 @@ def persist_families(catalog: CatalogStore, families: Sequence[Family]) -> int:
             (
                 f.family_id, f.system, f.series, f.schema_signature, f.field_count,
                 f.time_min, f.time_max, json.dumps(sorted(f.geos)), len(f.paths),
-                len(f.strata), f.schema_source, f.label,
+                len(f.strata), f.schema_source, f.label, f.edition,
             )
             for f in families
         ],

@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-03. **Status:** active. **Amends:** ADR-0133.
 
+**Superseded in part by ADR-0256 (2026-11-29):** SINAN's Dados Abertos exports are another edition, read by name and never a candidate beside the DBC; what this record says of them as an alternative representation no longer holds.
+
 **Context.** ADR-0133 ranks equivalent representations by bytes on the wire. A fresh-home sweep of every SINAN form for 2023 (evaluation 2026-10-03 SINAN undecoded sweep) showed that a Dados_Abertos export is not equivalent to its DBC:
 - **Leading zeros are stripped.** ACBI `TIPO_ACID`, `SIT_TRAB` and ACGR `PART_CORP1` read "8", "1", "5" from the CSV and "08", "01", "05" from the DBC. 39,343 + 75,058 + 401,301 cells went undecoded.
 - **Columns are missing.** IEXO 2023's CSV has 66 columns against 80–82 in the DBC families, so it matched no family and the query returned nothing.

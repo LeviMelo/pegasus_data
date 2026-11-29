@@ -27,7 +27,7 @@ from .config import Settings, load_settings
 from .duckdb_session import connect as duck_connect
 from .textenc import fold, fold_sql
 
-KINDS = ("dataset", "variable", "field", "product", "role", "event", "link", "aggregate", "operation", "sidra", "code")
+KINDS = ("dataset", "edition", "variable", "field", "product", "role", "event", "link", "aggregate", "operation", "sidra", "code")
 
 
 def search(

@@ -113,6 +113,8 @@ class ReadRequest:
     on_missing_column: str = "raise"
     #: how the row filters combine: "all" (every named column matches) or "any" (one does; an extract's filters)
     filters_join: str = "all"
+    #: The edition read (`semantics.editions`, ADR-0256), resolved: the dataset's default when the caller named none.
+    edition: str | None = None
 
     @classmethod
     def build(
@@ -125,13 +127,16 @@ class ReadRequest:
         rows: Mapping[str, Sequence[str]] | None = None,
         condition: object = None,
         years: Iterable[int] | None = None,
+        edition: str | None = None,
         **rendering: Any,
     ) -> ReadRequest:
         """The request, checked before a file moves: an empty row filter is refused, and a condition must name roles
         the dataset declares for ``years`` (``years=None``: the caller has asked that of its whole period already).
         ``condition`` may be a prepared one. Without a ``store`` the docs are left for the source to read
-        (`retrieve.read_source` does, after bringing the catalog's curation up to date)."""
+        (`retrieve.read_source` does, after bringing the catalog's curation up to date). ``edition`` is checked against
+        the declaration (an unknown name raises ``ValueError``) and resolved, None to the default."""
         from ..semantics.curation import load_variable_docs
+        from ..semantics.editions import resolve
 
         prepared = cast("Condition | None", condition)
         if condition is not None and not isinstance(condition, Condition):
@@ -140,7 +145,8 @@ class ReadRequest:
             prepared.require(list(years))
         return cls(
             system=system, series=series, columns=tuple(columns) if columns else None, filters=rows_filters(rows),
-            condition=prepared, docs=load_variable_docs(store, system) if store is not None else {}, **rendering,
+            condition=prepared, docs=load_variable_docs(store, system) if store is not None else {},
+            edition=resolve(edition), **rendering,
         )
 
     # ------------------------------------------------------------------ what the names mean

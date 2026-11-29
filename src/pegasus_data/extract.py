@@ -73,7 +73,12 @@ def _files(settings: Any, dataset: str, years: Sequence[int], ufs: Sequence[str]
                 WHERE ff.system = ? AND ff.series_prefix = ? AND ff.role = 'data' AND f.gone_at IS NULL
                 AND ff.year IN ({marks}) ORDER BY ff.year, ff.normalized_date, ff.geo_code""",
             [system, series or system, *map(int, years)])
-        file_rows = [dict(r) for r in rows if not ufs or r["geo_code"] in set(ufs)]
+        # the extract store holds the default edition (ADR-0256): another edition's files are not its records
+        from .semantics.editions import editions
+
+        declared = editions()
+        file_rows = [dict(r) for r in rows if (not ufs or r["geo_code"] in set(ufs))
+                     and declared.of(str(r["path"]), system) == declared.default]
         chosen = {str(r["path"]) for r in choose_representations(store, file_rows, on_conflict="all").selected}
         keep = ("path", "geo_code", "year", "normalized_date")
         seen: set[str] = set()

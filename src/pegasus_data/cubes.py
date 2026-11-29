@@ -54,7 +54,7 @@ def cube(source: str, *, place: str = "municipality", by: Sequence[str] = (), wh
          periods: Sequence[str | int] | None = None, labels: bool = True, settings: Any = None,
          at: str | None = None, time: str | None = None, grain: str | None = None, condition: object = None,
          measure: str | None = None, support: Any = None, geography: str | None = None,
-         derived: Mapping[str, Mapping[str, Any]] | None = None) -> pa.Table:
+         derived: Mapping[str, Mapping[str, Any]] | None = None, edition: str | None = None) -> pa.Table:
     """The cube ``source`` at ``place`` level (``municipality``, ``uf``, ``country``), keeping the strata named in ``by``
     and the categories named in ``where``; every other stratum is the source's Total. ``periods`` restricts the periods.
 
@@ -72,6 +72,8 @@ def cube(source: str, *, place: str = "municipality", by: Sequence[str] = (), wh
     ``by``. ``support`` names a records cube (``records:CNES-ST/rows``) whose places are the ones the source could
     have recorded: inside it a cell with no record is 0 (``zero``), outside it there is no row. The facts must be held or
     fetchable; a cube of nothing raises, never returns an empty table that could pass for an empty result.
+    ``edition`` (a records cube) names the publication channel its records are read from (`semantics.editions`,
+    ADR-0256; None: the dataset's default): ``"dados_abertos"`` counts SINAN's exports, discarded notifications included.
     """
     from .config import load_settings
 
@@ -83,7 +85,8 @@ def cube(source: str, *, place: str = "municipality", by: Sequence[str] = (), wh
         raise ValueError(f"a cube is <adapter>:<id> with adapter one of {sorted(_ADAPTERS)}, got {source!r}")
     options = {k: v for k, v in (("at", at), ("time", time), ("grain", grain), ("condition", condition),
                                  ("measure", measure), ("support", support), ("geography", geography),
-                                 ("derived", {k: dict(v) for k, v in derived.items()} if derived else None)) if v is not None}
+                                 ("derived", {k: dict(v) for k, v in derived.items()} if derived else None),
+                                 ("edition", edition)) if v is not None}
     if set(options) - ({"grain"} if kind == "climate" else set()) and kind != "records":
         raise ValueError(f"{sorted(options)} apply to records cubes only")
     settings = settings or load_settings()
@@ -343,6 +346,8 @@ class _Request:
     settings: Any
     bound: _Bindings
     strata: _Strata
+    #: The edition the records are read from (None: the dataset's default; ADR-0256).
+    edition: str | None = None
 
     @property
     def publications(self) -> str:
@@ -542,7 +547,8 @@ def _count_span(req: _Request, span: Any) -> pa.Table:
             raise ValueError("an event type counts events; a measure is summed over a dataset's rows (records:<dataset>/rows)")
         # events are counted by the filters' columns too, then filtered and summed over them (events add up)
         counted = _banded(_placed(_kept(count_events(req.dataset, req.event, period=span, geography=req.publications,
-                                                     by=s.group, condition=req.condition, **s.extra), s.after),
+                                                     by=s.group, condition=req.condition, edition=req.edition,
+                                                     **s.extra), s.after),
                                   req.bound), s.bands)
         return counted.group_by(cell).aggregate([("events", "sum")]).rename_columns([*cell, "events"])
     if req.condition is not None:
@@ -554,12 +560,13 @@ def _count_span(req: _Request, span: Any) -> pa.Table:
     extra_columns = [*parts_summed, *([s.distinct] if s.distinct else []), *([s.numbered] if s.numbered else []),
                      *([s.argument] if s.moment or s.extreme else [])]
     columns = list(dict.fromkeys([*s.group, *extra_columns]))
-    if isinstance(span, int):
+    if isinstance(span, int) and req.edition is None:     # the lake's lazy scan reads the default edition
         streamed = _count_span_streamed(req, span, columns, parts_summed)
         if streamed is not None:
             return streamed
     table = _banded(_placed(_kept(query(req.dataset, period=span, geography=req.publications,
-                                        select=columns, present="codes", **s.extra), s.after), req.bound), s.bands)
+                                        select=columns, present="codes", edition=req.edition, **s.extra), s.after),
+                                 req.bound), s.bands)
     return _reduce_rows(table, s, parts_summed, req.bound.place_column)
 
 
@@ -806,7 +813,8 @@ def _with_support(facts: pa.Table, req: _Request) -> tuple[pa.Table, list[str]]:
 def _records(ident: str, *, place: str, by: list[str], where: dict[str, Sequence[Any]], periods: Sequence[str | int] | None,
              labels: bool, settings: Any, at: str | None = None, time: str | None = None, grain: str | None = None,
              condition: object = None, measure: str | None = None, support: Any = None,
-             geography: str | None = None, derived: Mapping[str, Mapping[str, Any]] | None = None) -> pa.Table:
+             geography: str | None = None, derived: Mapping[str, Mapping[str, Any]] | None = None,
+             edition: str | None = None) -> pa.Table:
     """Events of one type of a record dataset, counted by the event type's own rules (status, duplicates, consolidation,
     weights: `semantics.event_types`), by place, period and the columns in ``by``. The place and the date are the dataset's
     declared bindings; a municipality is its IBGE 7 digits, and an event whose place no IBGE municipality has, or that has
@@ -825,7 +833,7 @@ def _records(ident: str, *, place: str, by: list[str], where: dict[str, Sequence
         raise ValueError("a records cube's grain is month or year")
     strata = _strata(dataset, bound, by, where, measure, derived or {})
     req = _Request(ident, dataset, event, place, by, where, periods, grain, measure, condition, support, geography, settings,
-                   bound, strata)
+                   bound, strata, edition)
     spans, years, months, unpublished = _spans(dataset, event, periods)
     parts = [_count_span(req, span) for span in spans]
     counts = pa.concat_tables(parts, promote_options="permissive") if len(parts) > 1 else parts[0]

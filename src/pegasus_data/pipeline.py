@@ -35,6 +35,7 @@ from .inventory.build import build_inventory
 from .inventory.families import (
     build_families,
     family_id_for,
+    file_edition,
     persist_families,
     schema_signature,
 )
@@ -646,7 +647,8 @@ class Pipeline:
             ):
                 fetch.append(row)
                 continue
-            by_family.setdefault(family_id_for(str(row["system"]), row["series"], signature), []).append(row)
+            by_family.setdefault(family_id_for(str(row["system"]), row["series"], signature,
+                                               file_edition(str(row["sampled_path"]), str(row["system"]))), []).append(row)
         census: list[tuple[dict[str, Any], str]] = []
         for family_id, rows in by_family.items():
             if family_id not in profiled_families:
@@ -749,7 +751,8 @@ class Pipeline:
             # schema; profiling each in full would re-derive the same
             # statistics dozens of times and overwrite them each round.
             signature = schema_signature(table.field_names)
-            family_id = family_id_for(str(row["system"]), member_series, signature)
+            family_id = family_id_for(str(row["system"]), member_series, signature,
+                                      file_edition(str(row["sampled_path"]), str(row["system"])))
             if family_id not in profiled_families:
                 profile = profile_table(
                     table,
@@ -925,13 +928,16 @@ class Pipeline:
         # with that client means the next command may read the abandoned
         # transfer's completion reply, and every command after it is answered by
         # the one before — a failure that surfaces far from its cause.
-        client_cell = [_connect()]
+        # connected on first use: a census whose samples are all in the blob store asks the server nothing
+        client_cell: list[FtpClient | None] = [None]
         abandoned: list[FtpClient] = []
         progress = StageProgress(stage="schemas", total=len(targets))
 
         def _guarded(operation: Callable[[FtpClient], bytes], path: str) -> bytes:
             """One read under the deadline; on expiry the client is dropped and replaced, whichever door it came by
             (a ranged read left the abandoned thread on the shared connection)."""
+            if client_cell[0] is None:
+                client_cell[0] = _connect()
             client = client_cell[0]
             try:
                 return run_with_timeout(
@@ -974,7 +980,8 @@ class Pipeline:
                     **({"whole_file_limit": whole_file_limit} if whole_file_limit else {}),
                 )
         finally:
-            client_cell[0].close()
+            if client_cell[0] is not None:
+                client_cell[0].close()
 
         counts = census.as_dict()
         if abandoned:

@@ -1851,6 +1851,17 @@ def _write_entries(db: sqlite3.Connection, report: CompendiumReport) -> None:
     for r in db.execute("SELECT role, GROUP_CONCAT(dataset || '.' || column_name, ', ') FROM roles GROUP BY role"):
         first = str(r[1] or "").split(".")[0]
         add("role", None, r[0], str(r[0]).replace(".", " ").replace("_", " "), f"[{r[1]}]", f'roles("{first}")')
+    # an edition other than the default, per system it holds (ADR-0256): what it is and what differs, so a reader asking
+    # for discarded notifications finds the channel that publishes them
+    from .semantics.editions import editions as declared_editions
+
+    declared = declared_editions()
+    for edition in declared.editions:
+        for system, notes in edition.systems.items():
+            if edition.name == declared.default:
+                continue
+            add("edition", system, edition.name, edition.what_it_is, " ".join(map(str, notes.get("differs") or [])),
+                f'query("{system}.<series>", period=..., edition="{edition.name}")')
     for r in db.execute("SELECT dataset, name, kind, grain FROM events"):
         add("event", None, f"{r[0]}:{r[1]}", r[2], r[3], f'count_events("{r[0]}", ...)')
     for r in db.execute("SELECT name, description, left_dataset, right_dataset, runs_held FROM links"):

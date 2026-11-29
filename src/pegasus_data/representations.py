@@ -1,4 +1,9 @@
-"""Choose one physical representation for each logical publication."""
+"""Choose one physical representation for each logical publication of one edition.
+
+A representation is the same records in another form (``.dbc``, ``.dbf``, ``.csv`` of one tree); an edition is another
+channel of the publisher with its own records (`semantics.editions`, ADR-0256). The choice is made among the
+representations of a publication within one edition, never across two.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +16,7 @@ from typing import Any
 from .catalog.store import CatalogStore
 from .inventory.families import DECODE_COST_RANK
 from .inventory.naming import strip_container_suffixes
+from .semantics.editions import editions
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,18 +30,18 @@ class RepresentationConflictError(RuntimeError):
     """A logical publication has contradictory physical candidates."""
 
 
-def _majority_layout(catalog: CatalogStore, editions: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Of editions in DIFFERENT layouts, those in the layout most of the dataset uses.
+def _majority_layout(catalog: CatalogStore, revisions: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Of revisions in DIFFERENT layouts, those in the layout most of the dataset uses.
 
     SINASC publishes Roraima 1995 as DNRRR1995.dbc under 1994_1995/Dados and
     ANT/ (CONTADOR, 54 files that year) and again as ANT/DNRRR1995.dbc with the
     older CODIGO column (27 files): the same 7,020 records twice. The family with
     more publications is the layout the rest of the dataset is read in (ADR-0081).
     """
-    families = {str(row.get("family_id") or "") for row in editions}
-    signatures = {str(row.get("schema_signature") or "") for row in editions}
+    families = {str(row.get("family_id") or "") for row in revisions}
+    signatures = {str(row.get("schema_signature") or "") for row in revisions}
     if len(families) <= 1 or len(signatures) <= 1 or "" in families:
-        return list(editions)
+        return list(revisions)
     marks = ",".join("?" for _ in families)
     sizes = {
         str(r["family_id"]): int(r["n"])
@@ -45,7 +51,7 @@ def _majority_layout(catalog: CatalogStore, editions: Sequence[dict[str, Any]]) 
         )
     }
     best = max(sorted(families), key=lambda f: sizes.get(f, 0))
-    return [row for row in editions if str(row.get("family_id") or "") == best]
+    return [row for row in revisions if str(row.get("family_id") or "") == best]
 
 
 def choose_representations(
@@ -55,10 +61,12 @@ def choose_representations(
     on_conflict: str = "error",
     refused: Collection[str] = (),
 ) -> RepresentationSelection:
-    """Collapse publisher-declared format alternatives, never datasets/members.
+    """Collapse publisher-declared format alternatives, never datasets, members or editions.
 
     The grouping key is the catalog's logical publication identity plus archive
-    member. A multi-member archive therefore contributes every selected member,
+    member plus edition (ADR-0256): the Dados Abertos export of a SINAN year is never an alternative of its DBC. A row
+    whose file is not of its family's edition (a family derived before editions, which hung the exports on the DBC's
+    family) is not a candidate: a read of one edition never sees the other's files. A multi-member archive therefore contributes every selected member,
     while loose ``.dbc``/``.csv``/Parquet alternatives for one publication
     contribute once. A conflict blocks analytical execution unless an expert
     explicitly requests ``on_conflict="all"`` for inspection.
@@ -70,17 +78,19 @@ def choose_representations(
     """
     if on_conflict not in {"error", "all"}:
         raise ValueError("on_conflict must be 'error' or 'all'")
-    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    export_refused: set[tuple[str, str]] = set()
-    for raw in rows:
-        row = dict(raw)
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    export_refused: set[tuple[str, str, str]] = set()
+    rows = [dict(raw) for raw in rows]
+    for row, edition in zip(rows, _editions_of(catalog, rows), strict=True):
+        if edition is None:
+            continue
         logical = str(row.get("logical_id") or row.get("path") or "")
         member = str(row.get("member") or "")
         if str(row.get("path") or "") in refused:
             if _representation_kind(row) not in NATIVE_KINDS:
-                export_refused.add((logical, member))
+                export_refused.add((logical, member, edition))
             continue
-        groups.setdefault((logical, member), []).append(row)
+        groups.setdefault((logical, member, edition), []).append(row)
 
     # Conflicts are derived here, from catalog facts re-read on every call; a
     # read never writes them back (ARCHITECTURE §5, 2026-10-04).
@@ -97,7 +107,7 @@ def choose_representations(
     selected: list[dict[str, Any]] = []
     dropped: list[str] = []
     conflicts: list[str] = []
-    for (logical, member_key), candidates in groups.items():
+    for (logical, member_key, edition_key), candidates in groups.items():
         if logical in open_conflicts:
             conflicts.append(logical)
             if on_conflict == "all":
@@ -121,7 +131,8 @@ def choose_representations(
                 selected.extend(candidates)
                 continue
         exports = _exports_behind_native(
-            candidates, unreachable, export_families, family_layout_is_native=(logical, member_key) in export_refused)
+            candidates, unreachable, export_families,
+            family_layout_is_native=(logical, member_key, edition_key) in export_refused)
         if exports:
             dropped.extend(str(row.get("path") or "") for row in exports)
             candidates = [row for row in candidates if not any(row is e for e in exports)]
@@ -137,33 +148,33 @@ def choose_representations(
             # identical under both 1996_/ and NOV/ -- and refusing a mirror
             # made every dataset in transition unbuildable. Identical size per
             # format is the mirror test available before any byte is fetched.
-            # A size that differs is a revision: the newest edition by the
-            # server's date wins, and only undated or tied editions refuse.
+            # A size that differs is a revision: the newest revision by the
+            # server's date wins, and only undated or tied revisions refuse.
             by_format: dict[str, set[Any]] = {}
             for row in candidates:
                 by_format.setdefault(_representation_kind(row), set()).add(row.get("size"))
             for fmt, sizes in by_format.items():
                 if len(sizes) <= 1:
                     continue
-                # Two editions of one publication: DATASUS republished it. SIH-RD
+                # Two revisions of one publication: DATASUS republished it. SIH-RD
                 # 2014-2016 sits in /SIHSUS/MHJ_14_16/ (all 972 files dated
                 # 2017-10) and again, corrected, in 200801_/Dados/ (2018). The
-                # newest edition is the publisher's current word; refusing made
+                # newest revision is the publisher's current word; refusing made
                 # SIH unreadable for three years (live run 2026-09-28, ADR-0068).
-                editions = [row for row in candidates if _representation_kind(row) == fmt]
-                majority = _majority_layout(catalog, editions)
-                if len(majority) < len(editions):
-                    superseded = [row for row in editions if not any(row is m for m in majority)]
+                revisions = [row for row in candidates if _representation_kind(row) == fmt]
+                majority = _majority_layout(catalog, revisions)
+                if len(majority) < len(revisions):
+                    superseded = [row for row in revisions if not any(row is m for m in majority)]
                     dropped.extend(str(row.get("path") or "") for row in superseded)
                     candidates = [row for row in candidates if not any(row is old for old in superseded)]
-                    editions = majority
-                    if len({row.get("size") for row in editions}) <= 1:
+                    revisions = majority
+                    if len({row.get("size") for row in revisions}) <= 1:
                         continue
-                newest = _newest_edition(catalog, editions)
+                newest = _newest_revision(catalog, revisions)
                 if newest is None:
                     contradictions.append("multiple objects of the same format")
                     break
-                superseded = [row for row in editions if row is not newest]
+                superseded = [row for row in revisions if row is not newest]
                 dropped.extend(str(row.get("path") or "") for row in superseded)
                 candidates = [row for row in candidates if not any(row is old for old in superseded)]
         row_counts = {int(row["row_count"]) for row in candidates if row.get("row_count") is not None}
@@ -233,7 +244,8 @@ def select_publications(
     same file in two generations) is chosen once.
 
     ``exclude_paths`` are files read and refused (ADR-0190): never selected, and the evidence that puts a native file
-    ahead of its exports. ``narrow`` is applied to the matching rows before the choice (the reader that wants one
+    ahead of its exports. Each family's files are those of its edition (ADR-0256): a file the family lists from another
+    edition is never selected. ``narrow`` is applied to the matching rows before the choice (the reader that wants one
     reading of a year published nationally and per state); it may report what it leaves out."""
     from .normalize.time import month_of
 
@@ -257,7 +269,7 @@ def select_publications(
             f"""
             SELECT ff.family_id, ff.path, ff.member, fa.geo_code, fa.year,
                    fa.normalized_date, fa.logical_id, fa.container_format,
-                   files.size, families.schema_signature
+                   files.size, families.schema_signature, families.system
               FROM family_files ff
               JOIN families ON families.family_id=ff.family_id
               LEFT JOIN file_facts fa ON fa.path=ff.path
@@ -346,8 +358,9 @@ def _cached_paths(catalog: CatalogStore, paths: Sequence[str]) -> set[str]:
     return out
 
 
-#: The publisher's own record formats. The Dados Abertos exports of the same
-#: publication are not equivalent (ADR-0135).
+#: The publisher's own record formats. Within one edition, a native file is read before an export copy of it in the
+#: same tree (SIH's /SIHSUS/XML/ and /SIHSUS/DBF/ beside 200801_/Dados/, ADR-0135); SINAN's Dados Abertos exports
+#: are another edition, never a candidate beside the DBC (ADR-0256).
 NATIVE_KINDS = frozenset({"dbc", "dbf"})
 
 
@@ -355,11 +368,12 @@ def _exports_behind_native(
     candidates: Sequence[dict[str, Any]], unreachable: set[str], export_families: Set[str] = frozenset(),
     *, family_layout_is_native: bool = False,
 ) -> list[dict[str, Any]]:
-    """The exports to drop because a native file of the publication can be fetched.
+    """The exports to drop because a native file of the publication, in the same edition, can be fetched.
 
     An export is kept only when every native file has failed on both the FTP
-    and the mirror (an open ``fetch`` gap): the mirror holds no
-    ``SINAN/DADOS/FINAIS/CHAGBR23.dbc`` (2026-10-03).
+    and the mirror (an open ``fetch`` gap). Since editions (ADR-0256) the candidates are of one edition: SINAN's
+    Dados Abertos exports are no longer among them (they were the fallback of ``SINAN/DADOS/FINAIS/CHAGBR23.dbc``,
+    which the mirror lacks, 2026-10-03), so an unreachable SINAN DBC is a fetch gap, never a read of other records.
 
     A native-format file in a family that holds XML/CSV/JSON exports IS an
     export copy: SIH's /SIHSUS/DBF/RDAP1401.dbf (95 fields) is laid out like
@@ -446,7 +460,7 @@ def _unreachable_paths(catalog: CatalogStore, paths: Sequence[str]) -> set[str]:
     return out
 
 
-def _newest_edition(catalog: CatalogStore, candidates: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+def _newest_revision(catalog: CatalogStore, candidates: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
     """The most recently modified candidate, when the server dates them apart.
 
     Only a same-format revision is resolved this way; ``None`` (no dates, or a
@@ -471,8 +485,8 @@ def _newest_edition(catalog: CatalogStore, candidates: Sequence[dict[str, Any]])
     return candidates[dated[-1][1]]  # type: ignore[return-value]
 
 
-def other_edition(first: Mapping[str, Any], second: Mapping[str, Any]) -> bool:
-    """Are these two rows of one publication two EDITIONS, not one file twice or two formats of it?
+def other_revision(first: Mapping[str, Any], second: Mapping[str, Any]) -> bool:
+    """Are these two rows of one publication two REVISIONS, not one file twice or two formats of it?
 
     The same kind of file at another path with another size: DATASUS republished it (SIH-RD 2014-2016, corrected in
     2018), as `choose_representations` reads it. A different kind is an alternative representation of the same
@@ -490,9 +504,49 @@ def _representation_kind(row: Mapping[str, Any]) -> str:
 
     The outer container is not enough: SINAN's Dados Abertos ship one
     publication as ``.csv.zip``, ``.json.zip`` and ``.xml.zip``, all container
-    ``zip`` and all different sizes, and reading them as three editions of one
+    ``zip`` and all different sizes, and reading them as three revisions of one
     format refused ``SINAN-TUBE`` 2022 outright (live run 2026-09-28). The full
     suffix separates them; cost ranking still uses the container.
     """
     _stem, suffix, _container = strip_container_suffixes(PurePosixPath(str(row.get("path") or "")).name)
     return (suffix or "").lstrip(".").lower() or str(row.get("container_format") or "unknown")
+
+
+def family_editions(catalog: CatalogStore) -> dict[str, tuple[str, str]]:
+    """``{family_id: (system, edition)}`` of every family, remembered until the catalog changes. A catalog whose
+    families predate editions (no ``edition`` column, opened read-only) has every family in the default edition."""
+    default = editions().default
+
+    def load() -> dict[str, tuple[str, str]]:
+        try:
+            rows = catalog.query("SELECT family_id, system, edition FROM families")
+        except sqlite3.OperationalError as exc:
+            if not _lacks(exc):
+                raise
+            rows = catalog.query("SELECT family_id, system, NULL AS edition FROM families")
+        return {str(r["family_id"]): (str(r["system"] or ""), str(r["edition"] or "") or default) for r in rows}
+
+    return catalog.memo(("family_editions", default), load)
+
+
+def _editions_of(catalog: CatalogStore, rows: Sequence[Mapping[str, Any]]) -> list[str | None]:
+    """Each row's edition, from its path and system (`semantics.editions`); None for a row whose file is not of its
+    family's edition, which no read of that family selects (ADR-0256)."""
+    declared = editions()
+    facts = family_editions(catalog) if any(row.get("family_id") for row in rows) else {}
+    unplaced = sorted({str(row.get("path") or "") for row in rows
+                       if not row.get("system") and str(row.get("family_id") or "") not in facts})
+    systems: dict[str, str] = {}
+    for start in range(0, len(unplaced), 500):
+        chunk = unplaced[start:start + 500]
+        marks = ",".join("?" for _ in chunk)
+        systems |= {str(r["path"]): str(r["system"] or "") for r in catalog.query(
+            f"SELECT path, system FROM file_facts WHERE path IN ({marks})", tuple(chunk))}
+    out: list[str | None] = []
+    for row in rows:
+        path = str(row.get("path") or "")
+        family = facts.get(str(row.get("family_id") or ""))
+        system = str(row.get("system") or "") or (family[0] if family else systems.get(path, ""))
+        edition = declared.of(path, system)
+        out.append(None if family is not None and edition != family[1] else edition)
+    return out

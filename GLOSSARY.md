@@ -15,6 +15,7 @@ each keeps one; the other senses use the words in the right-hand column.
 |---|---|---|
 | **field** | a context field: a named place x year quantity read by `load_field` | a record's variable: **column**; a file's ordered list: **column list** (schema signature); a cube's quantity: **measure** |
 | **role** | a column's role: the `<entity>.<property>` it states (`compare:` in a roles file) | what a codelist is: **codelist kind** (`role:` in the codelists file); a measure's additivity: **kind**; a dataset's part in a link: **side**; a catalog file's class (`role = 'data'`): **file class** |
+| **edition** | a channel a publisher issues a dataset through under its own content rule (`curation/editions.yml`; SINAN's DBC tree and its Dados Abertos exports; ADR-0256) | a file DATASUS republished at the same path or in another folder of one tree (SIH-RD 2014-2016, ADR-0068): **revision**; a classification's version (garbage codes): **edition of the classification** |
 | **source** | a data source: a system or publisher (DATASUS, IBGE, SIDRA; `sources/`) | the file a record came from: **blob** or **file**; where a claim was read: **origin** (provenance string); one side of a link: **side**; the upstream of a cube: **dataset** |
 
 Public names are not renamed (`load_field`, `roles()`); code that still says "field" of a record means
@@ -91,7 +92,7 @@ from 35 to 114 columns. *Prevents:* pooling years across a boundary where a
 column appears or changes meaning; "113 columns, 2014–2025" does not say that,
 "+6, −1 at this boundary" does.
 
-**Family.** `(system, series, schema_signature)`, the unit of data: one family
+**Family.** `(system, series, edition, schema_signature)`, the unit of data: one family
 spans every year that shares a layout. A schema change starts a new family.
 *Prevents:* one schema change corrupting a whole series, and one dataset
 splitting in two because it is published in two formats.
@@ -101,6 +102,12 @@ splitting in two because it is published in two formats.
 readable form per logical publication, and a contradiction between forms is
 recorded as a conflict and refused. *Prevents:* reading the same publication
 twice and duplicating facts (ADR-0047).
+
+**Edition.** A channel through which the publisher issues a dataset under its own content rule: which records, which
+columns, when refreshed. SINAN's DBC tree (`datasus`, the default) and its Dados Abertos exports (`dados_abertos`,
+which carry the discarded notifications) are two. Declared in `curation/editions.yml` by path and system; strata and
+families are keyed by it; a read names one (`edition=`) and never mixes two. *Prevents:* collapsing two different
+sets of records as formats of one file and reading only one of them (ADR-0256).
 
 **Archive member.** One file inside a container: an APAC `.exe` holds seven
 DBF members, seven datasets. Members are first-class rows. *Prevents:*

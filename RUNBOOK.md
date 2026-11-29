@@ -86,6 +86,7 @@ $PD config set --root D:/datasus [--blobs E:/cache] [--catalog C:/fast]
 ```bash
 $PD query SIH.RD --period 2023-01 --geo AL,SE --out sih.csv     # = query(); --present/--values/--names, --dictionary FILE
 $PD query SIH.RD --period 2020..2023 --geo AL --select DIAG_PRINC --out d.parquet
+$PD query SINAN.DENG --period 2020 --edition dados_abertos --out d.parquet   # the Dados Abertos export, discards included (ADR-0256)
 $PD translate <file> --system SIHSUS                           # label files you already have
 $PD explore [SIH.RD]                                           # what exists, offline
 $PD info                                                       # EVERYTHING held and doable, one screenful per section (start here)

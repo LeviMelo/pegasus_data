@@ -60,6 +60,9 @@ class Info:
     #: The enrichment targets a dataset's records can take (``query(enrich=[...])``): each declared target of
     #: ``joins.yml`` ``enrichments:`` whose key column the dataset's roles name ({target, route, reads}).
     enrichments: list[dict[str, Any]] = field(default_factory=list)
+    #: A dataset published through more than one edition (`semantics.editions`, ADR-0256): one entry per edition
+    #: ({edition, default, what_it_is, years_published, years_held, differs, evidence}); empty with one edition.
+    editions: list[dict[str, Any]] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -75,6 +78,7 @@ class Info:
             "joins": self.joins,
             "definitions": self.definitions,
             "enrichments": self.enrichments,
+            "editions": self.editions,
         }
 
     # Rendering is split by section rather than written as one pass. The
@@ -179,6 +183,20 @@ class Info:
                     f"    NOT split by {', '.join(absent)}; filtering on "
                     f"{'/'.join(absent)} matches no file and returns empty"
                 )
+        return out
+
+    def _edition_lines(self) -> list[str]:
+        if not self.editions:
+            return []
+        out = ["", "  editions (each read by name, never mixed: edition=...):"]
+        for e in self.editions:
+            held = f"; held {e['years_held']}" if e.get("years_held") else ""
+            out.append(f"    {e['edition']}{' (default)' if e['default'] else ''}: published {e['years_published'] or 'none'}"
+                       f"{held}")
+            out.extend("      " + line for line in _wrap(e.get("what_it_is") or "", 70))
+            for item in e.get("differs") or []:
+                lines = _wrap(str(item), 68)
+                out.extend(("      - " if i == 0 else "        ") + line for i, line in enumerate(lines))
         return out
 
     def _documentation_lines(self) -> list[str]:
@@ -305,6 +323,7 @@ class Info:
         out = self._identity_lines()
         out += self._definition_lines()
         out += self._coverage_lines()
+        out += self._edition_lines()
         out += self._documentation_lines()
         out += self._join_lines()
         if self.evidence.get("observed_as"):
@@ -739,6 +758,7 @@ def _dataset(store: _Store, onto: Ontology, node: DatasetNode, settings: Setting
             "axes_detail": axes.as_dict() if axes else None,
         },
         enrichments=_enrichments(node.code),
+        editions=_editions(store, onto, node.code, crawled_systems),
         joins=[
             {
                 "key": key.name,
@@ -766,6 +786,56 @@ def _dataset(store: _Store, onto: Ontology, node: DatasetNode, settings: Setting
         },
         notes=notes,
     )
+
+
+def _editions(store: _Store, onto: Ontology, code: str, systems: set[str]) -> list[dict[str, Any]]:
+    """The editions a dataset is published through, with the years each publishes and the lake holds, from the files'
+    paths (`semantics.editions`); empty when it has one."""
+    from .semantics.editions import editions as declared_editions
+
+    declared = declared_editions()
+    wanted = [e for e in declared.editions if e.name == declared.default or any(s.upper() in e.systems for s in systems)]
+    if len(wanted) < 2 or not systems:
+        return []
+    marks = ",".join("?" for _ in systems)
+    published: dict[str, set[int]] = {}
+    for r in store.query(
+        f"SELECT fa.path, fa.system, fa.series_prefix, fa.year FROM file_facts fa JOIN files f ON f.path = fa.path "
+        f"WHERE f.gone_at IS NULL AND fa.role = 'data' AND fa.system IN ({marks})", tuple(sorted(systems)),
+    ):
+        if r["year"] is None or onto.bind(str(r["system"]), str(r["series_prefix"] or "")).dataset != code:
+            continue
+        published.setdefault(declared.of(str(r["path"]), str(r["system"])), set()).add(int(r["year"]))
+    held: dict[str, set[int]] = {}
+    sql = (f"SELECT DISTINCT f.system, f.series, {{edition}} AS edition, lp.year FROM lake_partitions lp "
+           f"JOIN families f ON f.family_id = lp.family_id WHERE f.system IN ({marks})")
+    try:
+        lake = store.query(sql.format(edition="f.edition"), tuple(sorted(systems)))
+    except Exception:  # noqa: BLE001 - a catalog before editions (read-only, not migrated): every family is the default's
+        lake = store.query(sql.format(edition="NULL"), tuple(sorted(systems)))
+    for r in lake:
+        if onto.bind(str(r["system"]), str(r["series"] or "")).dataset == code and r["year"] is not None:
+            held.setdefault(str(r["edition"] or "") or declared.default, set()).add(int(r["year"]))
+    out = []
+    for e in wanted:
+        notes = next((v for s, v in e.systems.items() if s in {x.upper() for x in systems}), {})
+        out.append({
+            "edition": e.name, "default": e.name == declared.default, "what_it_is": e.what_it_is,
+            "years_published": _years(published.get(e.name, set())), "years_held": _years(held.get(e.name, set())),
+            "differs": list(notes.get("differs") or []), "evidence": notes.get("evidence"),
+        })
+    return out
+
+
+def _years(years: set[int]) -> str:
+    """``2000-2006, 2010, 2012-2026``: a set of years as runs."""
+    runs: list[list[int]] = []
+    for y in sorted(years):
+        if runs and y == runs[-1][1] + 1:
+            runs[-1][1] = y
+        else:
+            runs.append([y, y])
+    return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in runs)
 
 
 def dataset_facts(dataset: str) -> dict[str, Any]:

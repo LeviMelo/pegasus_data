@@ -32,6 +32,8 @@ class Stratum:
     series: str | None
     year: int | None
     paths: list[str] = field(default_factory=list)
+    #: The edition its files are in (ADR-0256); None is the default edition, whose ids are what they always were.
+    edition: str | None = None
     #: ``path -> byte size``, where the crawl recorded one. Used only to pick the
     #: cheapest representative; an absent size sorts last so it is never
     #: preferred over a file whose cost is known.
@@ -40,9 +42,12 @@ class Stratum:
     @property
     def stratum_id(self) -> str:
         seed = f"{self.system}|{self.series or ''}|{self.year if self.year is not None else ''}"
-        return f"{self.system}_{self.series or 'NA'}_{self.year if self.year is not None else 'NA'}_" + hashlib.sha256(
-            seed.encode()
-        ).hexdigest()[:8]
+        infix = ""
+        if self.edition:
+            seed += f"|{self.edition}"
+            infix = f"{self.edition}_"
+        return f"{self.system}_{self.series or 'NA'}_{self.year if self.year is not None else 'NA'}_{infix}" + (
+            hashlib.sha256(seed.encode()).hexdigest()[:8])
 
     @property
     def file_count(self) -> int:
@@ -83,21 +88,26 @@ class Stratum:
 
 
 def build_strata(rows: Iterable[dict[str, Any]]) -> list[Stratum]:
-    """Group parsed file facts into ``(system, series, year)`` strata.
+    """Group parsed file facts into ``(system, series, year, edition)`` strata.
+
+    A row's ``edition`` is None in the default edition. Another edition's files are their own stratum, sampled from
+    their own file: a SINAN year's Dados Abertos export has other columns than its DBC (ADR-0256), and sampling the
+    DBC for both hung the export on the DBC's family (ADR-0190).
 
     Files whose year could not be decided (an ambiguous directory convention)
     still get a stratum with ``year = None`` rather than being dropped — an
     undated file is a coverage question, not a non-file.
     """
-    groups: dict[tuple[str, str | None, int | None], Stratum] = {}
+    groups: dict[tuple[str, str | None, int | None, str | None], Stratum] = {}
     for row in rows:
         system = str(row.get("system") or "UNKNOWN")
         series = row.get("series_prefix")
         year = row.get("year")
-        key = (system, str(series) if series else None, int(year) if isinstance(year, (int, float, str)) and str(year).strip() else None)
+        key = (system, str(series) if series else None,
+               int(year) if isinstance(year, (int, float, str)) and str(year).strip() else None, row.get("edition") or None)
         stratum = groups.get(key)
         if stratum is None:
-            stratum = Stratum(system=key[0], series=key[1], year=key[2])
+            stratum = Stratum(system=key[0], series=key[1], year=key[2], edition=key[3])
             groups[key] = stratum
         path = str(row["path"])
         stratum.paths.append(path)
@@ -109,7 +119,7 @@ def build_strata(rows: Iterable[dict[str, Any]]) -> list[Stratum]:
                 pass
     for stratum in groups.values():
         stratum.paths.sort()
-    return sorted(groups.values(), key=lambda s: (s.system, s.series or "", s.year or 0))
+    return sorted(groups.values(), key=lambda s: (s.system, s.series or "", s.year or 0, s.edition or ""))
 
 
 def persist_strata(catalog: CatalogStore, strata: Sequence[Stratum]) -> int:
@@ -248,11 +258,12 @@ def prune_orphan_strata(
 
 
 def _census_rank(path: str) -> int:
-    """0 for a header the census reads from bytes (DBF/DBC), 1 for a CSV, 2 else."""
+    """0 for a header the census reads from bytes (DBF/DBC), 1 for a CSV (a zipped one is read by range, ADR-0256),
+    2 else."""
     lower = path.lower()
     if lower.endswith((".dbc", ".dbf")):
         return 0
-    if lower.endswith(".csv"):
+    if lower.endswith((".csv", ".csv.zip")):
         return 1
     return 2
 

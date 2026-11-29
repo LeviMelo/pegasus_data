@@ -29,23 +29,29 @@ def plan(
     root: str | Path | None = None,
     settings: Settings | None = None,
     rows: Mapping[str, Sequence[str]] | None = None,
+    edition: str | None = None,
 ) -> QueryPlan:
     """The plan of a query: what is read from the lake, what from the published files, and what that downloads.
-    ``rows`` (the query's row filter) lets the plan read from an extract that holds every record it can keep."""
-    from ..retrieve import parse_dataset
+    ``rows`` (the query's row filter) lets the plan read from an extract that holds every record it can keep.
+    ``edition`` names the publication channel read (`semantics.editions`, ADR-0256); None is the dataset's default.
+    Another edition's files are placed in strata and families of their own the first time one is asked
+    (`retrieve.prepare_edition`)."""
+    from ..retrieve import parse_dataset, prepare_edition
 
     spec = _spec(
         dataset, period=period, geography=geography, select=select, labels=labels,
         dimensions=dimensions, enrich=enrich, provenance=provenance,
         resource_policy=resource_policy, time_policy=time_policy,
-        allow_unbounded=allow_unbounded,
+        allow_unbounded=allow_unbounded, edition=edition,
     )
     resolved = settings or load_settings(root=Path(root) if root else None)
     system, series = parse_dataset(dataset)
+    edition = spec.edition
+    prepare_edition(resolved, system, series, edition, spec.period.years if spec.period else ())
     with shared_catalog(resolved) as catalog:
         capabilities = _coverage(
             resolved, catalog, system, series, years=spec.period.years if spec.period else (),
-            geography=spec.geography, period=spec.period,
+            geography=spec.geography, period=spec.period, edition=edition,
         )
     resolution = capabilities.resolution
     has_uf_axis = capabilities.physical_uf
@@ -124,7 +130,7 @@ def plan(
         from .readplan import resolve_family
 
         with shared_catalog(resolved) as catalog:
-            known = bool(resolve_family(catalog, system, series, None))
+            known = bool(resolve_family(catalog, system, series, None, edition))
         if not known:   # a dataset the catalog does not hold has no partitions at all: say so, not "no UF axis"
             from .._request import DatasetUnknown
 
@@ -153,7 +159,9 @@ def plan(
         provider(name).describe(resolved, resource_period) for name in required
     )
     held: frozenset[str] = frozenset()
-    if capabilities.fetch_years:
+    from ..semantics.editions import default_edition
+
+    if capabilities.fetch_years and edition == default_edition():   # the extract store holds the default edition's
         # what the home holds of the fetch years' files, read and never downloaded (ADR-0236): the lake's partitions,
         # whole, and the extract store's rows that cover the row filter
         from ..extract import held_files
@@ -162,7 +170,7 @@ def plan(
     with shared_catalog(resolved) as catalog:
         estimate = download_estimate(
             resolved, catalog, system, series, capabilities.fetch_years, dict(year_months), physical_uf,
-            dict(capabilities.year_geography), held=held,
+            dict(capabilities.year_geography), held=held, edition=edition,
         )
     return QueryPlan(
         spec,
@@ -171,7 +179,7 @@ def plan(
             tuple(sorted(hidden)), tuple(adaptations), capabilities.lake_years,
             capabilities.fetch_years, capabilities.year_resolutions,
             tuple(year_months), estimate[0], estimate[1], capabilities.year_geography, capabilities.lake_partitions,
-            capabilities.lake_competence, estimate[2] or 0,
+            capabilities.lake_competence, estimate[2] or 0, edition,
         ),
         SemanticPlan(labels, spec.dimensions, spec.enrichments, required, requirements),
     )

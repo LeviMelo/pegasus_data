@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-14. **Status:** accepted. **Amends:** ADR-0135 (what counts as an export), ADR-0133 (the choice is re-made after a refusal). **Origin:** `build_lake("SINAN-ZIKA", [2016])` returned `files_mismatched 1, partitions 0`, and a PegaSUS study of 2014-2019 wrote one partition of five.
 
+**Superseded in part by ADR-0256 (2026-11-29):** SINAN's Dados Abertos exports are another edition, read by name and never a candidate beside the DBC; what this record says of them as an alternative representation no longer holds.
+
 **Context.** Three links, each measured on the real catalog and blobs (2026-10-14):
 - **The family is the DBC's schema, the exports hang on it.** A SINAN stratum is sampled by its `.dbc` header; the year's CSV, JSON and XML exports are members of the same stratum, so all four land in the DBC's family. The per-file census (ADR-0081) reads `.dbc` and `.dbf` only: `file_schemas` is empty here, and nothing measures an export's columns.
 - **The export is not the DBC.** The CSVs of ZIKA 2016-2020 and CHIK 2016-2019 carry other columns: ZIKA 2016 has `CS_SUSPEIT`, `CS_FLXRET`, `FLXRECEBI` and lacks `ID_UNIDADE`, `ANO_NASC`, `DT_DIGITA`; CHIK 2016 has 38 of the DBC's 122 columns, 2017-2018 have 116. The rows differ too (ZIKA 2016: 281,464 against the DBC's 273,904). The 2014-2015 CSVs (columns and row counts) and ZIKA 2021-2023 (columns) are the DBC's.

@@ -21,6 +21,7 @@ mistaken for having read the data.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 from collections.abc import Callable, Sequence
@@ -308,6 +309,41 @@ def run_census(
             census.signatures.add(signature)
             census.read += 1
             continue
+        if header_kind(extension) == "archive" and fetch_file is not None and 22 < int(target.get("size") or 0) <= whole_file_limit:
+            # A caller about to read the file (`retrieve.prepare_edition`) lands it in the blob store: its header is
+            # read from disk, and the read that follows fetches nothing (ADR-0256).
+            try:
+                with open(fetch_file(path), "rb", buffering=0) as handle:
+                    header = _header_in_archive(handle)
+            except Exception as exc:  # noqa: BLE001 - one bad archive is not the census
+                census.unreadable += 1
+                census.errors.append((path, f"{type(exc).__name__}: {exc}"))
+                continue
+            census.bytes_fetched += int(target.get("size") or 0)
+            signature = persist_header(catalog, stratum_id=str(target["stratum_id"]), path=path, header=header)
+            census.signatures.add(signature)
+            census.read += 1
+            continue
+        if header_kind(extension) == "archive" and fetch_range is not None and int(target.get("size") or 0) > 22:
+            # A zip keeps its directory at the end and each member's bytes after a local header: read by range, the
+            # directory, the header and the first compressed blocks of the member describe it. SINAN's Dados Abertos
+            # CSVs are 10-100 MB zips (DENG 2020: 44.6 MB) above what is fetched whole (ADR-0256).
+            ranged = _RangedFile(lambda offset, length, _path=path: fetch_range(_path, offset, length),
+                                 int(target.get("size") or 0))
+            try:
+                header = _header_in_archive(ranged)
+            except Exception as exc:  # noqa: BLE001 - one bad archive is not the census
+                census.bytes_fetched += ranged.fetched
+                if int(target.get("size") or 0) > SMALL_ARCHIVE_BYTES:
+                    census.unreadable += 1
+                    census.errors.append((path, f"{type(exc).__name__}: {exc}"))
+                    continue
+            else:
+                census.bytes_fetched += ranged.fetched
+                signature = persist_header(catalog, stratum_id=str(target["stratum_id"]), path=path, header=header)
+                census.signatures.add(signature)
+                census.read += 1
+                continue
         if header_kind(extension) == "archive" and int(target.get("size") or 0) <= SMALL_ARCHIVE_BYTES:
             try:
                 data = fetch_prefix(path, int(target.get("size") or SMALL_ARCHIVE_BYTES))
@@ -387,12 +423,55 @@ def census_summary(catalog: CatalogStore) -> list[dict[str, Any]]:
     ]
 
 
-def _header_in_archive(data: bytes) -> TableHeader:
-    """The header of the first DBF, DBC or CSV member of a zip held in memory."""
-    import io
+class _RangedFile(io.RawIOBase):
+    """A remote file of known size read by range, a block at a time, for a reader that seeks (a zip's directory is at
+    its end). ``fetched`` counts the bytes asked for."""
+
+    BLOCK = 64 * 1024
+
+    def __init__(self, fetch: Callable[[int, int], bytes], size: int) -> None:
+        self.fetch, self.size, self.pos, self.fetched = fetch, size, 0, 0
+        self.blocks: dict[int, bytes] = {}
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        self.pos = offset if whence == 0 else (self.pos + offset if whence == 1 else self.size + offset)
+        return self.pos
+
+    def tell(self) -> int:
+        return self.pos
+
+    def readinto(self, buffer) -> int:  # type: ignore[no-untyped-def]
+        if self.pos >= self.size:
+            return 0
+        index = self.pos // self.BLOCK
+        block = self.blocks.get(index)
+        if block is None:
+            start = index * self.BLOCK
+            block = self.fetch(start, min(self.BLOCK, self.size - start))
+            self.fetched += len(block)
+            if len(self.blocks) > 64:
+                self.blocks.clear()
+            self.blocks[index] = block
+        chunk = block[self.pos - index * self.BLOCK:][: len(buffer)]
+        if not chunk:
+            return 0
+        buffer[: len(chunk)] = chunk
+        self.pos += len(chunk)
+        return len(chunk)
+
+
+def _header_in_archive(data: bytes | io.RawIOBase | io.FileIO) -> TableHeader:
+    """The header of the first DBF, DBC or CSV member of a zip, held in memory or read by range (`_RangedFile`)."""
     import zipfile
 
-    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+    source = io.BytesIO(data) if isinstance(data, bytes) else io.BufferedReader(data)  # type: ignore[arg-type]
+    with zipfile.ZipFile(source) as archive:
         members = sorted(
             (m for m in archive.infolist() if not m.is_dir()),
             key=lambda m: (m.filename.lower().endswith(".csv"), m.filename),

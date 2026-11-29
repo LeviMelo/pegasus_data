@@ -69,9 +69,10 @@ of a job before one writes.
 `discovery/listing.py`, diffed against the catalog by `discovery/reconcile.py`
 (moves, disappearances; a crawl that would withdraw a large share fails).
 `inventory/build.py` then derives each file's (system, series, UF, date) from
-its name (`inventory/naming.py`, `inventory/systems.py`), groups files into
-strata, reads each stratum's schema from the DBF header by a ranged fetch
-(`inventory/schemas.py`, `decode/header.py`: the header census), and groups
+its name (`inventory/naming.py`, `inventory/systems.py`) and its edition from its path
+(`semantics/editions.py`, `curation/editions.yml`, ADR-0256), groups files into
+strata, reads each stratum's schema from the DBF header, or a zip's directory and its member's first block, by a
+ranged fetch (`inventory/schemas.py`, `decode/header.py`: the header census), and groups
 schemas into families (`inventory/families.py`).
 
 A fresh install does not crawl: its catalog starts as a copy of the shipped
@@ -215,10 +216,11 @@ objects, each derived from the one before and each with one job.
 ```text
 system    SIH, SIA, SINAN …           ontology.yml: what the institution calls it
  └ dataset  SIH.RD, SINAN.DENG …        ontology.yml + curation/datasets: what one row IS
-    └ stratum  (system, series, year)    inventory/strata.py: the unit of sampling
+    └ edition  datasus (default), dados_abertos   curation/editions.yml: a channel with its own records (ADR-0256)
+    └ stratum  (system, series, year, edition)    inventory/strata.py: the unit of sampling
        └ file     one path on the server   files, file_facts (UF, date, logical_id, part)
           └ member   a table inside an archive or a DuckDB database (archive_members)
-    └ family   (system, series, schema signature)  inventory/families.py
+    └ family   (system, series, edition, schema signature)  inventory/families.py
        └ publication  logical_id = system|series|UF|date[|part]; its representations
 ```
 
@@ -244,11 +246,18 @@ system    SIH, SIA, SINAN …           ontology.yml: what the institution calls
     decode is read;
   - in several trees (the 1994_1995/Dados and ANT folders), where byte-identical
     copies collapse;
-  - as several editions (the MHJ_14_16 folder versus 200801_/Dados), where the
+  - as several revisions (the MHJ_14_16 folder versus 200801_/Dados), where the
     newest wins;
   - in several layouts, where the majority layout wins.
 
-  A query reads each publication **once** (`representations.py`).
+  A query reads each publication **once** (`representations.py`), in one edition.
+- **Edition.** A channel through which the publisher issues the data under its own content rule: SINAN's DBC tree and
+  its Dados Abertos exports, which carry the discarded notifications, other columns and other rows (ADR-0256). It is
+  declared by path and system in `curation/editions.yml`; strata and families are keyed by it (an edition other than
+  the default has its own family ids, `SINAN_DENG_dados_abertos_<signature>`, and so its own lake partitions); the
+  selector groups by it and never collapses two; a read names one (`edition=`, None the default) and never mixes them.
+  A catalog derived before editions is re-derived for a system the first time another edition of it is read
+  (`retrieve.prepare_edition`: inventory, the new strata's headers by range, families).
 - **Member.** A table inside an archive is its own publication. SIA's
   2001-2007 APAC archives each hold up to eight tables; a DuckDB database
   holds a fact table and its `dim_*` tables.
@@ -401,7 +410,8 @@ Every module is named here; `scripts/check_docs.py` fails when one is not.
 - `registry.py`: registries from their owner's current TabWin kit, fetched once and cached (ADR-0086): the typed establishment registry (`CADGERBR`: names, maintainer, valid CNPJ only, inclusion/exclusion dates), `CNPJ_BR`, teams (`INE_EQUIPE_BR`, SIASUS kit) and `HUF_*` (ADR-0100). The single source of establishment identity.
 - `presentation.py`: how a result reads, applied last: value and header templates, presets, language (ADR-0084).
 - `render_groups.py`: groups files by vintage and system before rendering.
-- `representations.py`: deduplicates the same publication delivered twice, re-chooses after a representation was refused for its columns (`refused=`, ADR-0190), and `select_publications` returns a family's files for states, years and months, one representation each.
+- `representations.py`: deduplicates the same publication delivered twice within one edition (a row whose file is
+  not of its family's edition is no candidate; `family_editions`), re-chooses after a representation was refused for its columns (`refused=`, ADR-0190), and `select_publications` returns a family's files for states, years and months, one representation each.
 - `_aggregate.py`: recipes, `build_aggregate`, `aggregate()`.
 - `measures.py`: the measure algebra (accumulator states); `measure_of_role` makes the `(n, sum)` measure of a quantity from its column role, with the axes the aggregate recipes allow (`_aggregate.declared_measures`), for `care_flows(measure=)` (ADR-0201).
 - `capabilities.py`: what a client may do with a built aggregate.
@@ -547,6 +557,8 @@ true, false, unknown: declared `missing` codes, values outside the `domain`, bla
   `semantics/defnames.py`, `semantics/pdf_harvest.py`: harvesting (§2.3).
 - `semantics/dictionary.py`: merges sources by authority.
 - `semantics/curation.py`: loads `curation/`.
+- `semantics/editions.py`: the editions of `curation/editions.yml` and the edition of a file (`edition_of`, by path and
+  system), read by the inventory, the selector, the read paths and `info` (ADR-0256).
 - `semantics/intake_declarations.py`: what `curation/intake.yml` declares (`declared_sources`, the fields, ontology nodes and docs its sources define); read by the curation, the ontology and `fields`, and by `intake.py`, which lands the records (2026-11-21: these were in `intake.py`, which the curation then had to import).
 - `semantics/schema.py`: the declared keys of every kind of curation file (a plain-data schema per kind); the loader checks each file
   against it when parsing it (`semantics/curation.py`), so a misspelt or unknown key is refused with its file, path and closest key

@@ -93,6 +93,8 @@ class QuerySpec:
     resource_policy: Literal["local"] = "local"
     time_policy: Literal["adapt", "strict"] = "adapt"
     allow_unbounded: bool = False
+    #: The edition read (`semantics.editions`), resolved: the dataset's default when none was named (ADR-0256).
+    edition: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +136,8 @@ class RetrievalPlan:
     #: Of ``download_bytes``, the files an extract holds every record of that the query's row filter can keep: read
     #: from the extract, never downloaded (`extract.held_files`).
     extract_bytes: int = 0
+    #: The edition every file of the plan is in (ADR-0256).
+    edition: str | None = None
 
     def geography_for(self, year: int | None) -> tuple[str, ...]:
         """The states' files (``BR``: the national one) a year is read from; empty: every file of the year."""
@@ -158,6 +162,7 @@ class QueryPlan:
     def explain(self) -> str:
         lines = [
             f"Dataset: {self.spec.dataset}",
+            f"Edition: {self.retrieval.edition}",
             f"Requested period: {self.spec.period or 'all available'}",
             f"Publication resolution: {self.retrieval.publication_resolution}",
             f"Source strategy: {self.retrieval.source_strategy}",
@@ -218,6 +223,8 @@ class QueryReport:
     #: The files read from downloads, built into the lake after the read (`build.land`): partitions, rows, downloads
     #: released; None when nothing was downloaded.
     landed: dict[str, Any] | None = None
+    #: The edition read (`semantics.editions`, ADR-0256).
+    edition: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         if isinstance(self.source_report, (list, tuple)):
@@ -232,6 +239,7 @@ class QueryReport:
                 else self.source_report
             )
         return {
+            "edition": self.edition,
             "requested_period": self.requested_period,
             "effective_period": self.effective_period,
             "source_strategy": self.source_strategy,
@@ -347,7 +355,10 @@ def _spec(
     resource_policy: Literal["local"] = "local",
     time_policy: Literal["adapt", "strict"] = "adapt",
     allow_unbounded: bool = False,
+    edition: str | None = None,
 ) -> QuerySpec:
+    from ..semantics.editions import resolve as resolve_edition
+
     if provenance not in {False, "all"}:
         raise ValueError("provenance must be False or 'all'")
     if resource_policy != "local":
@@ -367,4 +378,5 @@ def _spec(
         resource_policy=resource_policy,
         time_policy=time_policy,
         allow_unbounded=bool(allow_unbounded),
+        edition=resolve_edition(edition),
     )

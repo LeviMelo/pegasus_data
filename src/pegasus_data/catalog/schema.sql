@@ -223,7 +223,10 @@ CREATE TABLE IF NOT EXISTS families (        -- D3: keyed by schema, not format
   -- could not be built or fetched at all.
   schema_source     TEXT,
   label             TEXT,
-  notes             TEXT
+  notes             TEXT,
+  -- The edition the family's files are in (curation/editions.yml, ADR-0256); NULL is the default edition. A family is
+  -- (system, series, edition, signature): the Dados Abertos export of a SINAN year is never in the DBC's family.
+  edition           TEXT
 );
 
 CREATE TABLE IF NOT EXISTS representations ( -- D3: same family, other containers
