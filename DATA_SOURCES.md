@@ -1460,6 +1460,25 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
 - `ID_MN_RESI` (SINAN-DENG 2010-2026) writes Federal District residents with region codes as well as 530010: 5300xx (530020-530180, as SIH did before 2018) and SINAN's 5399xx (539901-539934), 22,958 rows, 13,585 of them in 2024; DATASUS's TabWin tables AGLBR and BR_CAPITAL map 530000-539999 to Brasília. `XX0000` is the state with its municipality unknown (BR_DIVADM: "Município ignorado - UF").
 - The Dados Abertos export of a SINAN year is not its `FINAIS` DBC: DENG 2020's CSV holds 1,495,117 rows with 538,654 discarded notifications (`CLASSI_FIN 5`) and no `DT_DIGITA`; the DBC 975,842, none discarded; LEPT 2015-2024's exports hold 412 rows more than the DBCs, TOXG 46 fewer.
 
+## Dengue closures across DBC versions (measured 2026-11-28/29; nees-gt-ms ADR-0090 and ADR-0092)
+
+Read across the four kept versions of `DENGBR26.dbc` (published 2026-09-22, 09-29, 10-19, 11-16) with
+`query(..., as_of=)`, records matched by notifying municipality and unit, notification, onset and entry dates, birth
+year, sex, age and residence (the notification number is not published).
+- **The DBC holds no discarded notification**, in any year read (2012, 2014, 2015-2026). An open notification that is
+  discarded leaves the next version: of those open in the 2026-09-29 version (SE 30-38), 49% stayed; with a positive
+  lab result (NS1, IgM, RT-PCR or isolation) 90%, with no result 49%, with only negatives 41%.
+- **A class with CRITERIO 3 (em investigação), or class or criterion 0, is provisional**: 53% stayed, as open ones do;
+  classes 10-12 with CRITERIO 1 (laboratory) or 2 (clinical-epidemiological) 97%, inconclusive (8) 79%. Of the closed
+  records of that version, 11.4% left the file; 78% of them had CRITERIO 3 or 0 or class 0. Espírito Santo, Ceará,
+  Goiás and Pernambuco carried most of them.
+- **Rebuilding a past date from today's file** by DT_ENCERRA counts fewer closed records than the version of that date
+  had (0.33-0.65 one week before the cut, 0.81-0.94 four to ten); counting only classes 10-12 with CRITERIO 1-2 and 8,
+  today's file rebuilds the version (0.97-1.02 from four weeks; 0.65-1.36 at one week).
+- A changed DT_ENCERRA (median +21 days) is 0.7%; reclassification between counted classes 1%; reopening, records
+  marked duplicate later and records arriving with an old entry date are each under 1%. TP_NOT is 2 (individual) in
+  every 2026 row.
+
 ## SINAN birth dates after the LGPD (measured 2026-09-28)
 
 - **Every SINAN file on the server is dated 2021-11 or later**, including data

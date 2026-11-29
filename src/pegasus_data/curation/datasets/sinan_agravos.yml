@@ -220,8 +220,21 @@ datasets:
     source_ref: /dissemin/publicos/Dados_Abertos/SINAN/Dengue/ (DATASUS files this series under that name in its open-data tree)
     what_one_row_is: one notification of dengue
     gotchas:
-      - A row is a notification, not a confirmed case. CLASSI_FIN carries the outcome of investigation,
-        including discarded, in 82 of 110 files (catalog 2026-09-30); the others do not carry it.
+      - >-
+        A row is a notification, not a confirmed case. CLASSI_FIN is a column in 82 of 110 files (catalog
+        2026-09-30). The DBCs carry no discarded notification (CLASSI_FIN 5), none in DENGBR 2012, 2014 or 2015-2026
+        (measured 2026-11-29). The Dados Abertos export of a year does (DENG 2020 CSV, 538,654 discarded of 1,495,117
+        rows; DATA_SOURCES, SINAN residence codes and representations), and the two are read as one publication
+        (OPEN_QUESTIONS 117).
+      - >-
+        An open notification (CLASSI_FIN blank) that is discarded leaves the next DBC; in the 2026 preliminary versions
+        49% of open notifications stayed. A class given with CRITERIO 3 (em investigação), or class or criterion 0, is
+        provisional, not a closure (53% stayed, against 97% of classes 10-12 with CRITERIO 1 or 2). A case counted when
+        it closed must be one of those, or 8 (the automatic inconclusive closure), for today's file to rebuild a past
+        date as the file of that date published it (DATA_SOURCES, Dengue closures across DBC versions).
+      - >-
+        DT_DIGITA is the first entry and is not updated by later edits; no public column dates a change, and the
+        notification number is not published. A record's history is read only across the kept versions (as_of).
       - Counting by DT_NOTIFIC measures reporting; counting by DT_SIN_PRI measures onset. They differ by weeks.
   SINAN_DERM:
     system: SINAN
