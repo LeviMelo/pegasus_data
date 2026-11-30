@@ -1,0 +1,65 @@
+# Written by hand: what the code cannot state about itself. `model.yml` beside it is extracted
+# (`arch.py extract`) and is never edited. Sources: ARCHITECTURE.md sections 2 and 3, the development skill.
+
+seams:
+  a-source:
+    kind: a data source or dataset
+    enters_as: a declaration in curation/intake.yml (origin, format, columns, place, period, fields)
+    forbids: a module per source under sources/; a branch in code for one source's quirk
+    declared_in: curation/intake.yml
+    forbids_new: ["sources/*.py"]
+    baseline: [sources/__init__.py, sources/anac_air.py, sources/bcb_sgs.py, sources/bnafar.py, sources/brdwgd.py,
+               sources/census_codes.py, sources/census_commuting.py, sources/community.py, sources/cptec.py,
+               sources/demas_api.py, sources/ibge.py, sources/ibge_arranjos.py, sources/ibge_biomas.py,
+               sources/ibge_cnefe.py, sources/ibge_dtb.py, sources/ibge_grade.py, sources/ibge_links.py,
+               sources/ibge_localidades.py, sources/ibge_tracts.py, sources/inmet.py, sources/ipea_amc.py,
+               sources/pes.py, sources/road_matrix.py, sources/sigtap.py, sources/tabnet.py, sources/tuss.py]
+  a-format:
+    kind: a file format to decode
+    enters_as: one reader per format under decode/ (transport.py for what arrives over HTTP)
+    forbids: a reader inside the module that needs it
+  a-context-field:
+    kind: a place-by-year quantity
+    enters_as: a declaration in curation/fields.yml
+    forbids: a loader function per field
+
+objects:
+  the-data-home:
+    name: The data home
+    owner: config.py
+    written_by: [locate.py, adopt.py]
+    holds: one home per user carrying the blobs, the lake, the work area and the catalog (ADR-0175, ADR-0200)
+  the-catalog:
+    name: The catalog
+    owner: catalog/
+    holds: what the tree contains, what things mean, and local state; the only memory, everything else is rebuildable
+  the-blobs:
+    name: The blobs
+    owner: acquire/
+    holds: downloaded files, content-addressed, released once the lake holds their version (ADR-0208, ADR-0234)
+  the-lake:
+    name: The lake
+    owner: persist/
+    holds: Parquet partitioned by system, family, schema signature, state and year; replaced versions kept as deltas
+  the-extract-store:
+    name: The extract store
+    owner: extract.py
+    holds: the records a filter selects from a dataset too large to hold, as disjoint parts (ADR-0236)
+  the-sidra-registry:
+    name: The SIDRA registry
+    owner: sidra/
+    holds: IBGE's tables as registered, and every response kept as received (ADR-0142)
+
+flows:
+  2-1-crawl-and-inventory-maintainer-or:
+    name: Crawl and inventory
+    steps: [discovery/, catalog/, inventory/]
+  2-2-a-read-query-fetch:
+    name: A read
+    steps: [_query_engine/, retrieve.py, acquire/, decode/, normalize/, view.py, persist/]
+  2-3-the-semantic-build-maintainer:
+    name: The semantic build
+    steps: [semantics/, labelpack.py, persist/]
+  2-4-aggregates-and-the-frontend:
+    name: Aggregates and the frontend
+    steps: [_aggregate.py, cubes.py, serve/]

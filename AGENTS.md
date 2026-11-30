@@ -243,6 +243,8 @@ Stored aggregates are sums and counts, never finished means.
 
 | Need | Read |
 |---|---|
+| what exists that does a job, and what binds a file (run before any change) | `arch.py find . <words>` and `arch.py slice . <path>` (the `development` skill); the model is `model/`, checked before every commit |
+| the architecture and the open work, generated from the model | `model/ARCHITECTURE.generated.md`, `model/STATUS.generated.md` |
 | how the system runs, end to end | `HOW_IT_WORKS.md` |
 | current state and what is next | `STATUS.md` |
 | the ordered work of the whole project (units tagged **[data]** land here: source assessments of the DEMAS API and ANVISA, the publication audit, source definitions as declarations, SISAGUA, medicines, SIASI, primary care, the concept index, new links and supports) | `../pegasus_project/BACKLOG.md`; the design it serves is `../pegasus_project/ARCHITECTURE.md` (revision 5, 2026-10-10) |
