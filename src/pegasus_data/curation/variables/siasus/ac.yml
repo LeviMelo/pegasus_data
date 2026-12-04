@@ -3369,11 +3369,9 @@ variables:
     source: inferred
     reasoning: 'Documented 2026-10-08 from the sources named in the description.'
   APA_CNSPAC:
-    translated_name: Undocumented (2002 files only)
-    description: 'Undocumented: no APAC or SIA layout names it. Held in the 2002 files only, beside APA_CNSPCN (CNS do
-      paciente); its name reads as a CNS of the patient, which is not a documented fact. Treated as a personal identifier.'
+    notes: 'No APAC or SIA layout names it. Held in the 2002 files only, beside APA_CNSPCN (CNS do paciente). Treated as a personal identifier as a precaution.'
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: 'Name read, not documented. Searched: the APAC manuals (manual_apac_v1, apac_manual, apac_layout), the SIA
       layouts and TabWin kits on ftp.datasus.gov.br (/dissemin/publicos/SIASUS, /siasus/Documentos, /siasus/APAC), the web
       (2026-09-28 and 2026-12-03).'

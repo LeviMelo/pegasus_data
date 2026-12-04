@@ -26,32 +26,26 @@ variables:
     source: web
     source_ref: "https://www.conass.org.br/guiainformacao/notas_tecnicas/NT-1-transf-FUNDO-A-FUNDO.pdf , 'Informações Gerais'"
   "ACAO/SERVICO/ESTRATEGIA":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Searched: the two notes above (CONASS 2016, SAPS/CONASS/CONASEMS 2024), the FNS portal (portalfns.saude.gov.br; consultafns.saude.gov.br is an Angular app with no glossary link) and web search for a manual of the consulta; no document defines this column."
   "AGENCIA OB":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found defining it (searched as above). Name suggests the bank agency of the ordem bancária but the name was not used as evidence."
   "BANCO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found defining it (searched as above)."
   "CONTA OB":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found defining it (searched as above)."
   "NO PROPOSTA":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found defining it (searched as above); FNS proposal manuals concern proposals but were not matched to this column."
   "PROCESSO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found defining it (searched as above)."

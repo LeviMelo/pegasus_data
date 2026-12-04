@@ -194,39 +194,29 @@ variables:
       documentation found (searched IT_SIHSUS_1603, GEOCOD-AIH dictionary, TAB_SIH DEFs
       1992-2007, web search for the MT file layout).'
   ESTADO:
-    translated_name: Undocumented state code (1995 files only)
-    description: 'Undocumented: no layout of the MT file names it. Held in the 1995 files only; its values are UF codes
-      in the SINPAS numbering (21, São Paulo, the commonest). Whose state it is is not documented.'
+    notes: 'No layout of the MT file names it. Held in the 1995 files only; its values are UF codes in the SINPAS numbering (21, São Paulo, the commonest). Whose state it is is not documented.'
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: &mt_uf 'Values read, meaning not documented. Searched 2026-09-28 and again 2026-12-03: IT_SIHSUS_1603 and the
       CEM/GEOCOD-AIH dictionary (both document the RD file only), the TabWin help files and DEFs of TAB_SIH 1992-1997 and
       2003-2007 (no MT entry), the web for the MT (professional acts) layout.'
   UFD_IBGE:
-    translated_name: Undocumented state code "D", IBGE numbering (1995 files only)
-    description: 'Undocumented: no layout of the MT file names it. Held in the 1995 files only; its values are IBGE UF
-      codes (35 the commonest). What D stands for (domicile, as in UF_DOM?) is not documented.'
+    notes: 'No layout of the MT file names it. Held in the 1995 files only; its values are IBGE UF codes (35 the commonest). What D stands for is not documented.'
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: *mt_uf
   UFD_SINPAS:
-    translated_name: Undocumented state code "D", SINPAS numbering (1995 files only)
-    description: 'Undocumented: no layout of the MT file names it. Held in the 1995 files only; the same state as UFD_IBGE
-      in the SINPAS numbering (21 where UFD_IBGE is 35, 1,256,128 rows each).'
+    notes: 'No layout of the MT file names it. Held in the 1995 files only; the same state as UFD_IBGE in the SINPAS numbering (21 where UFD_IBGE is 35, 1,256,128 rows each).'
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: *mt_uf
   UFS_IBGE:
-    translated_name: Undocumented state code "S", IBGE numbering (1995 files only)
-    description: 'Undocumented: no layout of the MT file names it. Held in the 1995 files only; its values are IBGE UF
-      codes. What S stands for is not documented.'
+    notes: 'No layout of the MT file names it. Held in the 1995 files only; its values are IBGE UF codes. What S stands for is not documented.'
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: *mt_uf
   UFS_SINPAS:
-    translated_name: Undocumented state code "S", SINPAS numbering (1995 files only)
-    description: 'Undocumented: no layout of the MT file names it. Held in the 1995 files only; the state of UFS_IBGE in
-      the SINPAS numbering. What S stands for is not documented.'
+    notes: 'No layout of the MT file names it. Held in the 1995 files only; the state of UFS_IBGE in the SINPAS numbering. What S stands for is not documented.'
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: *mt_uf

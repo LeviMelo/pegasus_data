@@ -1299,7 +1299,7 @@ def _write_datasets(
         t = totals.get(code, {})
         doc = docs.get(code, {})
         cols = per_dataset_cols.get(code, set())
-        n_desc = sum(1 for name in cols if (col_system[(code, name)], name.upper()) in described)
+        n_desc = sum(1 for name in cols if _is_described(described.get((col_system[(code, name)], name.upper()))))
         ds_rows.append(
             (
                 code, node.system, node.short_code,
@@ -1898,6 +1898,11 @@ def _write_entries(db: sqlite3.Connection, report: CompendiumReport) -> None:
 def systems_scoped(wanted: set[str], onto: Ontology, system: str) -> bool:
     """True when scoping excluded this system entirely."""
     return not any(onto.datasets[c].system == system for c in wanted)
+
+
+def _is_described(doc: dict[str, Any] | None) -> bool:
+    """A column counts as described when a doc states its meaning; an undocumented one records only the search made."""
+    return doc is not None and doc.get("source") != "undocumented"
 
 
 def _described(store: _Store) -> dict[tuple[str, str], dict[str, Any]]:

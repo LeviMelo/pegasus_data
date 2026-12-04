@@ -236,47 +236,38 @@ variables:
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , text on FIDE environmental damages (Figura 10)"
   "DH_TOTAL_DANOS_HUMANOS_DIRETOS":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: The Atlas manual defines total_danos_humanos only as 'Danos humanos totais', not what is summed or why 'direct'; the S2iD dictionary CSV (https://dadosabertos.mdr.gov.br/dataset/1aabd419-5677-4fa2-a0e3-a1a3e1a42234/resource/0ad76b1b-3185-4ba2-9ce1-f769dd7fc425/download/mdr_sedec_diconario_dados_reconhecimento_federal_dados_informados.csv) answers 'Request Rejected' (a WAF page, HTTP 200) to curl with a browser User-Agent and Referer and to the in-app browser, also via /dataset/s2id_sedec/; not bypassed."
   "DM_TOTAL_DANOS_MATERIAIS":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Atlas names 'Danos materiais totais' only; its composition is not stated; the S2iD dictionary CSV (https://dadosabertos.mdr.gov.br/dataset/1aabd419-5677-4fa2-a0e3-a1a3e1a42234/resource/0ad76b1b-3185-4ba2-9ce1-f769dd7fc425/download/mdr_sedec_diconario_dados_reconhecimento_federal_dados_informados.csv) answers 'Request Rejected' (a WAF page, HTTP 200) to curl with a browser User-Agent and Referer and to the in-app browser, also via /dataset/s2id_sedec/; not bypassed."
   "PE_PLEPR":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found; the Atlas has 'Prejuízos públicos e privados totais' but the S2iD column name differs and the dictionary was unreachable, so not asserted."
   "DA_DESCRICAO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found defining the free-text description of environmental damage; the S2iD dictionary CSV (https://dadosabertos.mdr.gov.br/dataset/1aabd419-5677-4fa2-a0e3-a1a3e1a42234/resource/0ad76b1b-3185-4ba2-9ce1-f769dd7fc425/download/mdr_sedec_diconario_dados_reconhecimento_federal_dados_informados.csv) answers 'Request Rejected' (a WAF page, HTTP 200) to curl with a browser User-Agent and Referer and to the in-app browser, also via /dataset/s2id_sedec/; not bypassed."
   "PEPL_DESCRICAO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found defining the free-text description of public losses; the S2iD dictionary CSV (https://dadosabertos.mdr.gov.br/dataset/1aabd419-5677-4fa2-a0e3-a1a3e1a42234/resource/0ad76b1b-3185-4ba2-9ce1-f769dd7fc425/download/mdr_sedec_diconario_dados_reconhecimento_federal_dados_informados.csv) answers 'Request Rejected' (a WAF page, HTTP 200) to curl with a browser User-Agent and Referer and to the in-app browser, also via /dataset/s2id_sedec/; not bypassed."
   "PEPR_DESCRICAO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No document found defining the free-text description of private losses; the S2iD dictionary CSV (https://dadosabertos.mdr.gov.br/dataset/1aabd419-5677-4fa2-a0e3-a1a3e1a42234/resource/0ad76b1b-3185-4ba2-9ce1-f769dd7fc425/download/mdr_sedec_diconario_dados_reconhecimento_federal_dados_informados.csv) answers 'Request Rejected' (a WAF page, HTTP 200) to curl with a browser User-Agent and Referer and to the in-app browser, also via /dataset/s2id_sedec/; not bypassed."
   "SETORES CENSITÁRIOS":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Only a state training deck (defesacivil.es.gov.br, FIDE section 4.2: up to 235 sectors selectable on the map for areas with affected population) was found; the publisher's dictionary was unreachable, so not asserted."
   "DH_DESCRICAO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Only a state civil-defence training deck (defesacivil.es.gov.br) describes it, which is not the publisher's; S2iD's own dictionary CSV answered a WAF page ('Request Rejected') on 2026-12-03."
   "PEPR_COMÉRCIO (R$)":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Only a state civil-defence training deck (defesacivil.es.gov.br) describes it, which is not the publisher's; S2iD's own dictionary CSV answered a WAF page ('Request Rejected') on 2026-12-03."

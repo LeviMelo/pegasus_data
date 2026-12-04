@@ -128,7 +128,7 @@ def write_manual(*, settings: Settings | None = None, root: str | Path | None = 
             code = str(d["code"])
             (staged / "datasets" / f"{code}.md").write_text(f"# {code}\n\n```text\n{info(code, settings=cfg)}\n```\n",
                                                             encoding="utf-8")
-            columns = q("SELECT dv.name, v.translated_name, v.description, dv.codelists, dv.filled, dv.label_share "
+            columns = q("SELECT dv.name, v.translated_name, v.description, v.source, dv.codelists, dv.filled, dv.label_share "
                         "FROM dataset_variables dv LEFT JOIN variables v ON v.system = dv.system AND v.name = dv.name "
                         "WHERE dv.dataset = ? ORDER BY dv.name", (code,)).fetchall()
             roles = q("SELECT column_name, role, entity, property, kind, first_year, last_year FROM roles "
@@ -136,7 +136,9 @@ def write_manual(*, settings: Settings | None = None, root: str | Path | None = 
             lines = [f"# {code}: columns and roles", "", f"{d['translated_name'] or ''}. `info {code}.<COLUMN>` describes "
                      "one column; `datasets/" + code + ".md` the dataset.", ""]
             lines += _table(["column", "name", "meaning", "codelist", "filled", "labelled"],
-                            [[r["name"], r["translated_name"], (r["description"] or "")[:300], r["codelists"], r["filled"],
+                            [[r["name"], r["translated_name"],
+                              "undocumented (no document defines it)" if r["source"] == "undocumented"
+                              else (r["description"] or "")[:300], r["codelists"], r["filled"],
                               r["label_share"]] for r in columns])
             if roles:
                 lines += ["", "## Roles (what each column states)", ""]

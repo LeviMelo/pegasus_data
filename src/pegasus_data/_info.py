@@ -110,6 +110,7 @@ class Info:
         "web": "a published document found on the web",
         "manual": "stated by the project, from a measurement or a review of the documents",
         "inferred": "INFERRED by the project: no document describes this field; unverified",
+        "undocumented": "UNDOCUMENTED: no document defines this field; no meaning is stated",
     }
 
     def _source_lines(self) -> list[str]:
@@ -117,7 +118,7 @@ class Info:
         standing = self._SOURCE_STANDING.get(source, source) if source else "not recorded"
         out = ["", f"  source: {standing}"]
         reasoning = self.evidence.get("reasoning")
-        if reasoning and source in ("manual", "inferred"):
+        if reasoning and source in ("manual", "inferred", "undocumented"):
             lines = _wrap(str(reasoning), 72)
             out.extend("    " + line for line in lines[:8])
             if len(lines) > 8:

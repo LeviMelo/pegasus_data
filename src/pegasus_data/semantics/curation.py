@@ -42,10 +42,10 @@ from .epoch import curated, curation_fingerprint
 
 #: Rungs of evidence, best first (§4.5). Mirrors ``SOURCE_AUTHORITY`` but names
 #: the *documentation* sources rather than the value-label ones.
-DOC_SOURCES: tuple[str, ...] = ("manual", "layout_doc", "def", "web", "inferred")
+DOC_SOURCES: tuple[str, ...] = ("manual", "layout_doc", "def", "web", "inferred", "undocumented")
 
 #: A source that asserts rather than reports has to say who is asserting.
-_NEEDS_AUTHOR = {"manual", "inferred"}
+_NEEDS_AUTHOR = {"manual", "inferred", "undocumented"}
 
 _CODE_SYSTEMS = {"external", "internal", "none"}
 #: the code systems whose values are codes a codelist decodes (``none``: the value is itself)
@@ -237,6 +237,11 @@ def parse_variable_file(path: Path, data: dict[str, Any]) -> list[VariableDoc]:
             raise CurationError(
                 f"{path.name}: {name}: source '{source}' asserts rather than reports, "
                 "so it needs 'asserted_by'"
+            )
+        if source == "undocumented" and (not reasoning or _clean(body.get("description"))):
+            raise CurationError(
+                f"{path.name}: {name}: an undocumented column states no meaning and records the search made: "
+                "'reasoning' and no 'description' (ADR-0257)"
             )
         if source == "inferred" and not reasoning:
             raise CurationError(

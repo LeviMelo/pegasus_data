@@ -92,7 +92,7 @@ def measure(store: CatalogStore, systems: list[str] | None = None) -> list[Field
         for name in fields:
             field = str(name).upper()
             doc = docs.get(field)
-            if doc is None or not (doc.description or doc.official_name):
+            if doc is None or doc.source == "undocumented" or not (doc.description or doc.official_name):
                 description, source = "missing", None
             elif doc.source == "inferred":
                 description, source = "inferred", doc.source

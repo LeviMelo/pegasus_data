@@ -16,9 +16,11 @@ lost their declared row, biases and gotchas in the map; 96 datasets had no `know
 2. **The rung is the document's.** A publisher's data dictionary is `layout_doc`; a manual, a technical note, a model
    ficha or a file's own header is `web`. An intake source's declared columns are `layout_doc` only when the source
    declares a `dictionary`, `web` when it has only a `citation` (`intake_declarations.curation_docs`).
-3. **A column no document defines is written as undocumented**, `source: inferred`, its description beginning
-   "Undocumented", its `reasoning` naming what was searched and when. It asserts no meaning; a value pattern read from the
-   records may be stated as such (SIH.MT's state codes), never a reading of the name.
+3. **A column no document defines is `source: undocumented`**, the last rung of `DOC_SOURCES`: no description and no
+   translated name, its `reasoning` naming what was searched and when (the loader refuses one without it, or with a
+   description). It asserts no meaning; a value pattern read from the records may be kept in `notes` (SIH.MT's state
+   codes), never a reading of the name. The map does not count it in `columns_described`, the manual's meaning cell and
+   `info` say "undocumented", and the coverage report counts it missing.
 4. **`column_patterns` document the columns they match** in the map (`_compendium._describe_by_pattern`,
    `intake_declarations.pattern_docs`): the pattern's description followed by the header as filed.
 5. **A family's bias is stated once** (`shared: known_biases` in a datasets file, as `unit_of_analysis` already was): SINAN's
@@ -27,6 +29,7 @@ lost their declared row, biases and gotchas in the map; 96 datasets had no `know
 6. **A dataset doc is resolved by its declared system and series first** (`_compendium._dataset_docs`); the id with its
    underscores read as the dot comes after.
 
-**Consequences.** `inferred` now also counts recorded gaps; the map tells them from deductions by the description's
-"Undocumented" and by `reasoning`. Every bias written cites a document (Portarias GM/MS 204 and 205/2016, Maia-Elkhoury
+**Consequences.** `inferred` keeps its meaning, a deduction from evidence; a gap is never counted as described. (A first
+version wrote gaps as `inferred` with a description beginning "Undocumented"; that counted them as described, and was
+replaced the same day.) Every bias written cites a document (Portarias GM/MS 204 and 205/2016, Maia-Elkhoury
 et al. 2007, Bittencourt, Camacho & Leal 2006, DATA_SOURCES 6.1) or a measurement already recorded.

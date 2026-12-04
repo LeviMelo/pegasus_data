@@ -163,7 +163,6 @@ variables:
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "AÇÃO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: The dictionary defines CÓDIGO AÇÃO (code of the budget action) and NOME AÇÃO (name) but no plain 'AÇÃO' column; whether this column carries the code, the name or both is not stated, so no meaning is asserted. Searched the dictionary page, the Portal's data-download page for transferências and the REST API OpenAPI (api.portaldatransparencia.gov.br/v3/api-docs)."

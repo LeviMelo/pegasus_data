@@ -106,132 +106,106 @@ variables:
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_au5.csv.zip, header of file MGDI_MS_AU5 (Proporção de nascidos vivos por idade da parturiente); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_AU5"
   "CO_ANO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_ANOBIM":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_ANOMES":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_ANOQUA":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_DSEI":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_ITEM_CATEGORIA":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_MACRO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_REGIAO_BRASIL":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_REGIAO_SAUDE":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "CO_UF":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "DS_CATEGORIA":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "DS_GRANULARIDADE":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "DS_ITEM_CATEGORIA":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "DS_UNIDADE_MEDIDA":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "NO_MACRO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "NO_MUNICIPIO":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "NO_REGIAO_BRASIL":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "NO_REGIAO_SAUDE":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "NO_SEDE":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "NO_UF":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "SG_CATEGORIA":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "SG_DSEI":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "SG_GRANULARIDADE":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "SG_REGIAO_BRASIL":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "SG_UF":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Panel column of the DEMAS indicator files (in 300-460 of the 504 files that have a CSV). No dictionary found: searched the dataset pages and resources on dadosabertos.saude.gov.br (they list only data files), the S3 bucket (listing denied), the MGDI API OpenAPI (no property descriptions) and web search. Name not used as evidence."
   "INDICADOR":
-    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
     code_system: none
-    source: inferred
+    source: undocumented
     reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: Header 'Indicador' of the RIPSA-layout files; no document defines it beyond the header word, so not asserted."
