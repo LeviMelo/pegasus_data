@@ -22,7 +22,7 @@ holds and can do, one space × time object, and the principles audits' defects c
   agent-interface): `pegasus-data info` prints its index, `info --all` the overview (about 420 lines). It also lists
   the home's undescribed stores; one is left, `registries/tse` (the electorate zip, no reader yet).
   Every column of the map names its source and every dataset carries biases, row and gotchas (2026-12-03, ADR-0257);
-  105 columns no document defines are written "Undocumented" with the search made.
+  105 columns no document defines are `source: undocumented` with the search made, not counted described.
 - **Versions as deltas (2026-11-22, ADR-0234; branch `claude/versions-as-deltas-2bb44d`).** A replaced version is a delta
   against its successor in the lake; a partition takes one month's new version carrying the others; `as_of` reads the
   lake; snapshots and queries land their downloads and release them; `prune` judges by version. Checked on a scratch
