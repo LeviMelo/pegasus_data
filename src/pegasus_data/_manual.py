@@ -113,8 +113,11 @@ def write_manual(*, settings: Settings | None = None, root: str | Path | None = 
     cfg = settings or load_settings(root=Path(root) if root else None)
     path = current(settings=cfg, wait=True)
     target = manual_dir(cfg)
-    staged = target.with_name(".manual.staging")
-    shutil.rmtree(staged, ignore_errors=True)
+    # Each writer stages in a folder of its own: with one shared name, two rebuilds started together (2026-11-29) each
+    # deleted the other's staging folder, both failed, and the home kept two maps and a dead rebuild's marker.
+    import uuid
+
+    staged = target.with_name(f".manual.staging.{uuid.uuid4().hex[:10]}")
     for sub in ("datasets", "columns", "links"):
         (staged / sub).mkdir(parents=True)
     con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
@@ -201,10 +204,12 @@ def write_manual(*, settings: Settings | None = None, root: str | Path | None = 
               f"{s['year_min'] or '?'}-{s['year_max'] or '?'}" for s in systems),
         ]
         (staged / "INDEX.md").write_text("\n".join(index) + "\n", encoding="utf-8")
-    finally:
+    except BaseException:
         con.close()
-    old = target.with_name(".manual.old")
-    shutil.rmtree(old, ignore_errors=True)
+        shutil.rmtree(staged, ignore_errors=True)
+        raise
+    con.close()
+    old = staged.with_name(staged.name.replace(".staging.", ".old."))
     if target.exists():
         target.rename(old)
     staged.rename(target)

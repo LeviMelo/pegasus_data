@@ -462,6 +462,13 @@ def persist_kit(catalog: CatalogStore, kit: ParsedKit, *, sha256: str | None = N
         # The lookup's other columns are not kept: nothing read them, and as
         # JSON they were most of code_tables' 6.9 GB (OQ-24, 2026-10-04). The
         # CNES registry reads the kits themselves (registry.py).
+        # Only a table that makes a detector's reference universe (`kit_tables`
+        # with `reference:`) is kept here: nothing reads the others from this
+        # table, and their codes and labels are the dictionary's rows, a claim
+        # they lose in `dictionary_conflicts` (the home's 5.35M rows from four
+        # CNES kits, 1.4 GB, none of them a reference table: ADR-0258).
+        if not (_reference_name(table_id) or ("", "", ""))[2]:
+            continue
         for code, label, _extra in rows:
             code_rows.append((table_id, f"{kit.kit_path}!{table_id}", code, label, None))
     catalog.executemany(

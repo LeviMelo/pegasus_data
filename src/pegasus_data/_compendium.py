@@ -798,7 +798,7 @@ def overview(*, settings: Settings | None = None, root: str | Path | None = None
             kept = "held" if declared and held == declared else (f"{held}/{declared} stores held" if declared else "")
             out.append(f"  [{kind or '?'}] {pid:<34} {str(label or '')[:50]:<50} {period or '':<10} {call or ''}"
                        f"  {kept}  ({str(source or '')[:60]})")
-        for product, names in q("SELECT product, GROUP_CONCAT(name, ', ') FROM product_members GROUP BY product").fetchall():
+        for product, names in q("SELECT product, GROUP_CONCAT(name, ', ' ORDER BY name) FROM product_members GROUP BY product ORDER BY product").fetchall():
             out.append(f"  {product} members: {names}")
         gaps = q("SELECT store, describer, held, undescribed, opaque_files FROM holdings WHERE defect "
                  "ORDER BY json_array_length(undescribed) DESC").fetchall()
@@ -1854,7 +1854,8 @@ def _write_entries(db: sqlite3.Connection, report: CompendiumReport) -> None:
             f'query("{r[0]}", period=..., geography=...)')
     for r in db.execute(
         "SELECT v.system, v.name, v.official_name, v.translated_name, v.description,"
-        " GROUP_CONCAT(dv.dataset, ', ') FROM variables v"
+        # ordered: unordered, two builds of one home listed a variable's datasets (and its example call) differently
+        " GROUP_CONCAT(dv.dataset, ', ' ORDER BY dv.dataset) FROM variables v"
         " JOIN dataset_variables dv ON dv.system = v.system AND dv.name = v.name GROUP BY v.system, v.name"
     ):
         first = str(r[5] or "").split(", ")[0]
@@ -1866,7 +1867,7 @@ def _write_entries(db: sqlite3.Connection, report: CompendiumReport) -> None:
         add("product", r[0], r[1], r[3], r[2], str(r[4]))
     for r in db.execute("SELECT name, label, what, unit, source, years FROM fields"):
         add("field", r[4], r[0], r[1], f"{r[2] or ''} [{r[3] or ''}; {r[5] or ''}]", f'load_field("{r[0]}")')
-    for r in db.execute("SELECT role, GROUP_CONCAT(dataset || '.' || column_name, ', ') FROM roles GROUP BY role"):
+    for r in db.execute("SELECT role, GROUP_CONCAT(dataset || '.' || column_name, ', ' ORDER BY dataset, column_name) FROM roles GROUP BY role"):
         first = str(r[1] or "").split(".")[0]
         add("role", None, r[0], str(r[0]).replace(".", " ").replace("_", " "), f"[{r[1]}]", f'roles("{first}")')
     # an edition other than the default, per system it holds (ADR-0256): what it is and what differs, so a reader asking
