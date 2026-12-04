@@ -1,0 +1,3017 @@
+# INEP.EDBASICA — the columns of the school census's schools table beyond those intake.yml declares (`inep`).
+# Each is described in INEP's own words, from the data dictionary shipped inside every year's zip
+# (microdados_censo_escolar_2024.zip, Anexos/ANEXO I - Dicionário de Dados/dicionário_dados_educação_básica.xlsx,
+# sheet microdados_unidade_coleta, read 2026-12-03); `codes` where its Categoria column lists them. The years given
+# are the dictionary's own collection flags (2007-2024). A blank value the dictionary calls 'Não aplicável' is kept in
+# the description, never as a code. Count columns (QT_, NU_) keep the 88888 extreme-value mark in the description: it
+# is a mark on a count, not a category.
+system: INEP
+asserted_by: pegasus_data
+
+variables:
+  NO_REGIAO:
+    official_name: "Nome da Região Geográfica"
+    description: "Nome da Região Geográfica"
+    code_system: none
+    source: layout_doc
+    source_ref: &inep "INEP, Censo Escolar da Educação Básica 2024, Dicionário de Variáveis - Tabela de Escolas (microdados_censo_escolar_2024.zip, Anexos/ANEXO I)"
+  CO_REGIAO:
+    official_name: "Código da Região Geográfica"
+    description: "Código da Região Geográfica"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_UF:
+    official_name: "Nome da Unidade da Federação"
+    description: "Nome da Unidade da Federação"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  SG_UF:
+    official_name: "Sigla da Unidade da Federação"
+    description: "Sigla da Unidade da Federação"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_UF:
+    official_name: "Código da Unidade da Federação"
+    description: "Código da Unidade da Federação"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_MUNICIPIO:
+    official_name: "Nome do Município"
+    description: "Nome do Município"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_REGIAO_GEOG_INTERM:
+    official_name: "Nome da Região Geográfica Intermediária"
+    description: "Nome da Região Geográfica Intermediária (collected 2019-2024; A Fundação Instituto Brasileiro de Geografia e Estatísticas (IBGE), propôs em 2017 uma nova divisão geográfica regional do Brasil que corresponde às antigas Mesorregiões e Microrregiões. Assim, a partir de 2019, as regiões geográficas regionais são classificadas em Regiões Geográficas Intermediárias e Regiões Imediatas. No Censo Escolar, para fins de comparação ao longo dos anos, foram mantidas as variáveis de Mesorregiões e Microrregiões.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_REGIAO_GEOG_INTERM:
+    official_name: "Código da Região Geográfica Intermediária"
+    description: "Código da Região Geográfica Intermediária (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_REGIAO_GEOG_IMED:
+    official_name: "Nome da Região Geográfica Imediata"
+    description: "Nome da Região Geográfica Imediata (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_REGIAO_GEOG_IMED:
+    official_name: "Código da Região Geográfica Imediata"
+    description: "Código da Região Geográfica Imediata (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_MESORREGIAO:
+    official_name: "Nome da Mesorregião"
+    description: "Nome da Mesorregião"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_MESORREGIAO:
+    official_name: "Código da Mesorregião"
+    description: "Código da Mesorregião"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_MICRORREGIAO:
+    official_name: "Nome da Microrregião"
+    description: "Nome da Microrregião"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_MICRORREGIAO:
+    official_name: "Código da Microrregião"
+    description: "Código da Microrregião"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_DISTRITO:
+    official_name: "Divisão Intramunicipal - Nome do Distrito"
+    description: "Divisão Intramunicipal - Nome do Distrito"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_DISTRITO:
+    official_name: "Divisão Intramunicipal - Código do Distrito"
+    description: "Divisão Intramunicipal - Código do Distrito"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_ENTIDADE:
+    official_name: "Nome da Escola"
+    description: "Nome da Escola"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  TP_DEPENDENCIA:
+    official_name: "Dependência Administrativa"
+    description: "Dependência Administrativa"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Federal", "2": "Estadual", "3": "Municipal", "4": "Privada"}
+  TP_CATEGORIA_ESCOLA_PRIVADA:
+    official_name: "Categoria da escola privada"
+    description: "Categoria da escola privada (Não aplicável para escolas públicas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Particular", "2": "Comunitária", "3": "Confessional", "4": "Filantrópica"}
+  TP_LOCALIZACAO:
+    official_name: "Localização"
+    description: "Localização"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Urbana", "2": "Rural"}
+  TP_LOCALIZACAO_DIFERENCIADA:
+    official_name: "Localização diferenciada da escola"
+    description: "Localização diferenciada da escola (De 2007 a 2011:   0 - Não se aplica 1 - Área de assentamento 2 - Terra indígena 3 - Área remanescente de quilombos De 2012 a 2018:   0 - A escola não está em área de localização diferenciada 1 - Área de assentamento 2 - Terra indígena 3 - Área remanescente de quilombos 4 - Unidade de uso sustentável 5 - Unidade de uso sustentável em terra indígena 6 - Unidade de uso sustentável em área remanescente de quilombos De 2019 a 2022:  0 - A escola não está em área de localização diferenciada 1 - Área de assentamento 2 - Terra indígena 3 - Área onde se localiza comunidade remanescente de quilombos Em 2023 foi adicionada a categoria 8:  8 - Área onde se localizam povos e comunidades tradicionais)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "A escola não está em área de localização diferenciada", "1": "Área de assentamento", "2": "Terra indígena", "3": "Comunidade quilombola", "8": "Área onde se localizam povos e comunidades tradicionais"}
+  DS_ENDERECO:
+    official_name: "Endereço"
+    description: "Endereço"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NU_ENDERECO:
+    official_name: "Número"
+    description: "Número"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  DS_COMPLEMENTO:
+    official_name: "Complemento"
+    description: "Complemento"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NO_BAIRRO:
+    official_name: "Bairro"
+    description: "Bairro"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_CEP:
+    official_name: "CEP"
+    description: "CEP"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NU_DDD:
+    official_name: "DDD"
+    description: "DDD"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NU_TELEFONE:
+    official_name: "Telefone"
+    description: "Telefone"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  TP_SITUACAO_FUNCIONAMENTO:
+    official_name: "Situação de funcionamento"
+    description: "Situação de funcionamento"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Em Atividade", "2": "Paralisada", "3": "Extinta (ano do Censo)", "4": "Extinta em Anos Anteriores"}
+  CO_ORGAO_REGIONAL:
+    official_name: "Código do Órgão Regional de Ensino"
+    description: "Código do Órgão Regional de Ensino"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  DT_ANO_LETIVO_INICIO:
+    official_name: "Início do ano letivo"
+    description: "Início do ano letivo (collected 2008-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  DT_ANO_LETIVO_TERMINO:
+    official_name: "Término (previsão) do ano letivo"
+    description: "Término (previsão) do ano letivo (collected 2008-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_VINCULO_SECRETARIA_EDUCACAO:
+    official_name: "Órgão ao qual a escola pública está vinculada - Secretaria de Educação/Ministério da Educação"
+    description: "Órgão ao qual a escola pública está vinculada - Secretaria de Educação/Ministério da Educação (Não aplicável para escolas privadas; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_VINCULO_SEGURANCA_PUBLICA:
+    official_name: "Órgão ao qual a escola pública está vinculada - Secretaria de Segurança Pública/Forças Armadas/Militar"
+    description: "Órgão ao qual a escola pública está vinculada - Secretaria de Segurança Pública/Forças Armadas/Militar (Não aplicável para escolas privadas; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_VINCULO_SECRETARIA_SAUDE:
+    official_name: "Órgão ao qual a escola pública está vinculada - Secretaria de Saúde/Ministério da Saúde"
+    description: "Órgão ao qual a escola pública está vinculada - Secretaria de Saúde/Ministério da Saúde (Não aplicável para escolas privadas; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_VINCULO_OUTRO_ORGAO:
+    official_name: "Órgão ao qual a escola pública está vinculada - Outro órgão da administração pública"
+    description: "Órgão ao qual a escola pública está vinculada - Outro órgão da administração pública (Não aplicável para escolas privadas; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_PODER_PUBLICO_PARCERIA:
+    official_name: "Parceria ou convênio com o poder público (parceria ou convênio firmado entre a Administração Pública e instituições privadas ou instituições públicas de ensino, autarquias e fundações da administração indireta e demais instituições de educação profissional técnica de nível médio dos serviços sociais autônomos que integram o sistema federal de ensino, para financiamento do atendimento educacional ou para a oferta do itinerário de formação técnica e profissional do ensino médio)"
+    description: "Parceria ou convênio com o poder público (parceria ou convênio firmado entre a Administração Pública e instituições privadas ou instituições públicas de ensino, autarquias e fundações da administração indireta e demais instituições de educação profissional técnica de nível médio dos serviços sociais autônomos que integram o sistema federal de ensino, para financiamento do atendimento educacional ou para a oferta do itinerário de formação técnica e profissional do ensino médio) (Entre 2007 e 2021: A variável IN_CONVENIADA_PP foi renomeada para: IN_PODER_PUBLICO_PARCERIA)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  TP_PODER_PUBLICO_PARCERIA:
+    official_name: "Poder público responsável pela parceria ou convênio entre a Administração Pública e outras instituições"
+    description: "Poder público responsável pela parceria ou convênio entre a Administração Pública e outras instituições (Não aplicável  para escolas sem parceria ou convênio com o poder público; Entre 2007 e 2021: A variável TP_CONVENIO_PODER_PUBLICO foi renomeada para: TP_PODER_PUBLICO_PARCERIA)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Municipal", "2": "Estadual", "3": "Estadual e Municipal"}
+  IN_CONVENIADA_PP:
+    official_name: "Conveniada com o poder público"
+    description: "Conveniada com o poder público (Não aplicável para escolas públicas; collected 2007-2021)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  TP_CONVENIO_PODER_PUBLICO:
+    official_name: "Dependência do convênio com o poder público"
+    description: "Dependência do convênio com o poder público (Não aplicável para escolas públicas ou privadas não conveniadas; collected 2008-2021)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Municipal", "2": "Estadual", "3": "Estadual e Municipal"}
+  IN_FORMA_CONT_TERMO_COLABORA:
+    official_name: "Forma de contratação entre a Administração Pública e outras instituições - Termo de colaboração (Lei nº 13.019/2014)"
+    description: "Forma de contratação entre a Administração Pública e outras instituições - Termo de colaboração (Lei nº 13.019/2014) (Não aplicável para escolas sem parceria/convênio; collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_TERMO_FOMENTO:
+    official_name: "Forma de contratação entre a Administração Pública e outras instituições - Termo de fomento (Lei nº 13.019/2014)"
+    description: "Forma de contratação entre a Administração Pública e outras instituições - Termo de fomento (Lei nº 13.019/2014) (Não aplicável para escolas sem parceria/convênio; collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_ACORDO_COOP:
+    official_name: "Forma de contratação entre a Administração Pública e outras instituições - Acordo de cooperação (Lei nº 13.019/2014)"
+    description: "Forma de contratação entre a Administração Pública e outras instituições - Acordo de cooperação (Lei nº 13.019/2014) (Não aplicável para escolas sem parceria/convênio; collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_PRESTACAO_SERV:
+    official_name: "Forma de contratação entre a Administração Pública e outras instituições - Contrato de prestação de serviço"
+    description: "Forma de contratação entre a Administração Pública e outras instituições - Contrato de prestação de serviço (Não aplicável para escolas sem parceria/convênio; collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_COOP_TEC_FIN:
+    official_name: "Forma de contratação entre a Administração Pública e outras instituições - Termo de cooperação técnica e financeira"
+    description: "Forma de contratação entre a Administração Pública e outras instituições - Termo de cooperação técnica e financeira (Não aplicável para escolas sem parceria/convênio; collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_CONSORCIO_PUB:
+    official_name: "Forma de contratação entre a Administração Pública e outras instituições - Contrato de consórcio público/Convênio de cooperação"
+    description: "Forma de contratação entre a Administração Pública e outras instituições - Contrato de consórcio público/Convênio de cooperação (Não aplicável para escolas sem parceria/convênio; collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_MU_TERMO_COLAB:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Termo de colaboração (Lei nº 13.019/2014)"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Termo de colaboração (Lei nº 13.019/2014) (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_MU_TERMO_FOMENTO:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Termo de fomento (Lei nº 13.019/2014)"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Termo de fomento (Lei nº 13.019/2014) (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_MU_ACORDO_COOP:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Acordo de cooperação (Lei nº 13.019/2014)"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Acordo de cooperação (Lei nº 13.019/2014) (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_MU_PREST_SERV:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Contrato de prestação de serviço"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Contrato de prestação de serviço (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_MU_COOP_TEC_FIN:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Termo de cooperação técnica e financeira"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Termo de cooperação técnica e financeira (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_MU_CONSORCIO_PUB:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Contrato de consórcio público/Convênio de cooperação"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria municipal de educação - Contrato de consórcio público/Convênio de cooperação (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_ES_TERMO_COLAB:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Termo de colaboração (Lei nº 13.019/2014)"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Termo de colaboração (Lei nº 13.019/2014) (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_ES_TERMO_FOMENTO:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Termo de fomento (Lei nº 13.019/2014)"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Termo de fomento (Lei nº 13.019/2014) (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_ES_ACORDO_COOP:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Acordo de cooperação (Lei nº 13.019/2014)"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Acordo de cooperação (Lei nº 13.019/2014) (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_ES_PREST_SERV:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Contrato de prestação de serviço"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Contrato de prestação de serviço (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_ES_COOP_TEC_FIN:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Termo de cooperação técnica e financeira"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Termo de cooperação técnica e financeira (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FORMA_CONT_ES_CONSORCIO_PUB:
+    official_name: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Contrato de consórcio público/Convênio de cooperação"
+    description: "Forma(s) de contratação da parceria ou convênio entre a escola e a Secretaria estadual de educação - Contrato de consórcio público/Convênio de cooperação (Não aplicável para sem parceria/convênio; collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_TIPO_ATEND_ESCOLARIZACAO:
+    official_name: "Tipo de atendimento ofertado por meio da parceria ou convênio - Escolarização"
+    description: "Tipo de atendimento ofertado por meio da parceria ou convênio - Escolarização (Não aplicável para escolas sem parceria/convênio; collected 2022-2022)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_TIPO_ATEND_AC:
+    official_name: "Tipo de atendimento ofertado por meio da parceria ou convênio - Atividade Complementar"
+    description: "Tipo de atendimento ofertado por meio da parceria ou convênio - Atividade Complementar (Não aplicável para escolas sem parceria/convênio; collected 2022-2022)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_TIPO_ATEND_AEE:
+    official_name: "Tipo de atendimento ofertado por meio da parceria ou convênio - Atendimento Educacional Especializado (AEE)"
+    description: "Tipo de atendimento ofertado por meio da parceria ou convênio - Atendimento Educacional Especializado (AEE) (Não aplicável para escolas sem parceria/convênio; collected 2022-2022)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MANT_ESCOLA_PRIVADA_EMP:
+    official_name: "Mantenedora da escola privada - Empresa ou grupo empresarial do setor privado ou pessoa física"
+    description: "Mantenedora da escola privada - Empresa ou grupo empresarial do setor privado ou pessoa física (Não aplicável para escolas públicas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MANT_ESCOLA_PRIVADA_ONG:
+    official_name: "Mantenedora da escola privada - Organização Não Governamental (ONG) - internacional ou nacional"
+    description: "Mantenedora da escola privada - Organização Não Governamental (ONG) - internacional ou nacional (Não aplicável para escolas públicas; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MANT_ESCOLA_PRIVADA_OSCIP:
+    official_name: "Mantenedora da escola privada - Organização da Sociedade Civil de Interesse Público (Oscip)"
+    description: "Mantenedora da escola privada - Organização da Sociedade Civil de Interesse Público (Oscip) (Não aplicável para escolas públicas; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MANT_ESCOLA_PRIV_ONG_OSCIP:
+    official_name: "Mantenedora da escola privada - Organização Não Governamental (ONG) - internacional ou nacional. Organização da Sociedade Civil de Interesse Público (Oscip)"
+    description: "Mantenedora da escola privada - Organização Não Governamental (ONG) - internacional ou nacional. Organização da Sociedade Civil de Interesse Público (Oscip) (Não aplicável para escolas públicas; A partir de 2019: Variável derivada juntando IN_MANT_ESCOLA_PRIVADA_ONG e IN_MANT_ESCOLA_PRIVADA_OSCIP)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MANT_ESCOLA_PRIVADA_SIND:
+    official_name: "Mantenedora da escola privada - Sindicatos de trabalhadores ou patronais, associações e cooperativas"
+    description: "Mantenedora da escola privada - Sindicatos de trabalhadores ou patronais, associações e cooperativas (Não aplicável para escolas públicas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MANT_ESCOLA_PRIVADA_SIST_S:
+    official_name: "Mantenedora da escola privada - Sistema S (Sesi, Senai, Sesc, outros)"
+    description: "Mantenedora da escola privada - Sistema S (Sesi, Senai, Sesc, outros) (Não aplicável para escolas públicas; collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MANT_ESCOLA_PRIVADA_S_FINS:
+    official_name: "Mantenedora da escola privada - Instituições sem fins lucrativos"
+    description: "Mantenedora da escola privada - Instituições sem fins lucrativos (Não aplicável para escolas públicas; collected 2009-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  NU_CNPJ_ESCOLA_PRIVADA:
+    official_name: "Número do CNPJ da escola privada"
+    description: "Número do CNPJ da escola privada (Não aplicável para escolas públicas; 99999999999999: Sem declaração)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  NU_CNPJ_MANTENEDORA:
+    official_name: "Número do CNPJ da mantenedora principal da escola privada"
+    description: "Número do CNPJ da mantenedora principal da escola privada (Não aplicável para escolas públicas; 99999999999999: Sem declaração; collected 2010-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  TP_REGULAMENTACAO:
+    official_name: "Regulamentação/Autorização no conselho ou órgão municipal, estadual ou federal de educação"
+    description: "Regulamentação/Autorização no conselho ou órgão municipal, estadual ou federal de educação"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "2": "Em tramitação"}
+  TP_RESPONSAVEL_REGULAMENTACAO:
+    official_name: "Esfera administrativa do conselho ou órgão responsável pela Regulamentação/Autorização"
+    description: "Esfera administrativa do conselho ou órgão responsável pela Regulamentação/Autorização (Não aplicável para escolas sem regulamentação; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Federal", "2": "Estadual", "3": "Municipal", "4": "Estadual e Municipal", "5": "Federal e Estadual", "6": "Federal, Estadual e Municipal", "9": "Não informado"}
+  CO_ESCOLA_SEDE_VINCULADA:
+    official_name: "Código da escola sede"
+    description: "Código da escola sede (Não aplicável para escolas que não possuem vínculo; collected 2015-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_IES_OFERTANTE:
+    official_name: "Código da IES vinculada à escola"
+    description: "Código da IES vinculada à escola (Não aplicável para escolas que não possuem vínculo; collected 2015-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_LOCAL_FUNC_PREDIO_ESCOLAR:
+    official_name: "Local de funcionamento da escola - Prédio Escolar"
+    description: "Local de funcionamento da escola - Prédio Escolar"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  TP_OCUPACAO_PREDIO_ESCOLAR:
+    official_name: "Forma de ocupação do Prédio escolar"
+    description: "Forma de ocupação do Prédio escolar (Não aplicável para escolas que não ocupam prédio; escolar; collected 2011-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Próprio", "2": "Alugado", "3": "Cedido"}
+  IN_LOCAL_FUNC_SALAS_EMPRESA:
+    official_name: "Local de funcionamento da escola - Salas de empresa"
+    description: "Local de funcionamento da escola - Salas de empresa (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LOCAL_FUNC_SOCIOEDUCATIVO:
+    official_name: "Local de funcionamento da escola - Unidade de Atendimento socioeducativo"
+    description: "Local de funcionamento da escola - Unidade de Atendimento socioeducativo (collected 2013-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LOCAL_FUNC_UNID_PRISIONAL:
+    official_name: "Local de funcionamento da escola - Unidade Prisional"
+    description: "Local de funcionamento da escola - Unidade Prisional (collected 2013-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LOCAL_FUNC_PRISIONAL_SOCIO:
+    official_name: "Local de funcionamento da escola - Unidade Prisional ou Unidade de atendimento socioeducativo"
+    description: "Local de funcionamento da escola - Unidade Prisional ou Unidade de atendimento socioeducativo"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LOCAL_FUNC_TEMPLO_IGREJA:
+    official_name: "Local de funcionamento da escola - Templo/Igreja"
+    description: "Local de funcionamento da escola - Templo/Igreja (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LOCAL_FUNC_CASA_PROFESSOR:
+    official_name: "Local de funcionamento da escola - Casa do professor"
+    description: "Local de funcionamento da escola - Casa do professor (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LOCAL_FUNC_GALPAO:
+    official_name: "Local de funcionamento da escola - Galpão/Rancho/Paiol/Barracão"
+    description: "Local de funcionamento da escola - Galpão/Rancho/Paiol/Barracão"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  TP_OCUPACAO_GALPAO:
+    official_name: "Forma de ocupação do Galpão/Rancho/Paiol/Barracão"
+    description: "Forma de ocupação do Galpão/Rancho/Paiol/Barracão (Não aplicável para escolas que não ocupam; Galpão/Rancho/Paiol/Barracão; collected 2011-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Próprio", "2": "Alugado", "3": "Cedido", "9": "Não informado"}
+  IN_LOCAL_FUNC_SALAS_OUTRA_ESC:
+    official_name: "Local de funcionamento da escola - Salas em outra escola"
+    description: "Local de funcionamento da escola - Salas em outra escola"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LOCAL_FUNC_OUTROS:
+    official_name: "Local de funcionamento da escola - Outros"
+    description: "Local de funcionamento da escola - Outros"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_PREDIO_COMPARTILHADO:
+    official_name: "Prédio compartilhado com outra escola"
+    description: "Prédio compartilhado com outra escola (Não aplicável para escolas que não ocupam prédio; escolar)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AGUA_FILTRADA:
+    official_name: "Água consumida pelos alunos"
+    description: "Água consumida pelos alunos (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AGUA_POTAVEL:
+    official_name: "Fornece água potável para o consumo humano"
+    description: "Fornece água potável para o consumo humano (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AGUA_REDE_PUBLICA:
+    official_name: "Abastecimento de água - Rede pública"
+    description: "Abastecimento de água - Rede pública"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AGUA_POCO_ARTESIANO:
+    official_name: "Abastecimento de água - Poço artesiano"
+    description: "Abastecimento de água - Poço artesiano"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AGUA_CACIMBA:
+    official_name: "Abastecimento de água - Cacimba/Cisterna/Poço"
+    description: "Abastecimento de água - Cacimba/Cisterna/Poço"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AGUA_FONTE_RIO:
+    official_name: "Abastecimento de água - Fonte/Rio/Igarapé/Riacho/Córrego"
+    description: "Abastecimento de água - Fonte/Rio/Igarapé/Riacho/Córrego"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AGUA_INEXISTENTE:
+    official_name: "Abastecimento de água - Não há abastecimento de água"
+    description: "Abastecimento de água - Não há abastecimento de água"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AGUA_CARRO_PIPA:
+    official_name: "Abastecimento de água - Carro-pipa"
+    description: "Abastecimento de água - Carro-pipa (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ENERGIA_REDE_PUBLICA:
+    official_name: "Abastecimento de energia elétrica - Rede pública"
+    description: "Abastecimento de energia elétrica - Rede pública"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ENERGIA_GERADOR:
+    official_name: "Abastecimento de energia elétrica - Gerador"
+    description: "Abastecimento de energia elétrica - Gerador (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ENERGIA_GERADOR_FOSSIL:
+    official_name: "Abastecimento de energia elétrica - Gerador movido a combustível fóssil"
+    description: "Abastecimento de energia elétrica - Gerador movido a combustível fóssil (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ENERGIA_OUTROS:
+    official_name: "Abastecimento de energia elétrica - Outros (Energia alternativa)"
+    description: "Abastecimento de energia elétrica - Outros (Energia alternativa) (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ENERGIA_RENOVAVEL:
+    official_name: "Abastecimento de energia elétrica - Fontes de energia renováveis ou alternativas (gerador a biocombustível e/ou biodigestores, eólica, solar, outras)"
+    description: "Abastecimento de energia elétrica - Fontes de energia renováveis ou alternativas (gerador a biocombustível e/ou biodigestores, eólica, solar, outras) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ENERGIA_INEXISTENTE:
+    official_name: "Abastecimento de energia elétrica - Não há energia elétrica"
+    description: "Abastecimento de energia elétrica - Não há energia elétrica"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESGOTO_REDE_PUBLICA:
+    official_name: "Esgoto sanitário - Rede pública"
+    description: "Esgoto sanitário - Rede pública"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESGOTO_FOSSA_SEPTICA:
+    official_name: "Esgoto sanitário - Fossa Séptica"
+    description: "Esgoto sanitário - Fossa Séptica (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESGOTO_FOSSA_COMUM:
+    official_name: "Esgoto sanitário - Fossa rudimentar/comum"
+    description: "Esgoto sanitário - Fossa rudimentar/comum (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESGOTO_FOSSA:
+    official_name: "Esgoto sanitário - Fossa"
+    description: "Esgoto sanitário - Fossa (A partir de 2019: Variável derivada juntando IN_ESGOTO_FOSSA_SEPTICA e IN_ESGOTO_FOSSA_COMUM)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESGOTO_INEXISTENTE:
+    official_name: "Esgoto sanitário - Não há esgotamento sanitário"
+    description: "Esgoto sanitário - Não há esgotamento sanitário"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LIXO_SERVICO_COLETA:
+    official_name: "Destinação do lixo - Serviço de coleta"
+    description: "Destinação do lixo - Serviço de coleta"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LIXO_QUEIMA:
+    official_name: "Destinação do lixo - Queima"
+    description: "Destinação do lixo - Queima"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LIXO_ENTERRA:
+    official_name: "Destinação do lixo - Enterra"
+    description: "Destinação do lixo - Enterra"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LIXO_DESTINO_FINAL_PUBLICO:
+    official_name: "Destinação do lixo - Leva a uma destinação final financiada pelo poder público"
+    description: "Destinação do lixo - Leva a uma destinação final financiada pelo poder público (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LIXO_DESCARTA_OUTRA_AREA:
+    official_name: "Destinação do lixo - Descarta em outra área"
+    description: "Destinação do lixo - Descarta em outra área (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LIXO_JOGA_OUTRA_AREA:
+    official_name: "Destinação do lixo - Joga em outra área"
+    description: "Destinação do lixo - Joga em outra área (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LIXO_OUTROS:
+    official_name: "Destinação do lixo - Outros"
+    description: "Destinação do lixo - Outros (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LIXO_RECICLA:
+    official_name: "Tratamento do lixo/resíduos que a escola realiza - Reciclagem"
+    description: "Tratamento do lixo/resíduos que a escola realiza - Reciclagem (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_TRATAMENTO_LIXO_SEPARACAO:
+    official_name: "Tratamento do lixo/resíduos que a escola realiza - Separação do lixo/resíduos"
+    description: "Tratamento do lixo/resíduos que a escola realiza - Separação do lixo/resíduos (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_TRATAMENTO_LIXO_REUTILIZA:
+    official_name: "Tratamento do lixo/resíduos que a escola realiza - Reaproveitamento/reutilização"
+    description: "Tratamento do lixo/resíduos que a escola realiza - Reaproveitamento/reutilização (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_TRATAMENTO_LIXO_RECICLAGEM:
+    official_name: "Tratamento do lixo/resíduos que a escola realiza - Reciclagem"
+    description: "Tratamento do lixo/resíduos que a escola realiza - Reciclagem (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_TRATAMENTO_LIXO_INEXISTENTE:
+    official_name: "Tratamento do lixo/resíduos que a escola realiza - Não faz tratamento"
+    description: "Tratamento do lixo/resíduos que a escola realiza - Não faz tratamento (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_ALMOXARIFADO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Almoxarifado"
+    description: "Dependências físicas existentes e utilizadas na escola - Almoxarifado (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AREA_VERDE:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Área de vegetação ou gramado"
+    description: "Dependências físicas existentes e utilizadas na escola - Área de vegetação ou gramado (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AREA_PLANTIO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Área de horta, plantio e/ou produção agricola"
+    description: "Dependências físicas existentes e utilizadas na escola - Área de horta, plantio e/ou produção agricola (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_AUDITORIO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Auditório"
+    description: "Dependências físicas existentes e utilizadas na escola - Auditório (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BANHEIRO_FORA_PREDIO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Banheiro fora do prédio"
+    description: "Dependências físicas existentes e utilizadas na escola - Banheiro fora do prédio (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BANHEIRO_DENTRO_PREDIO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Banheiro dentro do prédio"
+    description: "Dependências físicas existentes e utilizadas na escola - Banheiro dentro do prédio (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BANHEIRO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Banheiro"
+    description: "Dependências físicas existentes e utilizadas na escola - Banheiro (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BANHEIRO_EI:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Banheiro adequado à educação infantil"
+    description: "Dependências físicas existentes e utilizadas na escola - Banheiro adequado à educação infantil (collected 2009-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BANHEIRO_PNE:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Banheiro acessível, adequado ao uso de pessoas com deficiência ou mobilidade reduzida"
+    description: "Dependências físicas existentes e utilizadas na escola - Banheiro acessível, adequado ao uso de pessoas com deficiência ou mobilidade reduzida"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BANHEIRO_FUNCIONARIOS:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Banheiro exclusivo para os funcionários"
+    description: "Dependências físicas existentes e utilizadas na escola - Banheiro exclusivo para os funcionários (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BANHEIRO_CHUVEIRO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Banheiro ou vestiário com chuveiro"
+    description: "Dependências físicas existentes e utilizadas na escola - Banheiro ou vestiário com chuveiro (collected 2012-2024; De 2012 a 2018: \"Banheiro com chuveiro\" A partir de 2019: \"Banheiro ou vestiário com chuveiro\")"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BERCARIO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Berçário"
+    description: "Dependências físicas existentes e utilizadas na escola - Berçário (collected 2009-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BIBLIOTECA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Biblioteca"
+    description: "Dependências físicas existentes e utilizadas na escola - Biblioteca (collected 2009-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BIBLIOTECA_SALA_LEITURA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Biblioteca e/ou Sala de leitura"
+    description: "Dependências físicas existentes e utilizadas na escola - Biblioteca e/ou Sala de leitura"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_COZINHA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Cozinha"
+    description: "Dependências físicas existentes e utilizadas na escola - Cozinha"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_DESPENSA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Despensa"
+    description: "Dependências físicas existentes e utilizadas na escola - Despensa (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_DORMITORIO_ALUNO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Dormitório de aluno(a)"
+    description: "Dependências físicas existentes e utilizadas na escola - Dormitório de aluno(a) (collected 2012-2024; De 2012 a 2018: \"Alojamento de aluno\" A partir de 2019: \"Dormitório de aluno(a))"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_DORMITORIO_PROFESSOR:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Dormitório de professor(a)"
+    description: "Dependências físicas existentes e utilizadas na escola - Dormitório de professor(a) (collected 2012-2024; De 2012 a 2018: \"Alojamento de professor\" A partir de 2019: \"Dormitório de professor(a)\")"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LABORATORIO_CIENCIAS:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Laboratório de ciências"
+    description: "Dependências físicas existentes e utilizadas na escola - Laboratório de ciências"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LABORATORIO_INFORMATICA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Laboratório de informática"
+    description: "Dependências físicas existentes e utilizadas na escola - Laboratório de informática"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LABORATORIO_EDUC_PROF:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Laboratório específico para a Educação Profissional"
+    description: "Dependências físicas existentes e utilizadas na escola - Laboratório específico para a Educação Profissional (collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_PATIO_COBERTO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Pátio coberto"
+    description: "Dependências físicas existentes e utilizadas na escola - Pátio coberto (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_PATIO_DESCOBERTO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Pátio descoberto"
+    description: "Dependências físicas existentes e utilizadas na escola - Pátio descoberto (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_PARQUE_INFANTIL:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Parque infantil"
+    description: "Dependências físicas existentes e utilizadas na escola - Parque infantil"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_PISCINA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Piscina"
+    description: "Dependências físicas existentes e utilizadas na escola - Piscina (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_QUADRA_ESPORTES:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Quadra de esportes coberta ou descoberta"
+    description: "Dependências físicas existentes e utilizadas na escola - Quadra de esportes coberta ou descoberta"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_QUADRA_ESPORTES_COBERTA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Quadra de esportes coberta"
+    description: "Dependências físicas existentes e utilizadas na escola - Quadra de esportes coberta (collected 2011-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_QUADRA_ESPORTES_DESCOBERTA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Quadra de esportes descoberta"
+    description: "Dependências físicas existentes e utilizadas na escola - Quadra de esportes descoberta (collected 2011-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_REFEITORIO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Refeitório"
+    description: "Dependências físicas existentes e utilizadas na escola - Refeitório (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_ATELIE_ARTES:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala/ateliê de artes"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala/ateliê de artes (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_MUSICA_CORAL:
+    official_name: "Dependências físicas existentes e utilizadas na escola -  Sala de música/coral"
+    description: "Dependências físicas existentes e utilizadas na escola -  Sala de música/coral (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_ESTUDIO_DANCA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala/estúdio de dança"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala/estúdio de dança (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_MULTIUSO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala multiuso (música, dança e artes)"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala multiuso (música, dança e artes) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_ESTUDIO_GRAVACAO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Estúdio de gravação e edição"
+    description: "Dependências físicas existentes e utilizadas na escola - Estúdio de gravação e edição (collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_OFICINAS_EDUC_PROF:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Salas de oficinas da Educação Profissional"
+    description: "Dependências físicas existentes e utilizadas na escola - Salas de oficinas da Educação Profissional (collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_DIRETORIA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala de Diretoria"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala de Diretoria"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_LEITURA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala de leitura"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala de leitura (collected 2009-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_PROFESSOR:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala de professores"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala de professores"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_REPOUSO_ALUNO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala de repouso para aluno(a)"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala de repouso para aluno(a) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SECRETARIA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala de Secretaria"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala de Secretaria (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_SALA_ATENDIMENTO_ESPECIAL:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Sala de Recursos Multifuncionais para Atendimento Educacional Especializado (AEE)"
+    description: "Dependências físicas existentes e utilizadas na escola - Sala de Recursos Multifuncionais para Atendimento Educacional Especializado (AEE)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_TERREIRAO:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Terreirão (área para prática desportiva e recreação sem cobertura, sem piso e sem edificações)"
+    description: "Dependências físicas existentes e utilizadas na escola - Terreirão (área para prática desportiva e recreação sem cobertura, sem piso e sem edificações) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_VIVEIRO:
+    official_name: "Dependências físicas existentes e utilizadas na escola -  Viveiro/criação de animais"
+    description: "Dependências físicas existentes e utilizadas na escola -  Viveiro/criação de animais (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_DEPENDENCIAS_PNE:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Dependências e vias adequadas a alunos com deficiência ou mobilidade reduzida"
+    description: "Dependências físicas existentes e utilizadas na escola - Dependências e vias adequadas a alunos com deficiência ou mobilidade reduzida (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_LAVANDERIA:
+    official_name: "Dependências físicas existentes e utilizadas na escola - Lavanderia"
+    description: "Dependências físicas existentes e utilizadas na escola - Lavanderia (collected 2012-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_DEPENDENCIAS_OUTRAS:
+    official_name: "Dependências existentes na escola - Nenhuma das dependências relacionadas"
+    description: "Dependências existentes na escola - Nenhuma das dependências relacionadas"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_CORRIMAO:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Corrimão e guarda corpos"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Corrimão e guarda corpos (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_ELEVADOR:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Elevador"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Elevador (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_PISOS_TATEIS:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Pisos táteis"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Pisos táteis (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_VAO_LIVRE:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Portas com vão livre de, no mínimo, 80 cm"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Portas com vão livre de, no mínimo, 80 cm (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_RAMPAS:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Rampas"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Rampas (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_SINAL_SONORO:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Sinalização sonora"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Sinalização sonora (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_SINAL_TATIL:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Sinalização tátil (piso/paredes)"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Sinalização tátil (piso/paredes) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_SINAL_VISUAL:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Sinalização visual (piso/paredes)"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Sinalização visual (piso/paredes) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_INEXISTENTE:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Nenhum dos recursos de acessibilidade listados"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Nenhum dos recursos de acessibilidade listados (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSIBILIDADE_SINALIZACAO:
+    official_name: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Sinalização/alarme luminoso"
+    description: "Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Sinalização/alarme luminoso (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_SALAS_EXISTENTES:
+    official_name: "Número de salas de aula existentes na escola"
+    description: "Número de salas de aula existentes na escola (collected 2007-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_SALAS_UTILIZADAS_DENTRO:
+    official_name: "Número de salas de aula utilizadas na escola - Dentro do prédio"
+    description: "Número de salas de aula utilizadas na escola - Dentro do prédio (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_SALAS_UTILIZADAS_FORA:
+    official_name: "Número de salas de aula utilizadas na escola - Fora do prédio"
+    description: "Número de salas de aula utilizadas na escola - Fora do prédio (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_SALAS_UTILIZADAS:
+    official_name: "Número de salas de aula utilizadas na escola (dentro e fora do prédio)"
+    description: "Número de salas de aula utilizadas na escola (dentro e fora do prédio) (A partir de 2019: Variável derivada juntando QT_SALAS_UTILIZADAS_DENTRO e QT_SALAS_UTILIZADAS_FORA)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_SALAS_UTILIZA_CLIMATIZADAS:
+    official_name: "Condições das salas de aula utilizadas na escola (dentro e fora do prédio escolar) - Número de salas de aula climatizadas"
+    description: "Condições das salas de aula utilizadas na escola (dentro e fora do prédio escolar) - Número de salas de aula climatizadas (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_SALAS_UTILIZADAS_ACESSIVEIS:
+    official_name: "Condições das salas de aula utilizadas na escola (dentro e fora do prédio escolar) - Número de salas de aula com acessibilidade para pessoas com deficiência ou mobilidade reduzida"
+    description: "Condições das salas de aula utilizadas na escola (dentro e fora do prédio escolar) - Número de salas de aula com acessibilidade para pessoas com deficiência ou mobilidade reduzida (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_EQUIP_PARABOLICA:
+    official_name: "Equipamentos existentes na escola para uso técnico e administrativo - Antena parabólica"
+    description: "Equipamentos existentes na escola para uso técnico e administrativo - Antena parabólica"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_COMPUTADOR:
+    official_name: "Equipamentos existentes na escola para uso técnico e administrativo - Computador"
+    description: "Equipamentos existentes na escola para uso técnico e administrativo - Computador"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_COPIADORA:
+    official_name: "Equipamentos existentes na escola para uso técnico e administrativo - Copiadora"
+    description: "Equipamentos existentes na escola para uso técnico e administrativo - Copiadora"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_IMPRESSORA:
+    official_name: "Equipamentos existentes na escola para uso técnico e administrativo - Impressora"
+    description: "Equipamentos existentes na escola para uso técnico e administrativo - Impressora"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_IMPRESSORA_MULT:
+    official_name: "Equipamentos existentes na escola para uso técnico e administrativo - Impressora Multifuncional"
+    description: "Equipamentos existentes na escola para uso técnico e administrativo - Impressora Multifuncional (collected 2015-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_SCANNER:
+    official_name: "Equipamentos existentes na escola para uso técnico e administrativo - Scanner"
+    description: "Equipamentos existentes na escola para uso técnico e administrativo - Scanner (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_NENHUM:
+    official_name: "Nenhum dos equipamentos listados para uso técnico e administrativo - Antena parabólica, Computador, Copiadora, Impressora, Impressora Multifuncional ou Scanner"
+    description: "Nenhum dos equipamentos listados para uso técnico e administrativo - Antena parabólica, Computador, Copiadora, Impressora, Impressora Multifuncional ou Scanner (collected 2021-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_DVD:
+    official_name: "Equipamentos existentes na escola para o processo ensino e aprendizagem - DVD/Blu-ray"
+    description: "Equipamentos existentes na escola para o processo ensino e aprendizagem - DVD/Blu-ray"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_EQUIP_DVD:
+    official_name: "Quantidade de Aparelhos de DVD/Blu-ray"
+    description: "Quantidade de Aparelhos de DVD/Blu-ray (88888: registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 salas existentes - foram marcados apenas valores>3); collected 2013-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_EQUIP_SOM:
+    official_name: "Equipamentos existentes na escola para o processo ensino e aprendizagem - Aparelho de som"
+    description: "Equipamentos existentes na escola para o processo ensino e aprendizagem - Aparelho de som (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_EQUIP_SOM:
+    official_name: "Quantidade de Aparelhos de som"
+    description: "Quantidade de Aparelhos de som (88888: registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 salas existentes - foram marcados apenas valores>3); collected 2013-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_EQUIP_TV:
+    official_name: "Equipamentos existentes na escola para o processo ensino e aprendizagem - Aparelho de televisão"
+    description: "Equipamentos existentes na escola para o processo ensino e aprendizagem - Aparelho de televisão"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_EQUIP_TV:
+    official_name: "Quantidade de Aparelhos de televisão"
+    description: "Quantidade de Aparelhos de televisão (88888: registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 salas existentes - foram marcados apenas valores>3); collected 2013-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_EQUIP_LOUSA_DIGITAL:
+    official_name: "Equipamentos existentes na escola para o processo ensino e aprendizagem - Lousa digital"
+    description: "Equipamentos existentes na escola para o processo ensino e aprendizagem - Lousa digital (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_EQUIP_LOUSA_DIGITAL:
+    official_name: "Quantidade de Lousas digitais"
+    description: "Quantidade de Lousas digitais (88888: registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 salas existentes - foram marcados apenas valores>3); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_EQUIP_MULTIMIDIA:
+    official_name: "Equipamentos existentes na escola para o processo ensino e aprendizagem - Projetor Multimídia (Datashow)"
+    description: "Equipamentos existentes na escola para o processo ensino e aprendizagem - Projetor Multimídia (Datashow) (collected 2012-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_EQUIP_MULTIMIDIA:
+    official_name: "Quantidade de Projetores Multimídia (Datashow)"
+    description: "Quantidade de Projetores Multimídia (Datashow) (88888: registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 salas existentes - foram marcados apenas valores>3); collected 2013-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_EQUIP_VIDEOCASSETE:
+    official_name: "Equipamentos existentes na escola - Videocassete"
+    description: "Equipamentos existentes na escola - Videocassete (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_RETROPROJETOR:
+    official_name: "Equipamentos existentes na escola - Retroprojetor"
+    description: "Equipamentos existentes na escola - Retroprojetor (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_FAX:
+    official_name: "Equipamentos existentes na escola - Fax"
+    description: "Equipamentos existentes na escola - Fax (collected 2012-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EQUIP_FOTO:
+    official_name: "Equipamentos existentes na escola - Máquina fotográfica/Filmadora"
+    description: "Equipamentos existentes na escola - Máquina fotográfica/Filmadora (collected 2012-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_EQUIP_VIDEOCASSETE:
+    official_name: "Quantidade de Videocassetes"
+    description: "Quantidade de Videocassetes (collected 2013-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_EQUIP_PARABOLICA:
+    official_name: "Quantidade de Antenas parabólicas"
+    description: "Quantidade de Antenas parabólicas (collected 2013-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_EQUIP_COPIADORA:
+    official_name: "Quantidade de Copiadoras"
+    description: "Quantidade de Copiadoras (collected 2013-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_EQUIP_RETROPROJETOR:
+    official_name: "Quantidade de Retroprojetores"
+    description: "Quantidade de Retroprojetores (collected 2013-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_EQUIP_IMPRESSORA:
+    official_name: "Quantidade de Impressoras"
+    description: "Quantidade de Impressoras (collected 2013-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_EQUIP_IMPRESSORA_MULT:
+    official_name: "Quantidade de Impressoras Multifuncionais"
+    description: "Quantidade de Impressoras Multifuncionais (collected 2015-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_EQUIP_FAX:
+    official_name: "Quantidade de Fax"
+    description: "Quantidade de Fax (collected 2013-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_EQUIP_FOTO:
+    official_name: "Quantidade de Máquinas Fotográficas/ Filmadoras"
+    description: "Quantidade de Máquinas Fotográficas/ Filmadoras (collected 2013-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_COMP_ALUNO:
+    official_name: "Quantidade de computadores em uso pelos alunos"
+    description: "Quantidade de computadores em uso pelos alunos (Não aplicável para escolas que não possuem; computador; collected 2007-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_DESKTOP_ALUNO:
+    official_name: "Computadores em uso pelos alunos - Computador de mesa (desktop)"
+    description: "Computadores em uso pelos alunos - Computador de mesa (desktop) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_DESKTOP_ALUNO:
+    official_name: "Quantidade de computadores em uso pelos alunos - Computador de mesa (desktop)"
+    description: "Quantidade de computadores em uso pelos alunos - Computador de mesa (desktop) (88888: registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 matrículas - foram marcados apenas valores>3); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_COMP_PORTATIL_ALUNO:
+    official_name: "Computadores em uso pelos alunos - Computador portátil"
+    description: "Computadores em uso pelos alunos - Computador portátil (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_COMP_PORTATIL_ALUNO:
+    official_name: "Quantidade de computadores em uso pelos alunos - Computador portátil"
+    description: "Quantidade de computadores em uso pelos alunos - Computador portátil (88888: registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 matrículas - foram marcados apenas valores>3); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_TABLET_ALUNO:
+    official_name: "Computadores em uso pelos alunos - Tablet"
+    description: "Computadores em uso pelos alunos - Tablet (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_TABLET_ALUNO:
+    official_name: "Quantidade de computadores em uso pelos alunos - Tablet"
+    description: "Quantidade de computadores em uso pelos alunos - Tablet (88888: registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 matrículas - foram marcados apenas valores>3); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_COMPUTADOR:
+    official_name: "Quantidade de computadores na escola"
+    description: "Quantidade de computadores na escola (collected 2007-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_COMP_ADMINISTRATIVO:
+    official_name: "Quantidade de computadores de uso administrativo"
+    description: "Quantidade de computadores de uso administrativo (collected 2007-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_INTERNET:
+    official_name: "Acesso à Internet"
+    description: "Acesso à Internet"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_INTERNET_ALUNOS:
+    official_name: "Acesso à Internet - Para uso dos alunos"
+    description: "Acesso à Internet - Para uso dos alunos (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_INTERNET_ADMINISTRATIVO:
+    official_name: "Acesso à Internet - Para uso administrativo"
+    description: "Acesso à Internet - Para uso administrativo (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_INTERNET_APRENDIZAGEM:
+    official_name: "Acesso à Internet - Para uso nos processos de ensino e aprendizagem"
+    description: "Acesso à Internet - Para uso nos processos de ensino e aprendizagem (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_INTERNET_COMUNIDADE:
+    official_name: "Acesso à Internet - Para uso da comunidade"
+    description: "Acesso à Internet - Para uso da comunidade (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ACESSO_INTERNET_COMPUTADOR:
+    official_name: "Equipamentos que os alunos usam para acessar a internet da escola - Computadores de mesa, portáteis e tablets da escola (no laboratório de informática, biblioteca, sala de aula etc.)"
+    description: "Equipamentos que os alunos usam para acessar a internet da escola - Computadores de mesa, portáteis e tablets da escola (no laboratório de informática, biblioteca, sala de aula etc.) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_ACES_INTERNET_DISP_PESSOAIS:
+    official_name: "Equipamentos que os alunos usam para acessar a internet da escola - Dispositivos pessoais (computadores portáteis, celulares, tablets etc.)"
+    description: "Equipamentos que os alunos usam para acessar a internet da escola - Dispositivos pessoais (computadores portáteis, celulares, tablets etc.) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  TP_REDE_LOCAL:
+    official_name: "Rede local de interligação de computadores"
+    description: "Rede local de interligação de computadores (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não há rede local interligando computadores", "1": "A cabo", "2": "Wireless", "3": "A cabo e Wireless", "9": "Não informado"}
+  IN_BANDA_LARGA:
+    official_name: "Internet Banda Larga"
+    description: "Internet Banda Larga (Não aplicável para escolas sem acesso à internet; collected 2008-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_FUNCIONARIOS:
+    official_name: "Total de funcionários da escola (inclusive profissionais escolares em sala de aula)"
+    description: "Total de funcionários da escola (inclusive profissionais escolares em sala de aula) (collected 2007-2018)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_ADMINISTRATIVOS:
+    official_name: "Profissionais que atuam na escola - Auxiliares de secretaria ou auxiliares administrativos, atendentes"
+    description: "Profissionais que atuam na escola - Auxiliares de secretaria ou auxiliares administrativos, atendentes (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_ADMINISTRATIVOS:
+    official_name: "Quantidade de profissionais que atuam na escola - Auxiliares de secretaria ou auxiliares administrativos, atendentes"
+    description: "Quantidade de profissionais que atuam na escola - Auxiliares de secretaria ou auxiliares administrativos, atendentes (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_SERVICOS_GERAIS:
+    official_name: "Profissionais que atuam na escola - Auxiliar de serviços gerais, porteiro(a), zelador(a), faxineiro(a), jardineiro(a)"
+    description: "Profissionais que atuam na escola - Auxiliar de serviços gerais, porteiro(a), zelador(a), faxineiro(a), jardineiro(a) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_SERVICOS_GERAIS:
+    official_name: "Total de profissionais que atuam na escola - Auxiliar de serviços gerais, porteiro(a), zelador(a), faxineiro(a), jardineiro(a)"
+    description: "Total de profissionais que atuam na escola - Auxiliar de serviços gerais, porteiro(a), zelador(a), faxineiro(a), jardineiro(a) (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_BIBLIOTECARIO:
+    official_name: "Profissionais que atuam na escola - Bibliotecário(a), auxiliar de biblioteca ou monitor(a) da sala de leitura"
+    description: "Profissionais que atuam na escola - Bibliotecário(a), auxiliar de biblioteca ou monitor(a) da sala de leitura (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_BIBLIOTECARIO:
+    official_name: "Quantidade de profissionais que atuam na escola - Bibliotecário(a), auxiliar de biblioteca ou monitor(a) da sala de leitura"
+    description: "Quantidade de profissionais que atuam na escola - Bibliotecário(a), auxiliar de biblioteca ou monitor(a) da sala de leitura (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_SAUDE:
+    official_name: "Profissionais que atuam na escola - Bombeiro(a) brigadista, profissionais de assistência à saúde (urgência e emergência), Enfermeiro(a), Técnico(a) de enfermagem e socorrista"
+    description: "Profissionais que atuam na escola - Bombeiro(a) brigadista, profissionais de assistência à saúde (urgência e emergência), Enfermeiro(a), Técnico(a) de enfermagem e socorrista (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_SAUDE:
+    official_name: "Quantidade de profissionais que atuam na escola - Bombeiro(a) brigadista, profissionais de assistência à saúde (urgência e emergência), Enfermeiro(a), Técnico(a) de enfermagem e socorrista"
+    description: "Quantidade de profissionais que atuam na escola - Bombeiro(a) brigadista, profissionais de assistência à saúde (urgência e emergência), Enfermeiro(a), Técnico(a) de enfermagem e socorrista (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_COORDENADOR:
+    official_name: "Profissionais que atuam na escola - Coordenador(a) de turno/disciplina"
+    description: "Profissionais que atuam na escola - Coordenador(a) de turno/disciplina (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_COORDENADOR:
+    official_name: "Quantidade de profissionais que atuam na escola - Coordenador(a) de turno/disciplina"
+    description: "Quantidade de profissionais que atuam na escola - Coordenador(a) de turno/disciplina (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_FONAUDIOLOGO:
+    official_name: "Profissionais que atuam na escola - Fonoaudiólogo(a)"
+    description: "Profissionais que atuam na escola - Fonoaudiólogo(a) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_FONAUDIOLOGO:
+    official_name: "Quantidade de profissionais que atuam na escola - Fonoaudiólogo(a)"
+    description: "Quantidade de profissionais que atuam na escola - Fonoaudiólogo(a) (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_NUTRICIONISTA:
+    official_name: "Profissionais que atuam na escola - Nutricionista"
+    description: "Profissionais que atuam na escola - Nutricionista (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_NUTRICIONISTA:
+    official_name: "Quantidade de profissionais que atuam na escola - Nutricionista"
+    description: "Quantidade de profissionais que atuam na escola - Nutricionista (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_PSICOLOGO:
+    official_name: "Profissionais que atuam na escola - Psicólogo(a) Escolar"
+    description: "Profissionais que atuam na escola - Psicólogo(a) Escolar (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_PSICOLOGO:
+    official_name: "Quantidade de profissionais que atuam na escola - Psicólogo(a) Escolar"
+    description: "Quantidade de profissionais que atuam na escola - Psicólogo(a) Escolar (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_ALIMENTACAO:
+    official_name: "Profissionais que atuam na escola - Profissionais de preparação e segurança alimentar, cozinheiro(a), merendeiro(a) e auxiliar de cozinha"
+    description: "Profissionais que atuam na escola - Profissionais de preparação e segurança alimentar, cozinheiro(a), merendeiro(a) e auxiliar de cozinha (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_ALIMENTACAO:
+    official_name: "Quantidade de profissionais que atuam na escola -  Profissionais de preparação e segurança alimentar, cozinheiro(a), merendeiro(a) e auxiliar de cozinha"
+    description: "Quantidade de profissionais que atuam na escola -  Profissionais de preparação e segurança alimentar, cozinheiro(a), merendeiro(a) e auxiliar de cozinha (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_PEDAGOGIA:
+    official_name: "Profissionais que atuam na escola -  Profissionais de apoio e supervisão pedagógica: pedagogo(a), coordenador(a) pedagógico(a), orientador(a) educacional, supervisor(a) escolar e coordenador(a) de área de ensino"
+    description: "Profissionais que atuam na escola -  Profissionais de apoio e supervisão pedagógica: pedagogo(a), coordenador(a) pedagógico(a), orientador(a) educacional, supervisor(a) escolar e coordenador(a) de área de ensino (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_PEDAGOGIA:
+    official_name: "Quantidade de profissionais que atuam na escola -  Profissionais de apoio e supervisão pedagógica: pedagogo(a), coordenador(a) pedagógico(a), orientador(a) educacional, supervisor(a) escolar e coordenador(a) de área de ensino"
+    description: "Quantidade de profissionais que atuam na escola -  Profissionais de apoio e supervisão pedagógica: pedagogo(a), coordenador(a) pedagógico(a), orientador(a) educacional, supervisor(a) escolar e coordenador(a) de área de ensino (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_SECRETARIO:
+    official_name: "Profissionais que atuam na escola - Secretário(a) escolar"
+    description: "Profissionais que atuam na escola - Secretário(a) escolar (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_SECRETARIO:
+    official_name: "Quantidade de profissionais que atuam na escola - Secretário(a) escolar"
+    description: "Quantidade de profissionais que atuam na escola - Secretário(a) escolar (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_SEGURANCA:
+    official_name: "Profissionais que atuam na escola - Segurança, guarda ou segurança patrimonial"
+    description: "Profissionais que atuam na escola - Segurança, guarda ou segurança patrimonial (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_SEGURANCA:
+    official_name: "Quantidade de profissionais que atuam na escola - Segurança, guarda ou segurança patrimonial"
+    description: "Quantidade de profissionais que atuam na escola - Segurança, guarda ou segurança patrimonial (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_MONITORES:
+    official_name: "Profissionais que atuam na escola - Técnicos(as), monitores(as), supervisores(as) ou auxiliares de laboratório(s), de apoio a tecnologias educacionais ou em multimeios/multimídias eletrônico/digitais"
+    description: "Profissionais que atuam na escola - Técnicos(as), monitores(as), supervisores(as) ou auxiliares de laboratório(s), de apoio a tecnologias educacionais ou em multimeios/multimídias eletrônico/digitais (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_MONITORES:
+    official_name: "Quantidade de profissionais que atuam na escola - Técnicos(as), monitores(as), supervisores(as) ou auxiliares de laboratório(s), de apoio a tecnologias educacionais ou em multimeios/multimídias eletrônico/digitais"
+    description: "Quantidade de profissionais que atuam na escola - Técnicos(as), monitores(as), supervisores(as) ou auxiliares de laboratório(s), de apoio a tecnologias educacionais ou em multimeios/multimídias eletrônico/digitais (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2019-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_GESTAO:
+    official_name: "Profissionais que atuam na escola - Vice-diretor(a) ou diretor(a) adjunto(a), profissionais responsáveis pela gestão administrativa e/ou financeira"
+    description: "Profissionais que atuam na escola - Vice-diretor(a) ou diretor(a) adjunto(a), profissionais responsáveis pela gestão administrativa e/ou financeira (collected 2021-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_GESTAO:
+    official_name: "Quantidade de profissionais que atuam na escola - Vice-diretor(a) ou diretor(a) adjunto(a), profissionais responsáveis pela gestão administrativa e/ou financeira"
+    description: "Quantidade de profissionais que atuam na escola - Vice-diretor(a) ou diretor(a) adjunto(a), profissionais responsáveis pela gestão administrativa e/ou financeira (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2021-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_ASSIST_SOCIAL:
+    official_name: "Profissionais que atuam na escola - Orientador(a) comunitário(a) ou assistente social"
+    description: "Profissionais que atuam na escola - Orientador(a) comunitário(a) ou assistente social (collected 2021-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_ASSIST_SOCIAL:
+    official_name: "Quantidade de profissionais que atuam na escola - Orientador(a) comunitário(a) ou assistente social"
+    description: "Quantidade de profissionais que atuam na escola - Orientador(a) comunitário(a) ou assistente social (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula); collected 2021-2024; Em 2019: primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_TRAD_LIBRAS:
+    official_name: "Profissionais que atuam na escola - Tradutor e Intérprete de Libras para atendimento em outros ambientes da escola que não seja sala de aula"
+    description: "Profissionais que atuam na escola - Tradutor e Intérprete de Libras para atendimento em outros ambientes da escola que não seja sala de aula (collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_TRAD_LIBRAS:
+    official_name: "Quantidade de profissionais que atuam na escola - Tradutor e Intérprete de Libras para atendimento em outros ambientes da escola que não seja sala de aula"
+    description: "Quantidade de profissionais que atuam na escola - Tradutor e Intérprete de Libras para atendimento em outros ambientes da escola que não seja sala de aula (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula de aluno com surdez, deficiência auditiva ou surdocegueira).; collected 2023-2024; Em 2023:  primeiro ano em que foi aplicado tratamento de valores extremos, que são marcados com o código 88888.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_AGRICOLA:
+    official_name: "Profissionais que atuam na escola - Agrônomos(as), horticultores(as), técnicos ou monitores(as) responsáveis pela gestão da área de horta, plantio e/ou produção agrícola"
+    description: "Profissionais que atuam na escola - Agrônomos(as), horticultores(as), técnicos ou monitores(as) responsáveis pela gestão da área de horta, plantio e/ou produção agrícola (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_AGRICOLA:
+    official_name: "Quantidade de profissionais que atuam na escola - Agrônomos(as), horticultores(as), técnicos ou monitores(as) responsáveis pela gestão da área de horta, plantio e/ou produção agrícola"
+    description: "Quantidade de profissionais que atuam na escola - Agrônomos(as), horticultores(as), técnicos ou monitores(as) responsáveis pela gestão da área de horta, plantio e/ou produção agrícola (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula).; collected 2024-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_PROF_REVISOR_BRAILLE:
+    official_name: "Profissionais que atuam na escola - Revisor de texto Braille, assistente vidente (assistente de revisão do texto em Braille)"
+    description: "Profissionais que atuam na escola - Revisor de texto Braille, assistente vidente (assistente de revisão do texto em Braille) (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_PROF_REVISOR_BRAILLE:
+    official_name: "Quantidade de profissionais que atuam na escola - Revisor de texto Braille, assistente vidente (assistente de revisão do texto em Braille)"
+    description: "Quantidade de profissionais que atuam na escola - Revisor de texto Braille, assistente vidente (assistente de revisão do texto em Braille) (88888: registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula de aluno com cegueira, surdo-cegueira ou baixa visão).; collected 2024-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_ALIMENTACAO:
+    official_name: "Alimentação escolar para os alunos - PNAE/FNDE"
+    description: "Alimentação escolar para os alunos - PNAE/FNDE"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não oferece", "1": "Oferece"}
+  IN_SERIE_ANO:
+    official_name: "Forma de organização do ensino - Série/Ano (séries anuais)"
+    description: "Forma de organização do ensino - Série/Ano (séries anuais) (Não aplicável para escolas sem matrículas de escolarização; collected 2019-2021)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_PERIODOS_SEMESTRAIS:
+    official_name: "Forma de organização do ensino -  Períodos semestrais"
+    description: "Forma de organização do ensino -  Períodos semestrais (Não aplicável para escolas sem matrículas de escolarização; collected 2019-2021)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_FUNDAMENTAL_CICLOS:
+    official_name: "Forma de organização do ensino - Ciclo(s) do Ensino Fundamental"
+    description: "Forma de organização do ensino - Ciclo(s) do Ensino Fundamental (Não aplicável para escolas sem matrículas de escolarização; collected 2009-2021)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_GRUPOS_NAO_SERIADOS:
+    official_name: "Forma de organização do ensino - Grupos não-seriados com base na idade ou competência (art. 23 LDB)"
+    description: "Forma de organização do ensino - Grupos não-seriados com base na idade ou competência (art. 23 LDB) (Não aplicável para escolas sem matrículas de escolarização; collected 2019-2021)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_MODULOS:
+    official_name: "Forma de organização do ensino - Módulos"
+    description: "Forma de organização do ensino - Módulos (Não aplicável para escolas sem matrículas de escolarização; collected 2019-2021)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_FORMACAO_ALTERNANCIA:
+    official_name: "Forma de organização do ensino - Alternância regular de períodos de estudos (proposta pedagógica de formação por alternância com tempo-escola e tempo-comunidade)"
+    description: "Forma de organização do ensino - Alternância regular de períodos de estudos (proposta pedagógica de formação por alternância com tempo-escola e tempo-comunidade) (Não aplicável para escolas sem matrículas de escolarização; collected 2013-2021)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_MATERIAL_PED_MULTIMIDIA:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Acervo multimídia"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Acervo multimídia (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_INFANTIL:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Brinquedos para Educação Infantil"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Brinquedos para Educação Infantil (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_CIENTIFICO:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Conjunto de materiais científicos"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Conjunto de materiais científicos (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_DIFUSAO:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Equipamento para amplificação e difusão de som/áudio"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Equipamento para amplificação e difusão de som/áudio (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_MUSICAL:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Instrumentos musicais para conjunto, banda/fanfarra e/ou aulas de música"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Instrumentos musicais para conjunto, banda/fanfarra e/ou aulas de música (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_JOGOS:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Jogos Educativos"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Jogos Educativos (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_ARTISTICAS:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais para atividades culturais e artísticas"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais para atividades culturais e artísticas (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_PROFISSIONAL:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais para Educação Profissional"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais para Educação Profissional (collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_DESPORTIVA:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais para prática desportiva e recreação"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais para prática desportiva e recreação (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_INDIGENA:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Indígena"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Indígena (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_ETNICO:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais pedagógicos para a educação das relações étnico-raciais"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais pedagógicos para a educação das relações étnico-raciais (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_CAMPO:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais pedagógicos para a educação do campo"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Materiais pedagógicos para a educação do campo (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_BIL_SURDOS:
+    official_name: "Instrumentos, materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino aprendizagem - Materiais pedagógicos para a educação bilíngue de surdos"
+    description: "Instrumentos, materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino aprendizagem - Materiais pedagógicos para a educação bilíngue de surdos (collected 2023-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_AGRICOLA:
+    official_name: "Instrumentos, materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino aprendizagem - Equipamentos e instrumentos para atividades em área de horta, plantio e/ou produção agrícola"
+    description: "Instrumentos, materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino aprendizagem - Equipamentos e instrumentos para atividades em área de horta, plantio e/ou produção agrícola (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_QUILOMBOLA:
+    official_name: "Instrumentos, materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino aprendizagem - Materiais pedagógicos para a educação escolar quilombola"
+    description: "Instrumentos, materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino aprendizagem - Materiais pedagógicos para a educação escolar quilombola (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_EDU_ESP:
+    official_name: "Instrumentos, materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino aprendizagem - Materiais pedagógicos para a educação especial"
+    description: "Instrumentos, materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino aprendizagem - Materiais pedagógicos para a educação especial (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_PED_NENHUM:
+    official_name: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Nenhum"
+    description: "Instrumentos e materiais socioculturais e/ou pedagógicos em uso na escola para o desenvolvimento de atividades de ensino e aprendizagem - Nenhum (collected 2021-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_ESP_QUILOMBOLA:
+    official_name: "Materiais didáticos específicos para atendimento à diversidade sociocultural - Quilombolas"
+    description: "Materiais didáticos específicos para atendimento à diversidade sociocultural - Quilombolas (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_ESP_INDIGENA:
+    official_name: "Materiais didáticos específicos para atendimento à diversidade sociocultural - Indígena"
+    description: "Materiais didáticos específicos para atendimento à diversidade sociocultural - Indígena (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MATERIAL_ESP_NAO_UTILIZA:
+    official_name: "Materiais didáticos específicos para atendimento à diversidade sociocultural - Não utiliza"
+    description: "Materiais didáticos específicos para atendimento à diversidade sociocultural - Não utiliza (collected 2007-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EDUCACAO_INDIGENA:
+    official_name: "Escola Indígena"
+    description: "Escola Indígena"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  TP_INDIGENA_LINGUA:
+    official_name: "Escola Indígena - Língua em que o ensino é ministrado (apenas para escola indígena)"
+    description: "Escola Indígena - Língua em que o ensino é ministrado (apenas para escola indígena) (não aplicável (aplicável apenas para Escola Indígena))"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"1": "Somente em Língua Indígena", "2": "Somente em Língua Portuguesa", "3": "Em Língua Indígena e em Língua Portuguesa"}
+  CO_LINGUA_INDIGENA_1:
+    official_name: "Escola Indígena - Língua em que o ensino é ministrado (apenas para escola indígena) - Língua Indígena - Código da língua Indígena 1"
+    description: "Escola Indígena - Língua em que o ensino é ministrado (apenas para escola indígena) - Língua Indígena - Código da língua Indígena 1 (De 2007 a 2018: Apenas uma Língua Indígena)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_LINGUA_INDIGENA_2:
+    official_name: "Escola Indígena - Língua em que o ensino é ministrado (apenas para escola indígena) - Língua Indígena - Código da língua Indígena 2"
+    description: "Escola Indígena - Língua em que o ensino é ministrado (apenas para escola indígena) - Língua Indígena - Código da língua Indígena 2 (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  CO_LINGUA_INDIGENA_3:
+    official_name: "Escola Indígena - Língua em que o ensino é ministrado (apenas para escola indígena) - Língua Indígena - Código da língua Indígena 3"
+    description: "Escola Indígena - Língua em que o ensino é ministrado (apenas para escola indígena) - Língua Indígena - Código da língua Indígena 3 (collected 2019-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  IN_BRASIL_ALFABETIZADO:
+    official_name: "Escola cede espaço para turmas do Programa Brasil Alfabetizado"
+    description: "Escola cede espaço para turmas do Programa Brasil Alfabetizado (collected 2012-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FINAL_SEMANA:
+    official_name: "Escola abre aos finais de semana para a comunidade"
+    description: "Escola abre aos finais de semana para a comunidade (collected 2012-2018)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EXAME_SELECAO:
+    official_name: "A escola faz exame de seleção para ingresso de seus alunos (avaliação por prova e/ou análise curricular)"
+    description: "A escola faz exame de seleção para ingresso de seus alunos (avaliação por prova e/ou análise curricular) (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_RESERVA_PPI:
+    official_name: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Autodeclarado preto, pardo ou indígena (PPI)"
+    description: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Autodeclarado preto, pardo ou indígena (PPI) (Não aplicável para escolas que não fazem exame de seleção; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_RESERVA_RENDA:
+    official_name: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Condição de Renda"
+    description: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Condição de Renda (Não aplicável para escolas que não fazem exame de seleção; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_RESERVA_PUBLICA:
+    official_name: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Oriundo de escola pública"
+    description: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Oriundo de escola pública (Não aplicável para escolas que não fazem exame de seleção; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_RESERVA_PCD:
+    official_name: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Pessoa com deficiência (PCD)"
+    description: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Pessoa com deficiência (PCD) (Não aplicável para escolas que não fazem exame de seleção; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_RESERVA_OUTROS:
+    official_name: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Outros grupos"
+    description: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Outros grupos (Não aplicável para escolas que não fazem exame de seleção; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_RESERVA_NENHUMA:
+    official_name: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Sem reservas de vagas para sistema de cotas (ampla concorrência)"
+    description: "Reserva de vagas por sistema de cotas para grupos específicos de alunos - Sem reservas de vagas para sistema de cotas (ampla concorrência) (Não aplicável para escolas que não fazem exame de seleção; collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_REDES_SOCIAIS:
+    official_name: "A escola possui site ou blog ou página em redes sociais para comunicação institucional"
+    description: "A escola possui site ou blog ou página em redes sociais para comunicação institucional (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_ESPACO_ATIVIDADE:
+    official_name: "A escola compartilha espaços para atividades de integração escola-comunidade"
+    description: "A escola compartilha espaços para atividades de integração escola-comunidade (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_ESPACO_EQUIPAMENTO:
+    official_name: "A escola usa espaços e equipamentos do entorno escolar para atividades regulares com os alunos"
+    description: "A escola usa espaços e equipamentos do entorno escolar para atividades regulares com os alunos (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "9": "Não informado"}
+  IN_ORGAO_ASS_PAIS:
+    official_name: "Órgãos colegiados em funcionamento na escola - Associação de Pais"
+    description: "Órgãos colegiados em funcionamento na escola - Associação de Pais (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ORGAO_ASS_PAIS_MESTRES:
+    official_name: "Órgãos colegiados em funcionamento na escola - Associação de Pais e Mestres"
+    description: "Órgãos colegiados em funcionamento na escola - Associação de Pais e Mestres (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ORGAO_CONSELHO_ESCOLAR:
+    official_name: "Órgãos colegiados em funcionamento na escola - Conselho Escolar"
+    description: "Órgãos colegiados em funcionamento na escola - Conselho Escolar (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ORGAO_GREMIO_ESTUDANTIL:
+    official_name: "Órgãos colegiados em funcionamento na escola - Grêmio Estudantil"
+    description: "Órgãos colegiados em funcionamento na escola - Grêmio Estudantil (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ORGAO_OUTROS:
+    official_name: "Órgãos colegiados em funcionamento na escola - Outros"
+    description: "Órgãos colegiados em funcionamento na escola - Outros (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ORGAO_NENHUM:
+    official_name: "Órgãos colegiados em funcionamento na escola - Não há órgãos colegiados em funcionamento"
+    description: "Órgãos colegiados em funcionamento na escola - Não há órgãos colegiados em funcionamento (collected 2019-2024; Em 2019: Existe adicionalmente a categoria \"9 - Não informado\".)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  TP_PROPOSTA_PEDAGOGICA:
+    official_name: "O projeto político pedagógico ou a proposta pedagógica da escola (conforme art. 12 da LDB) foi atualizado nos últimos 12 meses até a data de referência"
+    description: "O projeto político pedagógico ou a proposta pedagógica da escola (conforme art. 12 da LDB) foi atualizado nos últimos 12 meses até a data de referência (collected 2019-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim", "2": "A escola não possui projeto político pedagógico/proposta pedagógica", "9": "Não informado"}
+  IN_EDUC_AMBIENTAL:
+    official_name: "A escola desenvolve ações na área de educação ambiental?"
+    description: "A escola desenvolve ações na área de educação ambiental? (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EDUC_AMB_CONTEUDO:
+    official_name: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Como conteúdo dos componentes/campos de experiências presentes no currículo"
+    description: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Como conteúdo dos componentes/campos de experiências presentes no currículo (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EDUC_AMB_CURRICULAR:
+    official_name: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Como um componente curricular especial, específico, flexível ou eletivo"
+    description: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Como um componente curricular especial, específico, flexível ou eletivo (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EDUC_AMB_EIXO:
+    official_name: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Como um eixo estruturante do currículo"
+    description: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Como um eixo estruturante do currículo (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EDUC_AMB_EVENTOS:
+    official_name: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Em eventos"
+    description: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Em eventos (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EDUC_AMB_PROJETOS:
+    official_name: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Em projetos transversais ou interdisciplinares"
+    description: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Em projetos transversais ou interdisciplinares (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EDUC_AMB_NENHUMA:
+    official_name: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Nenhuma das opções listadas"
+    description: "Informe de qual(quais) forma(s) a educação ambiental é desenvolvida na escola: Nenhuma das opções listadas (collected 2024-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  TP_AEE:
+    official_name: "Atendimento Educacional Especializado (AEE)"
+    description: "Atendimento Educacional Especializado (AEE) (collected 2009-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não oferece", "1": "Não exclusivamente", "2": "Exclusivamente"}
+  TP_ATIVIDADE_COMPLEMENTAR:
+    official_name: "Atividade Complementar"
+    description: "Atividade Complementar"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não oferece", "1": "Não exclusivamente", "2": "Exclusivamente"}
+  IN_MEDIACAO_PRESENCIAL:
+    official_name: "Mediação didático-pedagógica oferecida pela escola - Presencial"
+    description: "Mediação didático-pedagógica oferecida pela escola - Presencial"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MEDIACAO_SEMIPRESENCIAL:
+    official_name: "Mediação didático-pedagógica oferecida pela escola - Semipresencial"
+    description: "Mediação didático-pedagógica oferecida pela escola - Semipresencial"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MEDIACAO_EAD:
+    official_name: "Mediação didático-pedagógica oferecida pela escola - Educação a Distância - EAD"
+    description: "Mediação didático-pedagógica oferecida pela escola - Educação a Distância - EAD (collected 2015-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_REGULAR:
+    official_name: "Modo, maneira ou metodologia de ensino correspondente às turmas com etapas de escolarização consecutivas, Creche ao Ensino Médio"
+    description: "Modo, maneira ou metodologia de ensino correspondente às turmas com etapas de escolarização consecutivas, Creche ao Ensino Médio"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_DIURNO:
+    official_name: "Turno - Diurno - Maior parte das atividades da turma são realizadas no período entre 6h e 17:59h"
+    description: "Turno - Diurno - Maior parte das atividades da turma são realizadas no período entre 6h e 17:59h (Anteriormente, eram consideradas diurnas, as turmas com horário de início entre 05h e 16h59. Atualmente, nas estatísticas oficiais, passou-se a considerar o período de maior tempo de duração da turma, independentemente do seu horário de início.)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_NOTURNO:
+    official_name: "Turno - Noturno - Maior parte das atividades da turma são realizadas entre 18h e 5:59h"
+    description: "Turno - Noturno - Maior parte das atividades da turma são realizadas entre 18h e 5:59h (Anteriormente, eram consideradas noturnas, as turmas com horário de início entre 17h e 04h59. Atualmente, nas estatísticas oficiais, passou-se a considerar o período de maior tempo de duração da turma, independentemente do seu horário de início.)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EAD:
+    official_name: "Turno não aplicável para turmas semipresenciais ou de Educação a Distância (EAD)"
+    description: "Turno não aplicável para turmas semipresenciais ou de Educação a Distância (EAD)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_BAS:
+    official_name: "Educação Básica (Possui uma ou mais matrículas)"
+    description: "Educação Básica (Possui uma ou mais matrículas) (collected 2007-2022; A variável \"IN_BAS\"  foi descontinuada em virtude da inclusão da variável \"IN_ESCOLARIZACAO\" no Censo Escolar de 2022. Ambas, permitem filtrar as escolas em atividade e que possuem uma ou mais matrículas em turmas de escolarização, obtendo assim, dados estatísticos em consonância com a divulgação oficial.)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESCOLARIZACAO:
+    official_name: "Escola possui uma ou mais matrículas de escolarização em alguma das seguintes etapas de ensino: Creche, Pré-Escola, Ensino Fundamental, Ensino Médio, Educação de Jovens e Adultos (EJA), Curso Técnico Concomitante, Curso Técnico Subsequente, Curso FIC Concomitante"
+    description: "Escola possui uma ou mais matrículas de escolarização em alguma das seguintes etapas de ensino: Creche, Pré-Escola, Ensino Fundamental, Ensino Médio, Educação de Jovens e Adultos (EJA), Curso Técnico Concomitante, Curso Técnico Subsequente, Curso FIC Concomitante (collected 2022-2024)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_INF:
+    official_name: "Etapa de Ensino - Educação Infantil (Possui uma ou mais matrículas)"
+    description: "Etapa de Ensino - Educação Infantil (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_INF_CRE:
+    official_name: "Etapa de Ensino - Educação Infantil - Creche (Possui uma ou mais matrículas)"
+    description: "Etapa de Ensino - Educação Infantil - Creche (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_INF_PRE:
+    official_name: "Etapa de Ensino - Educação Infantil - Pré-Escola (Possui uma ou mais matrículas)"
+    description: "Etapa de Ensino - Educação Infantil - Pré-Escola (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FUND:
+    official_name: "Etapa de Ensino - Ensino Fundamental (Possui uma ou mais matrículas)"
+    description: "Etapa de Ensino - Ensino Fundamental (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FUND_AI:
+    official_name: "Etapa de Ensino - Ensino Fundamental - Anos Iniciais (Possui uma ou mais matrículas)"
+    description: "Etapa de Ensino - Ensino Fundamental - Anos Iniciais (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_FUND_AF:
+    official_name: "Etapa de Ensino - Ensino Fundamental - Anos Finais (Possui uma ou mais matrículas)"
+    description: "Etapa de Ensino - Ensino Fundamental - Anos Finais (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_MED:
+    official_name: "Etapa de Ensino - Ensino Médio (Possui uma ou mais matrículas)"
+    description: "Etapa de Ensino - Ensino Médio (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_PROF:
+    official_name: "Educação Profissional - Modo profissionalizante de ensino correspondente às turmas de cursos de formação inicial e continuada ou de qualificação profissional (Cursos FIC) articulados à EJA ou concomitantes; ou de cursos técnicos de nível médio nas formas articulada (integrada ou concomitante) ou subsequente ao ensino médio e de normal/magistério (Possui uma ou mais matrículas)"
+    description: "Educação Profissional - Modo profissionalizante de ensino correspondente às turmas de cursos de formação inicial e continuada ou de qualificação profissional (Cursos FIC) articulados à EJA ou concomitantes; ou de cursos técnicos de nível médio nas formas articulada (integrada ou concomitante) ou subsequente ao ensino médio e de normal/magistério (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_PROF_TEC:
+    official_name: "Educação Profissional Técnica - Modo profissionalizante de ensino correspondente às turmas de cursos técnicos de nível médio nas formas articuladas (integrada ou concomitante), ou subsequente ao ensino médio e de normal/magistério (Possui uma ou mais matrículas)"
+    description: "Educação Profissional Técnica - Modo profissionalizante de ensino correspondente às turmas de cursos técnicos de nível médio nas formas articuladas (integrada ou concomitante), ou subsequente ao ensino médio e de normal/magistério (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EJA:
+    official_name: "Educação de Jovens e Adultos (EJA) - Modo, maneira ou metodologia de ensino correspondente às turmas destinadas a pessoas que não cursaram o ensino fundamental e/ou médio em idade própria (Possui uma ou mais matrículas)"
+    description: "Educação de Jovens e Adultos (EJA) - Modo, maneira ou metodologia de ensino correspondente às turmas destinadas a pessoas que não cursaram o ensino fundamental e/ou médio em idade própria (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EJA_FUND:
+    official_name: "Educação de Jovens e Adultos (EJA) - Ensino Fundamental  (Possui uma ou mais matrículas)"
+    description: "Educação de Jovens e Adultos (EJA) - Ensino Fundamental  (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_EJA_MED:
+    official_name: "Educação de Jovens e Adultos (EJA) - Ensino Médio (Possui uma ou mais matrículas)"
+    description: "Educação de Jovens e Adultos (EJA) - Ensino Médio (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESP:
+    official_name: "Educação Especial - Inclui a Educação Especial Inclusiva (em Classes Comuns) e a Educação Especial Exclusiva (Possui uma ou mais matrículas)"
+    description: "Educação Especial - Inclui a Educação Especial Inclusiva (em Classes Comuns) e a Educação Especial Exclusiva (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESP_CC:
+    official_name: "Educação Especial Inclusiva (em Classes Comuns) - Escola possui um ou mais alunos com deficiência, transtorno global do desenvolvimento ou altas habilidades/superdotação estudando em classes comuns do Ensino Regular e/ou Educação de Jovens e Adultos (Possui uma ou mais matrículas)"
+    description: "Educação Especial Inclusiva (em Classes Comuns) - Escola possui um ou mais alunos com deficiência, transtorno global do desenvolvimento ou altas habilidades/superdotação estudando em classes comuns do Ensino Regular e/ou Educação de Jovens e Adultos (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  IN_ESP_CE:
+    official_name: "Educação Especial Exclusiva - Escola exclusivamente especializada e/ou que possui classe especial exclusiva para o atendimento de alunos com deficiência, transtorno global do desenvolvimento ou altas habilidades/superdotação (Possui uma ou mais matrículas)"
+    description: "Educação Especial Exclusiva - Escola exclusivamente especializada e/ou que possui classe especial exclusiva para o atendimento de alunos com deficiência, transtorno global do desenvolvimento ou altas habilidades/superdotação (Possui uma ou mais matrículas)"
+    code_system: internal
+    source: layout_doc
+    source_ref: *inep
+    codes: {"0": "Não", "1": "Sim"}
+  QT_MAT_INF:
+    official_name: "Número de Matrículas da Educação Infantil"
+    description: "Número de Matrículas da Educação Infantil"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_INF_CRE:
+    official_name: "Número de Matrículas da Educação Infantil - Creche"
+    description: "Número de Matrículas da Educação Infantil - Creche"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_INF_PRE:
+    official_name: "Número de Matrículas da Educação Infantil - Pré-Escola"
+    description: "Número de Matrículas da Educação Infantil - Pré-Escola"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND:
+    official_name: "Número de Matrículas do Ensino Fundamental"
+    description: "Número de Matrículas do Ensino Fundamental"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AI:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Iniciais"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Iniciais"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AI_1:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 1º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 1º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AI_2:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 2º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 2º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AI_3:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 3º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 3º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AI_4:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 4º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 4º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AI_5:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 5º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - 5º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AF:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Finais"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Finais"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AF_6:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Finais - 6º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Finais - 6º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AF_7:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Finais - 7º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Finais - 7º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AF_8:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Finais - 8º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Finais - 8º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AF_9:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Finais - 9º Ano"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Finais - 9º Ano"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED:
+    official_name: "Número de Matrículas do Ensino Médio"
+    description: "Número de Matrículas do Ensino Médio"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_PROP:
+    official_name: "Número de Matrículas do Ensino Médio - Propedêutico"
+    description: "Número de Matrículas do Ensino Médio - Propedêutico"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_PROP_1:
+    official_name: "Número de Matrículas do Ensino Médio - Propedêutico - 1º ano/1ª Série"
+    description: "Número de Matrículas do Ensino Médio - Propedêutico - 1º ano/1ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_PROP_2:
+    official_name: "Número de Matrículas do Ensino Médio - Propedêutico - 2º ano/2ª Série"
+    description: "Número de Matrículas do Ensino Médio - Propedêutico - 2º ano/2ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_PROP_3:
+    official_name: "Número de Matrículas do Ensino Médio - Propedêutico - 3º ano/3ª Série"
+    description: "Número de Matrículas do Ensino Médio - Propedêutico - 3º ano/3ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_PROP_4:
+    official_name: "Número de Matrículas do Ensino Médio - Propedêutico - 4º ano/4ª Série"
+    description: "Número de Matrículas do Ensino Médio - Propedêutico - 4º ano/4ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_PROP_NS:
+    official_name: "Número de Matrículas do Ensino Médio - Propedêutico - Não Seriado"
+    description: "Número de Matrículas do Ensino Médio - Propedêutico - Não Seriado"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_CT:
+    official_name: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional"
+    description: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_CT_1:
+    official_name: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - 1º ano/1ª Série"
+    description: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - 1º ano/1ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_CT_2:
+    official_name: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - 2º ano/2ª Série"
+    description: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - 2º ano/2ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_CT_3:
+    official_name: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - 3º ano/3ª Série"
+    description: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - 3º ano/3ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_CT_4:
+    official_name: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - 4º ano/4ª Série"
+    description: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - 4º ano/4ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_CT_NS:
+    official_name: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - Não Seriado"
+    description: "Número de Matrículas do Ensino Médio - Curso Técnico Integrado à Educação Profissional - Não Seriado"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_NM:
+    official_name: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério"
+    description: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_NM_1:
+    official_name: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério - 1º ano/1ª Série"
+    description: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério - 1º ano/1ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_NM_2:
+    official_name: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério - 2º ano/2ª Série"
+    description: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério - 2º ano/2ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_NM_3:
+    official_name: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério - 3º ano/3ª Série"
+    description: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério - 3º ano/3ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_NM_4:
+    official_name: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério - 4º ano/4ª Série"
+    description: "Número de Matrículas do Ensino Médio -  Modalidade Normal/Magistério - 4º ano/4ª Série"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_PROF:
+    official_name: "Número de Matrículas da Educação Profissional"
+    description: "Número de Matrículas da Educação Profissional (Modo profissionalizante de ensino correspondente às turmas de cursos técnicos de nível médio nas formas articuladas (integrada ou concomitante), ou subsequente ao ensino médio e de normal/magistério, e as turmas de cursos profissionalizante não técnicos. Inclui as seguintes etapas de ensino: Ensino Médio - Curso Técnico Integrado à Educação Profissional, Ensino Médio - Modalidade Normal/Magistério, Educação Profissional - Curso Técnico - Concomitante, Educação Profissional - Curso Técnico - Subsequente, Educação Profissional - Curso FIC - Concomitante, Educação de Jovens e Adultos - Curso FIC Integrado na Modalidade EJA de Nível Fundamental, Educação de Jovens e Adultos - Ensino Fundamental - Projovem Urbano (descontinuada em 2019),  Educação de Jovens e Adultos - Curso FIC Integrado na Modalidade EJA de Nível Médio e Educação de Jovens e Adultos - Curso Técnico Integrado na Modalidade EJA de Nível Médio.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_PROF_TEC:
+    official_name: "None"
+    description: "None (Modo profissionalizante de ensino correspondente às turmas de cursos técnicos de nível médio nas formas articuladas (integrada ou concomitante), ou subsequente ao ensino médio e de normal/magistério. Inclui as seguintes etapas de ensino: Ensino Médio - Curso Técnico Integrado à Educação Profissional, Ensino Médio - Modalidade Normal/Magistério, Educação Profissional - Curso Técnico - Concomitante, Educação Profissional - Curso Técnico - Subsequente e Educação de Jovens e Adultos - Curso Técnico Integrado na Modalidade EJA de Nível Médio.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_PROF_TEC_CONC:
+    official_name: "Número de Matrículas da Educação Profissional Técnica - Curso Técnico Concomitante"
+    description: "Número de Matrículas da Educação Profissional Técnica - Curso Técnico Concomitante"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_PROF_TEC_SUBS:
+    official_name: "Número de Matrículas da Educação Profissional Técnica - Curso Técnico Subsequente"
+    description: "Número de Matrículas da Educação Profissional Técnica - Curso Técnico Subsequente"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_PROF_FIC_CONC:
+    official_name: "Número de Matrículas da Educação Profissional - Curso FIC Concomitante"
+    description: "Número de Matrículas da Educação Profissional - Curso FIC Concomitante (collected 2015-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA)"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA_FUND:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Fundamental"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Fundamental"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA_FUND_AI:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Fundamental - Anos Iniciais"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Fundamental - Anos Iniciais"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA_FUND_AF:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Fundamental - Anos Finais"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Fundamental - Anos Finais"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA_FUND_FIC:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Fundamental - Curso FIC Integrado na Modalidade EJA de Nível Fundamental"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Fundamental - Curso FIC Integrado na Modalidade EJA de Nível Fundamental (collected 2008-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA_MED:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Médio"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Médio (Inclui as matrículas da EJA - Ensino Médio, EJA - Ensino Médio - Curso FIC Integrado na Modalidade EJA de Nível Médio, e EJA - Ensino Médio - Curso Técnico Integrado na Modalidade EJA de Nível Médio)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA_MED_NPROF:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Médio - Sem componente profissionalizante"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Médio - Sem componente profissionalizante (Não inclui as matrículas do Curso FIC Integrado na Modalidade EJA de Nível Médio e do Curso Técnico Integrado na Modalidade EJA de Nível Médio)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA_MED_FIC:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Médio - Curso FIC Integrado na Modalidade EJA de Nível Médio"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Médio - Curso FIC Integrado na Modalidade EJA de Nível Médio (collected 2015-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_EJA_MED_TEC:
+    official_name: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Médio - Curso Técnico Integrado na Modalidade EJA de Nível Médio"
+    description: "Número de Matrículas da Educação de Jovens e Adultos (EJA) - Ensino Médio - Curso Técnico Integrado na Modalidade EJA de Nível Médio (collected 2008-2024)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_ESP:
+    official_name: "Número de Matrículas da Educação Especial"
+    description: "Número de Matrículas da Educação Especial (Número de matrículas de alunos com alguma deficiência, transtorno do espectro autista ou altas habilidades/superdotação.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_ESP_CC:
+    official_name: "Número de Matrículas da Educação Especial Inclusiva"
+    description: "Número de Matrículas da Educação Especial Inclusiva (Número de matrículas de alunos com alguma deficiência, transtorno do espectro autista ou altas habilidades/superdotação em Classes Comuns do Ensino Regular e/ou Educação de Jovens Adultos (EJA).)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_ESP_CE:
+    official_name: "Número de Matrículas da Educação Especial Exclusiva"
+    description: "Número de Matrículas da Educação Especial Exclusiva (Número de matrículas de alunos com alguma deficiência, transtorno do espectro autista ou altas habilidades/superdotação em Classes Exclusivas (Escolas exclusivamente especializadas e/ou em classes especiais do Ensino Regular e/ou Educação de Jovens e Adultos (EJA)))"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_BAS_D:
+    official_name: "Número de Matrículas da Educação Básica - Turno Diurno"
+    description: "Número de Matrículas da Educação Básica - Turno Diurno (Diurno - Quando a maior parte das atividades da turma são realizadas no período entre 6h e 17:59h.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_BAS_N:
+    official_name: "Número de Matrículas da Educação Básica - Turno Noturno"
+    description: "Número de Matrículas da Educação Básica - Turno Noturno (Noturno - quando a maior parte das atividades da turma são realizadas entre 18h e 5:59h.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_BAS_EAD:
+    official_name: "Número de Matrículas da Educação Básica - Turno não aplicável  para turmas semipresenciais ou de Educação a Distância (EAD)"
+    description: "Número de Matrículas da Educação Básica - Turno não aplicável  para turmas semipresenciais ou de Educação a Distância (EAD)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_INF_INT:
+    official_name: "Número de Matrículas da Educação Infantil - Tempo Integral"
+    description: "Número de Matrículas da Educação Infantil - Tempo Integral (Considera-se em tempo integral, o tempo de permanência semanal do aluno na turma de escolarização presencial (minutos/semana) maior ou igual a 35 horas semanais, e os que estão em turmas de escolarização presenciais com carga horária menor que 35 horas semanais, mas que somado ao tempo de permanência semanal em turmas de atividade complementar (mesma rede ou outra rede), de atendimento educacional especializado (mesma rede ou outra rede) e em turmas exclusivas de itinerário formativo  (mesma rede ou outra rede),  atinja as 35 horas ou mais.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_INF_CRE_INT:
+    official_name: "Número de Matrículas da Educação Infantil - Creche - Tempo Integral"
+    description: "Número de Matrículas da Educação Infantil - Creche - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_INF_PRE_INT:
+    official_name: "Número de Matrículas da Educação Infantil - Pré-Escola - Tempo Integral"
+    description: "Número de Matrículas da Educação Infantil - Pré-Escola - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_INT:
+    official_name: "Número de Matrículas do Ensino Fundamental - Tempo Integral"
+    description: "Número de Matrículas do Ensino Fundamental - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AI_INT:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - Tempo Integral"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Iniciais - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_FUND_AF_INT:
+    official_name: "Número de Matrículas do Ensino Fundamental - Anos Finais - Tempo Integral"
+    description: "Número de Matrículas do Ensino Fundamental - Anos Finais - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_MED_INT:
+    official_name: "Número de Matrículas do Ensino Médio - Tempo Integral"
+    description: "Número de Matrículas do Ensino Médio - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_ZR_URB:
+    official_name: "Número de Matrículas da Educação Básica - Localização/Zona de residência do Aluno - Urbana"
+    description: "Número de Matrículas da Educação Básica - Localização/Zona de residência do Aluno - Urbana"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_ZR_RUR:
+    official_name: "Número de Matrículas da Educação Básica - Localização/Zona de residência do Aluno - Rural"
+    description: "Número de Matrículas da Educação Básica - Localização/Zona de residência do Aluno - Rural"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_MAT_ZR_NA:
+    official_name: "Número de Matrículas da Educação Básica - Localização/Zona de residência do Aluno - Não aplicável para alunos residentes no exterior"
+    description: "Número de Matrículas da Educação Básica - Localização/Zona de residência do Aluno - Não aplicável para alunos residentes no exterior"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TRANSP_PUBLICO:
+    official_name: "Número de Matrículas da Educação Básica de alunos que utilizam transporte escolar público"
+    description: "Número de Matrículas da Educação Básica de alunos que utilizam transporte escolar público"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TRANSP_RESP_EST:
+    official_name: "Número de Matrículas da Educação Básica segundo o poder público responsável pelo transporte escolar - Estadual"
+    description: "Número de Matrículas da Educação Básica segundo o poder público responsável pelo transporte escolar - Estadual"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TRANSP_RESP_MUN:
+    official_name: "Número de Matrículas da Educação Básica segundo o poder público responsável pelo transporte escolar - Municipal"
+    description: "Número de Matrículas da Educação Básica segundo o poder público responsável pelo transporte escolar - Municipal"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_BAS:
+    official_name: "Número de Docentes da Educação Básica"
+    description: "Número de Docentes da Educação Básica (Notas importantes: 1) Os docentes referem-se aos indivíduos que estavam em efetiva regência de classe na data de referência do Censo Escolar da Educação Básica (última quarta-feira do mês de maio).  2) Os docentes são contados uma única vez em cada estabelecimento de ensino, contudo, um mesmo docente pode atuar em mais de uma Região Geográfica, Unidade da Federação, Município, estabelecimento de ensino, etapa de ensino, etc. Portanto, a soma dos docentes constantes nos Microdados não representam o total Brasil ou das Unidades da Federação. Para consultar o número de docentes em cada unidade de agregação, de forma distinta, acesse as Sinopses Estatísticas, ou, Inepdata, cujo links estão indicados no cabeçalho deste documento. Os docentes são contados somente uma vez em cada Etapa de Ensino, independentemente de atuarem em mais de uma delas.\t 3) Na Educação Infantil inclui, os docentes que atuam em turmas de Creche, Pré-Escola e unificadas.\t 4) Na Pré-Escola da Educação Infantil, inclui os docentes que atuam em turmas unificadas.\t 5) Nos Anos Iniciais do Ensino Fundamental, inclui os docentes que atuam em turmas do 1º ao 5º ano do Ensino Fundamental e em turmas da Educação Infantil e Ensino Fundamental Multietapa.\t 6) Nos Anos Finais do Ensino Fundamental, inclui os docentes que atuam em turmas do 6º ao 9º ano do Ensino Fundamental e em turmas do Ensino Fundamental Correção de Fluxo e turmas Multi.\t 7) Na Educação Profissional, inclui os docentes que atuam nas seguintes Etapas de Ensino: Curso Técnico Integrado à Educação Profissional, Ensino Médio Normal/Magistério, Curso Técnico Concomitante, Curso Técnico Subsequente, Curso Técnico Misto (Concomitante e Subsequente), Curso FIC Concomitante, Cursos FIC Integrados à EJA de níveis Fundamental e Médio e Curso Técnico Integrado à EJA de Nível Médio.\t 8) Na Educação de Jovens e Adultos (EJA), inclui os docentes que atuam em turmas das seguintes Etapas: EJA Ensino Fundamental, EJA Ensino Médio, Cursos FIC de níveis Fundamental e Médio e Curso Técnico Integrado à EJA (EJA Integrada à Educação Profissional de Nível Médio).\t 9) Na EJA - Ensino Fundamental, inclui os docentes que atuam em turmas da EJA Ensino Fundamental Anos Iniciais e Anos Finais e Cursos FIC de nível Fundamental. 10) Na EJA - Ensino Médio, inclui os docentes que atuam em turmas da EJA Ensino Médio, Cursos FIC de nível Médio e Curso Técnico Integrado à EJA (EJA Integrada à Educação Profissional de Nível Médio).\t 11) Na Educação Especial, inclui os docentes que atuam em turmas de Classes Exclusivas (Escolas Exclusivamente Especializadas e/ou em Classes Exclusivas de Ensino Regular e/ou EJA) e em Classes Comuns do Ensino Regular e/ou EJA.\t 12) Nas Classes Comuns da Educação Especial, inclui os docentes que atuam em turmas que possuam alunos com algum tipo de deficiência, transtorno global do desenvolvimento e altas habilidades/superdotação do Ensino Regular e/ou EJA.\t 13) Nas Classes Exclusivas da Educação Especial, inclui os docentes que atuam em turmas de Escolas Exclusivamente Especializadas e/ou em Classes Exclusivas do Ensino Regular e/ou EJA.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_INF:
+    official_name: "Número de Docentes da Educação Infantil"
+    description: "Número de Docentes da Educação Infantil"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_INF_CRE:
+    official_name: "Número de Docentes da Educação Infantil - Creche"
+    description: "Número de Docentes da Educação Infantil - Creche"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_INF_PRE:
+    official_name: "Número de Docentes da Educação Infantil - Pré-Escola"
+    description: "Número de Docentes da Educação Infantil - Pré-Escola"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_FUND:
+    official_name: "Número de Docentes do Ensino Fundamental"
+    description: "Número de Docentes do Ensino Fundamental"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_FUND_AI:
+    official_name: "Número de Docentes do Ensino Fundamental - Anos Iniciais"
+    description: "Número de Docentes do Ensino Fundamental - Anos Iniciais"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_FUND_AF:
+    official_name: "Número de Docentes do Ensino Fundamental - Anos Finais"
+    description: "Número de Docentes do Ensino Fundamental - Anos Finais"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_MED:
+    official_name: "Número de Docentes do Ensino Médio"
+    description: "Número de Docentes do Ensino Médio"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_PROF:
+    official_name: "Número de Docentes da Educação Profissional"
+    description: "Número de Docentes da Educação Profissional"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_PROF_TEC:
+    official_name: "Número de Docentes da Educação Profissional Técnica"
+    description: "Número de Docentes da Educação Profissional Técnica"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_EJA:
+    official_name: "Número de Docentes da Educação de Jovens e Adultos (EJA)"
+    description: "Número de Docentes da Educação de Jovens e Adultos (EJA)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_EJA_FUND:
+    official_name: "Número de Docentes da Educação de Jovens e Adultos (EJA) - Ensino Fundamental"
+    description: "Número de Docentes da Educação de Jovens e Adultos (EJA) - Ensino Fundamental"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_EJA_MED:
+    official_name: "Número de Docentes da Educação de Jovens e Adultos (EJA) - Ensino Médio"
+    description: "Número de Docentes da Educação de Jovens e Adultos (EJA) - Ensino Médio"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_ESP:
+    official_name: "Número de Docentes da Educação Especial"
+    description: "Número de Docentes da Educação Especial"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_ESP_CC:
+    official_name: "Número de Docentes da Educação Especial Inclusiva"
+    description: "Número de Docentes da Educação Especial Inclusiva"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_DOC_ESP_CE:
+    official_name: "Número de Docentes da Educação Especial Exclusiva"
+    description: "Número de Docentes da Educação Especial Exclusiva"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_BAS:
+    official_name: "Número de Turmas de Educação Básica"
+    description: "Número de Turmas de Educação Básica"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_INF:
+    official_name: "Número de Turmas de Educação Infantil"
+    description: "Número de Turmas de Educação Infantil"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_INF_CRE:
+    official_name: "Número de Turmas de Educação Infantil - Creche"
+    description: "Número de Turmas de Educação Infantil - Creche"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_INF_PRE:
+    official_name: "Número de Turmas de Educação Infantil - Pré-Escola"
+    description: "Número de Turmas de Educação Infantil - Pré-Escola"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_FUND:
+    official_name: "Número de Turmas de Ensino Fundamental"
+    description: "Número de Turmas de Ensino Fundamental"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_FUND_AI:
+    official_name: "Número de Turmas de Ensino Fundamental - Anos Iniciais"
+    description: "Número de Turmas de Ensino Fundamental - Anos Iniciais"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_FUND_AF:
+    official_name: "Número de Turmas de Ensino Fundamental - Anos Finais"
+    description: "Número de Turmas de Ensino Fundamental - Anos Finais"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_MED:
+    official_name: "Número de Turmas de Ensino Médio"
+    description: "Número de Turmas de Ensino Médio"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_PROF:
+    official_name: "Número de Turmas de Educação Profissional"
+    description: "Número de Turmas de Educação Profissional"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_PROF_TEC:
+    official_name: "Número de Turmas de Educação Profissional Técnica"
+    description: "Número de Turmas de Educação Profissional Técnica"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_EJA:
+    official_name: "Número de Turmas de Educação de Jovens e Adultos (EJA)"
+    description: "Número de Turmas de Educação de Jovens e Adultos (EJA)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_EJA_FUND:
+    official_name: "Número de Turmas de Educação de Jovens e Adultos (EJA) - Ensino Fundamental"
+    description: "Número de Turmas de Educação de Jovens e Adultos (EJA) - Ensino Fundamental"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_EJA_MED:
+    official_name: "Número de Turmas de Educação de Jovens e Adultos (EJA) - Ensino Médio"
+    description: "Número de Turmas de Educação de Jovens e Adultos (EJA) - Ensino Médio"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_ESP:
+    official_name: "Número de Turmas de Educação Especial"
+    description: "Número de Turmas de Educação Especial"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_ESP_CC:
+    official_name: "Número de Turmas de Educação Especial Inclusiva"
+    description: "Número de Turmas de Educação Especial Inclusiva"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_ESP_CE:
+    official_name: "Número de Turmas de Educação Especial Exclusiva"
+    description: "Número de Turmas de Educação Especial Exclusiva"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_BAS_D:
+    official_name: "Número de Turmas da Educação Básica - Turno Diurno"
+    description: "Número de Turmas da Educação Básica - Turno Diurno (Diurno - Quando a maior parte das atividades da turma são realizadas no período entre 6h e 17:59h.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_BAS_N:
+    official_name: "Número de Turmas da Educação Básica - Turno Noturno"
+    description: "Número de Turmas da Educação Básica - Turno Noturno (Noturno - quando a maior parte das atividades da turma são realizadas entre 18h e 5:59h.)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_BAS_EAD:
+    official_name: "Número de Turmas da Educação Básica - Turno não aplicável  para turmas semipresenciais ou de Educação a Distância (EAD)"
+    description: "Número de Turmas da Educação Básica - Turno não aplicável  para turmas semipresenciais ou de Educação a Distância (EAD)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_INF_INT:
+    official_name: "Número de Turmas da Educação Infantil - Tempo Integral"
+    description: "Número de Turmas da Educação Infantil - Tempo Integral (Considera-se em tempo integral, as turmas com duração igual ou maior que 7 horas diárias (35 horas semanais).)"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_INF_CRE_INT:
+    official_name: "Número de Turmas da Educação Infantil - Creche - Tempo Integral"
+    description: "Número de Turmas da Educação Infantil - Creche - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_INF_PRE_INT:
+    official_name: "Número de Turmas da Educação Infantil - Pré-Escola - Tempo Integral"
+    description: "Número de Turmas da Educação Infantil - Pré-Escola - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_FUND_INT:
+    official_name: "Número de Turmas do Ensino Fundamental - Tempo Integral"
+    description: "Número de Turmas do Ensino Fundamental - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_FUND_AI_INT:
+    official_name: "Número de Turmas do Ensino Fundamental - Anos Iniciais - Tempo Integral"
+    description: "Número de Turmas do Ensino Fundamental - Anos Iniciais - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_FUND_AF_INT:
+    official_name: "Número de Turmas do Ensino Fundamental - Anos Finais - Tempo Integral"
+    description: "Número de Turmas do Ensino Fundamental - Anos Finais - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep
+  QT_TUR_MED_INT:
+    official_name: "Número de Turmas do Ensino Médio - Tempo Integral"
+    description: "Número de Turmas do Ensino Médio - Tempo Integral"
+    code_system: none
+    source: layout_doc
+    source_ref: *inep

@@ -238,3 +238,24 @@ variables:
       to average without acknowledging the mass at zero.
 
       '
+  VAL_SANG:
+    official_name: Valor Sangue
+    translated_name: Blood value (1994 spelling)
+    description: 'Value of blood for the AIH, in the currency of the day: VAL_SANGUE as the December 1994 file names it
+      (DATASUS''s help: "no arquivo de dezembro/1994, está como VAL_SANG"). In the 1992 files the value is inside the
+      SADT value.'
+    code_system: none
+    source: layout_doc
+    source_ref: 'DATASUS, TabWin kit TAB_SIH (TAB_SIH_199201-199712.zip and TAB_SIH_200308-200712.zip), RD.hlp, entry
+      "Valor Sangue": "Nome do campo: VAL_SANGUE (campo existente a partir de janeiro/1994); no arquivo de dezembro/1994,
+      está como VAL_SANG"'
+  CGC_MANT:
+    translated_name: Undocumented (2004 files only)
+    description: 'Undocumented: no DATASUS layout or help names this column. It holds 14-digit numbers (00000000000000
+      in 671 of 3,449 rows of the Acre 2004 file) in the 2004 files only; its name reads as the CGC (CNPJ) of the
+      mantenedora, which IT_SIHSUS_1603 later documents as CNPJ_MANT, but that reading is not a documented fact.'
+    code_system: none
+    source: inferred
+    reasoning: 'Name read, not documented. Searched 2026-09-28 and again 2026-12-03: IT_SIHSUS_1603 (RD layout, which
+      has CNPJ_MANT from 2008), the CEM/GEOCOD-AIH dictionary 2000-2016, the TabWin help files RD.hlp of TAB_SIH
+      1992-1997 and 2003-2007 and the TAB_SIH DEFs, the APAC manuals.'

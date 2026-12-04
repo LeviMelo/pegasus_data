@@ -18,6 +18,16 @@
 # differ by weeks." This is the machine-readable form of that same statement,
 # and the reason an aggregate must be told WHICH question it is answering.
 shared:
+  # what SINAN itself leaves out, for every agravo that does not state its own `known_biases` (an agravo that does
+  # replaces it, and restates its last sentence)
+  known_biases: >-
+    SINAN holds what was notified, not what occurred: a case enters only when a service suspects, diagnoses and
+    notifies it (Portaria GM/MS 204/2016 makes notification compulsory; the record exists only when someone files it),
+    so a count moves with access to care, diagnosis and the intensity of surveillance of each place and year as much
+    as with the disease. How much is missed is measured only by linking SINAN to other systems: for visceral
+    leishmaniasis, capture-recapture against SIH and SIM estimated 42.2% and 45.0% under-notification (Maia-Elkhoury
+    et al., Rev Saúde Pública 2007;41(6), doi:10.1590/S0034-89102007000600007). Case definitions, forms and the
+    national list change over the years, so a series can cross a definitional break.
   # what one row is, for every agravo that does not state its own `unit_of_analysis` (HIVE, HIVG, NTRA, SDTA, ESPO do)
   unit_of_analysis: notification
   # one aggregate recipe for every agravo counted on these axes (`_aggregate.family_specs`): notifications by
@@ -81,6 +91,11 @@ datasets:
     source: manual
     source_ref: /dissemin/publicos/Dados_Abertos/SINAN/Acidente_tbr_mat_biologico/ (DATASUS files this series under that name in its open-data tree)
     what_one_row_is: one notification of occupational exposure to biological material
+    known_biases: >-
+      Compulsory for every work accident with exposure to biological material (Portaria GM/MS 204/2016, item 1a), but
+      an exposure enters only when the worker reaches a service that recognises and notifies it. As in every agravo,
+      only what is notified enters SINAN, so a count moves with access to care, diagnosis and the intensity of
+      surveillance of each place and year as much as with the disease.
     gotchas:
       - A row is a notification, not a confirmed case. These files carry no CLASSI_FIN column
         (0 of 81 files, catalog 2026-09-30), so the outcome of investigation is not a field here.
@@ -94,6 +109,11 @@ datasets:
     source: manual
     source_ref: /dissemin/publicos/Dados_Abertos/SINAN/Acidente_trabalho/ (DATASUS files this series under that name in its open-data tree)
     what_one_row_is: one notification of serious work-related accident
+    known_biases: >-
+      Compulsory only for work accidents that are grave, fatal, or of children and adolescents (Portaria GM/MS
+      204/2016, item 1b): other accidents of adults are outside the national list, so the rows are not all work
+      accidents. As in every agravo, only what is notified enters SINAN, so a count moves with access to care,
+      diagnosis and the intensity of surveillance of each place and year as much as with the disease.
     gotchas:
       - A row is a notification, not a confirmed case. These files carry no CLASSI_FIN column
         (0 of 81 files, catalog 2026-09-30), so the outcome of investigation is not a field here.
@@ -133,6 +153,13 @@ datasets:
     source: manual
     source_ref: /dissemin/publicos/Dados_Abertos/SINAN/Cancer_Trabalho/ (DATASUS files this series under that name in its open-data tree)
     what_one_row_is: one notification of work-related cancer
+    known_biases: >-
+      Monitored by sentinel surveillance, not universal notification: Portaria GM/MS 205/2016 lists câncer,
+      dermatoses, LER/DORT, PAIR, pneumoconioses and transtornos mentais relacionados ao trabalho for notification by
+      selected sentinel units, whose participation is optional (art. 2). A count reflects which units notify in a
+      place and year; a place with no notifying unit has no rows, not no cases. As in every agravo, only what is
+      notified enters SINAN, so a count moves with access to care, diagnosis and the intensity of surveillance of each
+      place and year as much as with the disease.
     gotchas:
       - A row is a notification, not a confirmed case. These files carry no CLASSI_FIN column
         (0 of 77 files, catalog 2026-09-30), so the outcome of investigation is not a field here.
@@ -246,6 +273,13 @@ datasets:
     source: manual
     source_ref: /dissemin/publicos/Dados_Abertos/SINAN/Dermatose_trabalho/ (DATASUS files this series under that name in its open-data tree)
     what_one_row_is: one notification of work-related dermatosis
+    known_biases: >-
+      Monitored by sentinel surveillance, not universal notification: Portaria GM/MS 205/2016 lists câncer,
+      dermatoses, LER/DORT, PAIR, pneumoconioses and transtornos mentais relacionados ao trabalho for notification by
+      selected sentinel units, whose participation is optional (art. 2). A count reflects which units notify in a
+      place and year; a place with no notifying unit has no rows, not no cases. As in every agravo, only what is
+      notified enters SINAN, so a count moves with access to care, diagnosis and the intensity of surveillance of each
+      place and year as much as with the disease.
     gotchas:
       - A row is a notification, not a confirmed case. These files carry no CLASSI_FIN column
         (0 of 81 files, catalog 2026-09-30), so the outcome of investigation is not a field here.
@@ -419,6 +453,13 @@ datasets:
     source: manual
     source_ref: /dissemin/publicos/Dados_Abertos/SINAN/LER_DORT/ (DATASUS files this series under that name in its open-data tree)
     what_one_row_is: one notification of repetitive strain / work-related musculoskeletal disorder
+    known_biases: >-
+      Monitored by sentinel surveillance, not universal notification: Portaria GM/MS 205/2016 lists câncer,
+      dermatoses, LER/DORT, PAIR, pneumoconioses and transtornos mentais relacionados ao trabalho for notification by
+      selected sentinel units, whose participation is optional (art. 2). A count reflects which units notify in a
+      place and year; a place with no notifying unit has no rows, not no cases. As in every agravo, only what is
+      notified enters SINAN, so a count moves with access to care, diagnosis and the intensity of surveillance of each
+      place and year as much as with the disease.
     gotchas:
       - A row is a notification, not a confirmed case. These files carry no CLASSI_FIN column
         (0 of 81 files, catalog 2026-09-30), so the outcome of investigation is not a field here.
@@ -487,6 +528,13 @@ datasets:
     source: manual
     source_ref: /dissemin/publicos/Dados_Abertos/SINAN/PAIR_relacionado_trabalho/ (DATASUS files this series under that name in its open-data tree)
     what_one_row_is: one notification of noise-induced hearing loss, work-related
+    known_biases: >-
+      Monitored by sentinel surveillance, not universal notification: Portaria GM/MS 205/2016 lists câncer,
+      dermatoses, LER/DORT, PAIR, pneumoconioses and transtornos mentais relacionados ao trabalho for notification by
+      selected sentinel units, whose participation is optional (art. 2). A count reflects which units notify in a
+      place and year; a place with no notifying unit has no rows, not no cases. As in every agravo, only what is
+      notified enters SINAN, so a count moves with access to care, diagnosis and the intensity of surveillance of each
+      place and year as much as with the disease.
     gotchas:
       - A row is a notification, not a confirmed case. These files carry no CLASSI_FIN column
         (0 of 81 files, catalog 2026-09-30), so the outcome of investigation is not a field here.
@@ -524,6 +572,13 @@ datasets:
     source: manual
     source_ref: /dissemin/publicos/Dados_Abertos/SINAN/Pneumoconiose_trabalho/ (DATASUS files this series under that name in its open-data tree)
     what_one_row_is: one notification of work-related pneumoconiosis
+    known_biases: >-
+      Monitored by sentinel surveillance, not universal notification: Portaria GM/MS 205/2016 lists câncer,
+      dermatoses, LER/DORT, PAIR, pneumoconioses and transtornos mentais relacionados ao trabalho for notification by
+      selected sentinel units, whose participation is optional (art. 2). A count reflects which units notify in a
+      place and year; a place with no notifying unit has no rows, not no cases. As in every agravo, only what is
+      notified enters SINAN, so a count moves with access to care, diagnosis and the intensity of surveillance of each
+      place and year as much as with the disease.
     gotchas:
       - A row is a notification, not a confirmed case. These files carry no CLASSI_FIN column
         (0 of 81 files, catalog 2026-09-30), so the outcome of investigation is not a field here.
@@ -996,6 +1051,13 @@ datasets:
     source: manual
     source_ref: SINAN is a compulsory-notification system; identity declared in curation/ontology.yml as SINAN.LER
     what_one_row_is: one notified repetitive-strain or work-related musculoskeletal disorder
+    known_biases: >-
+      Monitored by sentinel surveillance, not universal notification: Portaria GM/MS 205/2016 lists câncer,
+      dermatoses, LER/DORT, PAIR, pneumoconioses and transtornos mentais relacionados ao trabalho for notification by
+      selected sentinel units, whose participation is optional (art. 2). A count reflects which units notify in a
+      place and year; a place with no notifying unit has no rows, not no cases. As in every agravo, only what is
+      notified enters SINAN, so a count moves with access to care, diagnosis and the intensity of surveillance of each
+      place and year as much as with the disease.
     gotchas:
       - This is the earlier code for what LERD later carries. A continuous series needs both, and the boundary is a renaming rather than a change in what is counted.
       - Occupational notification depends on a workplace having an occupational health service, so coverage tracks formal employment rather than injury.
@@ -1007,6 +1069,13 @@ datasets:
     source: manual
     source_ref: SINAN is a compulsory-notification system; identity declared in curation/ontology.yml as SINAN.MENT
     what_one_row_is: one notified mental health disorder attributed to work
+    known_biases: >-
+      Monitored by sentinel surveillance, not universal notification: Portaria GM/MS 205/2016 lists câncer,
+      dermatoses, LER/DORT, PAIR, pneumoconioses and transtornos mentais relacionados ao trabalho for notification by
+      selected sentinel units, whose participation is optional (art. 2). A count reflects which units notify in a
+      place and year; a place with no notifying unit has no rows, not no cases. As in every agravo, only what is
+      notified enters SINAN, so a count moves with access to care, diagnosis and the intensity of surveillance of each
+      place and year as much as with the disease.
     gotchas:
       - Attribution to work is a judgement recorded on the form, not a finding, and it varies by notifying service.
       - Occupational notification tracks formal employment, so informal workers are largely absent.
@@ -1206,6 +1275,12 @@ datasets:
     source: manual
     source_ref: SINAN is a compulsory-notification system; identity declared in curation/ontology.yml as SINAN.VARC
     what_one_row_is: one notified case of varicella
+    known_biases: >-
+      Under Portaria GM/MS 204/2016 varicella is of compulsory notification only as 'caso grave internado ou óbito'
+      (item 47): other cases enter only where a service or state notifies beyond the national list, so the rows are
+      not all varicella and a series across the lists' changes mixes scopes. As in every agravo, only what is notified
+      enters SINAN, so a count moves with access to care, diagnosis and the intensity of surveillance of each place
+      and year as much as with the disease.
     gotchas:
       - A row is a notification, not a confirmed case. CLASSI_FIN carries the outcome of investigation, including discarded.
       - Notification requirements changed once varicella vaccine entered the schedule, so the series is not comparable across that boundary.

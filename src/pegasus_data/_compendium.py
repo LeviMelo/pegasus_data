@@ -1032,6 +1032,7 @@ def _write_core(
 
     described = _described(store)
     per_dataset_cols, col_system = _dataset_columns(store, onto, wanted, binding, held, described)
+    _describe_by_pattern(described, per_dataset_cols, col_system)
     _write_variables(db, per_dataset_cols, col_system, described, _field_meta(store), descriptions, report)
     _write_dataset_variables(
         db, store, onto, wanted, per_dataset_cols, col_system, described, held, report
@@ -1154,6 +1155,23 @@ def _dataset_columns(
             owner = next((s for s in systems_for if (s, name.upper()) in described), None)
             col_system[(code, name)] = owner or systems_for[0]
     return per_dataset_cols, col_system
+
+
+def _describe_by_pattern(
+    described: dict[tuple[str, str], dict[str, Any]],
+    per_dataset_cols: dict[str, set[str]],
+    col_system: dict[tuple[str, str], str],
+) -> None:
+    """Document the columns an intake declaration describes by pattern (`column_patterns`), whose names are known only
+    from the files: MGDI-VALUES's 343 "NUMERADOR - ..." and "DENOMINADOR - ..." headers had no description (2026-12-03)."""
+    from .semantics.intake_declarations import pattern_doc, pattern_docs
+
+    patterns = pattern_docs()
+    for code, cols in per_dataset_cols.items():
+        for name in cols:
+            key = (col_system[(code, name)], name.upper())
+            if key not in described and (doc := pattern_doc(patterns, key[0], name)):
+                described[key] = doc
 
 
 def _write_variables(
@@ -1946,11 +1964,14 @@ def _dataset_docs(store: _Store, onto: Ontology) -> dict[str, dict[str, Any]]:
         " known_biases, gotchas FROM dataset_docs"
     ):
         body = dict(row)
-        candidates = [str(row["dataset_id"] or "")]
-        if row["system"] and row["series"]:
-            candidates.append(f"{row['system']}.{row['series']}")
+        # The declared system and series first, as written: a series may hold an underscore (SICONFI's DCA_I_E, ANS's
+        # TISS_HOSP_DET), and reading every underscore as the system's dot lost the row, what it is and its biases of
+        # ten intake datasets in the map (2026-12-03). Then the id with its first underscore as the dot, then all.
+        dataset_id = str(row["dataset_id"] or "")
+        candidates = [f"{row['system']}.{row['series']}"] if row["system"] and row["series"] else []
+        candidates += [dataset_id.replace("_", ".", 1), dataset_id.replace("_", ".")]
         for candidate in candidates:
-            found = onto.resolve(candidate.replace("_", "."))
+            found = onto.resolve(candidate)
             if found and found[0] == "dataset":
                 out.setdefault(found[1].code, body)
                 break

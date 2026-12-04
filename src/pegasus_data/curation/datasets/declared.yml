@@ -892,6 +892,10 @@ datasets:
       The billing lines of the APACs of SIA-AC (COB_*: procedure, quantity and value presented and approved), a
       second table of the same authorisations, so counting it with AC counts them twice; from 2005 the archives
       carry only this block, whose billed-procedure event is not declared.
+    known_biases: >-
+      Only SUS-funded high-complexity outpatient care authorised by an APAC appears, as for SIA.AQ: private and
+      supplementary-health care is absent. No layout of the 2001-2007 blocks was found (ADR-0077), so their columns
+      are read from their names and values, a weaker footing than the 2008-onward APAC layouts.
     gotchas:
       - Joins SIA.AC on the APAC number (COB_NUM); from 2005 the archives carry only this block (ADR-0077).
       - >-
@@ -913,6 +917,10 @@ datasets:
     why_no_event_type: >-
       The exams of renal-replacement patients per APAC (EXA_*): findings attached to an authorisation of SIA-AC,
       not a second authorisation.
+    known_biases: >-
+      Only SUS-funded high-complexity outpatient care authorised by an APAC appears, as for SIA.AQ: private and
+      supplementary-health care is absent. No layout of the 2001-2007 blocks was found (ADR-0077), so their columns
+      are read from their names and values, a weaker footing than the 2008-onward APAC layouts.
     gotchas:
       - >-
           The exam block carries HIV, HBsAg, hepatitis and HLA results: identifying health information,
@@ -935,6 +943,10 @@ datasets:
     why_no_event_type: >-
       The patient block of the APACs outside renal therapy and oncology (OPC_*), joined to SIA-AC on the APAC
       number: it describes the authorisations of AC, so counting it with AC counts them twice.
+    known_biases: >-
+      Only SUS-funded high-complexity outpatient care authorised by an APAC appears, as for SIA.AQ: private and
+      supplementary-health care is absent. No layout of the 2001-2007 blocks was found (ADR-0077), so their columns
+      are read from their names and values, a weaker footing than the 2008-onward APAC layouts.
     gotchas:
       - >-
           Named from its columns, and the catalogue's confidence in the identity is low.
@@ -957,6 +969,10 @@ datasets:
     why_no_event_type: >-
       The patient block of the renal-replacement APACs (PAC_*), joined to SIA-AC on the APAC number: it
       describes the authorisations of AC, so counting it with AC counts them twice.
+    known_biases: >-
+      Only SUS-funded high-complexity outpatient care authorised by an APAC appears, as for SIA.AQ: private and
+      supplementary-health care is absent. No layout of the 2001-2007 blocks was found (ADR-0077), so their columns
+      are read from their names and values, a weaker footing than the 2008-onward APAC layouts.
     gotchas:
       - >-
           Date of birth, sex and residence are real and unobfuscated, which makes the record re-identifiable
@@ -980,6 +996,10 @@ datasets:
     why_no_event_type: >-
       The patient block of the high-cost medicines APACs (PAF_*), joined to SIA-AC on the APAC number: it
       describes the authorisations of AC, so counting it with AC counts them twice.
+    known_biases: >-
+      Only SUS-funded high-complexity outpatient care authorised by an APAC appears, as for SIA.AQ: private and
+      supplementary-health care is absent. No layout of the 2001-2007 blocks was found (ADR-0077), so their columns
+      are read from their names and values, a weaker footing than the 2008-onward APAC layouts.
     gotchas:
       - The medicines part of the layout is in sources/apac_layout1.txt (type of care 36).
       - >-
@@ -1003,6 +1023,10 @@ datasets:
       The patient block of the chemotherapy APACs (PAQ_*), joined to SIA-AC on the APAC number, and the pre-2008
       counterpart of SIA-AQ (whose authorisation event is declared): it describes the authorisations of AC, so
       counting it with AC counts them twice.
+    known_biases: >-
+      Only SUS-funded high-complexity outpatient care authorised by an APAC appears, as for SIA.AQ: private and
+      supplementary-health care is absent. No layout of the 2001-2007 blocks was found (ADR-0077), so their columns
+      are read from their names and values, a weaker footing than the 2008-onward APAC layouts.
     gotchas:
       - >-
           The pre-2008 counterpart of SIA.AQ: PQ's files end in 2007 and AQ's start in 2008 (the catalog).
@@ -1027,6 +1051,10 @@ datasets:
       The patient block of the radiotherapy APACs (PAR_*), joined to SIA-AC on the APAC number, and the pre-2008
       counterpart of SIA-AR (whose authorisation event is declared): it describes the authorisations of AC, so
       counting it with AC counts them twice.
+    known_biases: >-
+      Only SUS-funded high-complexity outpatient care authorised by an APAC appears, as for SIA.AQ: private and
+      supplementary-health care is absent. No layout of the 2001-2007 blocks was found (ADR-0077), so their columns
+      are read from their names and values, a weaker footing than the 2008-onward APAC layouts.
     gotchas:
       - >-
           The pre-2008 counterpart of SIA.AR: PR's files end in 2007 and AR's start in 2008 (the catalog).
@@ -1049,6 +1077,10 @@ datasets:
     why_no_event_type: >-
       A census of the dialysis units, one row per unit and month (UDI_*): machines, modalities, partner services
       and responsible professionals; a standing, not an event.
+    known_biases: >-
+      Only the dialysis units the APAC archives describe, in the months published (2002-2003 held), not a register of
+      every unit: CNES is that register. No layout was found (ADR-0077): the columns are read from their names and
+      values.
     gotchas:
       - A census of units, not of patients or sessions.
       - >-
@@ -1069,6 +1101,9 @@ datasets:
     why_no_event_type: >-
       A census of the oncology units, one row per unit and month (UDO_*): radiotherapy rooms and equipment,
       partner services and responsible professionals; a standing, not an event.
+    known_biases: >-
+      Only the oncology units the APAC archives describe, in the months published (2002 held), not a register of every
+      unit: CNES is that register. No layout was found (ADR-0077): the columns are read from their names and values.
     gotchas:
       - A census of units, not of patients or sessions.
       - >-
@@ -1712,6 +1747,10 @@ datasets:
     source_ref: the records (2022, 451 deaths) and SIM.DORIG's description in MORT98.HLP
     what_one_row_is: one death in Brazil of a person resident abroad
     unit_of_analysis: death
+    known_biases: >-
+      Only deaths that occur in Brazil and are registered in SIM, with SIM's under-registration (IBGE estimates it by
+      municipality of residence: IBGE.SUBREGISTRO_OBITOS); residence abroad is the address written on the death
+      certificate. A Brazilian resident who dies abroad is in no SIM file.
     gotchas:
       - Not a subset of SIM.DO. DO's files are by state of residence and hold no residents abroad; deaths in Brazil are DO plus DOREXT.
       - Every cause, not only external ones. DOEXT is the external-cause subset of DO.
@@ -1727,6 +1766,10 @@ datasets:
     source_ref: MORT98.HLP (SIM/CID9/DOCS), directory DOIGN
     what_one_row_is: one non-foetal death of a resident abroad or of unknown residence, 1995
     unit_of_analysis: death
+    known_biases: >-
+      1995 only, coded in ICD-9, with SIM's under-registration of the period, which nothing held here measures (IBGE's
+      estimates, IBGE.SUBREGISTRO_OBITOS, begin in 2015). Unknown residence and residence abroad are pooled, so the
+      file is not a count of either.
     gotchas:
       - The complement of SIM.DOR's state files for 1995, not an original version of them.
 
@@ -1744,6 +1787,9 @@ datasets:
     source_ref: the records (2022, 684 births) and SINASC.DNRIG's description in NASC98.HLP
     what_one_row_is: one live birth in Brazil to a mother resident abroad
     unit_of_analysis: live birth
+    known_biases: >-
+      Only live births that occur in Brazil and are registered in SINASC; residence abroad is the mother's address as
+      written on the Declaração de Nascido Vivo. A birth abroad to a Brazilian mother is in no SINASC file.
     gotchas:
       - Not a subset of SINASC.DN, whose files are by state of residence; births in Brazil are DN plus DNEX.
       - Published as national files. There is no per-state file, so a state filter matches nothing.
@@ -1760,6 +1806,9 @@ datasets:
     source_ref: NASC98.HLP (SINASC/1994_1995/Doc), directory DNRES
     what_one_row_is: one live birth, 1994-1995, filed by state of residence
     unit_of_analysis: live birth
+    known_biases: >-
+      SINASC's first layout (1994-1995, 1995 held); no independent figure for the completeness of those years is held,
+      so a count or rate from them is of unmeasured coverage.
     gotchas:
       - The predecessor of SINASC.DN, not a republication of it; the two cover different years.
       - The 1994-1995 layout has its own codes (TIPO_PARTO holds 3 and 4, which PARTO does not define).
@@ -1775,6 +1824,9 @@ datasets:
     source_ref: NASC98.HLP (SINASC/1994_1995/Doc), directory DNIGN
     what_one_row_is: one live birth to a mother resident abroad or of unknown residence, 1995
     unit_of_analysis: live birth
+    known_biases: >-
+      1995 only, in SINASC's first layout, of unmeasured coverage (as SINASC.DNR). Unknown residence and residence
+      abroad are pooled, so the file is not a count of either.
     gotchas:
       - The complement of SINASC.DNR's state files for 1995, not an original version of them.
 
@@ -1799,6 +1851,8 @@ datasets:
     why_no_event_type: >-
       A register of the entities that maintain SIH's hospitals: one row per maintainer and monthly competence
       (CNPJ and legal name), a standing, not an event.
+    known_biases: >-
+      Only the entities that maintain hospitals billing SIH (SIH.CH), not every maintaining body: CNES holds those.
     gotchas:
       - A dimension, not activity. Counting rows counts maintainers on file, not admissions.
       - Joined to SIH.CH by CNPJ_MANT; the competence is COMPET here and CMPT in CH.
@@ -1824,6 +1878,11 @@ datasets:
       catalog's family (7 columns: CMPT, CNES, CGC_HOSP, CNPJ_MANT, MUNIC_LOC, NOMEFANT, RAZAO; 42 files, 2019-2026)
     what_one_row_is: one hospital that bills SIH, in one monthly register (CHBRaamm)
     unit_of_analysis: hospital-month
+    known_biases: >-
+      Only hospitals that bill SIH, which pays the admissions of public hospitals and of private hospitals contracted
+      to the SUS (Bittencourt, Camacho & Leal, Cad Saúde Pública 2006;22(1):19-30,
+      doi:10.1590/S0102-311X2006000100003): a hospital outside the SUS is absent, so this is not a census of hospitals
+      (CNES is).
     gotchas:
       - This is a dimension, not activity. Counting rows counts hospitals on file, not admissions.
       - >-
@@ -1844,6 +1903,11 @@ datasets:
       1997-02) and the catalog's family (17 columns: ATO_PROF, N_AIH, QTD_ATO, VAL_ATO, TIPO_ATO, CGC_CPF ...; 24 files, 1995-1997)
     what_one_row_is: one professional act billed under an AIH, 1995-1997 (national monthly files)
     unit_of_analysis: professional act
+    known_biases: >-
+      Acts billed under AIHs, so only SUS-financed admissions in public and contracted private hospitals (Bittencourt,
+      Camacho & Leal, Cad Saúde Pública 2006;22(1):19-30, doi:10.1590/S0102-311X2006000100003). No layout of the MT
+      file was found: columns beyond those it shares with SIH.RD are read from their names and values
+      (curation/variables/sihsus/mt.yml).
     gotchas:
       - >-
         Not a subset of admissions: this entry used to read MT as procedure changes, a reading from the name that the
@@ -1866,6 +1930,11 @@ datasets:
       million rows and 74 columns) and the catalog's family (one file, 74 columns, no period)
     what_one_row_is: one approved AIH in a consolidated star schema (a DuckDB database), from 2008-01
     unit_of_analysis: admission
+    known_biases: >-
+      The AIH's limits (Bittencourt, Camacho & Leal, Cad Saúde Pública 2006;22(1):19-30,
+      doi:10.1590/S0102-311X2006000100003): only admissions in hospitals that bill the SUS; counted per admission, not
+      per person, so readmissions and transfers are further rows; federal hospitals, financed by budget rather than by
+      AIH, may under-register theirs; secondary diagnoses are heavily under-recorded.
     gotchas:
       - >-
         The same admissions as SIH.RD in another layout, not a supplementary file; never pooled with SIH.RD (twelve
@@ -1884,6 +1953,8 @@ datasets:
     source_ref: identity declared in curation/ontology.yml as SIASUS.IMPBORL
     what_one_row_is: not applicable — this is a BPA importer shipped beside the SIA production data
     unit_of_analysis: none (not a dataset)
+    known_biases: >-
+      Not applicable: an application distribution, not a table of records.
     gotchas:
       - Retained so that every file on the tree binds to something. It carries no health records.
   TABDOS.APP:
@@ -1894,6 +1965,12 @@ datasets:
     source_ref: identity declared in curation/ontology.yml as TABDOS.APP
     what_one_row_is: not applicable — this is the DOS-era tabulator, an application
     unit_of_analysis: none (not a dataset)
+    known_biases: >-
+      Not applicable: an application distribution, not a table of records.
+    gotchas:
+      - >-
+        Software that DATASUS ships to tabulate its files, not data: it holds no health records and nothing in it is
+        counted.
   TABNET.APP:
     system: TABNET
     series: APP
@@ -1902,6 +1979,12 @@ datasets:
     source_ref: identity declared in curation/ontology.yml as TABNET.APP
     what_one_row_is: not applicable — this is the TabNet server distribution, an application
     unit_of_analysis: none (not a dataset)
+    known_biases: >-
+      Not applicable: an application distribution, not a table of records.
+    gotchas:
+      - >-
+        Software that DATASUS ships to tabulate its files, not data: it holds no health records and nothing in it is
+        counted.
   TABWIN.APP:
     system: TABWIN
     series: APP
@@ -1910,6 +1993,12 @@ datasets:
     source_ref: identity declared in curation/ontology.yml as TABWIN.APP
     what_one_row_is: not applicable — these are TabWin installers and helper executables
     unit_of_analysis: none (not a dataset)
+    known_biases: >-
+      Not applicable: an application distribution, not a table of records.
+    gotchas:
+      - >-
+        Software that DATASUS ships to tabulate its files, not data: it holds no health records and nothing in it is
+        counted.
 
   # =================================================================== IBGE
   # Denominators. Every one of these exists to sit under a health numerator, and
@@ -1965,6 +2054,11 @@ datasets:
     why_no_event_type: >-
       The Ministry's estimate of the resident population by municipality, sex and age: a count of people at a
       date, another estimate beside IBGE.POP and IBGE.POPT, not events.
+    known_biases: >-
+      An estimate, not a count: the Ministry's (SVSA/CGIAE) distribution by municipality, sex and age of IBGE's state
+      projection, with 2023-2025 resting on projected state totals (NT-POPULACAO-RESIDENTE-2000-2024, DATA_SOURCES
+      6.1). It reconciles the censuses with the 2022 post-enumeration survey, so it sits 3.0% and 2.2% above the raw
+      2000 and 2010 counts, and each edition rewrites the past years (2013, 2018 and 2024 editions).
     gotchas:
       - Another estimate of the same population as IBGE.POP and IBGE.POPT; never added to them.
       - >-
@@ -1992,6 +2086,10 @@ datasets:
     why_no_event_type: >-
       IBGE's estimate of the total resident population by municipality, as sent to the Tribunal de Contas da
       União: a count of people, no sex or age, not events.
+    known_biases: >-
+      An estimate, not a count: the total IBGE sends the Tribunal de Contas da União each year for the Fundo de
+      Participação dos Municípios, one file per year. Between censuses it carries the projection's error, and a series
+      of it joins estimates made by the method of each year.
     gotchas:
       - >-
           No sex or age: it cannot be a denominator for a sex- or age-specific rate.
@@ -2031,6 +2129,9 @@ datasets:
     source_ref: identity declared in curation/ontology.yml as IBGE.ALF
     what_one_row_is: literate and illiterate population counts for one area in one year
     unit_of_analysis: area-year
+    known_biases: >-
+      Census rounds only (1991, 2000, 2010) as DATASUS tabulated them: there is no value between rounds. Literacy is
+      the answer to the census question (self-declared), not a test.
     gotchas:
       - Literacy is self-declared at census, not tested.
       - The area is whatever geography the table was published at; check it before joining to a municipal numerator.
@@ -2046,6 +2147,9 @@ datasets:
     source_ref: identity declared in curation/ontology.yml as IBGE.ESCA
     what_one_row_is: the population aged 15 and over in one schooling band, for one area, sex, race and situation, in one census year
     unit_of_analysis: area-year
+    known_biases: >-
+      Census rounds only (1991, 2000, 2010) as DATASUS tabulated them: there is no value between rounds. Schooling is
+      declared by the respondent, and the bands changed between rounds.
     gotchas:
       - IBGE.ESCB is the population aged 18 to 24, inside this one. Adding the two double-counts the young adults.
       - Schooling bands are not constant across census rounds, so a series needs the bands reconciled before it is comparable.
@@ -2061,6 +2165,9 @@ datasets:
     source_ref: the files' totals (1991, 2000, 2010) against the census population aged 18 to 24
     what_one_row_is: the population aged 18 to 24 in one schooling band, for one area, sex, race and situation, in one census year
     unit_of_analysis: area-year
+    known_biases: >-
+      Census rounds only (1991, 2000, 2010) as DATASUS tabulated them: there is no value between rounds. Schooling is
+      declared by the respondent, and the bands changed between rounds.
     gotchas:
       - Inside IBGE.ESCA's population (15 and over); never added to it.
   IBGE.IDOSO:
@@ -2075,6 +2182,9 @@ datasets:
     source_ref: identity declared in curation/ontology.yml as IBGE.IDOSO
     what_one_row_is: the population aged 60 and over for one area in one year
     unit_of_analysis: area-year
+    known_biases: >-
+      Census rounds only (1991, 2000, 2010) as DATASUS tabulated them: there is no value between rounds, and the
+      counts carry each census's own coverage.
     gotchas:
       - A subset of IBGE.POP for the same area and year, published separately. Adding it to POP double-counts.
   IBGE.RENDA:

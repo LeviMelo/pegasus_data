@@ -70,16 +70,9 @@ variables:
     code_system: external
     codelists:
     - PAIS
-    source: inferred
     asserted_by: pegasus_data
-    reasoning: 'Not itself listed in [ESTRUTURA-SIM]. The CO_/CD_...RES naming pattern
-      (código + domain + "residência") mirrors MUNIRES/CODMUNRES ("residência" fields
-      already documented there), the catalog binds it to a PAIS (country) codelist with
-      high confidence from the .def files, and it appears exclusively in the DOREXT
-      series, which is where a country-of-residence-abroad concept would belong.
-      Reviewed 2026-09-28: no documentation found (searched Estrutura do SIM 2025 and
-      12/2019, the positional Estrutura do SIM, Estrutura_SIM_Anterior.pdf, MORT98.HLP;
-      not listed under this name for the DOREXT extract).'
+    source: def
+    source_ref: 'sources/sim_tab/OBITOS_CID10_TAB/OBITOS_CID10_TAB/tabdo/Obito_1996_CID10.def, line "XPais Res, CODPAISRES, PAIS.CNV" (SIM DO tabulation kit; same column name); the label reads "Pais Res"'
   NUMERODO:
     official_name: Número da Declaração de Óbito
     translated_name: Death certificate (DO) serial number

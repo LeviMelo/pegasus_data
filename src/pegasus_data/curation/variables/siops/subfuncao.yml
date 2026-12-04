@@ -1,0 +1,15 @@
+# SIOPS.SUBFUNCAO — the column the API answers beyond those intake.yml declares (`siops_subfunction`).
+system: SIOPS
+asserted_by: pegasus_data
+
+variables:
+  ID:
+    translated_name: Undocumented line identifier of the API's answer
+    description: 'Undocumented: the "id" each line of the despesas-por-subfuncao answer carries ("2", "3", ... within one
+      municipality-year). Neither SIOPS''s MetaDados.pdf nor the API (which publishes no schema) defines it; never read
+      it as a code of the line (that is coItem) or of the subfunction (dsItem).'
+    code_system: none
+    source: inferred
+    reasoning: 'Values read 2026-12-03 (GET /v1/despesas-por-subfuncao/27/270430/2023/2: id "2" for the first line,
+      "3" the next); searched SIOPS MetaDados.pdf (ckan.saude.gov.br/SIOPS) and the API''s /v3/api-docs, /v2/api-docs and
+      /swagger-ui (all 404).'

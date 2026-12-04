@@ -5,10 +5,11 @@ landing its records is `pegasus_data.intake`, which reads these and is read by n
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
-__all__ = ["REWRITTEN", "TYPED", "curation_docs", "declared_sources", "intake_fields", "ontology_nodes", "strata"]
+__all__ = ["REWRITTEN", "TYPED", "curation_docs", "declared_sources", "intake_fields", "ontology_nodes", "pattern_doc", "pattern_docs", "strata"]
 
 #: Declared types that get a typed column beside the raw one.
 TYPED = ("date", "number", "integer", "year", "result")
@@ -125,13 +126,40 @@ def curation_docs(root: Path | None = None) -> tuple[list[dict[str, Any]], list[
             elif (decl or {}).get("type") in REWRITTEN:
                 body["notes"] = f"a code filed as a float's text is read as its integer ('5.0' as '5'); the value as filed is {column.upper()}__RAW"
             variables[column.upper()] = body
-        variable_files.append({"system": system, "source": "layout_doc", "source_ref": reference, "variables": variables})
+        # the rung is the document's: a source with a data dictionary is described from it (`layout_doc`); one with only a
+        # citation (the files' own headers, a portal page) is described from off-tree web documentation (`web`)
+        variable_files.append({"system": system, "source": "layout_doc" if spec.get("dictionary") else "web",
+                               "source_ref": reference, "variables": variables})
         dataset_files.append({"datasets": {f"{system}_{series}": {
             "system": system, "series": series, "what_one_row_is": spec.get("one_row") or spec.get("what"),
             "unit_of_analysis": spec.get("unit_of_analysis"), "known_biases": spec.get("known_biases"),
             "gotchas": spec.get("gotchas") or [], "use": spec.get("use"), "why_no_event_type": spec.get("why_no_event_type"),
             "source": "web", "source_ref": reference, "asserted_by": "pegasus_data"}}})
     return variable_files, dataset_files
+
+
+def pattern_docs(root: Path | None = None) -> dict[str, list[tuple[re.Pattern[str], dict[str, Any]]]]:
+    """Per system, the documentation of the columns a declaration describes by pattern (`column_patterns`: the RIPSA files'
+    "NUMERADOR - ..." headers): (pattern, the variable doc of a column it matches). The column's own header is the rest of
+    its meaning, so a matched column's description is the pattern's followed by the header as filed."""
+    out: dict[str, list[tuple[re.Pattern[str], dict[str, Any]]]] = {}
+    for spec in declared_sources(root).values():
+        if not spec.get("system") or not spec.get("column_patterns"):
+            continue
+        for rx, decl in spec["column_patterns"].items():
+            out.setdefault(str(spec["system"]).upper(), []).append((re.compile(rx, re.I), {
+                "description": str((decl or {}).get("description") or ""),
+                "source": "layout_doc" if spec.get("dictionary") else "web",
+                "source_ref": spec.get("dictionary") or spec.get("citation")}))
+    return out
+
+
+def pattern_doc(patterns: dict[str, list[tuple[re.Pattern[str], dict[str, Any]]]], system: str, column: str) -> dict[str, Any] | None:
+    """The doc `pattern_docs` gives one column of a system, or None when no pattern matches it."""
+    for rx, doc in patterns.get(system.upper(), ()):
+        if rx.search(column):
+            return {**doc, "description": f"{doc['description']}: '{column}'"}
+    return None
 
 
 def strata(fs: dict[str, Any]) -> list[tuple[str | None, str]]:

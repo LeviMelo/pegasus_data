@@ -1507,31 +1507,16 @@ variables:
       07/2025), campo NUDIASOBCO'
   NUDIASOBIN:
     official_name: Número de dias óbito-investigação
-    translated_name: Days from death to investigation opening
-    description: 'A day-count field in SIM''s investigation-timeliness family, alongside the
-      documented NUDIASOBCO ("Diferença entre a data óbito e a data conclusão da investigação,
-      em dias"). By the parallel naming (…OBIN vs …OBCO), this measures days between the date
-      of death and when the investigation began, rather than when it concluded. Introduced
-      2012.
-
-      '
+    translated_name: Days from death to investigation (timeliness)
     code_system: none
-    source: inferred
     asserted_by: pegasus_data
-    reasoning: '[ESTRUTURA-SIM] lists NUDIASOBIN at position 116 with a blank
-      description (2012, C 10), but its documented sibling NUDIASOBCO (position 126,
-      same 2012 vintage) is described as the death-to-investigation-conclusion day
-      count, and the catalog''s bound codelist DIASINVEST1 labels values around 110–120
-      as "Até 120 dias (invest oportuna)" — "up to 120 days = timely investigation" —
-      which fits a days-to-investigation measure and matches the observed value range
-      (097–120 dominating the top values) closely. Reviewed 2026-09-28: no documentation
-      found (searched Estrutura do SIM 2025 and 12/2019, the positional Estrutura do
-      SIM, Estrutura_SIM_Anterior.pdf, MORT98.HLP; the positional Estrutura lists the
-      field with a blank or ''-'' description).'
     notes: 'The DIASINVEST1 binding is a timeliness banding derived from this day count for
       tabulation, not an independent code system — see spurious_bindings; keep the number.
 
       '
+    description: 'Days from the death to the investigation, as a count; the SIM tabulation kit labels it "Oport invetig (120d)" and tabulates it in bands up to 120 days ("invest oportuna"), 121-150, 151-180 and above 180 (diasINVEST1.cnv). Whether the count runs to the start or the conclusion of the investigation is not stated in the kit.'
+    source: def
+    source_ref: 'sources/sim_tab/OBITOS_CID10_TAB/OBITOS_CID10_TAB/tabdo/Obito_1996_CID10.def and tabmat/OBITOMAT.DEF, line "Oport invetig (120d), NUDIASOBIN, diasINVEST1.cnv". Label only: confirms a timeliness-of-investigation day count (120-day band); that it measures death-to-investigation-start is not stated.; the label reads "Oport invetig (120d)"'
   NUMERODN:
     official_name: Número da Declaração de Nascido Vivo
     translated_name: Live-birth certificate number

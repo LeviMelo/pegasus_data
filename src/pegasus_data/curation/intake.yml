@@ -1058,6 +1058,9 @@ sources:
     why_no_event_type: >-
       A lookup: each municipality's health region and macro-region as the Ministry publishes them now, with no
       period.
+    known_biases: >-
+      The current division only: a municipality is placed in the region and macro-region it belongs to now, so joining
+      the table to past years places them in today's regions; its population is IBGE's 2022 estimate, whatever the year.
     gotchas:
       - The table is a current state with no period; it is kept as read, stamped with the year of the read.
       - The municipality name carries its state ("AC - ACRELANDIA").
@@ -4201,6 +4204,9 @@ sources:
     unit_of_analysis: entity
     use: reference
     why_no_event_type: A list of the reporting governments, a reference for the DCA's reads, not events.
+    known_biases: >-
+      SICONFI's list and figures of the day of the read (populacao, exercicio), not a series: an entity is as SICONFI holds it
+      now, and its population is not that of a past year.
     gotchas:
       - "cod_ibge is 7 digits for a municipality, 2 for a state (the state's IBGE code), 53 for the Distrito Federal and 1 for the Union; esfera M, E, D, U."
       - "populacao and exercicio are SICONFI's current figures (exercicio 2026 on 2026-11-28), not a series."

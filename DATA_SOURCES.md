@@ -1150,8 +1150,13 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   (`/api/records/7824919/versions/latest` 301 to record 13906834, 200). The transport uses IPv4.
 - **S2iD** (`dadosabertos.mdr.gov.br`, bare `/download` route): 86,323,744 bytes, cp1252, `;`, 76,190 events 1991-2025 (all dated, all in an IBGE
   municipality); quoted fields hold line breaks, so the lines are not the records.
+  Its column dictionary is not reachable from here (2026-12-03): the portal's dictionary CSV answers a WAF challenge page;
+  the columns are described from the S2iD manuals and Instrução Normativa MDR 36/2020, and nine (`DH_TOTAL_DANOS_HUMANOS_DIRETOS`,
+  `PE_PLEPR`, the `*_DESCRICAO` texts, `SETORES CENSITÁRIOS` ...) are defined by no document found (ADR-0257).
 - **INEP** school census: the zip holds two CSV tables (schools; the technical-courses supplement). 2023: 217,625 schools, 408 columns; the total
   margin sums to 47,304,632 enrolments in 5,570 municipalities.
+  Its dictionary ships in the zip (`Anexos/ANEXO I - Dicionário de Dados/dicionário_dados_educação_básica.xlsx`, sheet
+  `microdados_unidade_coleta`, 2024): every one of the 456 columns landed beyond the declared ones is defined there, with its years.
 - **ANS PDA-024**, December 2022: 28 state files (27 states and `XX`), 14,070,694 rows. `XX` has `SG_UF` "XX" and municipality `-1`; each state
   has an "ignored" municipality code ending in `0000`. 41,879 of 50,530,569 medical-hospital links (0.08 %) are in neither.
 - **ANS rewrites its December files.** The 2022 state files were republished on 2026-11-05 (SP, RJ, MG `Last-Modified`):
@@ -1295,6 +1300,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   royalties, others, TOTAL, 0; 2021 on: LC 173 transfers, royalties, others, TOTAL); column 3 is the federal fundo-a-fundo
   SUS transfers as spent. Only from 2020: 2002-2019 answer `[]`. A municipality that did not declare answers 404
   (2024: 150630, 260545, 510183), as does Brasília (the DF declares as a state). About 0.2-0.8 s a request.
+  The subfunction answer's `id` is not in `MetaDados.pdf` (searched 2026-12-03; `/v2/api-docs`, `/swagger-ui` also 404): undocumented.
   Landed 2020-2025 for 5,564-5,570 municipalities a year (501,045 lines) and the 27 states (2,430): every municipality-year's
   TOTAL equals the sum of its lines to the cent. **One holding model with SIOPS-MUNICIPAL**: the same system SIOPS, one
   dataset per table; TabNet stays the route for the indicators (2000 on), the API for the subfunctions (2020 on). The
@@ -1399,6 +1405,8 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   method and interpretation and a ×1,000 formula for a rate per 100,000; MGDI_MS_T6V's formula is an internal note;
   MGDI_MS_SIK has no source, method or formula. `GET /indicador/{codigos}/resultset` (values) answered 502 and 1021 on
   2026-11-28: not used. The API answers UTF-8 (the probe copies kept by nees-gt-ms on 2026-11-28 are not UTF-8: re-encoded when saved).
+- **No data dictionary** (searched 2026-12-03): the OpenAPI at `/api-prd/json` gives property names and types, no descriptions;
+  the values' CSV columns are documented only where they repeat a ficha field. 55 listing and 26 panel columns stay undocumented (ADR-0257).
 - **The values.** `demas-dados-abertos.s3.amazonaws.com/csv/<codigo lower case>.csv.zip`, one CSV per code: 503 of 969
   answer (1.53 GB zipped, 17.5 GB of CSV, every file modified in 2026); the others 403. Headers surveyed by ranged reads
   of each zip's first member (no file downloaded to look): 55 layouts. The **panel** (461 files): a period column

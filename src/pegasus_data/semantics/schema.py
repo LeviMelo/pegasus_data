@@ -151,7 +151,7 @@ _DATASET = obj(
          "source_publication": obj("dataset observed_series observed_systems physical_geography temporal_resolution")})
 _DATASETS = obj("datasets shared shared_by_system", sub={
     "datasets": free(_DATASET),
-    "shared": obj("aggregate duplicates event_types semantic_axes unit_of_analysis",
+    "shared": obj("aggregate duplicates event_types known_biases semantic_axes unit_of_analysis",
                   sub={"aggregate": _AGGREGATE, "event_types": seq(_EVENT), "semantic_axes": _AXES}),
     "shared_by_system": free(obj("semantic_axes", sub={"semantic_axes": _AXES}))})
 _CODED_FIELD = obj("annex codes label source_ref table type width", sub={"codes": free(ANY)})

@@ -642,11 +642,13 @@ def inline_windows(codelist: str) -> dict[str, tuple[str, str]]:
 
 def dataset_entries(data: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any]]]:
     """The ``datasets:`` of a curation file as ``(key, body)``, each body carrying the file's ``shared: unit_of_analysis``
-    unless it states its own: what one row is is stated once for a family (SINAN's notification), by every reader of it."""
-    default = (data.get("shared") or {}).get("unit_of_analysis")
+    and ``shared: known_biases`` unless it states its own: what one row is, and what the system itself leaves out (SINAN
+    counts what is notified), are stated once for a family, by every reader of it."""
+    shared = data.get("shared") or {}
+    defaults = {k: shared[k] for k in ("unit_of_analysis", "known_biases") if shared.get(k)}
     for key, body in (data.get("datasets") or {}).items():
         body = body or {}
-        yield key, ({**body, "unit_of_analysis": default} if default and "unit_of_analysis" not in body else body)
+        yield key, {**{k: v for k, v in defaults.items() if k not in body}, **body}
 
 
 def parse_datasets_file(path: Path, data: dict[str, Any]) -> list[DatasetDoc]:

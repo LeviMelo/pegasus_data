@@ -1,0 +1,332 @@
+# MGDI.INDICATOR — the columns the files carry beyond those intake.yml declares, described from RIPSA's model of the indicator qualification sheet (ripsa.org.br/fqi), whose sections the registry's fichas follow; the registry's OpenAPI carries no property descriptions.
+# A column no document defines is written as undocumented, with what was searched (source: inferred), never guessed.
+# Read 2026-12-03 (dictionary: https://www.ripsa.org.br/fqi/ (the RIPSA FQI model the registry's ficha follows); the OpenAPI at https://apgt.saude.gov.br/api-prd/json carries no property descriptions (its definitions object is empty)).
+system: MGDI
+asserted_by: pegasus_data
+
+variables:
+  "TITULOCOMPLETO":
+    description: "Full title of the indicator: states what is measured and the intended dimensioning (geographic space, period) (Título completo)."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Título completo com o código Ripsa'"
+  "USOS":
+    description: "Main forms and reasons of use/applicability of the data an indicator presents (Usos)."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Usos'"
+  "ANALISE":
+    description: "General descriptive analysis of the indicator: a brief account of the health situation and how it is represented in the descriptive analyses (Análise descritiva do indicador)."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Análise descritiva do indicador'"
+  "NOTAS":
+    description: "Open field for complementary information not covered by other fields (Notas)."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Notas'"
+  "CATEGORIASANALISE":
+    description: "Categories by which the indicator can be distributed, e.g. sex, age band, territory, race/colour (Categorias de análise)."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Categorias de análise'"
+  "GRANULARIDADE":
+    description: "Maximum disaggregation available for the indicator, e.g. INE, CNES, municipality, health region, macro-region, state, Brazil (Granularidade)."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Granularidade'"
+  "CO_GRANULARIDADE":
+    description: "Code of the indicator's granularity, the maximum disaggregation available (Granularidade); the code list itself is in the registry, not in the model."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Granularidade'"
+  "PERIODICIDADEATUALIZACAO":
+    description: "Frequency of update of the databases (daily, monthly, bimonthly, semi-annual, annual) (Periodicidade de atualização)."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Periodicidade de atualização'"
+  "CO_PERIODICIDADE_ATUALIZACAO":
+    description: "Code of the update frequency of the databases (Periodicidade de atualização); the registry's own response pairs 360 with 'Anual'."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Periodicidade de atualização'"
+  "RESPONSAVELGERENCIAL":
+    description: "Manager in charge of systematic, continuous follow-up of the indicator; the field names the responsible technical area (Responsabilidade gerencial)."
+    code_system: none
+    source: web
+    source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Responsabilidade gerencial'"
+  "ACUMULATIVO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "ANO_COMPETENCIA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "ANO_REFERENCIA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "APROVACAO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "ATIVO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CAMPOSNAOAPLICAVEIS":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CLASSIFICACAO6SINDICADOR":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CLASSIFICACAOINDICADOR":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_FONTE":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_INDICADOR_CLASSIFICACAO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_INDICADOR_CLASSIFICACAO6S":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_PERIODICIDADE_AVALIACAO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_PERIODICIDADE_MONITORAMENTO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_RESPONSAVEL_CAD":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_RESPONSAVEL_CER":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_RESPONSAVEL_VAL":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_TIPO_FICHA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "CO_UNIDADE_MEDIDA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "DIRETRIZNACIONAL":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "DOC_ORIGEM_DADOS":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "DOI":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "EXPIRACAO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "FONTE":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "FONTESDADO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "ID":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "INDICADORESRELACIONADOS":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "INDICE_REFERENCIA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "INSTRUMENTOSPLANEJAMENTO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "MARCADORES":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "MES_COMPETENCIA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "META":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "OBJETIVORELEVANCIA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "OBSERVACOES":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "PARAMETRO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "PARAMETROFONTE":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "PARAMETRO_ANALISE":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "PERIODICIDADEAVALIACAO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "PERIODICIDADEMONITORAMENTO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "POLARIDADE":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "POLITICAS":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "POPULACAO_ALVO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "PRIVADO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "PROCEDIMENTO_OPERACIONAL":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "REFERENCIA_BIBLIOGRAFICA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "RESPONSAVELCAD":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "RESPONSAVELCER":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "RESPONSAVELTECNICO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "RESPONSAVELVAL":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "TAGS":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "TIPOFICHA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "TIPO_FICHA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "ULTIMA_ATUALIZACAO":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "UNIDADEMEDIDA":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "UNIVERSAL":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."
+  "VISUALIZACAOINDICADOR":
+    description: "Undocumented: no document of the publisher defines this column; it is kept as filed and carries no meaning here."
+    code_system: none
+    source: inferred
+    reasoning: "Not described, so nothing is asserted. Searched 2026-12-03: No publisher document found defining this registry field: the OpenAPI (apgt.saude.gov.br/api-prd/json) has no property descriptions and the RIPSA FQI model has no matching argument (searched ripsa.org.br/fqi, the API, a web search for MGDI documentation). Name not used as evidence."

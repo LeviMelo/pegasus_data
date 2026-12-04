@@ -241,3 +241,13 @@ variables:
       (local: sources/IT_CNES_1706.txt), §2.3 Profissionais (PF*.dbf) SEQ 32 ''Vínculo
       empregatício com o estabelecimento: Vínculo não identificado (registros de
       profissionais não SUS e outras situações anômalas)'''
+  CPF_UNICO:
+    official_name: Contador de CPF ÚNICO do Profissional
+    translated_name: Unique-CPF marker (layout spelling)
+    description: 'The CPFUNICO marker under the layout''s own spelling, as some PF files name it: filled once per
+      distinct CPF across the professional''s rows; "1" on every row whose CPF_PROF is the sentinel 99999999999.'
+    code_system: none
+    source: layout_doc
+    source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,
+      Sec 2.3 Layout dos arquivos de Profissionais (PF*.dbf), SEQ 22 (CPF_UNICO CHAR(6))
+    modifies: CPF_PROF
