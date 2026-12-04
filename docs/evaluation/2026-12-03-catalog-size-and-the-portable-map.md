@@ -70,4 +70,17 @@ is stale and writes the manual. Then copy `<home>/_catalog/compendium-<fp>.sqlit
   whose process was dead. `write_manual` now stages in a folder of its own.
 - The marker and the older map were removed at the swap.
 
-**Live.** RESULT_LIVE.
+**Live.** The scenarios ran on abe3ac96, after the swap (`data/probes/live/20261203-232026`). Their fresh home was
+adopted into the compacted catalog.
+- `metadata`: ok, 29.5 s, no warnings.
+- `cnes_st`: ok, AL 2023-01, 3,996 rows, 128 columns labelled. Its 2 warnings are the fresh home's CNES registry not
+  built.
+
+`pegasus-data manual` on the home then wrote 198 datasets and 9,336 SIDRA tables, and left one map and no marker.
+
+**The swap.** On 2026-12-03 at 23:16, after the metadata-gaps `curate` and both map rebuilds had exited, the catalog was
+checkpointed, snapshotted, compacted and compared table by table (53 tables, `code_tables` aside, integrity ok). It
+was then renamed in, with a check that the live file had not moved in between.
+- The old file is kept as `_catalog/catalog.sqlite.bak-20261203-shrink.zst`: zstd -9 takes 4,566,904,832 bytes to
+  590,199,044, round-trip verified, SHA-256 beside it.
+- `catalog.sqlite.bak-20261203-metadata` (4.57 GB) belongs to the metadata-gaps session and was left as found.
