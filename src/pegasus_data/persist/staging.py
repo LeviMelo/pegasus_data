@@ -35,7 +35,33 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-__all__ = ["prune_dead_staging", "staged_file", "staged_tree"]
+__all__ = ["LakeReadOnlyError", "guard_lake_write", "lake_readonly", "prune_dead_staging", "staged_file", "staged_tree"]
+
+#: With this set (``1``), the lake is borrowed read-only: nothing under ``settings.lake_dir`` may be written, renamed
+#: or deleted, and the cube cache moves to ``<work>/cubes`` (`cubes._cached`). An experiment run in a scratch home over
+#: the real lake sets it; its loaders had rebuilt and pruned 11 cubes of the real lake (T5b, 2026-12-05).
+LAKE_READONLY_ENV = "PEGASUS_LAKE_READONLY"
+
+
+class LakeReadOnlyError(PermissionError):
+    """A write, rename or delete under the lake while ``PEGASUS_LAKE_READONLY`` is set."""
+
+
+def lake_readonly() -> bool:
+    return os.environ.get(LAKE_READONLY_ENV, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def guard_lake_write(path: str | Path) -> None:
+    """Raise `LakeReadOnlyError` when the lake is read-only and ``path`` is under it. A no-op when the flag is unset."""
+    if not lake_readonly():
+        return
+    from ..config import load_settings
+
+    lake = Path(load_settings().lake_dir).resolve()
+    target = Path(path).resolve()
+    if target == lake or lake in target.parents:
+        raise LakeReadOnlyError(f"{target} is under the lake {lake}, which is read-only ({LAKE_READONLY_ENV}=1): "
+                                "write to the data home's own work folder instead")
 
 #: Pauses (seconds) between attempts to rename or remove a tree. On Windows a reader holding any file of the tree open
 #: (a ParquetFile, a DuckDB scan) makes the rename fail with ``PermissionError`` until it lets go; a query is short, so a
@@ -79,6 +105,7 @@ def staged_file(target: Path, *, require_nonempty: bool = True) -> Iterator[Path
     reads as an empty dataset rather than as a failure.
     """
     target = Path(target)
+    guard_lake_write(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     token = f"{os.getpid()}-{uuid.uuid4().hex[:10]}"
     staged = target.parent / f".{target.name}.__staging__.{token}"
@@ -163,6 +190,7 @@ def staged_tree(
     if merge_depth is None:
         merge_depth = 1 if merge else 0
     target = Path(target)
+    guard_lake_write(target)
     # UNIQUE per transaction. Deterministic names meant two rebuilds running at
     # once shared one staging directory and one backup slot: the second would
     # delete the first's staged tree mid-write, and both would try to move a

@@ -281,8 +281,10 @@ def _cached(settings: Any, key: str, where: Mapping[str, Any], build: Any, stamp
     import pyarrow.parquet as pq
 
     from .persist.kept import kept, parquet_options
+    from .persist.staging import lake_readonly
 
-    folder = Path(settings.lake_dir) / "cubes"
+    # a lake borrowed read-only keeps its cubes in the home's own work folder; pruning there touches only that folder
+    folder = (Path(settings.work_dir) if lake_readonly() else Path(settings.lake_dir)) / "cubes"
     # The request (the series, its measure, its filter) names the file; the facts' fingerprint is its version.
     key = f"{key}-{hashlib.blake2b(json.dumps(where, sort_keys=True, default=str).encode(), digest_size=6).hexdigest()}"
     digest = hashlib.blake2b(digest_size=12)

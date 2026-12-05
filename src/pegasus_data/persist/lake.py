@@ -1251,6 +1251,10 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
     dictionary chosen per column once per family; ADR-0238); later years, still revised, keep the open one. Largest
     first. ``families``: only the partitions of these family ids (a build's own, re-encoded right after it).
     ``skip_systems``: not the partitions of these systems (one whose closed encoding is about to change)."""
+    if not dry_run:
+        from .staging import guard_lake_write
+
+        guard_lake_write(lake_dir)
     from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 
     import psutil

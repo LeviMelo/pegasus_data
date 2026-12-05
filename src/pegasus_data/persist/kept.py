@@ -21,7 +21,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from .staging import staged_file
+from .staging import guard_lake_write, staged_file
 
 __all__ = ["cap_by_recency", "kept", "prune_siblings", "write_atomic", "write_json_atomic", "write_parquet_atomic",
            "write_text_atomic"]
@@ -87,6 +87,7 @@ def remove_if_free(path: Path) -> bool:
     """Delete a cache file nothing needs, unless another process holds it open: Windows then refuses (``PermissionError``),
     and the file is left for a later prune, never an error in the caller. Two studies reading one field at once, one
     rebuilding its cube, had crashed the other on the stale sibling it was reading (2026-11-22). True when removed."""
+    guard_lake_write(path)
     try:
         path.unlink(missing_ok=True)
         return True
