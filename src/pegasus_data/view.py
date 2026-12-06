@@ -45,6 +45,7 @@ import pyarrow.compute as pc
 from .catalog.store import CatalogStore
 from .config import curation_root
 from .lookups import (
+    LABEL_TYPE,
     _check_width,
     _contradictions,
     _distinct,
@@ -56,6 +57,7 @@ from .lookups import (
     contiguous,
     dictionary_of,
     expand,
+    first_valid,
     split_cells,
 )
 from .normalize.time import parse_date_array
@@ -374,10 +376,13 @@ def _label_via(
     if field_name not in table.column_names:
         return None
     # A join in Arrow: the registry has 692,004 rows, and building a Python
-    # dict of it per month group cost 25 s of a year's query (2026-09-29).
-    wanted = pc.utf8_trim_whitespace(pc.cast(pa.chunked_array([keys]) if isinstance(keys, pa.Array) else keys, pa.string()))
-    at = pc.index_in(wanted, value_set=pc.cast(table.column("code"), pa.string()))
-    return expand(pc.cast(table.column(field_name), pa.string()), at)
+    # dict of it per month group cost 25 s of a year's query (2026-09-29). Each distinct key is trimmed and found once;
+    # the rows take the answer by index (`expand` keeps only the registry's names some row takes).
+    keys = keys if pa.types.is_dictionary(keys.type) else pc.cast(keys, pa.string())  # type: ignore[attr-defined]
+    distinct, rows = dictionary_of(keys)
+    found = pc.index_in(pc.utf8_trim_whitespace(pc.cast(distinct, pa.string())),
+                        value_set=pc.cast(table.column("code"), pa.string()))
+    return expand(pc.cast(table.column(field_name), pa.string()), pc.take(found, rows))
 
 
 def _bridge_declarations() -> tuple[dict[str, str], dict[str, tuple[str, int]], float]:
@@ -429,10 +434,9 @@ def bridged(codes: object, bridge: str) -> pa.Array:
         return claims[0][0] if claims and claims[0][1] >= unique else None
 
     empty = table.get((name, ""), ())
-    out = _per_distinct(codes, one)
-    if empty and empty[0][1] >= unique:   # a null read as "" before; keep that
-        out = pc.fill_null(out, empty[0][0])
-    return out
+    if empty and empty[0][1] >= unique:   # a null read as "" before; keep that: a null code is asked as ""
+        codes = pc.fill_null(pc.cast(codes, pa.string()), "")  # type: ignore[call-overload]
+    return _per_distinct(codes, one)
 
 
 def bridge_target(bridge: str) -> str:
@@ -658,11 +662,12 @@ def render_table(
     — what never happens is unlabelled data coming back silently from a request
     for labels.
 
-    **Size.** No column is flattened into one array, and a column built row by row (a label for every row) is built in
-    pieces (`lookups.expand`, `lookups.PIECE_BYTES`), so a table of any length renders: Arrow's ``string`` addresses
-    2 GiB of characters per array, and the labels of 58.6 million rows (SNGPC-IND 2014's ``TP_RECEITUARIO``) are 2.3 GB.
-    Types do not depend on the size: ``X`` and ``X_label`` are ``string`` in a result of ten rows and of ten billion;
-    only the number of chunks of a column grows. The labels are decided once over the value counts of all the rows
+    **Size.** No column is flattened into one array, and a label is never written row by row: a label column (``X_label``,
+    a roll-up, a derived dimension) is `lookups.LABEL_TYPE`, its distinct labels once and an index a row
+    (`lookups.expand`), so a table of any length renders (the labels of 58.6 million rows of SNGPC-IND 2014's
+    ``TP_RECEITUARIO`` were 2.3 GB of characters; they are 58.6 million indices). Types do not depend on the size: ``X``
+    is as filed and ``X_label`` is `LABEL_TYPE` in a result of ten rows and of ten billion. Under the ``codes`` profile
+    nothing is a dictionary: a derived code is handed back as text. The labels are decided once over the value counts of all the rows
     given (`_select_codelists`), then applied to every piece, so they do not depend on how the column was cut.
     """
     table = placed_companions(table)
@@ -835,7 +840,7 @@ def _undecoded(name: str, column: Any, doc: Any, *, with_label: bool = True) -> 
     """The column as filed, with an empty label companion when the curation says it is coded (ADR-0085/0086)."""
     out: _Emitted = [(name, column)]
     if with_label and _coded(doc):
-        out.append((f"{name}{LABEL_SUFFIX}", pa.nulls(len(column), type=pa.string())))
+        out.append((f"{name}{LABEL_SUFFIX}", pa.nulls(len(column), type=LABEL_TYPE)))
     return out
 
 
@@ -860,8 +865,9 @@ def _companion_column(ctx: _RenderContext, name: str) -> _Emitted:
 
 def _sibling_label(ctx: _RenderContext, name: str, column: Any, sibling: str) -> _Emitted:
     """The record names its own code (ADR-0090): the sibling column is the label."""
-    named = pc.utf8_trim(ctx.table.column(sibling).cast(pa.string()), characters=" ")
-    named = pc.if_else(pc.equal(named, ""), pa.scalar(None, pa.string()), named)
+    values, rows = dictionary_of(ctx.table.column(sibling).cast(pa.string()))   # each distinct name trimmed once
+    values = pc.utf8_trim(values, characters=" ")
+    named = expand(pc.if_else(pc.equal(values, ""), pa.scalar(None, pa.string()), values), rows)
     ctx.report.labelled.append(name)
     ctx.report.codelist_used[name] = f"column {sibling}"
     return [(name, column), (f"{name}{LABEL_SUFFIX}", named)]
@@ -889,7 +895,7 @@ def _label_via_column(ctx: _RenderContext, name: str, column: Any, doc: Any) -> 
     own = [c for c in (doc.codelist, *doc.codelists) if c] if doc is not None else []
     own_lookup = _lookup(ctx, name.upper(), own) if own else None
     if own_lookup:
-        named_via = pc.coalesce(_labels_for(column, own_lookup), named_via)
+        named_via = first_valid(_labels_for(column, own_lookup), named_via)
     ctx.report.labelled.append(name)
     ctx.report.codelist_used[name] = f"{via.get('table')}.{via.get('field')} via {via_column}"
     return [(name, column), (f"{name}{LABEL_SUFFIX}", named_via)]
@@ -1137,7 +1143,7 @@ def _with_label_companions(
         label_name = f"{col_name}{LABEL_SUFFIX}"
         if (not col_name.endswith(LABEL_SUFFIX) and label_name not in present_names
                 and _coded(docs.get(col_name.upper()))):
-            final_columns.append(pa.nulls(len(col), type=pa.string()))
+            final_columns.append(pa.nulls(len(col), type=LABEL_TYPE))
             final_names.append(label_name)
     return final_columns, final_names
 
@@ -1220,6 +1226,15 @@ def _render_table(
             rendered_table, table, docs, bindings, lake, year, derived, report, store,
             system, family_id=family_id, competencia=competencia, as_code=codes_only,
         )
+        if codes_only:
+            # the codes profile returns codes as text, as filed: a derived code (a SIGTAP group "04") is built once per
+            # distinct value like every label, and handed back plain
+            for name in report.derived_added:
+                at = rendered_table.schema.get_field_index(name)
+                kind = rendered_table.schema.field(at).type if at >= 0 else None
+                if kind is not None and pa.types.is_dictionary(kind):
+                    rendered_table = rendered_table.set_column(
+                        at, name, pc.cast(rendered_table.column(at), kind.value_type))
 
     # ONE warning, not one per finding. A wide dataset with many unresolved or
     # ambiguous columns produced a wall of them — slow to emit and hostile in a
