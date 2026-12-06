@@ -560,7 +560,7 @@ def _land(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, Any]
     system, series = str(spec["system"]).upper(), str(spec["series"]).upper()
     family = f"{system}_{series}_{signature[:10]}"
     lake = Lake(settings.lake_dir)
-    target = lake.family_dir(system, family, signature) / "uf=BR"
+    target = lake.family_dir(system, family, signature) / f"uf={_place(unit)}"
     key = _safe(unit["key"])
     # staged beside the working files, never inside a family: readers glob every parquet under a family folder
     staging = Path(settings.work_dir) / "intake" / f"{family}-{key}"
@@ -650,6 +650,11 @@ def _commit(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, An
     count twice), then the staged parts move into ``target``, then the catalog follows. Returns the parts now in the lake."""
     system, series = str(spec["system"]).upper(), str(spec["series"]).upper()
     lake_root = Path(settings.lake_dir)
+    if target.name != "uf=BR" and next((lake_root / system).glob(f"{_safe(system)}_{_safe(series)}_*/schema_signature=*/uf=BR/year=*/part-*.parquet"), None):
+        # a unit landing under its state beside units still held under `uf=BR` (landed before units were placed) would
+        # leave a year two readings, the national one read alone: they move to their places first (`build_source` does it
+        # before any unit lands; this covers a unit landed by itself)
+        _relocate(settings, source, spec)
     if sidecar is not None:
         sidecar.unlink(missing_ok=True)
     mine = re.compile(rf"^part-{re.escape(key)}-\d+\.parquet$")
@@ -660,7 +665,9 @@ def _commit(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, An
             # again (IBGE's pairing re-landed under a new signature, 2026-11-27: "the system cannot find the path")
             for _attempt in range(20):
                 try:
-                    found = [old for old in folder.glob("schema_signature=*/uf=BR/year=*/part-*.parquet") if mine.match(old.name)]
+                    # in whatever state it was placed: a unit landed under `uf=BR` before units were placed (`_place`)
+                    # is retired there when it lands under its state, never left beside it
+                    found = [old for old in folder.glob("schema_signature=*/uf=*/year=*/part-*.parquet") if mine.match(old.name)]
                     break
                 except FileNotFoundError:
                     continue
@@ -738,6 +745,9 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
     by_year: dict[int, list[Path]] = {}
     for part in parts:
         by_year.setdefault(int(part.parent.name.split("=")[1]), []).append(part)
+    # the place a part is filed under (`uf=<state>`, `_place`) is its partition's and its publication's: registered as the
+    # lake holds it, so a unit held where it was landed before units were placed is listed where it is
+    place_of = {part: part.parent.parent.name.split("=", 1)[1] for part in parts}
     store = CatalogStore(settings.catalog_path)
     try:
         with store.write() as conn:
@@ -768,13 +778,14 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
                     code, form, dated = _dated(unit, year)
                     conn.execute("INSERT OR REPLACE INTO file_facts (path, system, series_prefix, geo_code, date_code, date_format, "
                                  "normalized_date, year, grammar, container_format, role, logical_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                                 (path, system, series, "BR", code, form, dated, year, "intake", unit.get("extension", ""), "data", path))
+                                 (path, system, series, place_of[files[0]], code, form, dated, year, "intake",
+                                  unit.get("extension", ""), "data", path))
                     conn.execute("INSERT OR REPLACE INTO family_files (family_id, path, member) VALUES (?,?,?)", (family, path, ""))
                 for part in files:
                     conn.execute(
                         "INSERT OR REPLACE INTO lake_partitions (family_id, schema_signature, uf, year, relative_path, row_count, "
                         "byte_size, source_paths, written_at, build_fingerprint) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                        (family, signature, "BR", year, str(part.relative_to(lake_root)).replace("\\", "/"),
+                        (family, signature, place_of[part], year, str(part.relative_to(lake_root)).replace("\\", "/"),
                          pq.read_metadata(part).num_rows, part.stat().st_size, json.dumps([path] if year else []), now,
                          unit.get("fingerprint")))
             # a year the unit no longer has is no longer a publication
@@ -787,12 +798,13 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
                     continue
                 years = [int(r[0]) for r in conn.execute("SELECT DISTINCT year FROM lake_partitions WHERE family_id=? AND year>0", (fam,))]
                 files_n = conn.execute("SELECT count(*) FROM family_files WHERE family_id=?", (fam,)).fetchone()[0]
+                coverage = json.dumps(sorted({str(r[0]) for r in conn.execute("SELECT DISTINCT uf FROM lake_partitions WHERE family_id=?", (fam,))}))
                 if fam == family:
                     conn.execute("INSERT OR REPLACE INTO families (family_id, system, series, schema_signature, field_count, time_min, "
                                  "time_max, geo_coverage, file_count, stratum_count, schema_source, label, notes) "
                                  "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                                  (fam, system, series, signature, len(names), min(years) if years else None, max(years) if years else None,
-                                  '["BR"]', files_n, 0, "intake", None, f"intake: {source}"))
+                                  coverage, files_n, 0, "intake", None, f"intake: {source}"))
                     # the family's columns, as a header census records a file's (`inventory.schemas.persist_header`):
                     # without them `describe` and the read planner knew no column of any intake dataset, and every
                     # PegaSUS scope reaching ANS TISS's CID_2 failed in pricing (2026-11-23)
@@ -803,8 +815,8 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
                                      "ON CONFLICT(schema_signature, field_name) DO UPDATE SET field_order=excluded.field_order",
                                      [(signature, n, i) for i, n in enumerate(names)])
                 else:
-                    conn.execute("UPDATE families SET time_min=?, time_max=?, file_count=? WHERE family_id=?",
-                                 (min(years) if years else None, max(years) if years else None, files_n, fam))
+                    conn.execute("UPDATE families SET time_min=?, time_max=?, file_count=?, geo_coverage=? WHERE family_id=?",
+                                 (min(years) if years else None, max(years) if years else None, files_n, coverage, fam))
             ids = [r[0] for r in conn.execute("SELECT family_id FROM families WHERE system=? AND series=? ORDER BY family_id", (system, series))]
             dataset = f"{system}_{series}".lower()
             if ids:
@@ -816,12 +828,81 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
         store.close()
 
 
+#: The ``across`` axis whose value is the state a unit's file is published for (ANS's files by month and state, the
+#: Census 2010 sample's by state, SIOPS's tables by state and year): the unit's place in the lake (`_place`).
+STATE_AXIS = "uf"
+
+
+def _place(unit: dict[str, Any]) -> str:
+    """The lake place (``uf=<place>``) of a unit's records: the state its ``across`` state axis names (an abbreviation, or
+    IBGE's two-digit code), ``NA`` for a value of that axis that names no state (ANS's ``XX``, files of no known state; the
+    Census's ``SP1`` and ``SP2_RM``, two parts of São Paulo the declaration does not tie to it), ``BR`` for a unit with no
+    state axis (a national file). A query for a state then reads that state's files only (`coverage._catalog_coverage`),
+    and with no state asked reads them all: no unit of an intake source is a national file beside state files."""
+    from .config import UF_ABBREVIATIONS, UF_NUMERIC
+
+    axes = unit.get("axes") or {}
+    if STATE_AXIS not in axes:
+        return "BR"
+    value = str(axes[STATE_AXIS]).strip().upper()
+    return value if value in UF_ABBREVIATIONS else UF_NUMERIC.get(value, "NA")
+
+
+def _relocate(settings: Any, source: str, spec: dict[str, Any]) -> dict[str, int]:
+    """Move the held parts of every unit filed under another place than its own (`_place`) into its place's folder of the
+    same family and schema, and register the unit there: nothing read, nothing rewritten. Every unit was landed under
+    ``uf=BR`` until 2026-12-06; one read beside units landed under their state would be dropped by the one-reading rule (a
+    national file beside state files is the same records, `coverage.national_or_states`), so `build_source` relocates a
+    source's held units before it lands any, and `register_held` does it for a home on request. A unit held in two families
+    is moved in the one written last (`_held_records`). Returns the units and parts moved."""
+    out = {"units": 0, "parts": 0}
+    if STATE_AXIS not in (_origin(spec).get("across") or {}):
+        return out                       # no unit of the source is placed in a state: nothing to look for, nothing listed
+    system, series = str(spec["system"]).upper(), str(spec["series"]).upper()
+    lake_root = Path(settings.lake_dir)
+    placed = {_safe(u["key"]): u for u in _units(spec, None) if _place(u) != "BR"}
+    if not placed:
+        return out
+    kind = re.compile(rf"^{re.escape(system)}_{re.escape(series)}_[0-9a-f]{{10}}$")
+    held: dict[str, dict[Path, list[Path]]] = {}
+    for part in unit_parts(lake_root, f"{_safe(system)}_{_safe(series)}_*", "*"):
+        key = part.name.removeprefix("part-").rsplit("-", 1)[0]
+        if kind.match(part.parents[3].name) and key in placed:
+            held.setdefault(key, {}).setdefault(part.parents[3], []).append(part)
+    for key, families in sorted(held.items()):
+        unit = placed[key]
+        where = f"uf={_place(unit)}"
+        newest = max(families, key=lambda fam: max(p.stat().st_mtime for p in families[fam]))
+        parts = sorted(families[newest])
+        if all(p.parents[1].name == where for p in parts):
+            continue
+        moved: list[Path] = []
+        for part in parts:
+            if part.parents[1].name == where:
+                moved.append(part)
+                continue
+            destination = part.parents[2] / where / part.parent.name / part.name
+            move_in(part, destination)
+            _prune(part.parent, lake_root / system)
+            moved.append(destination)
+            out["parts"] += 1
+        unit = {**unit, "fingerprint": (_read_sidecar(_sidecar(source, settings.root, unit["key"])) or {}).get("fingerprint")
+                or _fingerprint(spec, unit)}
+        signature = moved[0].parents[2].name.split("=", 1)[1]
+        _register(settings, source, spec, unit, key, newest.name, signature,
+                  [n for n in pq.read_schema(moved[0]).names if n != "year"], moved, lake_root)
+        out["units"] += 1
+    return out
+
+
 def register_held(settings: Any, source: str | None = None) -> dict[str, Any]:
     """Catalog rows for every landed unit of the declared file sources, from the unit's own parts in the lake: nothing is
     read from the source and nothing is rewritten. For a catalog that lost them: `pegasus-data families` deleted every
     family it did not derive from the crawl until 2026-11-08, the intake's among them, and their records became unreachable
     by `query`. A unit counts as landed when its sidecar names its family (`_land`) and its parts are in that family's folder.
-    Returns, per source, the units registered and the ones whose sidecar or parts were not found."""
+    A unit filed under another place than its own (landed under ``uf=BR`` before units were placed by state) is first
+    moved to its place (`_relocate`): its files change folder, not content. Returns, per source, the units registered,
+    the ones whose sidecar or parts were not found, and the units and parts moved to their place."""
     import pyarrow.parquet as pq
 
     lake_root = Path(settings.lake_dir)
@@ -834,6 +915,7 @@ def register_held(settings: Any, source: str | None = None) -> dict[str, Any]:
             if result["registered"] or result["missing"]:
                 out[name] = result
             continue
+        relocated = _relocate(settings, name, spec)
         registered, missing = 0, []
         for unit in _units(spec, None):
             side = _sidecar(name, settings.root, unit["key"])
@@ -847,10 +929,10 @@ def register_held(settings: Any, source: str | None = None) -> dict[str, Any]:
             signature = parts[0].parents[2].name.split("=", 1)[1]
             names = [n for n in pq.read_schema(parts[0]).names if n != "year"]
             unit["fingerprint"] = _fingerprint(spec, unit)
-            _register(settings, name, spec, unit, unit["key"], cast(str, family), signature, names, parts, lake_root)
+            _register(settings, name, spec, unit, _safe(unit["key"]), cast(str, family), signature, names, parts, lake_root)
             registered += 1
-        if registered or missing:
-            out[name] = {"registered": registered, "missing": missing}
+        if registered or missing or relocated["units"]:
+            out[name] = {"registered": registered, "missing": missing, "relocated": relocated}
     return out
 
 
@@ -1903,6 +1985,10 @@ def build_source(settings: Any, source: str, names: list[str] | None = None, yea
     if _origin(spec)["kind"] == "api":
         report["units"]["api"] = _land_api(settings, source, spec, refresh)
     else:
+        # units held under another place than their own (landed before units were placed by state) move first: a unit
+        # landed now under its state beside them under `uf=BR` would leave the year two readings of which one is dropped
+        if (relocated := _relocate(settings, source, spec))["units"]:
+            report["relocated"] = relocated
         absent: dict[str, SourceAbsent] = {}
         failed: dict[str, Exception] = {}
         from .concurrency import Pace, adaptive_map
