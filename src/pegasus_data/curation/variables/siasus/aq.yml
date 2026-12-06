@@ -131,11 +131,9 @@ variables:
   AQ_MED01:
     official_name: Medicamento 1 do esquema quimioterápico
     translated_name: Chemotherapy drug 1
-    description: 'First drug of the regimen, on a coded oncology drug list. Chemotherapy
-      is given in combinations, so the ten AQ_MED slots together are the regimen and
-      no single one identifies it.
-
-      '
+    description: First drug of the chemotherapy regimen, on a coded oncology drug list. Chemotherapy is given
+      in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the regimen and no single
+      one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -146,7 +144,9 @@ variables:
   AQ_MED02:
     official_name: Medicamento 2 do esquema quimioterápico
     translated_name: Chemotherapy drug 2
-    description: Second drug of the regimen, on the same oncology drug list. See AQ_MED01.
+    description: Second drug of the chemotherapy regimen, on the same coded oncology drug list as AQ_MED01.
+      Chemotherapy is given in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the
+      regimen and no single one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -154,7 +154,9 @@ variables:
   AQ_MED03:
     official_name: Medicamento 3 do esquema quimioterápico
     translated_name: Chemotherapy drug 3
-    description: Third drug of the regimen. See AQ_MED01.
+    description: Third drug of the chemotherapy regimen, on the same coded oncology drug list as AQ_MED01.
+      Chemotherapy is given in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the
+      regimen and no single one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -162,7 +164,9 @@ variables:
   AQ_MED04:
     official_name: Medicamento 4 do esquema quimioterápico
     translated_name: Chemotherapy drug 4
-    description: Fourth drug of the regimen. See AQ_MED01.
+    description: Fourth drug of the chemotherapy regimen, on the same coded oncology drug list as AQ_MED01.
+      Chemotherapy is given in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the
+      regimen and no single one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -170,7 +174,9 @@ variables:
   AQ_MED05:
     official_name: Medicamento 5 do esquema quimioterápico
     translated_name: Chemotherapy drug 5
-    description: Fifth drug of the regimen. See AQ_MED01.
+    description: Fifth drug of the chemotherapy regimen, on the same coded oncology drug list as AQ_MED01.
+      Chemotherapy is given in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the
+      regimen and no single one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -178,7 +184,9 @@ variables:
   AQ_MED06:
     official_name: Medicamento 6 do esquema quimioterápico
     translated_name: Chemotherapy drug 6
-    description: Sixth drug of the regimen. See AQ_MED01.
+    description: Sixth drug of the chemotherapy regimen, on the same coded oncology drug list as AQ_MED01.
+      Chemotherapy is given in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the
+      regimen and no single one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -186,7 +194,9 @@ variables:
   AQ_MED07:
     official_name: Medicamento 7 do esquema quimioterápico
     translated_name: Chemotherapy drug 7
-    description: Seventh drug of the regimen. See AQ_MED01.
+    description: Seventh drug of the chemotherapy regimen, on the same coded oncology drug list as AQ_MED01.
+      Chemotherapy is given in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the
+      regimen and no single one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -194,7 +204,9 @@ variables:
   AQ_MED08:
     official_name: Medicamento 8 do esquema quimioterápico
     translated_name: Chemotherapy drug 8
-    description: Eighth drug of the regimen. See AQ_MED01.
+    description: Eighth drug of the chemotherapy regimen, on the same coded oncology drug list as AQ_MED01.
+      Chemotherapy is given in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the
+      regimen and no single one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -202,7 +214,9 @@ variables:
   AQ_MED09:
     official_name: Medicamento 9 do esquema quimioterápico
     translated_name: Chemotherapy drug 9
-    description: Ninth drug of the regimen. See AQ_MED01.
+    description: Ninth drug of the chemotherapy regimen, on the same coded oncology drug list as AQ_MED01.
+      Chemotherapy is given in combinations, so the ten drug columns (AQ_MED01 to AQ_MED10) together are the
+      regimen and no single one identifies it.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV
@@ -210,10 +224,8 @@ variables:
   AQ_MED10:
     official_name: Medicamento 10 do esquema quimioterápico
     translated_name: Chemotherapy drug 10
-    description: 'Tenth and last drug slot. Regimens rarely fill it, so a populated
-      AQ_MED10 marks an unusually complex protocol.
-
-      '
+    description: Tenth and last drug of the chemotherapy regimen (the last of the ten drug columns AQ_MED01
+      to AQ_MED10). Regimens rarely fill it, so a populated AQ_MED10 marks an unusually complex protocol.
     code_system: internal
     source: def
     source_ref: MED_ONC.CNV

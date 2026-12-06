@@ -747,10 +747,8 @@ variables:
   HAI_IGG:
     official_name: Sorologia (IgG) – HAI-Hemaglutinação
     translated_name: Indirect haemagglutination IgG result
-    description: 'Result of the indirect haemagglutination assay for anti-T. cruzi
-      IgG, on the same five-answer scale as EIE_IGG.
-
-      '
+    description: Result of the indirect haemagglutination assay for anti-T. cruzi IgG, answered as reagente,
+      não reagente, inconclusivo, não realizado or sem informação (the same five answers as EIE_IGG).
     code_system: none
   HEPATITE:
     official_name: Comorbidades - Hepatite crônica
@@ -913,11 +911,9 @@ variables:
   IFI_IGG:
     official_name: Sorologia (IgG) – IFI-Imunofluorescência
     translated_name: Indirect immunofluorescence IgG result
-    description: 'Result of the indirect immunofluorescence assay for anti-T. cruzi
-      IgG, on the same five-answer scale as EIE_IGG. One of the methods that can supply
-      the second confirmatory result.
-
-      '
+    description: Result of the indirect immunofluorescence assay for anti-T. cruzi IgG, answered as reagente,
+      não reagente, inconclusivo, não realizado or sem informação (the same five answers as EIE_IGG). One
+      of the methods that can supply the second confirmatory result.
     code_system: none
   LAB_CNES:
     official_name: CNES do laboratório
@@ -1255,10 +1251,8 @@ variables:
   QUIMIO_IGG:
     official_name: Sorologia (IgG) – Quimioluminescência
     translated_name: Chemiluminescence IgG result
-    description: 'Result of the chemiluminescent immunoassay (CMIA) for anti-T. cruzi
-      IgG, on the same five-answer scale as EIE_IGG.
-
-      '
+    description: Result of the chemiluminescent immunoassay (CMIA) for anti-T. cruzi IgG, answered as reagente,
+      não reagente, inconclusivo, não realizado or sem informação (the same five answers as EIE_IGG).
     code_system: none
   REAC_BNZ:
     official_name: Apresentou reações adversas ao BNZ? Outras

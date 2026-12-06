@@ -222,7 +222,8 @@ variables:
   INFERIORES:
     official_name: Exposição em membros inferiores
     translated_name: Lower limb exposure
-    description: Exposure to the legs, apart from the feet recorded in PES.
+    description: Exposure of the legs, apart from the feet (recorded in PES), as the body site of the rabies
+      exposure on the rabies form.
     code_system: internal
     source: def
     source_ref: SIM_NAO.CNV

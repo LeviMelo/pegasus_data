@@ -46,12 +46,10 @@ variables:
     official_name: Conduta geral – afastamento do agente do risco com mudança de função e/ou
       posto de trabalho
     translated_name: General response taken — hazard removed via role/station change
-    description: 'One of the six "conduta geral" response flags described under AFAST_TRAB;
-      this one specifically records whether the risk-generating exposure was removed by changing
-      the worker''s function or workstation (as opposed to removing the worker from the workplace,
-      which is AFAST_TRAB). 1=Sim, 2=Não.
-
-      '
+    description: Whether, as the general response after a work-related-disease diagnosis, the risk-generating
+      exposure was removed by changing the worker's function or workstation (as opposed to removing the worker
+      from the workplace, which is AFAST_TRAB). One of a set of yes/no 'conduta geral' response flags, each
+      recording one possible response as its own column. 1=Sim, 2=Não.
     code_system: internal
     source: layout_doc
     source_ref: http://portalsinan.saude.gov.br/images/documentos/Agravos/DRT%20LER%20DORT/DIC_DADOS_DRT_LERDORT_v5.pdf
@@ -86,11 +84,9 @@ variables:
   AGRAVO_DES:
     official_name: Agravos associados, se outros – especificar
     translated_name: Associated conditions — free-text detail when "other" was checked
-    description: 'Free-text elaboration (up to 30 characters) for a pre-existing/associated
-      condition not covered by the named comorbidity flags (ASMA, HANSENIASE, HIPERTEN, MENTAL
-      and, outside this batch, TUBE/DIABETES). Only meaningful when OUT_AGRAVO=1 (Sim).
-
-      '
+    description: Free-text elaboration (up to 30 characters) for a pre-existing/associated condition not covered
+      by the named comorbidity flags (ASMA, HANSENIASE, HIPERTEN, MENTAL and, on other forms, TUBE/DIABETES).
+      Only meaningful when OUT_AGRAVO=1 (Sim).
     code_system: none
     source: layout_doc
     source_ref: http://portalsinan.saude.gov.br/images/documentos/Agravos/DRT%20LER%20DORT/DIC_DADOS_DRT_LERDORT_v5.pdf
@@ -961,12 +957,9 @@ variables:
     translated_name: 'Probable transmission: perinatal/vertical
 
       '
-    description: 'Whether perinatal (mother-to-child) transmission is the probable mode of
-      HIV acquisition for this child case (1 Sim; the source table''s remaining categories
-      were cut off in extraction but the Sim/Não/Ignorado shape matches every sibling item
-      on this block). Mandatory field.
-
-      '
+    description: Whether perinatal (mother-to-child) transmission is the probable mode of HIV acquisition
+      for this child case (1 Sim; the source documents only this code, but the Sim/Não/Ignorado shape matches
+      every sibling item on this block). Mandatory field.
     code_system: internal
     codelists:
     - SIMNAOAIDS
@@ -1319,10 +1312,8 @@ variables:
   ASTENIA:
     official_name: Astenia
     translated_name: Clinical sign — asthenia (weakness/fatigue)
-    description: 'Clinical-sign-present flag for asthenia, in this batch''s doença de Chagas
-      aguda and febre tifóide symptom checklists.
-
-      '
+    description: Clinical-sign-present flag for asthenia (weakness/fatigue), on the acute Chagas disease and
+      typhoid fever symptom checklists.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Doença de Chagas Aguda — http://portalsinan.saude.gov.br/images/documentos/Agravos/Chagas/DIC_DADOS_Chagas_v5.pdf,
@@ -1606,10 +1597,8 @@ variables:
   CLI_CARDIA:
     official_name: Alterações cardíacas
     translated_name: Clinical sign — cardiac involvement
-    description: 'Clinical-sign-present flag for cardiac involvement, in this batch''s hantavirose
-      and leptospirose symptom checklists.
-
-      '
+    description: Clinical-sign-present flag for cardiac involvement, on the hantavirose and leptospirose symptom
+      checklists.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Leptospirose — portalsinan.saude.gov.br,
@@ -2016,12 +2005,9 @@ variables:
     translated_name: 'CDC criterion: cerebral toxoplasmosis, onset after 1 month of age
 
       '
-    description: 'Pediatric CDC-adapted criterion item: cerebral toxoplasmosis in a child
-      older than one month (1 Sim, 2 Não, 9 Ignorado). Distinct from the source form''s separate
-      item for toxoplasmosis with onset before one month of age (a different DBF field, CLI_TOX1M,
-      not in this catalog batch).
-
-      '
+    description: 'Pediatric CDC-adapted criterion item: cerebral toxoplasmosis in a child older than one month
+      (1 Sim, 2 Não, 9 Ignorado). Distinct from the source form''s separate item for toxoplasmosis with onset
+      before one month of age (a different DBF field, CLI_TOX1M).'
     code_system: internal
     codelists:
     - SIM_NAO
@@ -2090,11 +2076,8 @@ variables:
   CLI_DIARRE:
     official_name: Diarreia
     translated_name: Clinical sign — diarrhea
-    description: 'Clinical-sign-present flag for diarrhea in this batch''s hantavirose, leptospirose
-      and paralisia-flácida-aguda symptom checklists — distinct from the plain DIARREIA column
-      used elsewhere in this system.
-
-      '
+    description: Clinical-sign-present flag for diarrhea, on the hantavirose, leptospirose and paralisia-flácida-aguda
+      symptom checklists; distinct from the plain DIARREIA column used on other forms.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Leptospirose — portalsinan.saude.gov.br,
@@ -2583,10 +2566,8 @@ variables:
   CLI_RESPIR:
     official_name: Alterações respiratórias
     translated_name: Clinical sign — respiratory involvement
-    description: 'Clinical-sign-present flag for respiratory involvement, in this batch''s
-      leptospirose and paralisia-flácida-aguda symptom checklists.
-
-      '
+    description: Clinical-sign-present flag for respiratory involvement, on the leptospirose and paralisia-flácida-aguda
+      symptom checklists.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Leptospirose — portalsinan.saude.gov.br,
@@ -2689,11 +2670,10 @@ variables:
   COLETIVA:
     official_name: Conduta geral – adoção de proteção coletiva
     translated_name: General response taken — collective protection measures adopted
-    description: 'One of the six "conduta geral" response flags described under AFAST_TRAB;
-      this one records whether collective protective measures (e.g. engineering controls at
-      the workstation) were adopted. 1=Sim, 2=Não.
-
-      '
+    description: Whether collective protective measures (e.g. engineering controls at the workstation) were
+      adopted as the general response after a work-related-disease diagnosis. One of a set of yes/no 'conduta
+      geral' response flags (see AFAST_TRAB), each recording one possible response as its own column. 1=Sim,
+      2=Não.
     code_system: internal
     source: layout_doc
     source_ref: http://portalsinan.saude.gov.br/images/documentos/Agravos/DRT%20LER%20DORT/DIC_DADOS_DRT_LERDORT_v5.pdf
@@ -3061,13 +3041,10 @@ variables:
   CO_UF_DES1:
     official_name: Deslocamento – UF 1
     translated_name: State (UF) of travel/exposure location — 1st episode
-    description: 'Part of a repeated three-slot travel/exposure-history block (see also MUN_DES1,
-      PA_DES1, DT_DESC1) recording up to three prior locations or episodes relevant to the
-      case: this column is the UF of the first one. Carried in this batch by cólera, doenças
-      exantemáticas, febre tifóide and leishmaniose tegumentar americana forms — all diseases
+    description: UF (state) of the first of up to three prior locations or episodes in a travel/exposure-history
+      block (the block's other columns are MUN_DES1, PA_DES1, DT_DESC1 and their 2 and 3 counterparts). Carried
+      by the cólera, doenças exantemáticas, febre tifóide and leishmaniose tegumentar americana forms, diseases
       where travel or displacement history to another place matters for source-tracing.
-
-      '
     code_system: external
     codelist: UF_BR
     source: layout_doc
@@ -3083,9 +3060,9 @@ variables:
   CO_UF_DES2:
     official_name: Deslocamento – UF 2
     translated_name: State (UF) of travel/exposure location — 2nd episode
-    description: 'Second slot of the travel/exposure-history block described under CO_UF_DES1.
-
-      '
+    description: UF (state) of the second of up to three prior locations or episodes in a travel/exposure-history
+      block, recording where the patient travelled or was exposed before the case (paired with the municipality,
+      country and date of the same episode).
     code_system: external
     codelist: UF_BR
     source: layout_doc
@@ -3096,9 +3073,9 @@ variables:
   CO_UF_DES3:
     official_name: Deslocamento – UF 3
     translated_name: State (UF) of travel/exposure location — 3rd episode
-    description: 'Third slot of the travel/exposure-history block described under CO_UF_DES1.
-
-      '
+    description: UF (state) of the third of up to three prior locations or episodes in a travel/exposure-history
+      block, recording where the patient travelled or was exposed before the case (paired with the municipality,
+      country and date of the same episode).
     code_system: external
     codelist: UF_BR
     source: layout_doc
@@ -3247,10 +3224,8 @@ variables:
   CS_HOSPITA:
     official_name: Ocorreu hospitalização?
     translated_name: Hospitalization status
-    description: 'Hospitalization-status flag, in this batch''s coqueluche, tétano acidental
-      and tétano neonatal forms. 1=Sim, 2=Não, 9=Ignorado.
-
-      '
+    description: Whether the patient was hospitalized, on the coqueluche (pertussis), tétano acidental and
+      tétano neonatal forms. 1=Sim, 2=Não, 9=Ignorado.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Coqueluche — http://portalsinan.saude.gov.br/images/documentos/Agravos/Coqueluche/DIC_DADOS_Coqueluche_v5.pdf,
@@ -3533,10 +3508,8 @@ variables:
   DIARREIA:
     official_name: Diarreia
     translated_name: Clinical sign — diarrhea
-    description: 'Clinical-sign-present flag for diarrhea, appearing in this batch''s dengue,
-      febre maculosa, febre tifóide and rotavirus symptom checklists. 1=Sim, 2=Não, 9=Ignorado.
-
-      '
+    description: Whether diarrhea was present as a clinical sign, on the symptom checklists of the dengue,
+      febre maculosa, febre tifóide and rotavirus forms. 1=Sim, 2=Não, 9=Ignorado.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Febre Maculosa — http://portalsinan.saude.gov.br/images/documentos/Agravos/Febre%20Maculosa/DIC_DADOS_Febre_Maculosa_v5.pdf,
@@ -3565,13 +3538,10 @@ variables:
   DOR:
     official_name: Sinais e sintomas – Dor
     translated_name: Signs and symptoms — pain
-    description: 'Flags whether pain was one of the presenting signs/symptoms. 1=Sim, 2=Não,
-      9=Ignorado in the LER/DORT musculoskeletal-symptom checklist that grounds this entry.
-      The same column name is reused generically for a "pain present" flag in unrelated fichas
-      this batch also carries (dengue, febre tifóide) — the yes/no/ignored mechanics hold
-      there too, but the exact symptom checklist surrounding it differs per agravo.
-
-      '
+    description: Whether pain was one of the presenting signs/symptoms. 1=Sim, 2=Não, 9=Ignorado, as found
+      in the LER/DORT musculoskeletal-symptom checklist. The same column name is reused as a generic 'pain
+      present' flag on the dengue and febre tifóide forms; the yes/no/ignored coding holds there too, but
+      the symptom checklist around it differs per agravo.
     code_system: internal
     source: layout_doc
     source_ref: http://portalsinan.saude.gov.br/images/documentos/Agravos/DRT%20LER%20DORT/DIC_DADOS_DRT_LERDORT_v5.pdf
@@ -3628,12 +3598,10 @@ variables:
   DS_TRANS1:
     official_name: Município de transmissão (1)
     translated_name: Municipality of transmission (1)
-    description: 'First of three parallel slots (DS_TRANS1-3) about transmission. No document
-      defines them. The only values observed are free text, not municipality codes: "ÔNIBUS" and
-      "Sem De" (SINAN-EXAN 2022), and the slots are empty in every other slice measured (EXAN
-      2018, FTIF 2015 and 2020).
-
-      '
+    description: 'Free-text field for the municipality of transmission, the first of three parallel fields
+      (DS_TRANS1-3) about transmission on the cólera, doenças exantemáticas and febre tifóide forms. No document
+      defines them. The only values observed are free text, not municipality codes: "ÔNIBUS" and "Sem De"
+      (SINAN-EXAN 2022); the field is empty in every other period measured (EXAN 2018, FTIF 2015 and 2020).'
     code_system: none
     source: manual
     asserted_by: pegasus_data
@@ -3644,11 +3612,10 @@ variables:
   DS_TRANS2:
     official_name: Município de transmissão (2)
     translated_name: Municipality of transmission (2)
-    description: 'Second of the three DS_TRANS slots; see DS_TRANS1 for what the field holds.
-      Used only when a second candidate transmission municipality is recorded for the same
-      case.
-
-      '
+    description: Second of three parallel fields (DS_TRANS1-3) meant for a municipality of transmission, used
+      only when a second candidate transmission municipality is recorded for the same case. No document defines
+      these fields; the values observed in the first (DS_TRANS1) are free text such as "ÔNIBUS", not municipality
+      codes, and the fields are empty in most periods measured.
     code_system: none
     source: inferred
     reasoning: 'Same evidence as DS_TRANS1; distinguished only by ordinal position. Reviewed
@@ -3658,11 +3625,10 @@ variables:
   DS_TRANS3:
     official_name: Município de transmissão (3)
     translated_name: Municipality of transmission (3)
-    description: 'Third of the three DS_TRANS slots; see DS_TRANS1 for what the field holds.
-      Used only when a third candidate transmission municipality is recorded for the same
-      case.
-
-      '
+    description: Third of three parallel fields (DS_TRANS1-3) meant for a municipality of transmission, used
+      only when a third candidate transmission municipality is recorded for the same case. No document defines
+      these fields; the values observed in the first (DS_TRANS1) are free text such as "ÔNIBUS", not municipality
+      codes, and the fields are empty in most periods measured.
     code_system: none
     source: inferred
     reasoning: 'Same evidence as DS_TRANS1; distinguished only by ordinal position. Reviewed
@@ -3703,10 +3669,8 @@ variables:
   DTINTERNA:
     official_name: Data da internação
     translated_name: Hospital admission date
-    description: 'Date of hospital admission, carried in this batch by botulismo, febre maculosa
-      and intoxicação exógena files.
-
-      '
+    description: Date of hospital admission, carried on the botulismo, febre maculosa and intoxicação exógena
+      forms.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Botulismo — http://portalsinan.saude.gov.br/images/documentos/Agravos/Botulismo/DIC_DADOS_Botulismo_v5.pdf,
@@ -3736,10 +3700,8 @@ variables:
   DT_ACID:
     official_name: Data do acidente
     translated_name: Date of the accident
-    description: 'Date of the workplace accident, in this batch''s biological-material and
-      severe work-accident forms.
-
-      '
+    description: Date of the workplace accident, on the biological-material accident and severe work-accident
+      forms.
     code_system: none
     source: inferred
     reasoning: 'DT_ prefix (this system''s date convention) plus ACID (acidente); D(8,0) matches
@@ -3834,11 +3796,11 @@ variables:
     source_ref: DIC_DADOS_Aids_adulto_v5.pdf, campo 40
   DT_DESC1:
     official_name: Deslocamento – Data 1
-    translated_name: Date of travel/exposure episode — 1st
-    description: 'Date for the first slot of the travel/exposure-history block described under
-      CO_UF_DES1.
-
-      '
+    translated_name: Date of travel/exposure episode - 1st
+    description: Date of the first of up to three prior locations or episodes in the travel/exposure-history
+      block (the same block holds the state CO_UF_DES1, MUN_DES1 and PA_DES1), covering the 45 days before
+      symptom onset. Carried by the cólera, doenças exantemáticas, febre tifóide and leishmaniose tegumentar
+      americana forms, where displacement history matters for source-tracing.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Febre Tifóide — https://portalsinan.saude.gov.br/images/documentos/Agravos/Febre-Tifoide/DIC_DADOS_Febre_Tifoide_v5.pdf,
@@ -3847,10 +3809,11 @@ variables:
       not listed)
   DT_DESC2:
     official_name: Deslocamento – Data 2
-    translated_name: Date of travel/exposure episode — 2nd
-    description: 'Second slot of the travel/exposure-history block described under CO_UF_DES1/DT_DESC1.
-
-      '
+    translated_name: Date of travel/exposure episode - 2nd
+    description: Date of the second of up to three prior locations or episodes in the travel/exposure-history
+      block (the same block holds the state CO_UF_DES2, MUN_DES2 and PA_DES2), covering the 45 days before
+      symptom onset. Carried by the cólera, doenças exantemáticas, febre tifóide and leishmaniose tegumentar
+      americana forms, where displacement history matters for source-tracing.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Febre Tifóide — https://portalsinan.saude.gov.br/images/documentos/Agravos/Febre-Tifoide/DIC_DADOS_Febre_Tifoide_v5.pdf,
@@ -3859,10 +3822,11 @@ variables:
       not listed)
   DT_DESC3:
     official_name: Deslocamento – Data 3
-    translated_name: Date of travel/exposure episode — 3rd
-    description: 'Third slot of the travel/exposure-history block described under CO_UF_DES1/DT_DESC1.
-
-      '
+    translated_name: Date of travel/exposure episode - 3rd
+    description: Date of the third of up to three prior locations or episodes in the travel/exposure-history
+      block (the same block holds the state CO_UF_DES3, MUN_DES3 and PA_DES3), covering the 45 days before
+      symptom onset. Carried by the cólera, doenças exantemáticas, febre tifóide and leishmaniose tegumentar
+      americana forms, where displacement history matters for source-tracing.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Febre Tifóide — https://portalsinan.saude.gov.br/images/documentos/Agravos/Febre-Tifoide/DIC_DADOS_Febre_Tifoide_v5.pdf,
@@ -3947,11 +3911,8 @@ variables:
   DT_INIC_TR:
     official_name: Data do início do tratamento
     translated_name: Treatment start date
-    description: 'Date treatment started, in this batch''s leishmaniose tegumentar americana
-      and tuberculose forms — for tuberculose specifically it feeds the cohort classification
-      (bound to codelist COORTE_TB).
-
-      '
+    description: Date treatment started, on the leishmaniose tegumentar americana and tuberculose forms. For
+      tuberculose it feeds the cohort classification (bound to codelist COORTE_TB).
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – LTA — portalsinan.saude.gov.br, DIC_DADOS_LTA_v5.pdf,
@@ -4164,10 +4125,10 @@ variables:
   DT_TRANSDM:
     official_name: Data de Transferência do Distrito Municipal
     translated_name: Transfer date — municipal-district level
-    description: 'Same internal-replication control as DT_TRANSUS, one level up: when the
-      record moved from the distrito municipal database to the next level.
-
-      '
+    description: 'Timestamp of SINAN''s own internal replication: when this record moved from the distrito
+      municipal database up to the next level of the system. One of six DT_TRANS* control fields (US, DM,
+      SM, RM, RS, SE) tracking successive hand-offs up the municipal, regional and state hierarchy; none of
+      them is a clinically or epidemiologically meaningful date.'
     code_system: none
     source: layout_doc
     source_ref: '[DIC-NOTIF-IND] "Data de transferência do distrito municipal | dt_transf_dm
@@ -4178,7 +4139,10 @@ variables:
   DT_TRANSRM:
     official_name: Data de Transferência da Regional Municipal
     translated_name: Transfer date — municipal-regional level
-    description: Same internal-replication control, at the regional municipal level.
+    description: 'Timestamp of SINAN''s own internal replication: when this record moved from the regional
+      municipal database up to the next level of the system. One of six DT_TRANS* control fields (US, DM,
+      SM, RM, RS, SE) tracking successive hand-offs up the municipal, regional and state hierarchy; none of
+      them is a clinically or epidemiologically meaningful date.'
     code_system: none
     source: layout_doc
     source_ref: '[DIC-NOTIF-IND] "Data de transferência da regional municipal | dt_transf_rm
@@ -4189,8 +4153,10 @@ variables:
   DT_TRANSRS:
     official_name: Data de Transferência da Regional de Saúde
     translated_name: Transfer date — state-regional level
-    description: Same internal-replication control, at the regional de saúde (state-level
-      regional) tier.
+    description: 'Timestamp of SINAN''s own internal replication: when this record moved from the regional
+      de saúde (state-level regional) database up to the next level of the system. One of six DT_TRANS* control
+      fields (US, DM, SM, RM, RS, SE) tracking successive hand-offs up the municipal, regional and state hierarchy;
+      none of them is a clinically or epidemiologically meaningful date.'
     code_system: none
     source: layout_doc
     source_ref: '[DIC-NOTIF-IND] "Data de transferência da regional de saúde | dt_transf_rs
@@ -4215,7 +4181,10 @@ variables:
   DT_TRANSSM:
     official_name: Data de Transferência da Secretaria Municipal de Saúde
     translated_name: Transfer date — municipal health department level
-    description: Same internal-replication control, at the secretaria municipal de saúde level.
+    description: 'Timestamp of SINAN''s own internal replication: when this record moved from the secretaria
+      municipal de saúde database up to the next level of the system. One of six DT_TRANS* control fields
+      (US, DM, SM, RM, RS, SE) tracking successive hand-offs up the municipal, regional and state hierarchy;
+      none of them is a clinically or epidemiologically meaningful date.'
     code_system: none
     source: layout_doc
     source_ref: '[DIC-NOTIF-IND] "Data de transferência da secretaria municipal de saúde |
@@ -4318,10 +4287,8 @@ variables:
   EDEMA:
     official_name: Edema
     translated_name: Clinical sign — edema (swelling)
-    description: 'Clinical-sign-present flag for edema, in this batch''s doença de Chagas
-      aguda and leishmaniose visceral symptom checklists.
-
-      '
+    description: Whether edema (swelling) was present as a clinical sign, yes/no/unknown flag on the doença
+      de Chagas aguda and leishmaniose visceral symptom checklists.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Doença de Chagas Aguda — http://portalsinan.saude.gov.br/images/documentos/Agravos/Chagas/DIC_DADOS_Chagas_v5.pdf,
@@ -4568,11 +4535,9 @@ variables:
   FORMA:
     official_name: Forma clínica
     translated_name: Clinical form/presentation
-    description: 'Records the clinical form/presentation of the case (e.g. acute vs. chronic
-      for hepatitis), in this batch''s esquistossomose, hepatites virais and tuberculose forms.
-      The value set is disease-specific and drawn from a dedicated codelist per agravo.
-
-      '
+    description: The clinical form/presentation of the case (e.g. acute vs. chronic for hepatitis), on the
+      esquistossomose, hepatites virais and tuberculose forms. The value set is disease-specific and drawn
+      from a dedicated codelist per agravo.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Esquistossomose — portalsinan.saude.gov.br,
@@ -4946,11 +4911,9 @@ variables:
   ICTERICIA:
     official_name: Icterícia
     translated_name: Clinical sign — jaundice
-    description: 'Clinical-sign-present flag for jaundice, in this batch''s febre maculosa,
-      leishmaniose visceral and síndrome da rubéola congênita symptom checklists — the general-form
-      equivalent of CLI_ICTERI.
-
-      '
+    description: Whether jaundice was present as a clinical sign, yes/no/unknown flag on the febre maculosa,
+      leishmaniose visceral and síndrome da rubéola congênita symptom checklists; the general-form equivalent
+      of CLI_ICTERI.
     code_system: internal
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Febre Maculosa — http://portalsinan.saude.gov.br/images/documentos/Agravos/Febre%20Maculosa/DIC_DADOS_Febre_Maculosa_v5.pdf,
@@ -5039,12 +5002,11 @@ variables:
   ID_EV_NOT:
     official_name: Identificador de notificação (bloco Evolução/Notificação)
     translated_name: Notification-record control code (evolution block)
-    description: 'Sibling of ID_DG_NOT on the same seven agravo forms, with the same cross-agravo
-      width instability (1 character on Chagas/Dengue/ Leptospirose/Malária, 11 on the Leishmaniose
-      forms, numeric on Hantavirose). "EV" suggests a tie to the case''s evolução/outcome
-      block rather than Dados Gerais, but nothing confirms a meaning distinct from ID_DG_NOT.
-
-      '
+    description: Short internal control code of the notification record, on the Chagas, Dengue, Hantavirose
+      and Leishmaniose visceral forms; its width is not stable across agravos (1 character on Chagas and Dengue,
+      11 on the Leishmaniose forms, numeric on Hantavirose). It has the same shape as ID_DG_NOT, the code
+      tied to the 'Dados Gerais' block; 'EV' suggests a tie to the case's evolution/outcome block, but nothing
+      confirms a meaning distinct from ID_DG_NOT.
     code_system: none
     source: inferred
     reasoning: 'Same absence of evidence as ID_DG_NOT: no def_variables, dictionary or field_documentation
@@ -5252,11 +5214,9 @@ variables:
   INDIVIDUAL:
     official_name: Conduta geral – adoção de proteção individual
     translated_name: General response taken — individual protection measures adopted
-    description: 'One of the six "conduta geral" response flags described under AFAST_TRAB;
-      this one records whether individual protective equipment/measures were adopted for the
-      worker. 1=Sim, 2=Não.
-
-      '
+    description: Whether individual protective equipment/measures were adopted for the worker, one of the
+      yes/no 'general response taken' flags recorded after a work-related-disease diagnosis (each possible
+      response is its own column, e.g. COLETIVA, AFAST_TRAB, MUDA_TRAB, NENHUM). 1=Sim, 2=Não.
     code_system: internal
     source: layout_doc
     source_ref: http://portalsinan.saude.gov.br/images/documentos/Agravos/DRT%20LER%20DORT/DIC_DADOS_DRT_LERDORT_v5.pdf
@@ -5373,10 +5333,8 @@ variables:
     official_name: Evidência laboratorial de infecção pelo HIV (2o teste de detecção de ácido
       nucléico)
     translated_name: Second nucleic-acid test result
-    description: 'Result of the second PCR/nucleic-acid detection test in the same pediatric
-      diagnostic sequence as LAB_PCR_1, using the same value codes.
-
-      '
+    description: Result of the second PCR/nucleic-acid detection test in the same pediatric HIV diagnostic
+      sequence as LAB_PCR_1 (child under 18 months). 6=Detectável, 7=Indetectável, 4=Não realizado, 9=Ignorado.
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Aids_crianca_v5.pdf, campo 44
@@ -5450,11 +5408,9 @@ variables:
   LACO_N:
     official_name: Prova do laço (revisão anterior)
     translated_name: Tourniquet test, earlier revision
-    description: 'Same tourniquet-test result as LACO but from an earlier form revision that
-      also allowed "ignorado": positive/yes, negative/no, or unknown, versus LACO''s yes/no-only
-      coding.
-
-      '
+    description: 'Result of the tourniquet test (Prova do Laço, inflating an arm cuff to check for petechiae)
+      on an earlier form revision: positive/yes, negative/no, or unknown (ignorado). The later form (LACO)
+      allows only yes/no.'
     code_system: internal
     source: web
     source_ref: github.com/rfsaldanha/microdatasus, process_sinan_chikungunya.R#LACO_N
@@ -5609,14 +5565,11 @@ variables:
   MENTAL:
     official_name: Agravos associados – Transtorno mental
     translated_name: Associated condition — mental disorder
-    description: 'Pre-existing/associated-condition comorbidity flag: whether the patient
-      has a diagnosed mental disorder, recorded alongside ASMA/HANSENIASE/HIPERTEN/ OUT_AGRAVO.
-      1=Sim, 2=Não, 9=Ignorado. This is a comorbidity checkbox on any work-related-disease
-      ficha (e.g. a hearing-loss or cancer notification) — it is not specific to the "Transtornos
-      Mentais Relacionados ao Trabalho" notification itself, even though this batch''s series
-      for the column includes that sub-system.
-
-      '
+    description: 'Whether the patient has a diagnosed mental disorder as a pre-existing or associated condition
+      (comorbidity checkbox, alongside ASMA, HANSENIASE, HIPERTEN and OUT_AGRAVO): 1=Sim, 2=Não, 9=Ignorado.
+      It is a comorbidity checkbox on any work-related-disease form (e.g. hearing loss or cancer notification),
+      not specific to the Transtornos Mentais Relacionados ao Trabalho notification, although that notification
+      also carries the column.'
     code_system: internal
     source: layout_doc
     source_ref: http://portalsinan.saude.gov.br/images/documentos/Agravos/DRT%20LER%20DORT/DIC_DADOS_DRT_LERDORT_v5.pdf
@@ -5716,11 +5669,10 @@ variables:
   MUDA_TRAB:
     official_name: Conduta geral – adoção de mudança na organização do trabalho
     translated_name: General response taken — change to work organization adopted
-    description: 'One of the six "conduta geral" response flags described under AFAST_TRAB;
-      this one records whether the way work is organized (tasks, rotation, pace) was changed
-      in response to the case. 1=Sim, 2=Não.
-
-      '
+    description: Whether the way work is organized (tasks, rotation, pace) was changed in response to the
+      case. One of six general-response ("conduta geral") yes/no flags recorded after a work-related-disease
+      diagnosis, each response in its own column (COLETIVA, CONDUTA, INDIVIDUAL, MUDA_TRAB, NENHUM, AFAST_RISC
+      and AFAST_TRAB). 1=Sim, 2=Não.
     code_system: internal
     source: layout_doc
     source_ref: http://portalsinan.saude.gov.br/images/documentos/Agravos/DRT%20LER%20DORT/DIC_DADOS_DRT_LERDORT_v5.pdf
@@ -5748,10 +5700,9 @@ variables:
   MUN_DES1:
     official_name: Deslocamento – Município 1
     translated_name: Municipality of travel/exposure location — 1st episode
-    description: 'IBGE municipality code for the first slot of the travel/exposure-history
-      block described under CO_UF_DES1.
-
-      '
+    description: IBGE municipality code of the first of up to three prior locations or episodes relevant to
+      the case (travel/exposure history); carried by the cholera, exanthematous-disease, typhoid-fever and
+      tegumentary-leishmaniasis forms. Paired with CO_UF_DES1 (state), PA_DES1 (country) and DT_DESC1.
     codelist: BR_MUNICIPALFA
     code_system: external
     source: layout_doc
@@ -5762,9 +5713,9 @@ variables:
   MUN_DES2:
     official_name: Deslocamento – Município 2
     translated_name: Municipality of travel/exposure location — 2nd episode
-    description: 'Second slot of the travel/exposure-history block described under CO_UF_DES1/MUN_DES1.
-
-      '
+    description: IBGE municipality code of the second of up to three prior locations or episodes relevant
+      to the case (travel/exposure history); carried by the cholera, exanthematous-disease, typhoid-fever
+      and tegumentary-leishmaniasis forms. Paired with CO_UF_DES2 (state), PA_DES2 (country) and DT_DESC2.
     codelist: BR_MUNICIPALFA
     code_system: external
     source: layout_doc
@@ -5775,9 +5726,9 @@ variables:
   MUN_DES3:
     official_name: Deslocamento – Município 3
     translated_name: Municipality of travel/exposure location — 3rd episode
-    description: 'Third slot of the travel/exposure-history block described under CO_UF_DES1/MUN_DES1.
-
-      '
+    description: IBGE municipality code of the third of up to three prior locations or episodes relevant to
+      the case (travel/exposure history); carried by the cholera, exanthematous-disease, typhoid-fever and
+      tegumentary-leishmaniasis forms. Paired with CO_UF_DES3 (state), PA_DES3 (country) and DT_DESC3.
     codelist: BR_MUNICIPALFA
     code_system: external
     source: layout_doc
@@ -5905,10 +5856,9 @@ variables:
   NENHUM:
     official_name: Conduta geral – nenhuma
     translated_name: General response taken — none
-    description: 'One of the six "conduta geral" response flags described under AFAST_TRAB;
-      this one records that no action at all was taken in response to the case. 1=Sim, 2=Não.
-
-      '
+    description: Whether no action at all was taken in response to the case. One of six general-response ("conduta
+      geral") yes/no flags recorded after a work-related-disease diagnosis, each response in its own column
+      (COLETIVA, CONDUTA, INDIVIDUAL, MUDA_TRAB, AFAST_RISC and AFAST_TRAB). 1=Sim, 2=Não.
     code_system: internal
     source: layout_doc
     source_ref: http://portalsinan.saude.gov.br/images/documentos/Agravos/DRT%20LER%20DORT/DIC_DADOS_DRT_LERDORT_v5.pdf
@@ -5924,12 +5874,10 @@ variables:
     translated_name: 'Municipality of hospitalization, name field
 
       '
-    description: 'Same referent as MUN_HOSP — the municipality where the patient was hospitalized
-      — but on the cholera and accidental-tetanus forms this is the field''s own DBF name
-      rather than MUN_HOSP; both source documents describe it as an IBGE-coded field despite
-      the "nome" (name) wording in the field label.
-
-      '
+    description: IBGE 6-digit code of the municipality where the patient was hospitalized for this case, distinct
+      from the municipality of residence or notification (the same referent as MUN_HOSP on other forms). On
+      the cholera and accidental-tetanus forms the field is named NM_MUNIC_H; both source documents describe
+      it as an IBGE-coded field despite the "nome" (name) wording in its label.
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICAC
@@ -6080,11 +6028,9 @@ variables:
       '
   NU_LOTE_I:
     official_name: Número do lote da transferência vertical da investigação
-    translated_name: Batch number, third variant
-    description: 'Batch number of the vertical transfer that sent the investigation record
-      from one level of the system to another; filled by the system.
-
-      '
+    translated_name: Vertical-transfer batch number of the investigation
+    description: Batch number of the vertical transfer (between levels of the SINAN hierarchy) that sent the
+      investigation record from one level of the system to another; filled by the system, not a case attribute.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Difteria — http://portalsinan.saude.gov.br/images/documentos/Agravos/Difteria/DIC_DADOS_Difteria_v5.pdf,
@@ -6299,10 +6245,10 @@ variables:
   PA_DES1:
     official_name: Deslocamento – País 1
     translated_name: Country of travel/exposure location — 1st episode
-    description: 'Nation code for the first slot of the travel/exposure-history block described
-      under CO_UF_DES1 — only meaningful when the location was outside Brazil.
-
-      '
+    description: Country code of the first of up to three prior locations or episodes relevant to the case
+      (travel/exposure history); carried by the cholera, exanthematous-disease, typhoid-fever and tegumentary-leishmaniasis
+      forms. Only meaningful when the location was outside Brazil. Paired with CO_UF_DES1 (state) and MUN_DES1
+      (municipality).
     code_system: external
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Febre Tifóide — https://portalsinan.saude.gov.br/images/documentos/Agravos/Febre-Tifoide/DIC_DADOS_Febre_Tifoide_v5.pdf,
@@ -6312,9 +6258,10 @@ variables:
   PA_DES2:
     official_name: Deslocamento – País 2
     translated_name: Country of travel/exposure location — 2nd episode
-    description: 'Second slot of the travel/exposure-history block described under CO_UF_DES1/PA_DES1.
-
-      '
+    description: Country code of the second of up to three prior locations or episodes relevant to the case
+      (travel/exposure history); carried by the cholera, exanthematous-disease, typhoid-fever and tegumentary-leishmaniasis
+      forms. Only meaningful when the location was outside Brazil. Paired with CO_UF_DES2 (state) and MUN_DES2
+      (municipality).
     code_system: external
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Febre Tifóide — https://portalsinan.saude.gov.br/images/documentos/Agravos/Febre-Tifoide/DIC_DADOS_Febre_Tifoide_v5.pdf,
@@ -6324,9 +6271,10 @@ variables:
   PA_DES3:
     official_name: Deslocamento – País 3
     translated_name: Country of travel/exposure location — 3rd episode
-    description: 'Third slot of the travel/exposure-history block described under CO_UF_DES1/PA_DES1.
-
-      '
+    description: Country code of the third of up to three prior locations or episodes relevant to the case
+      (travel/exposure history); carried by the cholera, exanthematous-disease, typhoid-fever and tegumentary-leishmaniasis
+      forms. Only meaningful when the location was outside Brazil. Paired with CO_UF_DES3 (state) and MUN_DES3
+      (municipality).
     code_system: external
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Febre Tifóide — https://portalsinan.saude.gov.br/images/documentos/Agravos/Febre-Tifoide/DIC_DADOS_Febre_Tifoide_v5.pdf,
@@ -6681,12 +6629,9 @@ variables:
   SEM_ACID:
     official_name: Semana epidemiológica do acidente
     translated_name: Epidemiological week of the accident
-    description: 'Epidemiological week (AAAASS format) of the workplace accident, in this
-      batch''s biological-material and severe work-accident forms — the accident-specific
-      equivalent of the SEM_NOT/SEM_PRI internal fields confirmed in the base notification
-      dictionary.
-
-      '
+    description: Epidemiological week (AAAASS format) of the workplace accident, on the biological-material
+      and severe work-accident forms; the accident-specific counterpart of the notification week (SEM_NOT)
+      and symptom-onset week (SEM_PRI).
     code_system: none
     source: inferred
     reasoning: 'C(6,0) matching the AAAASS epidemiological-week width used by SEM_NOT/ SEM_PRI

@@ -72,11 +72,8 @@ variables:
   CO_PAIS_1:
     official_name: País de infecção 1
     translated_name: Country of infection 1
-    description: 'A country where infection may have been acquired. Three slots exist
-      because the incubation runs to months and travel history matters over that whole
-      window.
-
-      '
+    description: A country where infection may have been acquired; the first of up to three such countries,
+      since the incubation runs to months and travel history matters over that whole window.
     code_system: internal
     source: def
     source_ref: PAISNET.CNV

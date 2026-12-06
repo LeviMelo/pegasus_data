@@ -97,7 +97,8 @@ variables:
   ID_SEGM:
     official_name: Segmento territorial
     translated_name: Territorial segment
-    description: The segment within the coverage area, a subdivision below ID_AREA.
+    description: 'Identifier of the territorial segment of a team''s coverage: a subdivision below the coverage
+      area (ID_AREA), the territory for which a primary-care team is responsible for a defined population.'
     code_system: internal
     label_from: DESCSEGM  # the record names it (ADR-0090)
     source: def

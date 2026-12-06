@@ -78,9 +78,9 @@ variables:
       campo 52 (Se múltipla, tempo decorrido entre a última ingestão e início dos sintomas)
   DS_INDUS:
     official_name: Se Industrial/ Comercial, especificar marca, data de validade e lote
-    translated_name: 'Industrial food: brand, expiry date and batch'
-    description: Free text with the brand, expiry date and batch of the suspect food when it was
-      industrially or commercially produced.
+    translated_name: 'Industrial food: brand, expiry date and lot'
+    description: Free text with the brand, expiry date and lot of the suspect food when it was industrially
+      or commercially produced.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET – Botulismo v5 — http://portalsinan.saude.gov.br/images/documentos/Agravos/Botulismo/DIC_DADOS_Botulismo_v5.pdf,

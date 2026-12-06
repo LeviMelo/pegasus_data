@@ -163,10 +163,9 @@ variables:
   CO_ANO_MES_LIBERACAO:
     official_name: Mês/Ano de liberação (inferido)
     translated_name: Year-month of report release
-    description: 'Year and month the laboratory released the cytopathology report,
-      the month-level counterpart to CO_ANO_LIBERACAO for the same release event.
-
-      '
+    description: Year and month in which the laboratory released the cytopathology report to the requesting
+      service; the month-level counterpart of CO_ANO_LIBERACAO (the calendar year of the same release event,
+      which is distinct from the billing competence period).
     code_system: none
     source: inferred
     reasoning: 'Same reasoning as CO_ANO_LIBERACAO, applied at month grain; mirrors the ANO/ANO_MES
@@ -182,10 +181,8 @@ variables:
   CO_ANO_MES_RESULTADO:
     official_name: Mês/Ano Resultado
     translated_name: Year-month of result
-    description: 'Year and month in which the exam''s report was released by the service
-      provider, the month-level counterpart to CO_ANO_RESULTADO.
-
-      '
+    description: Year and month in which the exam's report was released by the service provider; it can fall
+      later than the month the sample was collected.
     code_system: none
     source: layout_doc
     source_ref: Nota Tecnica 8 SISCAN - Mamografia, campo Mês/Ano Resultado
@@ -2137,11 +2134,8 @@ variables:
   TP_LINFONODO_ESQ:
     official_name: Linfonodo axilar mama esquerda
     translated_name: Left axillary lymph node finding
-    description: 'Same mammographic lymph-node classification as TP_LINFONODO_DIR (normal,
-      not visualized, enlarged, dense, or confluent) but read on the left breast''s
-      axilla.
-
-      '
+    description: 'Mammography reading of the left axillary lymph nodes: normal, not visualized, enlarged (over
+      20mm without a fatty hilum), dense, or confluent/grouped.'
     code_system: none
     source: web
     source_ref: 'Orientacoes para elaboracao de laudo no SISMAMA (INCA, 2011), bvsms.saude.gov.br/bvs/publicacoes/inca/Orientacoes_no_laudo_sismama.pdf,
@@ -2165,11 +2159,8 @@ variables:
   TP_MAMA_ESQ:
     official_name: Composição da mama esquerda
     translated_name: Left breast composition
-    description: 'Same breast-density classification as TP_MAMA_DIR (dense, fatty,
-      predominantly dense, or predominantly fatty) but describing the left breast''s
-      mammogram.
-
-      '
+    description: 'Composition (density) of the left breast on the mammogram: dense, fatty, predominantly dense
+      or predominantly fatty. The right breast is TP_MAMA_DIR.'
     code_system: none
     source: web
     source_ref: 'Orientacoes para elaboracao de laudo no SISMAMA (INCA, 2011), bvsms.saude.gov.br/bvs/publicacoes/inca/Orientacoes_no_laudo_sismama.pdf,
@@ -2449,8 +2440,9 @@ variables:
   TP_RECOMENDACAO_ESQUERDA:
     official_name: Recomendação - mama esquerda
     translated_name: Left-breast follow-up recommendation
-    description: Management recommended for the left breast in the mammography report, on
-      the same list as TP_RECOMENDACAO_DIREITA.
+    description: 'Management recommended for the left breast in the mammography report, tied to its BI-RADS
+      category: ultrasound complement, mammography in 2 years or 1 year, radiological control in 6 months
+      or 1 year, cyto/histopathology, or specific therapy.'
     code_system: internal
     codes:
       '1': 'Complementação com ultrassonografia'
@@ -2539,10 +2531,8 @@ variables:
   TP_RISCO_ELEVADO:
     official_name: Risco elevado (histopatológico de mama)
     translated_name: Elevated breast-cancer risk (histopathology form)
-    description: 'Same elevated-breast-cancer-risk flag (Sim/Não/Não sabe) as the mammography
-      and cytology forms, recorded here on the breast histopathology requisition.
-
-      '
+    description: Whether the woman is at elevated risk of breast cancer (Sim, Não or Não sabe), as recorded
+      on the breast histopathology requisition; the mammography and cytology forms ask the same question.
     code_system: internal
     codes:
       '01': 'Sim'

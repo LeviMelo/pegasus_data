@@ -153,7 +153,8 @@ variables:
   COD_IDADE:
     official_name: Unidade de medida da idade
     translated_name: Age unit
-    description: The unit in which IDADE is expressed.
+    description: 'Code for the unit in which the patient''s age (IDADE) is expressed: 2 days, 3 months, 4
+      years, 5 = 100 + IDADE years, 0 ignored.'
     code_system: internal
     # The unit digit and IDADE's two digits form one code, the way the
     # kit's .DEF reads them and the system's own IDADEDET.CNV names them:
@@ -531,11 +532,8 @@ variables:
   FONTE_ORC:
     official_name: Fonte Orçamentária
     translated_name: Budget source code
-    description: 'DATASUS code for which budget line funded this admission''s payment. Every
-      value observed in this batch is ''00'', so this batch alone gives no information about
-      what the other codes mean.
-
-      '
+    description: DATASUS code for which budget line funded this admission's payment. Every value observed
+      in the sampled data is '00', so the observed data give no information about what the other codes mean.
     code_system: internal
     codelists:
     - FONTEREM
@@ -647,7 +645,9 @@ variables:
   IDADE:
     official_name: Idade
     translated_name: Age
-    description: Age of the patient, in the unit given by COD_IDADE.
+    description: 'Age of the patient, in the unit given by COD_IDADE (2 days, 3 months, 4 years, 5 = 100 +
+      value in years, 0 ignored). Not interpretable alone: IDADE=030 with COD_IDADE meaning months is thirty
+      months, not thirty years, so averaging this column across a population mixes units.'
     code_system: none
     depends_on:
     - COD_IDADE
@@ -721,14 +721,13 @@ variables:
   IN_TP_VAL:
     official_name: Tipo de valor
     translated_name: Value type
-    description: 'Which value this line carries: 1 hospital services (SH), 2 professional services
-      (SP), 3 and 4 the federal complement of SH and SP, 5 and 6 the local complement of SH and
-      SP (TabNet TP_VAL.CNV, TAB_SIH). Odd is SH, even is SP. Add SP_VALATO without splitting on
-      it and different things are added together. Source conflict: the Informe Técnico SIH 2016-03
-      (SEQ 29) writes "1 - SP / 2 - SH"; the records side with TP_VAL.CNV: in the 2024 lines of
-      0403 AIHs, codes 2, 4 and 6 carry the performing physician''s CBO in 89-100% of lines
-      (225151 anaesthetist, 225260 neurosurgeon), codes 1, 3 and 5 none (000000) or nursing and
-      physiotherapy CBOs with the ICU daily rates and OPME (science-1, 2026-11-23).'
+    description: 'Which value this line carries: 1 hospital services (SH), 2 professional services (SP), 3
+      and 4 the federal complement of SH and SP, 5 and 6 the local complement of SH and SP (TabNet TP_VAL.CNV,
+      TAB_SIH). Odd is SH, even is SP. Add SP_VALATO without splitting on it and different things are added
+      together. Source conflict: the Informe Tecnico SIH 2016-03 (layout field 29) writes "1 - SP / 2 - SH";
+      the records side with TP_VAL.CNV: in the 2024 lines of 0403 AIHs, codes 2, 4 and 6 carry the performing
+      physician''s CBO in 89-100% of lines (225151 anaesthetist, 225260 neurosurgeon), codes 1, 3 and 5 none
+      (000000) or nursing and physiotherapy CBOs with the ICU daily rates and OPME (science-1, 2026-11-23).'
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §3

@@ -328,20 +328,18 @@ variables:
   HEMO_D_2:
     official_name: Hemocultura - Resultado da 2° coleta - Especificar
     translated_name: 2nd blood culture - result, specified
-    description: 'Same free-text role as HEMO_D_1 but for the patient''s second blood-culture
-      draw, paired with the coded result HEMO_R2.
-
-      '
+    description: Free-text name of the organism when the coded 2nd blood-culture result (HEMO_R2) is not a
+      plain Salmonella result, i.e. code 4 'Outro agente'. Second of the typhoid fever form's up-to-three-draw
+      hemocultura block.
     code_system: none
     source: layout_doc
     source_ref: DIC_DADOS_Febre_Tifoide_v5.pdf, campo 46 "Hemocultura"
   HEMO_D_3:
     official_name: Hemocultura - Resultado da 3° coleta - Especificar
     translated_name: 3rd blood culture - result, specified
-    description: 'Same free-text role as HEMO_D_1/HEMO_D_2 for the patient''s third
-      blood-culture draw, paired with the coded result HEMO_R3.
-
-      '
+    description: Free-text name of the organism when the coded 3rd blood-culture result (HEMO_R3) is not a
+      plain Salmonella result, i.e. code 4 'Outro agente'. Third of the typhoid fever form's up-to-three-draw
+      hemocultura block.
     code_system: none
     source: layout_doc
     source_ref: DIC_DADOS_Febre_Tifoide_v5.pdf, campo 46 "Hemocultura"
@@ -375,10 +373,9 @@ variables:
   HEMO_R3:
     official_name: Hemocultura - Resultado da 3° coleta
     translated_name: 3rd blood culture result
-    description: 'Same coding as HEMO_R2 (1 Salmonella typhi, 2 Salmonella SPP, 3 Negativo,
-      4 Outro agente) for the patient''s third blood-culture draw.
-
-      '
+    description: 'Coded result of the patient''s third blood culture on the typhoid fever form: 1 Salmonella
+      typhi, 2 Salmonella spp., 3 negative, 4 another agent (named in HEMO_D_3). The first and second draws
+      are HEMO_R1 and HEMO_R2.'
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Febre_Tifoide_v5.pdf, campo 46 "Hemocultura Resultado da
@@ -418,7 +415,8 @@ variables:
   OUTR_R2:
     official_name: Resultado da segunda outra cultura
     translated_name: Second other culture result
-    description: What the second other specimen grew.
+    description: Culture result (what grew) for the second sample of an "other" specimen type on the typhoid
+      fever form.
     code_system: internal
     source: def
     source_ref: SALMONELA.CNV
@@ -426,7 +424,8 @@ variables:
   OUTR_R3:
     official_name: Resultado da terceira outra cultura
     translated_name: Third other culture result
-    description: What the third other specimen grew.
+    description: Culture result (what grew) for the third sample of an "other" specimen type on the typhoid
+      fever form.
     code_system: internal
     source: def
     source_ref: SALMONELA.CNV

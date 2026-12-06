@@ -150,10 +150,8 @@ variables:
   SRVUNICO:
     official_name: Classificação do serviço
     translated_name: Service classification
-    description: 'A service code (3 digits, the same codes as SERV_ESP) carried once per
-      establishment and service, for counting distinct services.
-
-      '
+    description: Code (3 digits) of a specialised service offered by the establishment, from the same code
+      set as SERV_ESP, carried once per establishment and service so that distinct services can be counted.
     code_system: internal
     codelist: SRN_ORD_N
     source: def

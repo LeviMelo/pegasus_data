@@ -9,11 +9,9 @@ asserted_by: pegasus_data
 variables:
   ANO_MES:
     translated_name: Processing year-month (professional-acts file)
-    description: 'Competência period this professional-act record belongs to — most
-      likely YYMM given the declared 4-character width — this file''s counterpart to
-      ANO_CMPT/MES_CMPT.
-
-      '
+    description: Competencia period (the month DATASUS processed the record) this professional-act record
+      belongs to, as ANO_CMPT/MES_CMPT give for admissions; most likely YYMM given the declared 4-character
+      width.
     code_system: none
     source: inferred
     reasoning: 'ANO_MES is a transparent contraction of ANO ("year") and MES ("month"),
@@ -125,11 +123,9 @@ variables:
     notes: A remuneration unit, not currency — do not sum it as if it were reais.
   TIPO:
     translated_name: Record-type code (1995-1997 professional-acts file)
-    description: 'A short category code on the MT (1995-1997 professional-acts) table
-      — the same file documented in sihsus_rest.yml''s ATO_PROF/TIPO_ATO cluster —
-      distinct from the already-documented TIPO_ATO. Its own categories are not established.
-
-      '
+    description: A short category code on the MT table (the 1995-1997 professional-acts file), distinct from
+      TIPO_ATO (the DATASUS code for the type/category of the professional act recorded in ATO_PROF). Its
+      own categories are not established.
     code_system: internal
     source: inferred
     reasoning: 'Bare "TIPO" sits in the same MT table as ATO_PROF, TIPO_ATO and QTD_ATO

@@ -9,7 +9,9 @@ variables:
   AB_PRCAIH4:
     official_name: Quarto procedimento da AIH
     translated_name: AIH procedure 4
-    description: A fourth hospital procedure, on the follow-up dataset. See AB_PRCAIH2.
+    description: Fourth hospital procedure (AIH procedure) billed on the same admission, on the follow-up
+      dataset. A bariatric admission often carries several billed procedures, so the record has several numbered
+      procedure columns.
     code_system: external
     codelist: SIGTAP
     source: def
@@ -18,7 +20,8 @@ variables:
   AB_PRCAIH5:
     official_name: Quinto procedimento da AIH
     translated_name: AIH procedure 5
-    description: A fifth hospital procedure. See AB_PRCAIH2.
+    description: Fifth hospital procedure (AIH procedure) billed on the same admission. A bariatric admission
+      often carries several billed procedures, so the record has several numbered procedure columns.
     code_system: external
     codelist: SIGTAP
     source: def
@@ -27,7 +30,8 @@ variables:
   AB_PRCAIH6:
     official_name: Sexto procedimento da AIH
     translated_name: AIH procedure 6
-    description: A sixth hospital procedure. See AB_PRCAIH2.
+    description: Sixth hospital procedure (AIH procedure) billed on the same admission. A bariatric admission
+      often carries several billed procedures, so the record has several numbered procedure columns.
     code_system: external
     codelist: SIGTAP
     source: def
@@ -175,11 +179,9 @@ variables:
   AP_CID_C1:
     official_name: CID de comorbidade 1
     translated_name: Comorbidity 1
-    description: 'First comorbidity, as a CID-10 code. Bariatric surgery is indicated
-      partly by comorbidity, and their resolution is how it is judged, so the five
-      slots are both the indication and the outcome.
-
-      '
+    description: First comorbidity of the patient, as a CID-10 (ICD-10) code. Bariatric surgery is indicated
+      partly by comorbidity, and their resolution is how it is judged, so the five comorbidity columns (AP_CID_C1
+      to AP_CID_C5) are both the indication and the outcome.
     code_system: external
     codelists:
     - ICD10
@@ -193,7 +195,9 @@ variables:
   AP_CID_C2:
     official_name: CID de comorbidade 2
     translated_name: Comorbidity 2
-    description: Second comorbidity, as a CID-10 code. See AP_CID_C1.
+    description: Second comorbidity of the patient, as a CID-10 (ICD-10) code; one of five comorbidity columns
+      (AP_CID_C1 to AP_CID_C5). Bariatric surgery is indicated partly by comorbidity, and their resolution
+      is how it is judged.
     code_system: external
     codelists:
     - ICD10
@@ -206,7 +210,9 @@ variables:
   AP_CID_C3:
     official_name: CID de comorbidade 3
     translated_name: Comorbidity 3
-    description: Third comorbidity, as a CID-10 code. See AP_CID_C1.
+    description: Third comorbidity of the patient, as a CID-10 (ICD-10) code; one of five comorbidity columns
+      (AP_CID_C1 to AP_CID_C5). Bariatric surgery is indicated partly by comorbidity, and their resolution
+      is how it is judged.
     code_system: external
     codelists:
     - ICD10
@@ -219,7 +225,9 @@ variables:
   AP_CID_C4:
     official_name: CID de comorbidade 4
     translated_name: Comorbidity 4
-    description: Fourth comorbidity, as a CID-10 code. See AP_CID_C1.
+    description: Fourth comorbidity of the patient, as a CID-10 (ICD-10) code; one of five comorbidity columns
+      (AP_CID_C1 to AP_CID_C5). Bariatric surgery is indicated partly by comorbidity, and their resolution
+      is how it is judged.
     code_system: external
     codelists:
     - ICD10
@@ -232,7 +240,9 @@ variables:
   AP_CID_C5:
     official_name: CID de comorbidade 5
     translated_name: Comorbidity 5
-    description: Fifth comorbidity, as a CID-10 code. See AP_CID_C1.
+    description: Fifth comorbidity of the patient, as a CID-10 (ICD-10) code; one of five comorbidity columns
+      (AP_CID_C1 to AP_CID_C5). Bariatric surgery is indicated partly by comorbidity, and their resolution
+      is how it is judged.
     code_system: external
     codelists:
     - ICD10

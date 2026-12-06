@@ -21,21 +21,22 @@ variables:
   ATENDAMB:
     official_name: Atendimento ambulatorial (instalação física)
     translated_name: Outpatient-care physical-facility flag
-    description: 'Flags whether the establishment has a physical installation for outpatient/ambulatory
-      care. About physical infrastructure existing, not whether outpatient visits actually
-      occurred in a given period.
-
-      '
+    description: 'Whether the establishment declares an outpatient-care area (atendimento ambulatorial) among
+      its physical installations in the national register of health establishments (CNES): 1 = yes, 0 = no.
+      When 1, its rooms are counted in QTINST15-QTINST30 and its observation beds and dental chair units in
+      QTLEIT19-QTLEIT23; when 0 those columns hold 0. Records the physical installation, not whether the corresponding
+      care is authorised or billed.'
     code_system: internal
     source: web
     source_ref: '[PCDAS] "Indica a existência de instalação física de ATENDIMENTO AMBULATORIAL"'
   ATENDHOS:
     official_name: Atendimento hospitalar (instalação física)
     translated_name: Inpatient-care physical-facility flag
-    description: 'Flags whether the establishment has a physical installation for hospital/inpatient
-      care. Mirrors ATENDAMB for the inpatient side.
-
-      '
+    description: 'Whether the establishment declares a hospital-care area (atendimento hospitalar) among its
+      physical installations in the national register of health establishments (CNES): 1 = yes, 0 = no. It
+      is 1 exactly when the establishment declares at least one of the area''s three parts: a surgical centre
+      (CENTRCIR), an obstetric centre (CENTROBS) or a neonatal unit (CENTRNEO). Records the physical installation,
+      not inpatient activity.'
     code_system: internal
     source: web
     source_ref: '[PCDAS] "Indica a existência de instalação física de ATENDIMENTO HOSPITALAR"'
@@ -75,11 +76,11 @@ variables:
     official_name: Indica a existencia de INSTALACAO FISICA de ATENDIMENTO HOSPITALAR-CENTRO
       CIRURGICO para este CNES
     translated_name: Surgical center (centro cirurgico) installation exists
-    description: Flag (1-sim, 0-nao) for whether the establishment has a physical surgical-center
-      installation, on the Estabelecimentos (ST) record's facilities block. Physical
-      infrastructure only, not a count of operating rooms or a statement that surgery
-      is an authorized/offered activity (that is tracked separately via the AP0#CV0#
-      service flags).
+    description: 'Whether the establishment declares a surgical centre (centro cirúrgico) among its physical
+      installations in the national register of health establishments (CNES): 1 = yes, 0 = no. When 1, its
+      rooms are counted in QTINST31-QTINST33 and its recovery beds in QTLEIT32; when 0 those columns hold
+      0. It is one of the three parts of the hospital-care area (ATENDHOS). Records the physical installation,
+      not whether the corresponding care is authorised or billed.'
     code_system: internal
     codes: {"1": "Sim", "0": "Não"}
     source: layout_doc
@@ -89,10 +90,11 @@ variables:
     official_name: Indica a existencia de INSTALACAO FISICA de ATENDIMENTO HOSPITALAR-UNIDADE
       NEONATAL para este CNES
     translated_name: Neonatal unit installation exists
-    description: Flag (1-sim, 0-nao) for whether the establishment has a physical neonatal-unit
-      installation, on the Estabelecimentos (ST) record's facilities block. Physical
-      infrastructure only, distinct from the neonatal bed totals carried separately
-      in the Leitos (LT) file.
+    description: 'Whether the establishment declares a neonatal unit (unidade neonatal) among its physical
+      installations in the national register of health establishments (CNES): 1 = yes, 0 = no. When 1, its
+      cots and rooming-in beds are counted in QTLEIT38-QTLEIT40; when 0 those columns hold 0. It is one of
+      the three parts of the hospital-care area (ATENDHOS). Records the physical installation, not whether
+      the corresponding care is authorised or billed.'
     code_system: internal
     source: layout_doc
     source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,
@@ -101,9 +103,11 @@ variables:
     official_name: Indica a existencia de INSTALACAO FISICA de ATENDIMENTO HOSPITALAR-CENTRO
       OBSTETRICO para este CNES
     translated_name: Obstetric center (centro obstetrico) installation exists
-    description: Flag (1-sim, 0-nao) for whether the establishment has a physical obstetric-center
-      installation (e.g. delivery/labour facilities), on the Estabelecimentos (ST)
-      record's facilities block. Physical infrastructure only.
+    description: 'Whether the establishment declares an obstetric centre (centro obstétrico) among its physical
+      installations in the national register of health establishments (CNES): 1 = yes, 0 = no. When 1, its
+      rooms are counted in QTINST34-QTINST37 and its pre-delivery beds in QTLEIT34; when 0 those columns hold
+      0. It is one of the three parts of the hospital-care area (ATENDHOS). Records the physical installation,
+      not whether the corresponding care is authorised or billed.'
     code_system: internal
     source: layout_doc
     source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,
@@ -124,12 +128,10 @@ variables:
   COLETRES:
     official_name: Indica a existencia de alguma coleta de residuo para este CNES
     translated_name: Any waste-collection arrangement exists
-    description: 'Aggregate flag (1-sim, 0-nao): true if the establishment declared
-      at least one of the four waste-collection streams - biological, chemical, radioactive,
-      common (RES_BIOL, RES_QUIM, RES_RADI, RES_COMU) - on the Estabelecimentos (ST)
-      record. It is a derived any-of indicator over those four fields, not an independently
-      collected fact; the four component flags themselves fall outside this batch (ST
-      SEQ 139-142).'
+    description: 'Aggregate flag (1-sim, 0-nao): true if the establishment declared at least one of the four
+      waste-collection streams - biological, chemical, radioactive, common (RES_BIOL, RES_QUIM, RES_RADI,
+      RES_COMU) - on the Estabelecimentos (ST) record. It is a derived any-of indicator over those four fields,
+      not an independently collected fact.'
     code_system: internal
     source: layout_doc
     source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,
@@ -393,10 +395,9 @@ variables:
     official_name: Ano e Mes de competencia da atualizacao da informacao pelo estabelecimento
       (AAAAMM)
     translated_name: Year-month the establishment last updated its registration data
-    description: Year and month (AAAAMM, 6 digits) of the competencia in which the
-      establishment itself last updated its registration information, on the Estabelecimentos
-      (ST) record - distinct from COMPETEN, the competencia of the CNES snapshot/extract
-      itself (ST SEQ 202, outside this batch).
+    description: Year and month (AAAAMM, 6 digits) of the competencia in which the establishment itself last
+      updated its registration information, on the Estabelecimentos (ST) record - distinct from COMPETEN,
+      the competencia of the CNES snapshot/extract itself.
     code_system: none
     source: layout_doc
     source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,
@@ -454,9 +455,9 @@ variables:
     official_name: Indica a existencia de LEITOS HOSPITALARES-CIRURGICOS, CLINICOS
       E COMPLEMENTARES para este CNES
     translated_name: Surgical/clinical/complementary hospital beds exist
-    description: Flag (1-sim, 0-nao) for whether this establishment has any of the
-      three legacy bed categories - cirurgico, clinico, complementar - counted by QTLEITP1/QTLEITP2/QTLEITP3
-      (outside this batch, ST SEQ 54-56). An existence flag, not a total.
+    description: Whether the establishment declares hospital beds of any of the three legacy bed categories,
+      surgical, clinical or complementary (1 = yes, 0 = no); their counts are QTLEITP1, QTLEITP2 and QTLEITP3
+      on the same record. An existence flag, not a total.
     code_system: internal
     codes: {"1": "Sim", "0": "Não"}
     source: layout_doc
@@ -477,11 +478,13 @@ variables:
     - ORGEXPED
   QTINST01:
     official_name: Qt.Sala Atendimento Pediatria
-    translated_name: Pediatric emergency treatment rooms count, installations grid
-      position 1
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of pediatric emergency treatment rooms (''sala de atendimento pediatria'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Paediatric treatment rooms, emergency care
+    description: Number of paediatric treatment rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -492,11 +495,13 @@ variables:
       the layout PDF.
   QTINST02:
     official_name: Qt.Sala Atendimento Feminino
-    translated_name: Female emergency treatment rooms count, installations grid position
-      2
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of female emergency treatment rooms (''sala de atendimento feminino'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Female treatment rooms, emergency care
+    description: Number of female treatment rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -507,11 +512,13 @@ variables:
       the layout PDF.
   QTINST03:
     official_name: Qt.Sala Atendimento Masculino
-    translated_name: Male emergency treatment rooms count, installations grid position
-      3
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of male emergency treatment rooms (''sala de atendimento masculino'') at
-      this fixed grid position (NUMERIC(3)).'
+    translated_name: Male treatment rooms, emergency care
+    description: Number of male treatment rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -522,11 +529,13 @@ variables:
       the layout PDF.
   QTINST04:
     official_name: Qt.Sala Atendimento Indifer.
-    translated_name: Unsegregated emergency treatment rooms count, installations grid
-      position 4
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of unsegregated emergency treatment rooms (''sala de atendimento indiferenciado'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Undifferentiated (any sex or age) treatment rooms, emergency care
+    description: Number of undifferentiated (any sex or age) treatment rooms in the establishment's emergency-care
+      area (urgência/emergência), as declared to the national register of health establishments (CNES); 0
+      when it has none. The CNES.ST file stores the register's list of physical installations as 37 fixed
+      count columns, QTINST01-QTINST37, each always counting the same installation type, grouped in four blocks
+      by care area. This column belongs to the emergency care block (QTINST01-QTINST14), which is filled only
+      when the establishment declares that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -537,11 +546,13 @@ variables:
       the layout PDF.
   QTINST05:
     official_name: Qt.Sala Repouso/Obs. Pediatria
-    translated_name: Pediatric rest/observation rooms count, installations grid position
-      5
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of pediatric rest/observation rooms (''sala de repouso/observacao pediatria'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Paediatric rest/observation rooms, emergency care
+    description: Number of paediatric rest/observation rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1). The beds in these rooms are counted in QTLEIT05.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -552,11 +563,13 @@ variables:
       the layout PDF.
   QTINST06:
     official_name: Qt.Sala Repouso/Obs. Feminino
-    translated_name: Female rest/observation rooms count, installations grid position
-      6
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of female rest/observation rooms (''sala de repouso/observacao feminino'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Female rest/observation rooms, emergency care
+    description: Number of female rest/observation rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1). The beds in these rooms are counted in QTLEIT06.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -567,11 +580,13 @@ variables:
       the layout PDF.
   QTINST07:
     official_name: Qt.Sala Repouso/Obs.Masculino
-    translated_name: Male rest/observation rooms count, installations grid position
-      7
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of male rest/observation rooms (''sala de repouso/observacao masculino'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Male rest/observation rooms, emergency care
+    description: Number of male rest/observation rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1). The beds in these rooms are counted in QTLEIT07.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -582,11 +597,14 @@ variables:
       the layout PDF.
   QTINST08:
     official_name: Qt.Sala Repouso/Obs.Indiferen.
-    translated_name: Unsegregated rest/observation rooms count, installations grid
-      position 8
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of unsegregated rest/observation rooms (''sala de repouso/observacao indiferenciado'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Undifferentiated (any sex or age) rest/observation rooms, emergency care
+    description: Number of undifferentiated (any sex or age) rest/observation rooms in the establishment's
+      emergency-care area (urgência/emergência), as declared to the national register of health establishments
+      (CNES); 0 when it has none. The CNES.ST file stores the register's list of physical installations as
+      37 fixed count columns, QTINST01-QTINST37, each always counting the same installation type, grouped
+      in four blocks by care area. This column belongs to the emergency care block (QTINST01-QTINST14), which
+      is filled only when the establishment declares that area (URGEMERG = 1). The beds in these rooms are
+      counted in QTLEIT08.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -597,10 +615,14 @@ variables:
       the layout PDF.
   QTINST09:
     official_name: Qt.Consultorio Odontologia
-    translated_name: Dental consulting rooms count, installations grid position 9
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of dental consulting rooms (''consultorio de odontologia'') at this fixed
-      grid position (NUMERIC(3)).'
+    translated_name: Dental consulting rooms, emergency care
+    description: Number of dental consulting rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1). The dental chair units (equipos odontológicos) in these rooms are counted
+      in QTLEIT09.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -611,10 +633,13 @@ variables:
       the layout PDF.
   QTINST10:
     official_name: Qt.sala Higienizacao
-    translated_name: Hygiene/cleaning rooms count, installations grid position 10
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of hygiene/cleaning rooms (''sala de higienizacao'') at this fixed grid
-      position (NUMERIC(3)).'
+    translated_name: Patient hygiene rooms (salas de higienização), emergency care
+    description: Number of patient hygiene rooms (salas de higienização) in the establishment's emergency-care
+      area (urgência/emergência), as declared to the national register of health establishments (CNES); 0
+      when it has none. The CNES.ST file stores the register's list of physical installations as 37 fixed
+      count columns, QTINST01-QTINST37, each always counting the same installation type, grouped in four blocks
+      by care area. This column belongs to the emergency care block (QTINST01-QTINST14), which is filled only
+      when the establishment declares that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -625,10 +650,13 @@ variables:
       the layout PDF.
   QTINST11:
     official_name: Qt.sala de Gesso
-    translated_name: Orthopedic-cast rooms count, installations grid position 11
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of orthopedic-cast rooms (''sala de gesso'') at this fixed grid position
-      (NUMERIC(3)).'
+    translated_name: Plaster-cast rooms, emergency care
+    description: Number of plaster-cast rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -639,10 +667,13 @@ variables:
       the layout PDF.
   QTINST12:
     official_name: Qt.sala de Curativo
-    translated_name: Dressing/wound-care rooms count, installations grid position 12
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of dressing/wound-care rooms (''sala de curativo'') at this fixed grid
-      position (NUMERIC(3)).'
+    translated_name: Wound-dressing rooms, emergency care
+    description: Number of wound-dressing rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -653,10 +684,13 @@ variables:
       the layout PDF.
   QTINST13:
     official_name: Qt.sala Pequena Cirurgia
-    translated_name: Minor-surgery rooms count, installations grid position 13
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of minor-surgery rooms (''sala de pequena cirurgia'') at this fixed grid
-      position (NUMERIC(3)).'
+    translated_name: Minor-surgery rooms, emergency care
+    description: Number of minor-surgery rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -667,11 +701,13 @@ variables:
       the layout PDF.
   QTINST14:
     official_name: Qt.Consultorios Medico
-    translated_name: General physician consulting rooms count, installations grid position
-      14
-    description: 'Among the establishment''s urgencia/emergencia (emergency-care) installations:
-      count of general physician consulting rooms (''consultorio medico'') at this
-      fixed grid position (NUMERIC(3)).'
+    translated_name: Physicians' consulting rooms, emergency care
+    description: Number of physicians' consulting rooms in the establishment's emergency-care area (urgência/emergência),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the emergency care block (QTINST01-QTINST14), which is filled only when the establishment declares
+      that area (URGEMERG = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -682,11 +718,13 @@ variables:
       the layout PDF.
   QTINST15:
     official_name: Qt.Consultorio Clinica Basica
-    translated_name: Primary-care consulting rooms count, installations grid position
-      15
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of primary-care consulting rooms (''consultorio de clinica basica'') at
-      this fixed grid position (NUMERIC(3)).'
+    translated_name: Basic-clinic consulting rooms (clínica básica), outpatient care
+    description: Number of basic-clinic consulting rooms (clínica básica) in the establishment's outpatient-care
+      area (atendimento ambulatorial), as declared to the national register of health establishments (CNES);
+      0 when it has none. The CNES.ST file stores the register's list of physical installations as 37 fixed
+      count columns, QTINST01-QTINST37, each always counting the same installation type, grouped in four blocks
+      by care area. This column belongs to the outpatient care block (QTINST15-QTINST30), which is filled
+      only when the establishment declares that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -697,11 +735,13 @@ variables:
       the layout PDF.
   QTINST16:
     official_name: Qt.Consultorio Clinica Especial.
-    translated_name: Specialty-clinic consulting rooms count, installations grid position
-      16
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of specialty- clinic consulting rooms (''consultorio de clinica especializada'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Specialised-clinic consulting rooms (clínica especializada), outpatient care
+    description: Number of specialised-clinic consulting rooms (clínica especializada) in the establishment's
+      outpatient-care area (atendimento ambulatorial), as declared to the national register of health establishments
+      (CNES); 0 when it has none. The CNES.ST file stores the register's list of physical installations as
+      37 fixed count columns, QTINST01-QTINST37, each always counting the same installation type, grouped
+      in four blocks by care area. This column belongs to the outpatient care block (QTINST15-QTINST30), which
+      is filled only when the establishment declares that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -712,11 +752,13 @@ variables:
       the layout PDF.
   QTINST17:
     official_name: Qt.Consultorio Clinica Indiferen.
-    translated_name: Unsegregated-clinic consulting rooms count, installations grid
-      position 17
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of unsegregated- clinic consulting rooms (''consultorio de clinica indiferenciada'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Undifferentiated-clinic consulting rooms (clínica indiferenciada), outpatient care
+    description: Number of undifferentiated-clinic consulting rooms (clínica indiferenciada) in the establishment's
+      outpatient-care area (atendimento ambulatorial), as declared to the national register of health establishments
+      (CNES); 0 when it has none. The CNES.ST file stores the register's list of physical installations as
+      37 fixed count columns, QTINST01-QTINST37, each always counting the same installation type, grouped
+      in four blocks by care area. This column belongs to the outpatient care block (QTINST15-QTINST30), which
+      is filled only when the establishment declares that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -727,11 +769,15 @@ variables:
       the layout PDF.
   QTINST18:
     official_name: Qt.Consultorio Nao Medico
-    translated_name: Non-physician consulting rooms count, installations grid position
-      18
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of non-physician consulting rooms (''consultorio nao medico'') at this
-      fixed grid position (NUMERIC(3)).'
+    translated_name: Consulting rooms for professionals other than physicians (consultório não médico), outpatient
+      care
+    description: Number of consulting rooms for professionals other than physicians (consultório não médico)
+      in the establishment's outpatient-care area (atendimento ambulatorial), as declared to the national
+      register of health establishments (CNES); 0 when it has none. The CNES.ST file stores the register's
+      list of physical installations as 37 fixed count columns, QTINST01-QTINST37, each always counting the
+      same installation type, grouped in four blocks by care area. This column belongs to the outpatient care
+      block (QTINST15-QTINST30), which is filled only when the establishment declares that area (ATENDAMB
+      = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -742,11 +788,13 @@ variables:
       the layout PDF.
   QTINST19:
     official_name: Qt.Sala Repouso/Obs.Feminino
-    translated_name: Female rest/observation rooms count, installations grid position
-      19
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of female rest/observation rooms (''sala de repouso/observacao feminino'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Female rest/observation rooms, outpatient care
+    description: Number of female rest/observation rooms in the establishment's outpatient-care area (atendimento
+      ambulatorial), as declared to the national register of health establishments (CNES); 0 when it has none.
+      The CNES.ST file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1). The beds in these rooms are counted in QTLEIT19.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -757,11 +805,13 @@ variables:
       the layout PDF.
   QTINST20:
     official_name: Qt.Sala Repouso/Obs.Masculino
-    translated_name: Male rest/observation rooms count, installations grid position
-      20
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of male rest/observation rooms (''sala de repouso/observacao masculino'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Male rest/observation rooms, outpatient care
+    description: Number of male rest/observation rooms in the establishment's outpatient-care area (atendimento
+      ambulatorial), as declared to the national register of health establishments (CNES); 0 when it has none.
+      The CNES.ST file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1). The beds in these rooms are counted in QTLEIT20.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -772,11 +822,13 @@ variables:
       the layout PDF.
   QTINST21:
     official_name: Qt.Sala Repouso/Obs.Pediatria
-    translated_name: Pediatric rest/observation rooms count, installations grid position
-      21
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of pediatric rest/observation rooms (''sala de repouso/observacao pediatria'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Paediatric rest/observation rooms, outpatient care
+    description: Number of paediatric rest/observation rooms in the establishment's outpatient-care area (atendimento
+      ambulatorial), as declared to the national register of health establishments (CNES); 0 when it has none.
+      The CNES.ST file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1). The beds in these rooms are counted in QTLEIT21.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -787,11 +839,14 @@ variables:
       the layout PDF.
   QTINST22:
     official_name: Qt.Sala Repouso/Obs.Indiferen.
-    translated_name: Unsegregated rest/observation rooms count, installations grid
-      position 22
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of unsegregated rest/observation rooms (''sala de repouso/observacao indiferenciado'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Undifferentiated (any sex or age) rest/observation rooms, outpatient care
+    description: Number of undifferentiated (any sex or age) rest/observation rooms in the establishment's
+      outpatient-care area (atendimento ambulatorial), as declared to the national register of health establishments
+      (CNES); 0 when it has none. The CNES.ST file stores the register's list of physical installations as
+      37 fixed count columns, QTINST01-QTINST37, each always counting the same installation type, grouped
+      in four blocks by care area. This column belongs to the outpatient care block (QTINST15-QTINST30), which
+      is filled only when the establishment declares that area (ATENDAMB = 1). The beds in these rooms are
+      counted in QTLEIT22.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -802,10 +857,14 @@ variables:
       the layout PDF.
   QTINST23:
     official_name: Qt.Consultorio Odontologia
-    translated_name: Dental consulting rooms count, installations grid position 23
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of dental consulting rooms (''consultorio de odontologia'') at this fixed
-      grid position (NUMERIC(3)).'
+    translated_name: Dental consulting rooms, outpatient care
+    description: Number of dental consulting rooms in the establishment's outpatient-care area (atendimento
+      ambulatorial), as declared to the national register of health establishments (CNES); 0 when it has none.
+      The CNES.ST file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1). The dental chair units (equipos odontológicos) in these rooms are counted
+      in QTLEIT23.
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -816,10 +875,13 @@ variables:
       the layout PDF.
   QTINST24:
     official_name: Qt.sala Pequenas Cirurgias
-    translated_name: Minor-surgery rooms count, installations grid position 24
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of minor-surgery rooms (''sala de pequenas cirurgias'') at this fixed grid
-      position (NUMERIC(3)).'
+    translated_name: Minor-surgery rooms, outpatient care
+    description: Number of minor-surgery rooms in the establishment's outpatient-care area (atendimento ambulatorial),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -830,9 +892,13 @@ variables:
       the layout PDF.
   QTINST25:
     official_name: Qt.sala Enfermagem
-    translated_name: Nursing rooms count, installations grid position 25
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of nursing rooms (''sala de enfermagem'') at this fixed grid position (NUMERIC(3)).'
+    translated_name: Nursing rooms, outpatient care
+    description: Number of nursing rooms in the establishment's outpatient-care area (atendimento ambulatorial),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -843,10 +909,13 @@ variables:
       the layout PDF.
   QTINST26:
     official_name: Qt.sala Imunizacao
-    translated_name: Immunization rooms count, installations grid position 26
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of immunization rooms (''sala de imunizacao'') at this fixed grid position
-      (NUMERIC(3)).'
+    translated_name: Immunisation rooms, outpatient care
+    description: Number of immunisation rooms in the establishment's outpatient-care area (atendimento ambulatorial),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -857,11 +926,13 @@ variables:
       the layout PDF.
   QTINST27:
     official_name: Qt.sala Nebulizacao
-    translated_name: Nebulization (inhalation-therapy) rooms count, installations grid
-      position 27
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of nebulization (inhalation-therapy) rooms (''sala de nebulizacao'') at
-      this fixed grid position (NUMERIC(3)).'
+    translated_name: Nebulisation rooms, outpatient care
+    description: Number of nebulisation rooms in the establishment's outpatient-care area (atendimento ambulatorial),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -872,10 +943,13 @@ variables:
       the layout PDF.
   QTINST28:
     official_name: Qt.sala de Gesso
-    translated_name: Orthopedic-cast rooms count, installations grid position 28
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of orthopedic-cast rooms (''sala de gesso'') at this fixed grid position
-      (NUMERIC(3)).'
+    translated_name: Plaster-cast rooms, outpatient care
+    description: Number of plaster-cast rooms in the establishment's outpatient-care area (atendimento ambulatorial),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -886,10 +960,13 @@ variables:
       the layout PDF.
   QTINST29:
     official_name: Qt.sala de Curativo
-    translated_name: Dressing/wound-care rooms count, installations grid position 29
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of dressing/wound- care rooms (''sala de curativo'') at this fixed grid
-      position (NUMERIC(3)).'
+    translated_name: Wound-dressing rooms, outpatient care
+    description: Number of wound-dressing rooms in the establishment's outpatient-care area (atendimento ambulatorial),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the outpatient care block (QTINST15-QTINST30), which is filled only when the establishment declares
+      that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -900,11 +977,13 @@ variables:
       the layout PDF.
   QTINST30:
     official_name: Qt.sala Cirurgia Ambulatorial
-    translated_name: Outpatient (ambulatory) surgery rooms count, installations grid
-      position 30
-    description: 'Among the establishment''s ambulatorio (outpatient) installations:
-      count of outpatient (ambulatory) surgery rooms (''sala de cirurgia ambulatorial'')
-      at this fixed grid position (NUMERIC(3)).'
+    translated_name: Outpatient-surgery rooms (cirurgia ambulatorial), outpatient care
+    description: Number of outpatient-surgery rooms (cirurgia ambulatorial) in the establishment's outpatient-care
+      area (atendimento ambulatorial), as declared to the national register of health establishments (CNES);
+      0 when it has none. The CNES.ST file stores the register's list of physical installations as 37 fixed
+      count columns, QTINST01-QTINST37, each always counting the same installation type, grouped in four blocks
+      by care area. This column belongs to the outpatient care block (QTINST15-QTINST30), which is filled
+      only when the establishment declares that area (ATENDAMB = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -915,10 +994,13 @@ variables:
       the layout PDF.
   QTINST31:
     official_name: Qt.sala Cirurgia
-    translated_name: Surgical operating rooms count, installations grid position 31
-    description: 'Among the establishment''s hospital centro cirurgico (surgical-center)
-      installations, sibling of the CENTRCIR existence flag: count of surgical operating
-      rooms (''sala de cirurgia'') at this fixed grid position (NUMERIC(3)).'
+    translated_name: Operating rooms, surgical centre
+    description: Number of operating rooms in the establishment's surgical centre (centro cirúrgico), as declared
+      to the national register of health establishments (CNES); 0 when it has none. The CNES.ST file stores
+      the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37, each always
+      counting the same installation type, grouped in four blocks by care area. This column belongs to the
+      surgical centre block (QTINST31-QTINST33), which is filled only when the establishment declares that
+      area (CENTRCIR = 1).
     code_system: none
     source: def
     source_ref: Estabelecimento.def (TabWin tabulation definitions), from ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Auxiliar/TAB_CNES.zip,
@@ -929,8 +1011,13 @@ variables:
       the layout PDF.
   QTINST32:
     official_name: Qt. sala Recuperação
-    translated_name: Recovery rooms, surgical centre
-    description: Number of recovery rooms in the surgical centre (centro cirúrgico).
+    translated_name: Post-operative recovery rooms, surgical centre
+    description: Number of post-operative recovery rooms in the establishment's surgical centre (centro cirúrgico),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the surgical centre block (QTINST31-QTINST33), which is filled only when the establishment declares
+      that area (CENTRCIR = 1). The recovery beds in these rooms are counted in QTLEIT32.
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -941,9 +1028,13 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTINST33:
     official_name: Qt. sala Cirurgia Ambulatorial
-    translated_name: Outpatient surgery rooms, surgical centre
-    description: 'Number of outpatient-surgery rooms in the surgical centre (centro
-      cirúrgico).'
+    translated_name: Outpatient-surgery rooms (cirurgia ambulatorial), surgical centre
+    description: Number of outpatient-surgery rooms (cirurgia ambulatorial) in the establishment's surgical
+      centre (centro cirúrgico), as declared to the national register of health establishments (CNES); 0 when
+      it has none. The CNES.ST file stores the register's list of physical installations as 37 fixed count
+      columns, QTINST01-QTINST37, each always counting the same installation type, grouped in four blocks
+      by care area. This column belongs to the surgical centre block (QTINST31-QTINST33), which is filled
+      only when the establishment declares that area (CENTRCIR = 1).
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -954,9 +1045,13 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTINST34:
     official_name: Qt. sala Pré Parto
-    translated_name: Pre-delivery rooms, obstetric centre
-    description: 'Number of pre-delivery (pré-parto) rooms in the obstetric centre
-      (centro obstétrico).'
+    translated_name: Pre-delivery (labour) rooms, obstetric centre
+    description: Number of pre-delivery (labour) rooms in the establishment's obstetric centre (centro obstétrico),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the obstetric centre block (QTINST34-QTINST37), which is filled only when the establishment declares
+      that area (CENTROBS = 1). The pre-delivery beds in these rooms are counted in QTLEIT34.
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -968,7 +1063,12 @@ variables:
   QTINST35:
     official_name: Qt. sala Parto Normal
     translated_name: Normal-delivery rooms, obstetric centre
-    description: Number of normal-delivery rooms in the obstetric centre.
+    description: Number of normal-delivery rooms in the establishment's obstetric centre (centro obstétrico),
+      as declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST
+      file stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37,
+      each always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the obstetric centre block (QTINST34-QTINST37), which is filled only when the establishment declares
+      that area (CENTROBS = 1).
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -980,7 +1080,12 @@ variables:
   QTINST36:
     official_name: Qt. sala Curetagem
     translated_name: Curettage rooms, obstetric centre
-    description: Number of curettage rooms in the obstetric centre.
+    description: Number of curettage rooms in the establishment's obstetric centre (centro obstétrico), as
+      declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST file
+      stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37, each
+      always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the obstetric centre block (QTINST34-QTINST37), which is filled only when the establishment declares
+      that area (CENTROBS = 1).
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -991,8 +1096,13 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTINST37:
     official_name: Qt. sala Cirurgia
-    translated_name: Surgery rooms, obstetric centre
-    description: Number of surgery rooms in the obstetric centre.
+    translated_name: Operating rooms, obstetric centre
+    description: Number of operating rooms in the establishment's obstetric centre (centro obstétrico), as
+      declared to the national register of health establishments (CNES); 0 when it has none. The CNES.ST file
+      stores the register's list of physical installations as 37 fixed count columns, QTINST01-QTINST37, each
+      always counting the same installation type, grouped in four blocks by care area. This column belongs
+      to the obstetric centre block (QTINST34-QTINST37), which is filled only when the establishment declares
+      that area (CENTROBS = 1).
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1003,9 +1113,12 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT05:
     official_name: Qt. Leito Repouso/Obs. Pediatria
-    translated_name: Paediatric rest/observation beds, emergency
-    description: 'Number of paediatric rest/observation beds in the urgency/emergency
-      physical installation. Not inpatient specialty beds.'
+    translated_name: Beds in paediatric rest/observation rooms, emergency care
+    description: 'Number of beds in the paediatric rest/observation rooms of the establishment''s emergency-care
+      area (urgência/emergência), as declared to the national register of health establishments (CNES); 0
+      when it has none. The rooms themselves are counted in QTINST05. Filled only when the establishment declares
+      that area (URGEMERG = 1). Rest/observation beds for short stays, not inpatient beds: inpatient beds
+      are counted in the CNES.LT beds file.'
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1017,9 +1130,12 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT06:
     official_name: Qt. Leito Repouso/Obs. Feminino
-    translated_name: Female rest/observation beds, emergency
-    description: 'Number of female rest/observation beds in the urgency/emergency
-      physical installation.'
+    translated_name: Beds in female rest/observation rooms, emergency care
+    description: 'Number of beds in the female rest/observation rooms of the establishment''s emergency-care
+      area (urgência/emergência), as declared to the national register of health establishments (CNES); 0
+      when it has none. The rooms themselves are counted in QTINST06. Filled only when the establishment declares
+      that area (URGEMERG = 1). Rest/observation beds for short stays, not inpatient beds: inpatient beds
+      are counted in the CNES.LT beds file.'
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1031,9 +1147,12 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT07:
     official_name: Qt. Leito Repouso/Obs. Masculino
-    translated_name: Male rest/observation beds, emergency
-    description: 'Number of male rest/observation beds in the urgency/emergency physical
-      installation.'
+    translated_name: Beds in male rest/observation rooms, emergency care
+    description: 'Number of beds in the male rest/observation rooms of the establishment''s emergency-care
+      area (urgência/emergência), as declared to the national register of health establishments (CNES); 0
+      when it has none. The rooms themselves are counted in QTINST07. Filled only when the establishment declares
+      that area (URGEMERG = 1). Rest/observation beds for short stays, not inpatient beds: inpatient beds
+      are counted in the CNES.LT beds file.'
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1044,9 +1163,12 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT08:
     official_name: Qt. Leito Repouso/Obs. Indiferenciado
-    translated_name: Undifferentiated rest/observation beds, emergency
-    description: 'Number of undifferentiated (any sex/age) rest/observation beds in the
-      urgency/emergency physical installation.'
+    translated_name: Beds in undifferentiated, emergency care
+    description: 'Number of beds in the undifferentiated (any sex or age) rest/observation rooms of the establishment''s
+      emergency-care area (urgência/emergência), as declared to the national register of health establishments
+      (CNES); 0 when it has none. The rooms themselves are counted in QTINST08. Filled only when the establishment
+      declares that area (URGEMERG = 1). Rest/observation beds for short stays, not inpatient beds: inpatient
+      beds are counted in the CNES.LT beds file.'
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1055,9 +1177,11 @@ variables:
       lists QTLEIT21 twice)'
   QTLEIT09:
     official_name: Qt. Equipo Odontologia
-    translated_name: Dental units, emergency
-    description: 'Number of dental chair units (equipos odontológicos) in the
-      urgency/emergency physical installation. Not beds.'
+    translated_name: Dental chair units in dental consulting rooms, emergency care
+    description: Number of dental chair units (equipos odontológicos) in the dental consulting rooms of the
+      establishment's emergency-care area (urgência/emergência), as declared to the national register of health
+      establishments (CNES); 0 when it has none. The rooms themselves are counted in QTINST09. Filled only
+      when the establishment declares that area (URGEMERG = 1). Dental chair units, not beds.
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1068,9 +1192,12 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT19:
     official_name: Qt. Leito Repouso/Obs. Feminino
-    translated_name: Female rest/observation beds, outpatient
-    description: 'Number of female rest/observation beds in the outpatient (atendimento
-      ambulatorial) physical installation.'
+    translated_name: Beds in female rest/observation rooms, outpatient care
+    description: 'Number of beds in the female rest/observation rooms of the establishment''s outpatient-care
+      area (atendimento ambulatorial), as declared to the national register of health establishments (CNES);
+      0 when it has none. The rooms themselves are counted in QTINST19. Filled only when the establishment
+      declares that area (ATENDAMB = 1). Rest/observation beds for short stays, not inpatient beds: inpatient
+      beds are counted in the CNES.LT beds file.'
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1082,9 +1209,12 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT20:
     official_name: Qt. Leito Repouso/Obs. Masculino
-    translated_name: Male rest/observation beds, outpatient
-    description: 'Number of male rest/observation beds in the outpatient physical
-      installation.'
+    translated_name: Beds in male rest/observation rooms, outpatient care
+    description: 'Number of beds in the male rest/observation rooms of the establishment''s outpatient-care
+      area (atendimento ambulatorial), as declared to the national register of health establishments (CNES);
+      0 when it has none. The rooms themselves are counted in QTINST20. Filled only when the establishment
+      declares that area (ATENDAMB = 1). Rest/observation beds for short stays, not inpatient beds: inpatient
+      beds are counted in the CNES.LT beds file.'
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1096,9 +1226,12 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT21:
     official_name: Qt. Leitos Repouso/Obs. Pediatria
-    translated_name: Paediatric rest/observation beds, outpatient
-    description: 'Number of paediatric rest/observation beds in the outpatient physical
-      installation.'
+    translated_name: Beds in paediatric rest/observation rooms, outpatient care
+    description: 'Number of beds in the paediatric rest/observation rooms of the establishment''s outpatient-care
+      area (atendimento ambulatorial), as declared to the national register of health establishments (CNES);
+      0 when it has none. The rooms themselves are counted in QTINST21. Filled only when the establishment
+      declares that area (ATENDAMB = 1). Rest/observation beds for short stays, not inpatient beds: inpatient
+      beds are counted in the CNES.LT beds file.'
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1110,9 +1243,12 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT22:
     official_name: Qt. Leito Repouso/Obs. Indiferenciado
-    translated_name: Undifferentiated rest/observation beds, outpatient
-    description: 'Number of undifferentiated rest/observation beds in the outpatient
-      physical installation.'
+    translated_name: Beds in undifferentiated, outpatient care
+    description: 'Number of beds in the undifferentiated (any sex or age) rest/observation rooms of the establishment''s
+      outpatient-care area (atendimento ambulatorial), as declared to the national register of health establishments
+      (CNES); 0 when it has none. The rooms themselves are counted in QTINST22. Filled only when the establishment
+      declares that area (ATENDAMB = 1). Rest/observation beds for short stays, not inpatient beds: inpatient
+      beds are counted in the CNES.LT beds file.'
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1124,9 +1260,11 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT23:
     official_name: Qt. Equipo Odontologia
-    translated_name: Dental units, outpatient
-    description: 'Number of dental chair units (equipos odontológicos) in the outpatient
-      physical installation. Not beds.'
+    translated_name: Dental chair units in dental consulting rooms, outpatient care
+    description: Number of dental chair units (equipos odontológicos) in the dental consulting rooms of the
+      establishment's outpatient-care area (atendimento ambulatorial), as declared to the national register
+      of health establishments (CNES); 0 when it has none. The rooms themselves are counted in QTINST23. Filled
+      only when the establishment declares that area (ATENDAMB = 1). Dental chair units, not beds.
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1137,8 +1275,11 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT32:
     official_name: Qt. Leito Recuperação
-    translated_name: Recovery beds, surgical centre
-    description: Number of recovery beds in the surgical centre.
+    translated_name: Recovery beds in post-operative recovery rooms, surgical centre
+    description: Number of recovery beds in the post-operative recovery rooms of the establishment's surgical
+      centre (centro cirúrgico), as declared to the national register of health establishments (CNES); 0 when
+      it has none. The rooms themselves are counted in QTINST32. Filled only when the establishment declares
+      that area (CENTRCIR = 1).
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1149,8 +1290,11 @@ variables:
       ''Quantidade de salas/consultórios'' or ''leitos/equipos'''
   QTLEIT34:
     official_name: Qt. Leito Pré Parto
-    translated_name: Pre-delivery beds, obstetric centre
-    description: Number of pre-delivery beds in the obstetric centre.
+    translated_name: Pre-delivery beds in pre-delivery, obstetric centre
+    description: Number of pre-delivery beds in the pre-delivery (labour) rooms of the establishment's obstetric
+      centre (centro obstétrico), as declared to the national register of health establishments (CNES); 0
+      when it has none. The rooms themselves are counted in QTINST34. Filled only when the establishment declares
+      that area (CENTROBS = 1).
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1162,7 +1306,10 @@ variables:
   QTLEIT38:
     official_name: Qt. Leito RN Normal
     translated_name: Normal newborn cots, neonatal unit
-    description: Number of cots for healthy newborns in the neonatal unit.
+    description: Number of cots for healthy newborns (leito RN normal) in the establishment's neonatal unit,
+      as declared to the national register of health establishments (CNES); 0 when it has none. Filled only
+      when the establishment declares a neonatal unit (CENTRNEO = 1). Specialty-level neonatal bed counts
+      are in the CNES.LT beds file.
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1174,8 +1321,10 @@ variables:
   QTLEIT39:
     official_name: Qt. Leito RN Patológico
     translated_name: Sick newborn cots, neonatal unit
-    description: 'Number of cots for sick (pathological) newborns in the neonatal unit.
-      Not day-hospital places.'
+    description: Number of cots for sick newborns (leito RN patológico) in the establishment's neonatal unit,
+      as declared to the national register of health establishments (CNES); 0 when it has none. Filled only
+      when the establishment declares a neonatal unit (CENTRNEO = 1). Specialty-level neonatal bed counts
+      are in the CNES.LT beds file.
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1187,8 +1336,10 @@ variables:
   QTLEIT40:
     official_name: Qt. Leito Alojamento Conjunto
     translated_name: Rooming-in beds, neonatal unit
-    description: 'Number of rooming-in (alojamento conjunto) beds, where mother and
-      newborn stay together, in the neonatal unit.'
+    description: Number of rooming-in beds (alojamento conjunto), where mother and newborn stay together in
+      the establishment's neonatal unit, as declared to the national register of health establishments (CNES);
+      0 when it has none. Filled only when the establishment declares a neonatal unit (CENTRNEO = 1). Specialty-level
+      neonatal bed counts are in the CNES.LT beds file.
     code_system: none
     source: def
     source_ref: 'TabWin CNES Estabelecimento.def (DATASUS TAB_CNES kit) — local:
@@ -1214,8 +1365,10 @@ variables:
   QTLEITP2:
     official_name: Quantidade de leitos tipo 2 (clinico) existentes
     translated_name: Existing clinical beds (legacy rollup)
-    description: Count of hospital beds of the broad legacy category 'tipo 2 (clinico)'
-      reported on the Estabelecimentos (ST) record; sibling field to QTLEITP1 and QTLEITP3.
+    description: Number of hospital beds of the legacy category 'tipo 2 (clínico)', clinical beds, declared
+      on the establishment's record in the national register of health establishments (CNES). An establishment-level
+      total that predates the specialty-level counts of the CNES.LT beds file, which is the source to prefer
+      for beds by specialty and for SUS-available beds.
     code_system: none
     source: layout_doc
     source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,
@@ -1225,9 +1378,11 @@ variables:
   QTLEITP3:
     official_name: Quantidade de leitos tipo 3 (complementar) existentes
     translated_name: Existing complementary beds (legacy rollup)
-    description: Count of hospital beds of the broad legacy category 'tipo 3 (complementar)'
-      (e.g. ICU/intermediate-care type beds bundled together) reported on the Estabelecimentos
-      (ST) record; sibling field to QTLEITP1 and QTLEITP2.
+    description: Number of hospital beds of the legacy category 'tipo 3 (complementar)', complementary beds
+      such as intensive and intermediate care, declared on the establishment's record in the national register
+      of health establishments (CNES). An establishment-level total that predates the specialty-level counts
+      of the CNES.LT beds file, which is the source to prefer for beds by specialty and for SUS-available
+      beds.
     code_system: none
     source: layout_doc
     source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,
@@ -1607,11 +1762,11 @@ variables:
     official_name: Indica a existencia de INSTALACAO FISICA de URGENCIA/EMERGENCIA
       para este CNES
     translated_name: Emergency-care physical installation exists
-    description: Flag (1-sim, 0-nao) for whether the establishment has a physical emergency/urgent-care
-      installation (rooms/area), as declared on the ST record's facilities block. This
-      records physical infrastructure, not whether the establishment is authorized
-      or actually operates urgency/emergency care as a listed activity (that is tracked
-      separately, e.g. via the AP04CVxx service-by-payer flags and TP_UNID).
+    description: 'Whether the establishment declares an emergency-care area (urgência/emergência) among its
+      physical installations in the national register of health establishments (CNES): 1 = yes, 0 = no. When
+      1, its rooms are counted in QTINST01-QTINST14 and its observation beds and dental chair units in QTLEIT05-QTLEIT09;
+      when 0 those columns hold 0. Records the physical installation, not whether the corresponding care is
+      authorised or billed.'
     code_system: internal
     source: layout_doc
     source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,

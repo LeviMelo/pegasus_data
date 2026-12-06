@@ -26,13 +26,10 @@ variables:
 
       '
   COD_SEG:
-    translated_name: Segment/batch code (RD, 2005-2006 vintage only)
-    description: 'An 8-digit code seen only in RD files from 2005-2006, repeating across
-      many rows — one value alone covers roughly 1,700 records — consistent with a
-      processing-batch, remessa-segment, or facility-group identifier rather than a
-      per-admission value.
-
-      '
+    translated_name: Segment code (RD, 2005-2006 only)
+    description: An 8-digit code seen only in RD files from 2005-2006, repeating across many rows (one value
+      alone covers roughly 1,700 records), consistent with a processing-batch, remessa-segment or facility-group
+      identifier rather than a per-admission value.
     code_system: none
     source: inferred
     reasoning: 'High per-value repetition (hundreds to ~1,700 rows sharing one code)
@@ -102,13 +99,12 @@ variables:
       '
   SEMIPLEN:
     official_name: Gestão (95-97)
-    translated_name: Management type (1995–1997 predecessor of GESTAO)
-    description: 'Predecessor of GESTAO, present only in 1995–1997 files and bound
-      to the same GESTAO codelist (''0'' Estadual is the only value observed in this
-      batch). DATASUS''s own .DEF label for this column is literally "Gestão (95-97)"
-      — the field was renamed GESTAO from 1998 on.
-
-      '
+    translated_name: Management type (1995-1997 predecessor of GESTAO)
+    description: 'Management type (which sphere of government held full management over the SUS network that
+      processed the AIH): the 1995-1997 predecessor of GESTAO, present only in 1995-1997 files and using GESTAO''s
+      codes (0 Estadual, 1 Municipal plena, 2 Estadual plena). Only ''0'' Estadual is observed in the sampled
+      data. DATASUS''s own .DEF label for this column is literally "Gestao (95-97)"; the field was renamed
+      GESTAO from 1998 on.'
     code_system: internal
     codelists:
     - GESTAO

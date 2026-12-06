@@ -8,12 +8,10 @@ variables:
   CAR_INT:
     official_name: Caráter da internação (campo reservado, vazio na CIHA)
     translated_name: Character of admission (reserved, blank in CIHA)
-    description: 'Two-character slot in the same record position DATASUS''s SIH-SUS layout
-      uses for "caráter da internação" (elective vs. urgent admission), but the CIHA layout
-      table lists this field''s content as "(Vazio)" - DATASUS does not populate it for CIHA.
-      Every CIHA*.dbf row carries blanks here regardless of competência or year.
-
-      '
+    description: 'Reserved field with two characters, in the place where the SIH-SUS layout carries "caráter
+      da internação" (elective vs. urgent admission). The CIHA layout lists its content as empty ("Vazio")
+      and DATASUS does not populate it for CIHA: every CIHA*.dbf row carries blanks here regardless of competência
+      or year.'
     code_system: none
     notes: 'Do not read this as SIH''s admission-character code. The catalog shows no codelist
       bound and no observed values for this field in CIHA, which is consistent with the layout
@@ -96,11 +94,9 @@ variables:
   DIAG_SECUN:
     official_name: Diagnóstico secundário (CID-10)
     translated_name: Secondary diagnosis (ICD-10)
-    description: '"Diagnóstico secundário, segundo a CID-10" - the secondary ICD-10 diagnosis
-      code recorded for the visit, alongside the record''s primary diagnosis (DIAG_PRINC,
-      not in this batch). Four characters, matching CID-10''s category.subcategory code length.
-
-      '
+    description: Secondary ICD-10 (CID-10) diagnosis code recorded for the visit, alongside the record's primary
+      diagnosis (DIAG_PRINC, the ICD-10 code of the condition that motivated the admission). Four characters,
+      matching CID-10's category.subcategory code length; stored without the dot.
     code_system: external
     # The kit's S_CID after the canonical table: it names 0000 "CID NAO
     # INFORMADO", which ICD-10 cannot (as for SIA's CID fields).
@@ -142,10 +138,8 @@ variables:
   ESPEC:
     official_name: Especialidade (campo reservado, vazio na CIHA)
     translated_name: Bed/ward specialty (reserved, blank in CIHA)
-    description: '"(Vazio)" per the layout document - the bed-specialty slot inherited from
-      the SIH record shape, left blank for CIHA.
-
-      '
+    description: Reserved bed-specialty field, carried over from the SIH record shape and listed as empty
+      ("Vazio") in the CIHA layout; left blank for CIHA.
     code_system: none
     notes: 'Present but unpopulated in CIHA*.dbf files; do not confuse with SIH-SUS''s own
       ESPEC field (ward/bed specialty), which is populated there. No codelist is bound and
@@ -178,10 +172,8 @@ variables:
   HOMONIMO:
     official_name: Homônimo (campo reservado, vazio na CIHA)
     translated_name: Homonymous-patient flag (reserved, blank in CIHA)
-    description: '"(Vazio)" per the layout document - the slot inherited from SIH-SUS''s flag
-      for a patient record that is a same-name duplicate of another, left blank in CIHA.
-
-      '
+    description: Reserved field, carried over from SIH-SUS's flag for a patient record that is a same-name
+      duplicate of another (homônimo); listed as empty ("Vazio") in the CIHA layout and left blank in CIHA.
     code_system: none
     notes: 'Present but unpopulated; it cannot be used to detect duplicate patient records
       in CIHA the way the equivalent SIH field sometimes can.
@@ -190,13 +182,9 @@ variables:
   IDADE:
     official_name: Idade
     translated_name: Age
-    description: '"Idade, na unidade do campo COD_IDADE" - the patient''s age, but the UNIT
-      it is expressed in (days, months or years) depends on the value of COD_IDADE, a separate
-      column not in this batch. The layout document gives COD_IDADE''s code table directly:
-      0 = ignorada (unknown), 2 = dias, 3 = meses, 4 = anos, 5 = anos (para maiores de 100
-      anos).
-
-      '
+    description: The patient's age, expressed in the unit given by the separate column COD_IDADE (0 = unknown,
+      2 = days, 3 = months, 4 = years, 5 = years for people over 100), as the CIHA layout gives it. IDADE
+      alone cannot be read without COD_IDADE.
     code_system: none
     depends_on:
     - COD_IDADE
@@ -284,10 +272,8 @@ variables:
   NACIONAL:
     official_name: Nacionalidade (campo reservado, vazio na CIHA)
     translated_name: Nationality (reserved, blank in CIHA)
-    description: '"(Vazio)" per the layout document - the nationality-code slot, left blank
+    description: Reserved nationality-code field, listed as empty ("Vazio") in the CIHA layout and left blank
       in CIHA.
-
-      '
     code_system: none
     notes: Present but unpopulated; no codelist is bound and none should be inferred.
   NASC:
@@ -323,10 +309,8 @@ variables:
   QT_PROC:
     official_name: Quantidade de procedimento
     translated_name: Procedure count
-    description: '"Quantidade de procedimento" - how many times the procedure recorded elsewhere
-      in the record (PROC_REA, not in this batch) was performed for this attendance.
-
-      '
+    description: Number of times the procedure recorded in PROC_REA (the SIGTAP code of the procedure performed)
+      was performed for this attendance.
     code_system: none
   SEXO:
     official_name: Sexo do paciente

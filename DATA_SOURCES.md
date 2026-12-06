@@ -412,7 +412,14 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   `NASC` and `DT_INTER` on SIH-RD 2023, 13.36M rows; ADR-0070).
 - **CNES installation grid**: `QTINST07` and `QTINST08` are the male and
   unsegregated rest rooms of the emergency block, not consulting rooms and
-  beds; beds are `QTLEITP1`–`QTLEITP3` (2026-08-30, F §3y).
+  beds (2026-08-30, F §3y). Corrected 2026-12-06: the beds *in* those rooms are
+  `QTLEIT05`–`QTLEIT09` (09 and 23 are dental chair units), not `QTLEITP1`–`P3`,
+  which are the legacy hospital-bed totals. `Estabelecimento.def` orders the 37
+  `QTINST` slots in four blocks, each filled only when its flag is 1: 01–14
+  `URGEMERG`, 15–30 `ATENDAMB`, 31–33 `CENTRCIR`, 34–37 `CENTROBS` (neonatal
+  `QTLEIT38`–`40` under `CENTRNEO`); `ATENDHOS` is 1 exactly when one of
+  `CENTRCIR`/`CENTROBS`/`CENTRNEO` is (CNES.ST AL 2010-01 and 2023-01:
+  no count outside its flag; docs/evaluation/2026-12-06-self-contained-descriptions.md).
 
 - **SINAN tuberculosis files are years of diagnosis, not of notification**
   (two files checked):
@@ -1612,7 +1619,10 @@ web (evaluations 2026-10-23 "After the table search" and 2026-10-24-bare-codes-w
   dates, `CO_DIAG_EXTERNO` ICD-10 chapter XX, `CO_STATUS` the text "Aprovada", `QT_*` 0/1 counts (100,000-row sample).
 - **CIHA** `CGC_CONSOR` `1`-`3`.
 - **CNES.** `CO_BANCO` `71X` and `002`; `ID_AREA`/`ID_SEGM` placeholders of 9s. `REGSAUDE`, `MICR_REG`, `DISTRSAN`,
-  `DISTRADM` are state-defined local tables (IT_CNES_1706 §2.2-2.8; widths 1 to 6, and words). `ESFERA_A` ("Código da
+  `DISTRADM` are state-defined local tables (IT_CNES_1706 §2.2-2.8; widths 1 to 6, and words). In use `REGSAUDE`
+  ("Código da região de saúde NOAS") and `MICR_REG` are free text: CNES.ST 2023-01, AL/SE, 79%/81% and 91%/99% empty,
+  55/42 spellings of `REGSAUDE`, and three municipalities in four with more than one value; a region is read from
+  `CODUFMUN` through `geography.yml`'s health-region classifications instead (2026-12-06). `ESFERA_A` ("Código da
   esfera administrativa") holds M/E/D in six 2026 files and equals `TPGESTAO` on all 18,540 rows. `CODEQUIP` keyed by
   `TIPEQUIP` is in neither the kit, the IT nor the glossary. `CONTSRVU`, `VINCUL_C`, `VINCUL_A`, `VINCUL_N`,
   `PROF_SUS`, `PROFNSUS` are CHAR(1) with no codes printed.

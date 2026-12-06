@@ -110,11 +110,9 @@ variables:
   BACILOSC_1:
     official_name: Baciloscopia no 1º mês
     translated_name: Sputum smear microscopy, treatment month 1
-    description: 'Result of sputum smear microscopy for AFB on a sample collected at
-      the end of the 1st month of TB treatment; same positive/negative/not performed/not
-      applicable scale as BACILOSC_E.
-
-      '
+    description: 'Result of sputum smear microscopy for AFB on a sample collected at the end of the 1st month
+      of TB treatment: 1 positive, 2 negative, 3 not performed, 4 not applicable (the same scale as the diagnostic
+      smear BACILOSC_E).'
     code_system: internal
     source: layout_doc
     source_ref: portalsinan.saude.gov.br/images/documentos/Agravos/Tuberculose/DICI_DADOS_NET_Tuberculose_23_07_2020.pdf,
@@ -133,10 +131,8 @@ variables:
   BACILOSC_3:
     official_name: Baciloscopia no 3º mês
     translated_name: Sputum smear microscopy, treatment month 3
-    description: 'Third monthly follow-up smear, sampled at the close of treatment
-      month 3; same positive/negative/not performed/not applicable scale as BACILOSC_1.
-
-      '
+    description: 'Follow-up sputum smear microscopy for AFB, sampled at the close of treatment month 3: 1
+      positive, 2 negative, 3 not performed, 4 not applicable (the same scale as the diagnostic smear BACILOSC_E).'
     code_system: internal
     source: layout_doc
     source_ref: portalsinan.saude.gov.br/images/documentos/Agravos/Tuberculose/DICI_DADOS_NET_Tuberculose_23_07_2020.pdf,
@@ -144,10 +140,8 @@ variables:
   BACILOSC_4:
     official_name: Baciloscopia no 4º mês
     translated_name: Sputum smear microscopy, treatment month 4
-    description: 'Fourth monthly follow-up smear, sampled at the close of treatment
-      month 4; same positive/negative/not performed/not applicable scale as BACILOSC_1.
-
-      '
+    description: 'Follow-up sputum smear microscopy for AFB, sampled at the close of treatment month 4: 1
+      positive, 2 negative, 3 not performed, 4 not applicable (the same scale as the diagnostic smear BACILOSC_E).'
     code_system: internal
     source: layout_doc
     source_ref: portalsinan.saude.gov.br/images/documentos/Agravos/Tuberculose/DICI_DADOS_NET_Tuberculose_23_07_2020.pdf,
@@ -155,10 +149,8 @@ variables:
   BACILOSC_5:
     official_name: Baciloscopia no 5º mês
     translated_name: Sputum smear microscopy, treatment month 5
-    description: 'Fifth monthly follow-up smear, sampled at the close of treatment
-      month 5; same positive/negative/not performed/not applicable scale as BACILOSC_1.
-
-      '
+    description: 'Follow-up sputum smear microscopy for AFB, sampled at the close of treatment month 5: 1
+      positive, 2 negative, 3 not performed, 4 not applicable (the same scale as the diagnostic smear BACILOSC_E).'
     code_system: internal
     source: layout_doc
     source_ref: portalsinan.saude.gov.br/images/documentos/Agravos/Tuberculose/DICI_DADOS_NET_Tuberculose_23_07_2020.pdf,

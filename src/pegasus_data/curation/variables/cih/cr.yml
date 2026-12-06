@@ -29,14 +29,11 @@ variables:
   CAR_INT:
     official_name: Caráter da internação
     translated_name: Character/urgency of the admission
-    description: 'A 2-digit code for whether the admission was elective ("eletiva") or urgent/emergency
-      ("urgência/emergência"), including sub-codes for admissions compatible with a workplace
-      accident, a commute accident, a traffic accident, or other injury/poisoning by physical
-      or chemical agents. A December 2007 Ministry portaria (719/2007) simplified this to
-      a shorter 01-06 code set for competências from 2008 onward, which is the version in
-      force for this batch''s 2008-2010 files.
-
-      '
+    description: A 2-digit code for whether the admission was elective ("eletiva") or urgent/emergency ("urgência/emergência"),
+      including sub-codes for admissions compatible with a workplace accident, a commute accident, a traffic
+      accident, or other injury/poisoning by physical or chemical agents. A December 2007 Ministry portaria
+      (719/2007) simplified this to a shorter 01-06 code set for competências from 2008 onward, which is the
+      version in force for the 2008-2010 files of this dataset.
     code_system: internal
     source: web
     source_ref: 'CEM/CEBRAP, "Dicionário da Base de Dados Geocodificados AIH - SUS, 2000-2016,
@@ -289,12 +286,9 @@ variables:
   FONTE:
     official_name: Fonte da remuneração
     translated_name: Payment/funding-source code
-    description: 'A code naming which channel remunerates the admission (private health plan,
-      the patient, a public plan, a state or municipal fund, DPVAT...), written in the 2 characters
-      of its CHAR (02) field with one digit used, positioned right after CNES and before the
-      patient''s name. Distinct from COBRANCA (why the stay ended).
-
-      '
+    description: A code naming which channel remunerates the admission (private health plan, the patient,
+      a public plan, a state or municipal fund, DPVAT...), written in the 2 characters of its CHAR (02) field
+      with one digit used. Distinct from COBRANCA (why the stay ended).
     code_system: internal
     source: layout_doc
     source_ref: 'ftp://ftp.datasus.gov.br/dissemin/publicos/CIH/200801_201012/Auxiliar/TAB_CIH.zip
@@ -375,12 +369,9 @@ variables:
   MES_CMPT:
     official_name: Mês de competência
     translated_name: Reference-period month
-    description: 'The 2-digit month of the competência (reference/processing period), paired
-      with ANO_CMPT. Together the two fields answer "which monthly batch did DATASUS file
-      this record under", which is an administrative-processing date, not necessarily the
-      admission month.
-
-      '
+    description: The 2-digit month of the competência (reference/processing period), paired with ANO_CMPT.
+      Together the two fields give the monthly processing period DATASUS filed this record under, which is
+      an administrative-processing date, not necessarily the admission month.
     code_system: none
     source: def
     source_ref: 'ftp://ftp.datasus.gov.br/dissemin/publicos/CIH/200801_201012/Auxiliar/TAB_CIH.zip

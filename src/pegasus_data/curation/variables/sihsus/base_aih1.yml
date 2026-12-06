@@ -315,11 +315,10 @@ variables:
   NU_IDADE_ANOS:
     official_name: Idade
     translated_name: Age
-    description: Age of the patient, in the unit given by CO_IDADE_SIH. Corresponds to
-      RD*.dbf's IDADE; NOT interpretable alone — see the NOT-interpretable-alone warning
-      already recorded on IDADE in sihsus/_shared.yml. Despite the "NU_IDADE_ANOS" name
-      (suggesting years), the value follows CO_IDADE_SIH's unit, exactly like IDADE follows
-      COD_IDADE.
+    description: 'Age of the patient, in the unit given by CO_IDADE_SIH (2 days, 3 months, 4 years, 5 years
+      above 100). Corresponds to RD*.dbf''s IDADE. Not interpretable alone: thirty with a unit of months is
+      thirty months, not thirty years, and averaging it across patients mixes units. Despite the "NU_IDADE_ANOS"
+      name suggesting years, the value follows CO_IDADE_SIH''s unit.'
     code_system: none
     depends_on: [CO_IDADE_SIH]
     source: layout_doc
@@ -434,9 +433,8 @@ variables:
   QT_DIAS_UTI:
     official_name: Quantidade de diárias em unidade intermediária (per layout text)
     translated_name: ICU days for the admission
-    description: Number of ICU days for the whole admission. Corresponds to RD*.dbf's
-      UTI_INT_TO — distinct from UTI_MES_TO, the ICU days billed within one competência
-      month (see sihsus/_shared.yml if UTI_MES_TO/UTI_INT_TO are curated there).
+    description: Number of ICU days for the whole admission. Corresponds to RD*.dbf's UTI_INT_TO and is distinct
+      from UTI_MES_TO, the ICU days billed within one competencia month.
     code_system: none
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -629,8 +627,9 @@ variables:
   CO_TIPO_DIAG_1:
     official_name: Tipo de diagnóstico secundário 1
     translated_name: Secondary diagnosis 1 type
-    description: Code for the kind/classification of secondary diagnosis 1 (e.g. which CID
-      vintage or role it carries). Corresponds to RD*.dbf's TPDISEC1.
+    description: Code for whether secondary diagnosis 1 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_1). Corresponds to RD*.dbf's TPDISEC1.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -638,8 +637,9 @@ variables:
   CO_TIPO_DIAG_2:
     official_name: Tipo de diagnóstico secundário 2
     translated_name: Secondary diagnosis 2 type
-    description: Code for the kind/classification of secondary diagnosis 2. Corresponds to
-      RD*.dbf's TPDISEC2.
+    description: Code for whether secondary diagnosis 2 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_2). Corresponds to RD*.dbf's TPDISEC2.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -647,8 +647,9 @@ variables:
   CO_TIPO_DIAG_3:
     official_name: Tipo de diagnóstico secundário 3
     translated_name: Secondary diagnosis 3 type
-    description: Code for the kind/classification of secondary diagnosis 3. Corresponds to
-      RD*.dbf's TPDISEC3.
+    description: Code for whether secondary diagnosis 3 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_3). Corresponds to RD*.dbf's TPDISEC3.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -656,8 +657,9 @@ variables:
   CO_TIPO_DIAG_4:
     official_name: Tipo de diagnóstico secundário 4
     translated_name: Secondary diagnosis 4 type
-    description: Code for the kind/classification of secondary diagnosis 4. Corresponds to
-      RD*.dbf's TPDISEC4.
+    description: Code for whether secondary diagnosis 4 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_4). Corresponds to RD*.dbf's TPDISEC4.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -665,8 +667,9 @@ variables:
   CO_TIPO_DIAG_5:
     official_name: Tipo de diagnóstico secundário 5
     translated_name: Secondary diagnosis 5 type
-    description: Code for the kind/classification of secondary diagnosis 5. Corresponds to
-      RD*.dbf's TPDISEC5.
+    description: Code for whether secondary diagnosis 5 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_5). Corresponds to RD*.dbf's TPDISEC5.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -674,8 +677,9 @@ variables:
   CO_TIPO_DIAG_6:
     official_name: Tipo de diagnóstico secundário 6
     translated_name: Secondary diagnosis 6 type
-    description: Code for the kind/classification of secondary diagnosis 6. Corresponds to
-      RD*.dbf's TPDISEC6.
+    description: Code for whether secondary diagnosis 6 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_6). Corresponds to RD*.dbf's TPDISEC6.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -683,8 +687,9 @@ variables:
   CO_TIPO_DIAG_7:
     official_name: Tipo de diagnóstico secundário 7
     translated_name: Secondary diagnosis 7 type
-    description: Code for the kind/classification of secondary diagnosis 7. Corresponds to
-      RD*.dbf's TPDISEC7.
+    description: Code for whether secondary diagnosis 7 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_7). Corresponds to RD*.dbf's TPDISEC7.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -692,8 +697,9 @@ variables:
   CO_TIPO_DIAG_8:
     official_name: Tipo de diagnóstico secundário 8
     translated_name: Secondary diagnosis 8 type
-    description: Code for the kind/classification of secondary diagnosis 8. Corresponds to
-      RD*.dbf's TPDISEC8.
+    description: Code for whether secondary diagnosis 8 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_8). Corresponds to RD*.dbf's TPDISEC8.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -701,8 +707,9 @@ variables:
   CO_TIPO_DIAG_9:
     official_name: Tipo de diagnóstico secundário 9
     translated_name: Secondary diagnosis 9 type
-    description: Code for the kind/classification of secondary diagnosis 9. Corresponds to
-      RD*.dbf's TPDISEC9.
+    description: Code for whether secondary diagnosis 9 was present on admission or arose during the stay,
+      the distinction that separates comorbidity from complication; meaningless without the diagnosis code
+      itself (CO_DIAG_SECUNDARIO_9). Corresponds to RD*.dbf's TPDISEC9.
     code_system: internal
     source: layout_doc
     source_ref: '[IT-SIHSUS] IT_SIHSUS_1603.pdf (DATASUS, Informe Técnico SIH 2016-03), §2
@@ -975,7 +982,10 @@ variables:
   QT_DIAS_UI:
     official_name: 'Quantidade de diárias em UI'
     translated_name: 'Days in an intermediate-care unit'
-    description: 'Days in an intermediate-care unit (unidade intermediária), beside CO_TIPO_UI and VL_UI; the counterpart of QT_DIAS_UTI. Read from the name and its siblings.'
+    description: Number of days the patient spent in an intermediate-care unit (unidade intermediaria, UCI)
+      on this AIH, the intermediate-care counterpart of the ICU-day count QT_DIAS_UTI; it sits beside the
+      unit type (CO_TIPO_UI) and the amount billed (VL_UI). The meaning is read from the column name and its
+      sibling columns, not stated in the layout.
     code_system: none
     source: inferred
     reasoning: 'Documented 2026-10-08 from the values read and the name; no source names it.'

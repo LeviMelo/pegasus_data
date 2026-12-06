@@ -150,28 +150,36 @@ variables:
   NU10_19_N:
     official_name: 'Número de doentes por faixa etária e sexo - Feminino 10 a 19'
     translated_name: Female cases 10 to 19
-    description: Female cases aged 10 to 19.
+    description: Number of female ill persons aged 10 to 19. One cell of the age-by-sex grid of ill persons
+      in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Feminino 10 a 19)'
   NU1_4_F_NU:
     official_name: 'Número de doentes por faixa etária e sexo - Feminino 1 a 4'
     translated_name: Female cases 1 to 4
-    description: Female cases aged 1 to 4.
+    description: Number of female ill persons aged 1 to 4. One cell of the age-by-sex grid of ill persons
+      in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Feminino 1 a 4)'
   NU5_9_F_NU:
     official_name: 'Número de doentes por faixa etária e sexo - Feminino 5 a 9'
     translated_name: Female cases 5 to 9
-    description: Female cases aged 5 to 9.
+    description: Number of female ill persons aged 5 to 9. One cell of the age-by-sex grid of ill persons
+      in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Feminino 5 a 9)'
   NU_10_19:
     official_name: 'Número de doentes por faixa etária e sexo - Total 10 a 19'
     translated_name: Total cases 10 to 19
-    description: All cases aged 10 to 19.
+    description: Total number of ill persons (both sexes) aged 10 to 19. One cell of the age-by-sex grid of
+      ill persons in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set
+      should be used at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Total 10 a 19)'
@@ -185,7 +193,9 @@ variables:
   NU_10_19_M:
     official_name: 'Número de doentes por faixa etária e sexo - Masculino 10 a 19'
     translated_name: Male cases 10 to 19
-    description: Male cases aged 10 to 19. See NU_1_M_NU.
+    description: Number of male ill persons aged 10 to 19. One cell of the age-by-sex grid of ill persons
+      in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Masculino 10 a 19)'
@@ -199,22 +209,27 @@ variables:
   NU_1_4_NU:
     official_name: 'Número de doentes por faixa etária e sexo - Masculino 1 a 4'
     translated_name: Male cases 1 to 4
-    description: Male cases aged 1 to 4. See NU_1_M_NU for the grid.
+    description: Number of male ill persons aged 1 to 4. One cell of the age-by-sex grid of ill persons in
+      a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Masculino 1 a 4)'
   NU_1_4_TOT:
     official_name: 'Número de doentes por faixa etária e sexo - Total 1 a 4'
     translated_name: Total cases 1 to 4
-    description: All cases aged 1 to 4.
+    description: Total number of ill persons (both sexes) aged 1 to 4. One cell of the age-by-sex grid of
+      ill persons in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set
+      should be used at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Total 1 a 4)'
   NU_1_F_NU:
     official_name: 'Número de doentes por faixa etária e sexo - Feminino < 1'
     translated_name: Female cases under 1
-    description: Female cases under one year. The female series of the same grid; see
-      NU_1_M_NU.
+    description: Number of female ill persons under one year old. One cell of the age-by-sex grid of ill persons
+      in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Feminino < 1)'
@@ -252,7 +267,9 @@ variables:
   NU_20_49:
     official_name: 'Número de doentes por faixa etária e sexo - Total 20 a 49'
     translated_name: Total cases 20 to 49
-    description: All cases aged 20 to 49.
+    description: Total number of ill persons (both sexes) aged 20 to 49. One cell of the age-by-sex grid of
+      ill persons in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set
+      should be used at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Total 20 a 49)'
@@ -266,7 +283,9 @@ variables:
   NU_20_49_F:
     official_name: 'Número de doentes por faixa etária e sexo - Feminino 20 a 49'
     translated_name: Female cases 20 to 49
-    description: Female cases aged 20 to 49.
+    description: Number of female ill persons aged 20 to 49. One cell of the age-by-sex grid of ill persons
+      in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Feminino 20 a 49)'
@@ -283,7 +302,9 @@ variables:
   NU_50_F_NU:
     official_name: 'Número de doentes por faixa etária e sexo - Feminino 50 e +'
     translated_name: Female cases 50 and over
-    description: Female cases aged 50 or more.
+    description: Number of female ill persons aged 50 or more. One cell of the age-by-sex grid of ill persons
+      in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Feminino 50 e +)'
@@ -297,14 +318,18 @@ variables:
   NU_50_M_NU:
     official_name: 'Número de doentes por faixa etária e sexo - Masculino 50 e +'
     translated_name: Male cases 50 and over
-    description: Male cases aged 50 or more. See NU_1_M_NU.
+    description: Number of male ill persons aged 50 or more. One cell of the age-by-sex grid of ill persons
+      in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Masculino 50 e +)'
   NU_50_TOT:
     official_name: 'Número de doentes por faixa etária e sexo - Total 50 e +'
     translated_name: Total cases 50 and over
-    description: All cases aged 50 or more.
+    description: Total number of ill persons (both sexes) aged 50 or more. One cell of the age-by-sex grid
+      of ill persons in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set
+      should be used at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Total 50 e +)'
@@ -318,21 +343,26 @@ variables:
   NU_5_9_NU:
     official_name: 'Número de doentes por faixa etária e sexo - Masculino 5 a 9'
     translated_name: Male cases 5 to 9
-    description: Male cases aged 5 to 9. See NU_1_M_NU.
+    description: Number of male ill persons aged 5 to 9. One cell of the age-by-sex grid of ill persons in
+      a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set should be used
+      at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Masculino 5 a 9)'
   NU_5_9_TOT:
     official_name: 'Número de doentes por faixa etária e sexo - Total 5 a 9'
     translated_name: Total cases 5 to 9
-    description: All cases aged 5 to 9.
+    description: Total number of ill persons (both sexes) aged 5 to 9. One cell of the age-by-sex grid of
+      ill persons in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set
+      should be used at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Total 5 a 9)'
   NU_ABDOM_N:
     official_name: 'Sinais e sintomas - Doentes Dor abdominal (número)'
     translated_name: Cases with abdominal pain
-    description: How many had abdominal pain.
+    description: Number of ill persons interviewed in the outbreak who had abdominal pain; a symptom count
+      whose reference total is NU_ENT_DOE.
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 33 (Sinais e sintomas – Doentes Dor abdominal)'
@@ -374,7 +404,8 @@ variables:
   NU_CEFAL_N:
     official_name: 'Sinais e sintomas - Doentes Cefaléia (número)'
     translated_name: Cases with headache
-    description: How many had headache.
+    description: Number of ill persons interviewed in the outbreak who had headache; a symptom count whose
+      reference total is NU_ENT_DOE.
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 33 (Sinais e sintomas – Doentes Cefaléia)'
@@ -454,7 +485,10 @@ variables:
   NU_IG_F_NU:
     official_name: 'Número de doentes por faixa etária e sexo - Feminino Ignorada'
     translated_name: Female cases, age unknown
-    description: Female cases whose age was not recorded. See NU_IGRA_NU.
+    description: Number of female ill persons whose age was not recorded. They must be added back before any
+      age distribution is computed, or the distribution silently excludes them. One cell of the age-by-sex
+      grid of ill persons in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only
+      one set should be used at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Feminino Ignorada)'
@@ -558,7 +592,9 @@ variables:
   NU_TOT_IGN:
     official_name: 'Número de doentes por faixa etária e sexo - Ignorado Total'
     translated_name: Cases of unknown sex, total
-    description: All cases whose sex was not recorded.
+    description: Total number of ill persons whose sex was not recorded. One cell of the age-by-sex grid of
+      ill persons in a foodborne-disease outbreak (male, female, unknown-sex and total sets; only one set
+      should be used at a time).
     code_system: none
     source: layout_doc
     source_ref: 'Dicionário de Dados SINAN NET v5.0 – Surto de DTA (rev. fev/2012) — https://portalsinan.saude.gov.br/images/documentos/Agravos/DTA/DIC_DADOS_Surto_DTA_v5.pdf, campo 32 (Número de doentes por faixa etária e sexo – Ignorado Total)'

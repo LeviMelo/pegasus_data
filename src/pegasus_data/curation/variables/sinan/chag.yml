@@ -40,8 +40,8 @@ variables:
     translated_name: State travelled to in the 15 months before onset (1)
     code_system: internal
     codelist: UF_BR
-    description: State the patient travelled to or frequented in the 15 months before symptom
-      onset (place 1; pairs with the municipality of the same slot).
+    description: State the patient travelled to or frequented in the 15 months before symptom onset; this
+      is the first of up to three such places, and pairs with the municipality given for the same place.
     source: layout_doc
     source_ref: 'SINAN data dictionary: Chagas v5'
   ANT_UF_2:
@@ -49,8 +49,8 @@ variables:
     translated_name: State travelled to in the 15 months before onset (2)
     code_system: internal
     codelist: UF_BR
-    description: State the patient travelled to or frequented in the 15 months before symptom
-      onset (place 2; pairs with the municipality of the same slot).
+    description: State the patient travelled to or frequented in the 15 months before symptom onset; this
+      is the second of up to three such places, and pairs with the municipality given for the same place.
     source: layout_doc
     source_ref: 'SINAN data dictionary: Chagas v5'
   ANT_UF_3:
@@ -58,8 +58,8 @@ variables:
     translated_name: State travelled to in the 15 months before onset (3)
     code_system: internal
     codelist: UF_BR
-    description: State the patient travelled to or frequented in the 15 months before symptom
-      onset (place 3; pairs with the municipality of the same slot).
+    description: State the patient travelled to or frequented in the 15 months before symptom onset; this
+      is the third of up to three such places, and pairs with the municipality given for the same place.
     source: layout_doc
     source_ref: 'SINAN data dictionary: Chagas v5'
   ARRITMIAS:
@@ -205,14 +205,14 @@ variables:
     source_ref: DIC_DADOS_Chagas_v5.pdf, campo 61 (Modo Provável da Infecção)
   CON_TRIAT:
     official_name: Contato com triatomíneo
-    translated_name: Contact with triatomine bug (vector)
+    translated_name: Triatomine vector control carried out
     code_system: internal
     codelists:
     - CON_TRIAT
     notes: Coded 1=Sim, 2=Não, 3=Não se aplica.
-    description: Whether triatomine (barbeiro) vector control was carried out as a response
-      to the case (1 yes, 2 no, 3 not applicable, 9 unknown); one of the 'measures taken' items,
-      alongside BIOSSEG, FISCALIZA and MED_OUTRO. It is not a history of contact with the bug.
+    description: Whether triatomine (barbeiro) vector control was carried out as a response to the case (1
+      yes, 2 no, 3 not applicable, 9 unknown); one of the 'measures taken' items, alongside BIOSSEG, FISCALIZA
+      and MED_OUTRO. It is not a history of contact with the bug.
     source: layout_doc
     source_ref: 'SINAN data dictionary: Chagas'
   DOSAGEM:

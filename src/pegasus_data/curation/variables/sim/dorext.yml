@@ -62,11 +62,8 @@ variables:
   CODPAISRES:
     official_name: Código do país de residência
     translated_name: Country-of-residence code
-    description: 'Code for the nation the deceased resided in, seen only in the DOREXT
-      extension (2013+ per this batch) — the module that carries additional detail
-      for deaths with an international dimension.
-
-      '
+    description: Code for the nation the deceased resided in, seen only in the DOREXT extension (from 2013),
+      the module that carries additional detail for deaths with an international dimension.
     code_system: external
     codelists:
     - PAIS

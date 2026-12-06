@@ -75,7 +75,8 @@ variables:
   CS_DIARRE:
     official_name: Diarreia
     translated_name: Diarrhoea
-    description: Diarrhoea, the defining symptom.
+    description: Whether the patient had diarrhoea (yes/no/unknown flag), the defining symptom of the case
+      on the cholera notification form.
     code_system: internal
     source: def
     source_ref: SIM_NAO.CNV

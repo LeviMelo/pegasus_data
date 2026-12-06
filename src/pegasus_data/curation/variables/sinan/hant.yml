@@ -567,11 +567,9 @@ variables:
   DT_TRNASRS:
     official_name: Data de transmissão (RS)
     translated_name: Transmission-route date (RS)
-    description: 'Date tied to another suspected exposure route in the same per-route
-      antecedents block as DT_TRNASRM (see that entry); the exact route "RS" denotes
-      is not resolved.
-
-      '
+    description: Date (AAAAMMDD) attached to one suspected exposure route, the one coded "RS", in an epidemiological-antecedents
+      block that records a date per route (with DT_TRNASRM, DTTRANSDM, DTTRANSSE, DTTRANSSM and DTTRANSUS;
+      probably the viral hepatitis investigation). Which route "RS" denotes is not resolved.
     code_system: none
     source: inferred
     reasoning: 'Same transposed-letter naming pattern and D8 width as DT_TRNASRM, one of several DT_TRANS*/DTTRANS* route-specific date fields. Reviewed 2026-09-28: no documentation found under this name (searched the SINAN NET Hantavirose v5 and Notificação Individual dictionaries); it is most likely a misspelling of DT_TRANSRS, which the Notificação Individual dictionary defines as the date the record was transferred from the Regional de Saúde to the next level of the system.'
@@ -790,11 +788,8 @@ variables:
   LAB_OUTRO:
     official_name: Resultado de outro exame laboratorial
     translated_name: Other laboratory test result
-    description: 'Result of a laboratory test for hantavirus that isn''t one of the
-      named test fields on the form (e.g. not IgG or the supplementary test in LAB_L_C_DE)
-      — a catch-all lab result slot.
-
-      '
+    description: 'Result of a laboratory test for hantavirus that is not one of the named test fields on the
+      form (e.g. not IgG, or the supplementary test in LAB_L_C_DE): a catch-all field for any other lab result.'
     code_system: none
     source: inferred
     reasoning: 'HANT form; LAB_OUTRO reads "outro" (other); numeric N1 matches the coded-result pattern of the other LAB_ fields on the same form. Reviewed 2026-09-28: no documentation found (the column exists only in 1999-2006 SINAN Windows files; searched the SINAN NET Hantavirose v5 dictionary, local TabNet files and the web, and no SINAN Windows hantavirus dictionary is published).'
@@ -880,9 +875,8 @@ variables:
   LAB_TGP_D:
     official_name: Especifique TGP
     translated_name: TGP (ALT) result, specified
-    description: 'Same role as LAB_TGO_D but for the TGP/ALT liver-enzyme result.
-
-      '
+    description: Free-text detail entered when the coded TGP (ALT) liver-enzyme result on the Hantavirose
+      blood panel is Sim (abnormal); the sibling free-text field LAB_TGO_D does the same for TGO (AST).
     code_system: none
     source: layout_doc
     source_ref: DIC_DADOS_Hantavirose_v5.pdf, campo 38 "Especifique TGP"

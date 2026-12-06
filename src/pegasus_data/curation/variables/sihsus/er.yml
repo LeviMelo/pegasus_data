@@ -115,11 +115,9 @@ variables:
       CO_ERRO and CNES, web).'
   UF_RES:
     translated_name: State of residence (error file)
-    description: 'IBGE 2-digit state (UF) code of the patient''s residence — a coarser,
-      redundant echo of MUN_RES (the UF is already the first two digits of MUN_RES).
-      Observed values in this batch are 12 (Acre) and 13 (Amazonas).
-
-      '
+    description: IBGE 2-digit state (UF) code of the patient's residence on the ER record, a coarser, redundant
+      echo of MUN_RES (the UF is already the first two digits of MUN_RES). Observed values in the sampled
+      data are 12 (Acre) and 13 (Amazonas).
     code_system: external
     codelist: UF_BR
     source: inferred

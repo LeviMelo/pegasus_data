@@ -56,10 +56,9 @@ variables:
   PA_ALTA:
     official_name: Indicador de Alta (APAC)
     translated_name: Discharge indicator
-    description: 'Same discharge flag as AP_ALTA, carried onto the production-file row for
-      APAC-originated records.
-
-      '
+    description: Indicator that the APAC episode ended in the patient's discharge from the treatment programme
+      (e.g. finishing a chemo/radiotherapy or dialysis course), carried onto the production-file row for APAC-originated
+      records. It flags the discharge, not its date.
     codelists:
     - ALTA
     - PA_ALTA
@@ -87,10 +86,8 @@ variables:
   PA_CATEND:
     official_name: Carater de Atendimento (APAC ou BPA-I)
     translated_name: Type of care episode
-    description: 'Same CARAT_AT-coded care-character field as AP_CATEND, carried onto the
-      production file for APAC- and BPA-I-originated rows.
-
-      '
+    description: Codes the legal/administrative character of the care episode (e.g. elective vs. urgent vs.
+      follow-up) behind an APAC- or BPA-I-originated production-file row, using the CARAT_AT codelist.
     codelists:
     - CARAT_AT
     - PA_CATEND
@@ -171,10 +168,9 @@ variables:
   PA_CNPJCPF:
     official_name: CNPJ do Estabelecimento executante
     translated_name: Executing establishment's CNPJ/CPF
-    description: 'Tax ID of the executing establishment on the production file, with the same
-      CNPJ-or-CPF ambiguity as AP_CNPJCPF for individual-professional executants.
-
-      '
+    description: Tax ID of the establishment that executed the procedure on the production file. When the
+      executant is an individual professional rather than a legal entity, this can hold a personal CPF instead
+      of a company CNPJ.
     code_system: none
     source: layout_doc
     source_ref: 'ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Doc/Informe_Tecnico_SIASUS_2019_07.pdf,
@@ -279,10 +275,8 @@ variables:
   PA_CONDIC:
     official_name: Sigla do Tipo de Gestao
     translated_name: Management-type code
-    description: 'Management-arrangement code of the establishment/municipality on the production
-      file, same vocabulary as AP_CONDIC.
-
-      '
+    description: Code for the SUS management arrangement (state-managed vs. municipality-managed, full vs.
+      partial) under which the establishment or municipality is accredited, on the production file.
     codelists:
     - TPGESTAO
     - TPGEST_C
@@ -342,10 +336,8 @@ variables:
   PA_ENCERR:
     official_name: Indicador de Encerramento (APAC)
     translated_name: Closure indicator
-    description: 'Same episode-closure flag as AP_ENCERR, carried onto the production file
-      for APAC-originated rows.
-
-      '
+    description: Indicator that the APAC episode was formally closed/terminated (as opposed to remaining open,
+      or ending in discharge, death or transfer), carried onto the production file for APAC-originated rows.
     codelists:
     - ENCERRAM
     - PA_ENCERR
@@ -527,10 +519,10 @@ variables:
   PA_MNDIF:
     official_name: Municipio de residencia diferente do estabelecimento
     translated_name: Patient-vs-establishment municipality mismatch flag
-    description: 'Same derived cross-municipality flag as AP_MNDIF, on the production file:
-      0 = mesmo municipio, 1 = municipio diferente, per the layout table.
-
-      '
+    description: 'Derived flag for whether the patient''s home municipality differs from the establishment''s
+      municipality, i.e. whether the patient left their home municipality for this care, on the production
+      file: 0 = same municipality (mesmo municipio), 1 = different municipality (municipio diferente), per
+      the layout table.'
     code_system: internal
     # 9 appears exactly when PA_MUNPCN is 999999 (SIA-PA AC 2023-01, 21,398 of 21,398 rows,
     # ADR-0105); 0/1 as the layout defines them, the kit's INVASAO behind.
@@ -544,10 +536,8 @@ variables:
   PA_MN_IND:
     official_name: Estabelecimento Mantido / Individual
     translated_name: Maintained-vs-individual establishment flag
-    description: 'Same maintained-vs-standalone establishment flag as AP_MN_IND, on the production
-      file.
-
-      '
+    description: Flag marking whether the executing establishment operates under a parent "mantenedora" organization
+      or stands alone, on the production file.
     codelists:
     - MANT_IND
     - PA_MN_IND
@@ -568,10 +558,9 @@ variables:
   PA_MOTSAI:
     official_name: Motivo de saida
     translated_name: Exit-reason code
-    description: 'Exit/continuation reason code on the production file, or zeros when the
-      row has none (e.g. non- APAC-originated rows) - same vocabulary as AP_MOTSAI.
-
-      '
+    description: Code for why the patient's APAC episode ended or continued in this competence (discharge,
+      transfer, death, ongoing treatment, etc.) on the production-file row, or zeros when the row has none
+      (e.g. non-APAC-originated rows).
     codelists:
     - MOTSAIPE
     - PA_MOTSAI
@@ -690,10 +679,8 @@ variables:
   PA_OBITO:
     official_name: Indicador de Obito (APAC)
     translated_name: Death indicator
-    description: 'Same death flag as AP_OBITO, carried onto the production file for APAC-originated
-      rows.
-
-      '
+    description: Indicator that the patient died during the episode covered by the APAC, carried onto the
+      production file for APAC-originated rows.
     codelists:
     - OBITO
     - PA_OBITO
@@ -704,10 +691,9 @@ variables:
   PA_PERMAN:
     official_name: Indicador de Permanencia (APAC)
     translated_name: Continuation indicator
-    description: 'Same still-in-treatment flag as AP_PERMAN, carried onto the production file
-      for APAC-originated rows.
-
-      '
+    description: Indicator that the patient remains in the treatment programme at the end of this competence,
+      i.e. the APAC episode is still open rather than closed by discharge, death, transfer or closure; carried
+      onto the production file for APAC-originated rows.
     codelists:
     - PERMANEN
     - PA_PERMAN
@@ -726,10 +712,9 @@ variables:
         or one no codelist labels, is null; PA_RACACOR itself is never changed.
     official_name: Raca/Cor do paciente
     translated_name: Patient's race/color
-    description: 'Same standard race/color categories as AP_RACACOR (01-Branca, 02-Preta,
-      03-Parda, 04-Amarela, 05-Indigena, 99-Sem informacao), on the production file.
-
-      '
+    description: 'Race/colour of the patient on the production file, in the standard categories 01 Branca
+      (white), 02 Preta (black), 03 Parda (brown), 04 Amarela (yellow), 05 Indígena (indigenous) and 99 Sem
+      informação (not recorded): the same categories AP_RACACOR carries on APAC records.'
     codelists:
     - RACA_COR
     - PA_RACACOR
@@ -829,10 +814,8 @@ variables:
   PA_TIPPRE:
     official_name: Tipo de Prestador
     translated_name: Provider-type code
-    description: 'Legal sphere/type of the executing provider on the production file, same
-      concept as AP_TIPPRE.
-
-      '
+    description: Codes the legal sphere/type of the executing provider (public federal/state/municipal vs.
+      private contracted, etc.) on the production file.
     code_system: internal
     # 00 on every record from 2016 on (SIA-PA AC: filled with 20/40/50/61 in 2008 and
     # 2012, all 00 in 2016 and 2023): the field stopped being filled (ADR-0105).

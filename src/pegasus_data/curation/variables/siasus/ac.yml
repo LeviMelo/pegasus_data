@@ -776,7 +776,8 @@ variables:
   OPC_CID:
     official_name: CID, bloco OPC
     translated_name: Diagnosis, OPC block
-    description: The CID-10 diagnosis on the OPC block.
+    description: CID-10 (ICD-10) diagnosis on the OPC block of the AC (renal-therapy) registry, which repeats
+      the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different record types.
     code_system: external
     codelists:
     - ICD10
@@ -790,7 +791,9 @@ variables:
   OPC_CODUNI:
     official_name: Código da unidade, bloco OPC
     translated_name: Establishment code, OPC block
-    description: The treating unit on the OPC block. See PAC_CODUNI.
+    description: Code of the dialysis unit treating the patient, on the OPC block of the AC (renal-therapy)
+      registry, which repeats the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different
+      record types.
     code_system: external
     # A pre-2008 SIA unit code is unique only within its state: keyed with the
     # file's state into SIA_UPS_BR (UPS-N<UF> and CNESN<UF>), ADR-0103.
@@ -802,7 +805,10 @@ variables:
   OPC_CONDIC:
     official_name: Condição de gestão, bloco OPC
     translated_name: Management arrangement, OPC block
-    description: The management arrangement on the OPC block. See PAC_CONDIC.
+    description: Management arrangement of the establishment (whether it is under municipal, state or shared
+      management, which determines who authorises and pays for the treatment), on the OPC block of the AC
+      (renal-therapy) registry, which repeats the same header columns under each block prefix (PAC_, PAF_
+      and OPC_) for different record types.
     code_system: internal
     source: def
     source_ref: TPGESTAO.CNV
@@ -825,7 +831,9 @@ variables:
   OPC_DATREF:
     official_name: Competência de referência, bloco OPC
     translated_name: Reference competência, OPC block
-    description: The competência on the OPC block. See PAC_DATREF.
+    description: AAAAMM competência (reference month) the record belongs to, on the OPC block of the AC (renal-therapy)
+      registry, which repeats the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different
+      record types.
     code_system: internal
     source: def
     source_ref: AM_0803.CNV
@@ -847,7 +855,9 @@ variables:
   OPC_GESTAO:
     official_name: Município gestor, bloco OPC
     translated_name: Managing municipality, OPC block
-    description: The managing municipality on the OPC block. See PAC_GESTAO.
+    description: IBGE code of the municipality managing the establishment, on the OPC block of the AC (renal-therapy)
+      registry, which repeats the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different
+      record types. Not the patient's municipality, which OPC_MUNPCN carries.
     codelist: BR_MUNICGESTOR
     codelists:
     - BR_MUNICIPALFA
@@ -857,7 +867,10 @@ variables:
   OPC_MUNPCN:
     official_name: Município do paciente, bloco OPC
     translated_name: Patient municipality, OPC block
-    description: The patient's municipality on the OPC block. See PAC_MUNPCN.
+    description: IBGE code of the patient's municipality, on the OPC block of the AC (renal-therapy) registry,
+      which repeats the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different record
+      types. Real and unobfuscated; with the date of birth and postcode on the same record it is part of what
+      makes this registry re-identifiable.
     codelist: BR_MUNICIPALFA
     code_system: external
     source: layout_doc
@@ -919,7 +932,10 @@ variables:
   OPC_SEXOPC:
     official_name: Sexo do paciente, bloco OPC
     translated_name: Patient sex, OPC block
-    description: The patient's sex on the OPC block. See PAC_SEXOPC.
+    description: The patient's sex, M or F, on the OPC block of the AC (renal-therapy) registry, which repeats
+      the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different record types. Real
+      and unobfuscated, and one of the quasi-identifiers that makes the record re-identifiable alongside the
+      birth date and postcode.
     code_system: internal
     source: def
     source_ref: SEXO.CNV
@@ -1281,7 +1297,9 @@ variables:
   PAF_CODUNI:
     official_name: Código da unidade, bloco PAF
     translated_name: Establishment code, PAF block
-    description: The treating unit on the PAF block. See PAC_CODUNI.
+    description: Code of the dialysis unit treating the patient, on the PAF block of the AC (renal-therapy)
+      registry, which repeats the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different
+      record types.
     code_system: external
     # A pre-2008 SIA unit code is unique only within its state: keyed with the
     # file's state into SIA_UPS_BR (UPS-N<UF> and CNESN<UF>), ADR-0103.
@@ -1293,7 +1311,10 @@ variables:
   PAF_CONDIC:
     official_name: Condição de gestão, bloco PAF
     translated_name: Management arrangement, PAF block
-    description: The management arrangement on the PAF block. See PAC_CONDIC.
+    description: Management arrangement of the establishment (whether it is under municipal, state or shared
+      management, which determines who authorises and pays for the treatment), on the PAF block of the AC
+      (renal-therapy) registry, which repeats the same header columns under each block prefix (PAC_, PAF_
+      and OPC_) for different record types.
     code_system: internal
     source: def
     source_ref: TPGESTAO.CNV
@@ -1316,7 +1337,9 @@ variables:
   PAF_DATREF:
     official_name: Competência de referência, bloco PAF
     translated_name: Reference competência, PAF block
-    description: The competência on the PAF block. See PAC_DATREF.
+    description: AAAAMM competência (reference month) the record belongs to, on the PAF block of the AC (renal-therapy)
+      registry, which repeats the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different
+      record types.
     code_system: internal
     source: def
     source_ref: AM_0803.CNV
@@ -1324,7 +1347,10 @@ variables:
   PAF_DIAGPR:
     official_name: Diagnóstico principal, bloco PAF
     translated_name: Primary diagnosis, PAF block
-    description: The primary CID-10 diagnosis on the PAF block. See PAC_DIAGPR.
+    description: Primary CID-10 (ICD-10) diagnosis on the PAF block of the AC (renal-therapy) registry, which
+      repeats the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different record types;
+      in the patient block the corresponding column (PAC_DIAGPR) holds the code of the disease that caused
+      the patient's renal failure.
     code_system: external
     codelists:
     - ICD10
@@ -1409,7 +1435,9 @@ variables:
   PAF_GESTAO:
     official_name: Município gestor, bloco PAF
     translated_name: Managing municipality, PAF block
-    description: The managing municipality on the PAF block. See PAC_GESTAO.
+    description: IBGE code of the municipality managing the establishment, on the PAF block of the AC (renal-therapy)
+      registry, which repeats the same header columns under each block prefix (PAC_, PAF_ and OPC_) for different
+      record types. Not the patient's municipality.
     codelist: BR_MUNICGESTOR
     codelists:
     - BR_MUNICIPALFA
@@ -1435,11 +1463,9 @@ variables:
   PAF_INITRA:
     official_name: Início do tratamento (bloco PAF)
     translated_name: Treatment start, year-month, PAF block
-    description: 'The PAF-block sibling of the already-documented PAC_INITRA: the competência
-      in which the patient began renal replacement therapy, as AAAAMM. Filled for all
-      98 rows, 40 distinct year-months observed.
-
-      '
+    description: Competência in which the patient began renal replacement therapy, as AAAAMM (the PAF-block
+      copy of PAC_INITRA; what time on dialysis is counted from). Filled for all 98 rows, 40 distinct year-months
+      observed.
     code_system: none
     source: layout_doc
     source_ref: 'APAC_JUL07.doc ''Layout da interface texto do APAC'' (DATASUS/SIA,
@@ -1451,10 +1477,8 @@ variables:
   PAF_INSTRA:
     official_name: Inscrito para transplante (bloco PAF)
     translated_name: Enrolled for transplant, PAF block
-    description: 'The PAF-block sibling of PAC_INSTRA, constant at "N" across all 98
-      rows in this file.
-
-      '
+    description: One-character flag for whether the patient is enrolled on a transplant waiting list, on the
+      PAF block; constant at "N" across all 98 rows in this file.
     code_system: internal
     codes:
       'S': 'Sim'
@@ -1487,11 +1511,8 @@ variables:
   PAF_NASCPC:
     official_name: Data de nascimento do paciente (bloco PAF)
     translated_name: Patient date of birth, PAF block
-    description: 'The PAF-block sibling of the already-documented PAC_NASCPC: patient
-      date of birth as AAAAMMDD, real and unobfuscated. Filled for all 98 rows, spanning
-      births from 1921 to 1993.
-
-      '
+    description: Patient date of birth as AAAAMMDD, real and unobfuscated, on the PAF block. Filled for all
+      98 rows, spanning births from 1921 to 1993.
     code_system: none
     source: layout_doc
     source_ref: 'APAC_JUL07.doc ''Layout da interface texto do APAC'' (DATASUS/SIA,
@@ -1554,11 +1575,8 @@ variables:
   PAF_UFNASC:
     official_name: UF de nascimento do paciente (bloco PAF)
     translated_name: Patient state of birth, PAF block
-    description: 'The PAF-block sibling of the already-documented PAC_UFNASC/OPC_UFNASC:
-      two-letter state-of-birth abbreviation. 5 distinct states observed across the
-      98 rows.
-
-      '
+    description: Two-letter abbreviation of the state where the patient was born, recorded as the postal abbreviation
+      rather than the IBGE numeric code, on the PAF block. 5 distinct states observed across the 98 rows.
     code_system: internal
     codelist: UF_BR
     source: layout_doc
@@ -1570,13 +1588,10 @@ variables:
       capture-layout field by name stem, width and block.'
   UDI_APCGC1:
     official_name: CNPJ da entidade (1)
-    translated_name: Linked-entity tax id, slot 1
-    description: 'Tax id (CNPJ) of the first entity linked to this dialysis unit''s
-      registration. Identical on both of the two Acre units in this file — 63602940000170,
-      the CNPJ of FUNDHACRE, the state hospital foundation — reading as the unit''s
-      own operating entity rather than a distinct backup-service partner.
-
-      '
+    translated_name: Linked-entity tax id (first)
+    description: Tax id (CNPJ) of the first entity linked to this dialysis unit's registration. In the Acre
+      data it is 63602940000170 for both units, the CNPJ of FUNDHACRE, the state hospital foundation, which
+      reads as the unit's own operating entity rather than a distinct backup-service partner.
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -1589,12 +1604,10 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_APCGC2:
     official_name: CNPJ da entidade (2)
-    translated_name: Linked-entity tax id, slot 2
-    description: 'Tax id for a second linked entity in the same AP category as UDI_APCGC1.
-      Unfilled in this file — both rows carry the all-zero placeholder, so no second
-      entity was recorded.
-
-      '
+    translated_name: Linked-entity tax id (second)
+    description: 'Tax id (CNPJ) of a second entity linked to the dialysis unit''s registration, in the same
+      category as the first (UDI_APCGC1). Unfilled in the Acre data: both units carry the all-zero placeholder,
+      so no second entity was recorded.'
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -1606,11 +1619,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_APMN1:
     official_name: Município da entidade (1)
-    translated_name: Linked-entity municipality, slot 1
-    description: 'Municipality of the entity named in UDI_APCGC1/APRZ1 — 120040 (Rio
-      Branco, Acre) on both rows here, matching FUNDHACRE''s home city.
-
-      '
+    translated_name: Linked-entity municipality (first)
+    description: 'Municipality code of the first linked entity (whose tax id and legal name are UDI_APCGC1
+      and UDI_APRZ1): 120040 (Rio Branco, Acre) for both Acre units, matching FUNDHACRE''s home city.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -1624,11 +1635,9 @@ variables:
       holds only DBFs).'
   UDI_APMN2:
     official_name: Município da entidade (2)
-    translated_name: Linked-entity municipality, slot 2
-    description: 'Municipality of the second AP entity. Never filled in this file —
-      both rows are null, matching UDI_APCGC2 and UDI_APRZ2''s empty slot 2.
-
-      '
+    translated_name: Linked-entity municipality (second)
+    description: 'Municipality of the second linked entity. Never filled in the Acre data: null for both units,
+      as are its tax id and legal name.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -1641,12 +1650,9 @@ variables:
       ftp.datasus.gov.br, and the 2002 self-extracting archive, which holds only DBFs).'
   UDI_APRZ1:
     official_name: Razão social da entidade (1)
-    translated_name: Linked-entity legal name, slot 1
-    description: 'Legal name of the entity in UDI_APCGC1/APMN1 — "FUNDHACRE" on both
-      rows, the Fundação Hospitalar do Acre, the state authority operating this dialysis
-      unit.
-
-      '
+    translated_name: Linked-entity legal name (first)
+    description: 'Legal name of the first linked entity (tax id UDI_APCGC1): "FUNDHACRE" for both Acre units,
+      the Fundacao Hospitalar do Acre, the state authority operating this dialysis unit.'
     code_system: none
     source: inferred
     reasoning: 'Measured constant "FUNDHACRE" across both non-null rows. Reviewed
@@ -1656,11 +1662,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_APRZ2:
     official_name: Razão social da entidade (2)
-    translated_name: Linked-entity legal name, slot 2
-    description: 'Legal name for the second AP entity. Never filled here, matching
-      UDI_APCGC2 and UDI_APMN2''s empty slot 2.
-
-      '
+    translated_name: Linked-entity legal name (second)
+    description: 'Legal name of the second linked entity. Never filled in the Acre data: empty for both units,
+      as are its tax id and municipality.'
     code_system: none
     source: inferred
     reasoning: '0 of 2 rows non-null. Reviewed 2026-09-28: no documentation found
@@ -1775,12 +1779,10 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_HGCGC1:
     official_name: CNPJ do hospital geral de apoio (1)
-    translated_name: Backup general hospital tax id, slot 1
-    description: 'Tax id of the general hospital this dialysis unit relies on for emergencies
-      and admissions it cannot handle itself — constant 04034526000224 across both
-      rows, one branch of the Rio Branco general hospital group named in UDI_HGRZ1.
-
-      '
+    translated_name: Backup general hospital tax id (first)
+    description: 'Tax id of the general hospital this dialysis unit relies on for emergencies and admissions
+      it cannot handle itself: 04034526000224 for both Acre units, one branch of the Rio Branco general hospital
+      group named in UDI_HGRZ1.'
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -1793,11 +1795,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_HGCGC2:
     official_name: CNPJ do hospital geral de apoio (2)
-    translated_name: Backup general hospital tax id, slot 2
-    description: 'Tax id for a second backup-hospital slot. Both rows read 63602940000170
-      — FUNDHACRE''s own CNPJ again, rather than a distinct second hospital.
-
-      '
+    translated_name: Backup general hospital tax id (second)
+    description: Tax id for a second backup general hospital. Both Acre units read 63602940000170, FUNDHACRE's
+      own CNPJ again, rather than a distinct second hospital.
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -1809,11 +1809,8 @@ variables:
       archive, which holds only DBFs).'
   UDI_HGMN1:
     official_name: Município do hospital geral de apoio (1)
-    translated_name: Backup general hospital municipality, slot 1
-    description: 'Municipality of the first backup hospital — 120040, Rio Branco, on
-      both rows.
-
-      '
+    translated_name: Backup general hospital municipality (first)
+    description: 'Municipality of the first backup general hospital: 120040, Rio Branco, for both Acre units.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -1826,12 +1823,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_HGMN2:
     official_name: Município do hospital geral de apoio (2)
-    translated_name: Backup general hospital municipality, slot 2
-    description: 'Municipality of the second backup-hospital slot — also 120040, Rio
-      Branco, consistent with UDI_HGCGC2 pointing back to the local FUNDHACRE entity
-      rather than an outside hospital.
-
-      '
+    translated_name: Backup general hospital municipality (second)
+    description: 'Municipality of the second backup general hospital: also 120040, Rio Branco, consistent
+      with its tax id (UDI_HGCGC2) pointing back to the local FUNDHACRE entity rather than an outside hospital.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -1844,13 +1838,10 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_HGRZ1:
     official_name: Razão social do hospital geral de apoio (1)
-    translated_name: Backup general hospital legal name, slot 1
-    description: 'Legal name of the first backup hospital: "HOSP.DE CLINICAS DE RIO
-      BRANCO" on one Acre unit''s row and "HOSP.GERAL DE CLINICAS DE R BRANCO" on the
-      other — the same Rio Branco general hospital, spelled slightly differently between
-      the two units'' submissions.
-
-      '
+    translated_name: Backup general hospital legal name (first)
+    description: 'Legal name of the first backup general hospital: "HOSP.DE CLINICAS DE RIO BRANCO" on one
+      Acre unit''s row and "HOSP.GERAL DE CLINICAS DE R BRANCO" on the other, the same Rio Branco general
+      hospital spelled slightly differently between the two units'' submissions.'
     code_system: none
     source: inferred
     reasoning: 'Two distinct values observed, both naming the same Rio Branco general
@@ -1860,11 +1851,9 @@ variables:
       ftp.datasus.gov.br, and the 2002 self-extracting archive, which holds only DBFs).'
   UDI_HGRZ2:
     official_name: Razão social do hospital geral de apoio (2)
-    translated_name: Backup general hospital legal name, slot 2
-    description: 'Legal name for the second backup-hospital slot — "FUNDHACRE" on both
-      rows, again the unit''s own operating foundation rather than a named hospital.
-
-      '
+    translated_name: Backup general hospital legal name (second)
+    description: 'Legal name of the second backup general hospital: "FUNDHACRE" for both Acre units, again
+      the unit''s own operating foundation rather than a named hospital.'
     code_system: none
     source: inferred
     reasoning: 'Constant "FUNDHACRE" across both rows. Reviewed 2026-09-28: no
@@ -1942,11 +1931,10 @@ variables:
       holds only DBFs).'
   UDI_INDTR2:
     official_name: Indicador de tratamento oferecido (2)
-    translated_name: Treatment-type offered flag, item 2
-    description: 'Second flag in the same INDTR1-INDTR6 checklist as UDI_INDTR1. Varies
-      0/1 between the two Acre units.
-
-      '
+    translated_name: Treatment-type offered flag (item 2)
+    description: Second of six yes/no flags (INDTR1-INDTR6) on the dialysis unit's registration, most likely
+      a checklist of which renal-replacement modalities the unit offers (e.g. haemodialysis, CAPD, intermittent
+      peritoneal dialysis). Varies 0/1 between the two Acre units.
     code_system: none
     source: inferred
     reasoning: 'Same INDTR stem as UDI_INDTR1, one position later. Reviewed 2026-09-28:
@@ -2252,12 +2240,10 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_PCCGC1:
     official_name: CNPJ da entidade de referência (1)
-    translated_name: Reference-entity tax id, slot 1
-    description: 'Tax id of the first entity in a further reference-institution pair.
-      Constant 63602940000170 across both rows — FUNDHACRE again, the same entity that
-      fills the AP, HG-slot-2, RD and US "entity 1" positions throughout this record.
-
-      '
+    translated_name: Reference-entity tax id (PC pair, first)
+    description: 'Tax id (CNPJ) of the first entity in the PC reference-institution pair on the dialysis unit''s
+      registration. 63602940000170 for both Acre units: FUNDHACRE again, the same entity given as the first
+      linked entity in the AP, RD and US pairs and as the second backup-hospital entity.'
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -2269,12 +2255,10 @@ variables:
       holds only DBFs).'
   UDI_PCCGC2:
     official_name: CNPJ da entidade de referência (2)
-    translated_name: Reference-entity tax id, slot 2
-    description: 'Tax id of the second entity in the same reference pair — constant
-      04034526000143, the same CNPJ root as the backup general hospital in UDI_HGCGC1,
-      paired here with "Laboratório Central de Saúde Pública" (LACEN) in UDI_PCRZ2.
-
-      '
+    translated_name: Reference-entity tax id (PC pair, second)
+    description: 'Tax id of the second entity in the PC reference pair: 04034526000143, the same CNPJ root
+      as the backup general hospital in UDI_HGCGC1, paired with the Laboratorio Central de Saude Publica (LACEN)
+      named in UDI_PCRZ2.'
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -2287,11 +2271,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_PCMN1:
     official_name: Município da entidade de referência (1)
-    translated_name: Reference-entity municipality, slot 1
-    description: 'Municipality of the first reference entity — 120040, Rio Branco,
-      on both rows.
-
-      '
+    translated_name: Reference-entity municipality (PC pair, first)
+    description: 'Municipality of the first entity in the PC reference pair: 120040, Rio Branco, for both
+      Acre units.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -2304,11 +2286,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_PCMN2:
     official_name: Município da entidade de referência (2)
-    translated_name: Reference-entity municipality, slot 2
-    description: 'Municipality of the second reference entity — also 120040, Rio Branco,
-      consistent with LACEN''s home city.
-
-      '
+    translated_name: Reference-entity municipality (PC pair, second)
+    description: 'Municipality of the second entity in the PC reference pair: also 120040, Rio Branco, consistent
+      with LACEN''s home city.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -2321,11 +2301,8 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_PCRZ1:
     official_name: Razão social da entidade de referência (1)
-    translated_name: Reference-entity legal name, slot 1
-    description: 'Legal name of the first reference entity — "FUNDHACRE", constant
-      across both rows.
-
-      '
+    translated_name: Reference-entity legal name (PC pair, first)
+    description: 'Legal name of the first entity in the PC reference pair: "FUNDHACRE" for both Acre units.'
     code_system: none
     source: inferred
     reasoning: 'Measured constant "FUNDHACRE" across both rows, matching UDI_APRZ1.
@@ -2335,13 +2312,10 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_PCRZ2:
     official_name: Razão social da entidade de referência (2)
-    translated_name: Reference-entity legal name, slot 2
-    description: 'Legal name of the second entity in the UDI_PC reference pair (see
-      UDI_PCCGC2 in siasus_ac_03.yml): "LABORATORIO CENTRAL DE S. PUBLICA" on one Acre
-      unit''s row, "LAB. CENTRAL DE SAUDE PUBLICA" on the other — the same state public-health
-      reference laboratory (LACEN), spelled slightly differently between the two submissions.
-
-      '
+    translated_name: Reference-entity legal name (PC pair, second)
+    description: 'Legal name of the second entity in the PC reference pair (whose tax id is UDI_PCCGC2): "LABORATORIO
+      CENTRAL DE S. PUBLICA" on one Acre unit''s row, "LAB. CENTRAL DE SAUDE PUBLICA" on the other, the same
+      state public-health reference laboratory (LACEN) spelled slightly differently between the two submissions.'
     code_system: none
     source: inferred
     reasoning: 'Two distinct free-text values measured, both plainly abbreviating
@@ -2459,12 +2433,10 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_RDCGC1:
     official_name: CNPJ da entidade de referência (1)
-    translated_name: Reference-entity tax id, slot 1
-    description: 'Tax id of the first entity in a further reference-institution pair.
-      Constant 63602940000170 across both rows — FUNDHACRE again, matching UDI_APCGC1,
-      UDI_PCCGC1 and UDI_USCGC1''s entity-1 slots throughout this record.
-
-      '
+    translated_name: Reference-entity tax id (RD pair, first)
+    description: 'Tax id (CNPJ) of the first entity in the RD reference-institution pair on the dialysis unit''s
+      registration. 63602940000170 for both Acre units: FUNDHACRE, the same entity given as first entity in
+      the AP, PC and US pairs.'
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -2475,12 +2447,9 @@ variables:
       ftp.datasus.gov.br, and the 2002 self-extracting archive, which holds only DBFs).'
   UDI_RDCGC2:
     official_name: CNPJ da entidade de referência (2)
-    translated_name: Reference-entity tax id, slot 2
-    description: 'Tax id of the second entity in the same pair — filled for one Acre
-      unit only (04034526000143, the same CNPJ root as the backup general hospital),
-      left at the all-zero placeholder for the other.
-
-      '
+    translated_name: Reference-entity tax id (RD pair, second)
+    description: 'Tax id of the second entity in the RD reference pair: filled for one Acre unit only (04034526000143,
+      the same CNPJ root as the backup general hospital), left at the all-zero placeholder for the other.'
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -2492,11 +2461,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_RDMN1:
     official_name: Município da entidade de referência (1)
-    translated_name: Reference-entity municipality, slot 1
-    description: 'Municipality of the first entity in this reference pair — 120040,
-      Rio Branco, on both rows.
-
-      '
+    translated_name: Reference-entity municipality (RD pair, first)
+    description: 'Municipality of the first entity in the RD reference pair: 120040, Rio Branco, for both
+      Acre units.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -2509,11 +2476,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_RDMN2:
     official_name: Município da entidade de referência (2)
-    translated_name: Reference-entity municipality, slot 2
-    description: 'Municipality of the second entity in this reference pair — 120040,
-      Rio Branco, filled for only one of the two Acre rows.
-
-      '
+    translated_name: Reference-entity municipality (RD pair, second)
+    description: 'Municipality of the second entity in the RD reference pair: 120040, Rio Branco, filled for
+      only one of the two Acre units.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -2526,11 +2491,8 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_RDRZ1:
     official_name: Razão social da entidade de referência (1)
-    translated_name: Reference-entity legal name, slot 1
-    description: 'Legal name of the first entity — "FUNDHACRE", constant across both
-      rows.
-
-      '
+    translated_name: Reference-entity legal name (RD pair, first)
+    description: 'Legal name of the first entity in the RD reference pair: "FUNDHACRE" for both Acre units.'
     code_system: none
     source: inferred
     reasoning: 'Measured constant "FUNDHACRE" across both rows, matching
@@ -2541,12 +2503,10 @@ variables:
       holds only DBFs).'
   UDI_RDRZ2:
     official_name: Razão social da entidade de referência (2)
-    translated_name: Reference-entity legal name, slot 2
-    description: 'Legal name of the second entity, filled on one Acre unit''s row only:
-      "HOSPITAL G. DE CL. DE RIO BRANCO" — the same Rio Branco general hospital already
-      named in the UDI_HG triple, referenced again here under a different category.
-
-      '
+    translated_name: Reference-entity legal name (RD pair, second)
+    description: 'Legal name of the second entity in the RD reference pair, filled on one Acre unit''s row
+      only: "HOSPITAL G. DE CL. DE RIO BRANCO", the same Rio Branco general hospital named in the backup-hospital
+      columns (UDI_HGRZ1), referenced again here under a different category.'
     code_system: none
     source: inferred
     reasoning: 'Single non-null value measured, naming the same hospital as UDI_HGRZ1''s
@@ -2557,12 +2517,10 @@ variables:
       holds only DBFs).'
   UDI_USCGC1:
     official_name: CNPJ da entidade de referência (1)
-    translated_name: Reference-entity tax id, slot 1
-    description: 'Tax id of the first entity in a fourth reference-institution pair.
-      Constant 63602940000170 across both rows — FUNDHACRE once more, the same pattern
-      as its AP, PC and RD entity-1 slots.
-
-      '
+    translated_name: Reference-entity tax id (US pair, first)
+    description: 'Tax id (CNPJ) of the first entity in the US reference-institution pair on the dialysis unit''s
+      registration. 63602940000170 for both Acre units: FUNDHACRE once more, the same entity given as first
+      entity in the AP, PC and RD pairs.'
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -2573,11 +2531,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_USCGC2:
     official_name: CNPJ da entidade de referência (2)
-    translated_name: Reference-entity tax id, slot 2
-    description: 'Tax id for the second entity in this pair. Never filled for either
-      Acre unit — both rows carry the all-zero placeholder.
-
-      '
+    translated_name: Reference-entity tax id (US pair, second)
+    description: 'Tax id of the second entity in the US reference pair. Never filled for either Acre unit:
+      both carry the all-zero placeholder.'
     code_system: external
     codelist: CNPJ_BR
     source: inferred
@@ -2589,11 +2545,9 @@ variables:
       holds only DBFs).'
   UDI_USMN1:
     official_name: Município da entidade de referência (1)
-    translated_name: Reference-entity municipality, slot 1
-    description: 'Municipality of the first entity in this pair — 120040, Rio Branco,
-      on both rows.
-
-      '
+    translated_name: Reference-entity municipality (US pair, first)
+    description: 'Municipality of the first entity in the US reference pair: 120040, Rio Branco, for both
+      Acre units.'
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -2606,11 +2560,9 @@ variables:
       the 2002 self-extracting archive, which holds only DBFs).'
   UDI_USMN2:
     official_name: Município da entidade de referência (2)
-    translated_name: Reference-entity municipality, slot 2
-    description: 'Municipality of the second entity in this pair. Never filled for
-      either Acre unit, matching UDI_USCGC2''s empty slot.
-
-      '
+    translated_name: Reference-entity municipality (US pair, second)
+    description: Municipality of the second entity in the US reference pair. Never filled for either Acre
+      unit, as with its tax id (UDI_USCGC2).
     codelist: BR_MUNICIPALFA
     codelists:
     - MUNICBR
@@ -2624,11 +2576,8 @@ variables:
       holds only DBFs).'
   UDI_USRZ1:
     official_name: Razão social da entidade de referência (1)
-    translated_name: Reference-entity legal name, slot 1
-    description: 'Legal name of the first entity — "FUNDHACRE", constant across both
-      rows.
-
-      '
+    translated_name: Reference-entity legal name (US pair, first)
+    description: 'Legal name of the first entity in the US reference pair: "FUNDHACRE" for both Acre units.'
     code_system: none
     source: inferred
     reasoning: 'Measured constant "FUNDHACRE" across both rows, matching
@@ -2639,11 +2588,9 @@ variables:
       archive, which holds only DBFs).'
   UDI_USRZ2:
     official_name: Razão social da entidade de referência (2)
-    translated_name: Reference-entity legal name, slot 2
-    description: 'Legal name for the second entity in this pair. Never filled for either
-      Acre unit, matching UDI_USCGC2/USMN2''s empty slot.
-
-      '
+    translated_name: Reference-entity legal name (US pair, second)
+    description: Legal name of the second entity in the US reference pair. Never filled for either Acre unit,
+      as with its tax id (UDI_USCGC2) and municipality (UDI_USMN2).
     code_system: none
     source: inferred
     reasoning: '0 of 2 rows non-null. Reviewed 2026-09-28: no documentation found
@@ -2804,7 +2751,9 @@ variables:
   APA_DTFIM:
     official_name: 'Data final'
     translated_name: 'End date (AAAAMMDD)'
-    description: 'An end date, AAAAMMDD (20070630, 20070731 in 2007-06 AP: month ends after the competence); beside APA_DTFIMV, the validity end. Read from the name and the values; no layout names it.'
+    description: 'An end date, AAAAMMDD (e.g. 20070630 or 20070731 in 2007-06 AP files: the month ends after
+      the competence), alongside APA_DTFIMV, the validity end date of the authorization. No layout documents
+      this field; its meaning is read from its name and values.'
     code_system: none
     source: inferred
     reasoning: 'Documented 2026-10-08 from the sources named in the description.'

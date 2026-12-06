@@ -984,10 +984,9 @@ variables:
   MEIOLIQU:
     official_name: Coleta - meio liquido
     translated_name: Liquid-based collection method flag
-    description: 'Reads as the liquid-based-cytology counterpart to CVCIONAL - see
-      that entry for the reasoning and the same confidence caveat.
-
-      '
+    description: Flag that the cytology sample was collected by liquid-based cytology rather than as a conventional
+      (dry-slide) Papanicolaou smear; the counterpart of CVCIONAL. The reading as a liquid-based collection
+      flag is inferred from the field's position next to CVCIONAL, so treat it with some caution.
     code_system: none
     source: inferred
     reasoning: 'MEIO+LIQU decomposes directly to ''meio liquido'' (liquid medium), the standard
@@ -1043,9 +1042,10 @@ variables:
   OUTNEO:
     official_name: Outras neoplasias malignas (citologia)
     translated_name: Other malignant neoplasm flag (cytology, alternate encoding)
-    description: 'Flag for the same ''OUTRAS NEOPLASIAS MALIGNAS'' checkbox as CO_NEO_MAL.
-
-      '
+    description: 'Flag for the ''OUTRAS NEOPLASIAS MALIGNAS'' (other malignant neoplasms) checkbox under the
+      glandular-cell atypia block of the cervical cytology result: a catch-all for a malignant tumour seen
+      on the smear that does not fit the printed squamous or glandular categories. Same checkbox as CO_NEO_MAL,
+      in an alternate encoding.'
     code_system: none
     source: web
     source_ref: https://www.inca.gov.br/sites/ufu.sti.inca.local/files/media/document/formulario-colorido-exame-citopatologico-colo-do-utero.pdf,

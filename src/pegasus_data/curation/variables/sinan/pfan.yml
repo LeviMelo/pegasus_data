@@ -674,34 +674,34 @@ variables:
     reasoning: EVOR strength at membro superior esquerdo.
   EVOR_RC_ED:
     official_name: Reflexo na reavaliação, extremidade direita
-    translated_name: Reflex at reassessment, right upper
+    translated_name: Plantar extension reflex at reassessment, right foot
     code_system: internal
-    description: Plantar cutaneous reflex, extension response, right foot, at the follow-up
-      (revisit) examination (1 yes, 2 no, 9 unknown); the opposite-side counterpart is EVOR_RC_EE.
+    description: Plantar cutaneous reflex, extension response, right foot, at the follow-up (revisit) examination
+      (1 yes, 2 no, 9 unknown); the opposite-side counterpart is EVOR_RC_EE.
     source: layout_doc
     source_ref: 'SINAN data dictionary: PFA'
   EVOR_RC_EE:
     official_name: Reflexo na reavaliação, extremidade esquerda
-    translated_name: Reflex at reassessment, left upper
+    translated_name: Plantar extension reflex at reassessment, left foot
     code_system: internal
-    description: Plantar cutaneous reflex, extension response, left foot, at the follow-up (revisit)
-      examination (1 yes, 2 no, 9 unknown); the opposite-side counterpart is EVOR_RC_ED.
+    description: Plantar cutaneous reflex, extension response, left foot, at the follow-up (revisit) examination
+      (1 yes, 2 no, 9 unknown); the opposite-side counterpart is EVOR_RC_ED.
     source: layout_doc
     source_ref: 'SINAN data dictionary: PFA'
   EVOR_RC_FD:
     official_name: Reflexo na reavaliação, segundo grupo, direita
-    translated_name: Reflex at reassessment, right lower
+    translated_name: Plantar flexion reflex at reassessment, right foot
     code_system: internal
-    description: Plantar cutaneous reflex, flexion response, right foot, at the follow-up (revisit)
-      examination (1 yes, 2 no, 9 unknown); the opposite-side counterpart is EVOR_RC_FE.
+    description: Plantar cutaneous reflex, flexion response, right foot, at the follow-up (revisit) examination
+      (1 yes, 2 no, 9 unknown); the opposite-side counterpart is EVOR_RC_FE.
     source: layout_doc
     source_ref: 'SINAN data dictionary: PFA'
   EVOR_RC_FE:
     official_name: Reflexo na reavaliação, segundo grupo, esquerda
-    translated_name: Reflex at reassessment, left lower
+    translated_name: Plantar flexion reflex at reassessment, left foot
     code_system: internal
-    description: Plantar cutaneous reflex, flexion response, left foot, at the follow-up (revisit)
-      examination (1 yes, 2 no, 9 unknown); the opposite-side counterpart is EVOR_RC_FD.
+    description: Plantar cutaneous reflex, flexion response, left foot, at the follow-up (revisit) examination
+      (1 yes, 2 no, 9 unknown); the opposite-side counterpart is EVOR_RC_FD.
     source: layout_doc
     source_ref: 'SINAN data dictionary: PFA'
   EVOR_S_FAC:
@@ -1022,11 +1022,12 @@ variables:
   LAB_RES_F2:
     official_name: Resultado da segunda amostra de fezes
     translated_name: Second stool result
-    description: 'Result from the second stool sample, on the same serotype codelist
-      as LAB_RES_F1. Two samples are required because poliovirus is shed intermittently
-      and one negative culture does not exclude infection.
-
-      '
+    description: 'Result of virus isolation on the second stool sample (poliovirus; two samples are required
+      because poliovirus is shed intermittently and one negative culture does not exclude infection). Same
+      coding as LAB_RES_F1, which has a SOURCE CONFLICT: the layout dictionary (revised 04/2012) codes 01-03
+      vaccine-type P1-P3, 04-06 wild-type P1-P3, 07 negative, 08 non-polio, 09 other, 10 inconclusive, 11-13
+      vaccine-derived PVDV 1-3, while the P1P2P3NE.CNV codelist reads 1-3 as P1-P3, 4 negative, 5 non-polio,
+      6 other, 7 lost. Which applies depends on the year of notification.'
     code_system: internal
     source: def
     source_ref: P1P2P3NE.CNV

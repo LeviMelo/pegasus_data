@@ -72,12 +72,11 @@ variables:
   ID_DRS:
     official_name: Código do Departamento Regional de Saúde (DRS)
     translated_name: Regional Health Department (DRS) code
-    description: 'Provável código do Departamento Regional de Saúde (DRS) - divisão
-      administrativa regional de saúde do Estado de São Paulo (17 DRS, sucessoras dos
-      antigos DIR desde 2006). Aparece só em arquivos de 2024-2026 (33 arquivos), na
-      mesma leva em que surgem CS_FASE e NU_FASE.
-
-      '
+    description: Probable code of the Regional Health Department (DRS, Departamento Regional de Saúde), the
+      regional health administrative division of the State of São Paulo (17 DRS, successors of the former
+      DIR since 2006). Appears only in files of 2024-2026 (33 files), the same files in which CS_FASE (whether
+      the locality is in the active survey/treatment phase of the PCE or in the surveillance phase) and NU_FASE
+      (number of the survey work cycle) appear.
     code_system: external
     source: inferred
     reasoning: 'O prefixo ID_ é o padrão DATASUS para campo de identificação/código.
@@ -178,11 +177,9 @@ variables:
   QT_17:
     official_name: Positivos, 17 ou mais ovos
     translated_name: Positives, 17+ eggs
-    description: 'Número de pessoas cujo exame de lâmina identificou 17 ou mais ovos
-      de Schistosoma mansoni na coproscopia - a faixa de maior carga parasitária, a
-      terceira parcela cuja soma com QT_1A4 e QT_5A16 dá QT_POS.
-
-      '
+    description: 'Number of people whose slide stool examination (coproscopy) found 17 or more Schistosoma
+      mansoni eggs: the highest parasite-load band, the third part which, added to QT_1A4 and QT_5A16, gives
+      QT_POS.'
     code_system: none
     source: layout_doc
     source_ref: 'DIC_DADOS_SISPCE_PCE-DG.pdf, página 1 (campo QT_17), revisado em novembro/2021;
@@ -194,11 +191,8 @@ variables:
   QT_1A4:
     official_name: Positivos, 1 a 4 ovos
     translated_name: Positives, 1-4 eggs
-    description: 'Número de pessoas cujo exame de lâmina identificou entre 1 e 4 ovos
-      de Schistosoma mansoni - uma das três faixas de carga parasitária (com QT_5A16
-      e QT_17) cuja soma é QT_POS.
-
-      '
+    description: 'Number of people whose slide stool examination found between 1 and 4 Schistosoma mansoni
+      eggs: one of the three parasite-load bands (with QT_5A16 and QT_17) whose sum is QT_POS.'
     code_system: none
     depends_on:
     - QT_POS
@@ -308,11 +302,9 @@ variables:
   QT_EXAM:
     official_name: Exames realizados
     translated_name: Stool exams performed
-    description: 'Número de pessoas efetivamente examinadas por coproscopia (lâmina)
-      - o denominador para calcular a taxa de positivos (QT_POS / QT_EXAM), tipicamente
-      menor que QT_POP porque nem todo recipiente distribuído volta com material.
-
-      '
+    description: 'Number of people actually examined by stool examination (coproscopy, slide): the denominator
+      for the positivity rate (QT_POS / QT_EXAM). Typically smaller than QT_POP because not every container
+      handed out comes back with material.'
     code_system: none
     notes: 'Vale para este e para todos os demais campos QT_* do PCE: nos arquivos
       de 1995-2021 o cabeçalho do DBF declara o tipo como Caractere (dígitos armazenados
@@ -333,11 +325,8 @@ variables:
   QT_NRECOL:
     official_name: Recipientes não recolhidos
     translated_name: Containers not collected back
-    description: 'Número de recipientes de coleta que NÃO foram recolhidos junto às
-      pessoas - mede a perda entre a distribuição (QT_POP) e o exame (QT_EXAM), não
-      o inverso.
-
-      '
+    description: 'Number of collection containers that were NOT collected back from the people: measures the
+      loss between distribution (QT_POP) and examination (QT_EXAM), not the reverse.'
     code_system: none
     notes: 'O nome sugere "recipientes coletados" (positivo), mas o dicionário de dados
       é explícito: é a contagem dos recipientes NÃO recolhidos. Ler o sinal ao contrário
@@ -383,21 +372,16 @@ variables:
   QT_POP:
     official_name: População trabalhada
     translated_name: Population worked (people given a collection container)
-    description: 'Número de pessoas que receberam o recipiente para coleta de material
-      fecal para exame coproscópico - a base de pessoas "trabalhadas" pela equipe de
-      campo, não o número de exames de fato realizados (isso é QT_EXAM).
-
-      '
+    description: 'Number of people who received the container for collecting a stool sample for the coproscopic
+      examination: the base of people ''worked'' (trabalhadas) by the field team, not the number of examinations
+      actually performed (that is QT_EXAM).'
     code_system: none
   QT_POS:
     official_name: Total de positivos
     translated_name: Total positives
-    description: 'Número total de pessoas cujo exame identificou ovos de Schistosoma
-      mansoni. O dicionário de dados dá a fórmula explicitamente: QT_POS = QT_1A4 +
-      QT_5A16 + QT_17. É um campo derivado, redundante com as três faixas de carga
-      parasitária, não uma medição independente.
-
-      '
+    description: 'Total number of people whose examination found Schistosoma mansoni eggs. The data dictionary
+      gives the formula explicitly: QT_POS = QT_1A4 + QT_5A16 + QT_17. It is a derived field, redundant with
+      the three parasite-load bands, not an independent measurement.'
     code_system: none
     depends_on:
     - QT_1A4
@@ -411,40 +395,33 @@ variables:
   QT_POSBGLA:
     official_name: Positivos, Biomphalaria glabrata
     translated_name: Positive, Biomphalaria glabrata
-    description: 'Quantidade de caramujos da espécie Biomphalaria glabrata encontrados
-      positivos (eliminando cercárias de S. mansoni), dentre os capturados em QT_BGLA.
-
-      '
+    description: Number of Biomphalaria glabrata snails found positive (shedding Schistosoma mansoni cercariae),
+      among those captured (QT_BGLA, the number of B. glabrata snails captured in the malacological survey).
     code_system: none
     depends_on:
     - QT_BGLA
   QT_POSBSTR:
     official_name: Positivos, Biomphalaria straminea
     translated_name: Positive, Biomphalaria straminea
-    description: 'Quantidade de caramujos da espécie Biomphalaria straminea encontrados
-      positivos, dentre os capturados em QT_BSTR.
-
-      '
+    description: Number of Biomphalaria straminea snails found positive (shedding Schistosoma mansoni cercariae),
+      among those captured (QT_BSTR, the number of B. straminea snails captured in the malacological survey).
     code_system: none
     depends_on:
     - QT_BSTR
   QT_POSBTEN:
     official_name: Positivos, Biomphalaria tenagophila
     translated_name: Positive, Biomphalaria tenagophila
-    description: 'Quantidade de caramujos da espécie Biomphalaria tenagophila encontrados
-      positivos, dentre os capturados em QT_BTEN.
-
-      '
+    description: Number of Biomphalaria tenagophila snails found positive (shedding Schistosoma mansoni cercariae),
+      among those captured (QT_BTEN, the number of B. tenagophila snails captured in the malacological survey).
     code_system: none
     depends_on:
     - QT_BTEN
   QT_POSOUT:
     official_name: Positivos, outras espécies de caramujo
     translated_name: Positive, other snail species
-    description: 'Quantidade de caramujos positivos de espécies diferentes das três
-      nomeadas, dentre os capturados em QT_OUT1.
-
-      '
+    description: Number of positive snails of species other than the three named (Biomphalaria glabrata, B.
+      straminea, B. tenagophila), among those captured (QT_OUT1, the number of snails of other species captured
+      in the malacological survey).
     code_system: none
     depends_on:
     - QT_OUT1
@@ -503,11 +480,9 @@ variables:
   SG_UF:
     official_name: UF de execução da atividade (sigla)
     translated_name: State (UF) where the activity was carried out - abbreviation
-    description: 'Sigla de 2 letras, padronizada pelo IBGE (ex.: BA, PE, MG), da Unidade
-      da Federação onde a atividade do programa foi executada - mesma informação de
-      ID_UF, em formato de sigla em vez de código numérico.
-
-      '
+    description: Two-letter abbreviation, standardized by IBGE (e.g. BA, PE, MG), of the state (Unidade da
+      Federação) where the program activity was carried out; the same information as ID_UF (the 2-digit numeric
+      IBGE code of that state), as an abbreviation instead of a numeric code.
     code_system: external
     codelist: UF_BR
     notes: 'Ausente nos arquivos de 2024-2026 (33 arquivos): a partir dessa revisão

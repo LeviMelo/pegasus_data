@@ -377,10 +377,8 @@ variables:
   EXAME_RS:
     official_name: Resultado de ressonancia magnetica
     translated_name: MRI result
-    description: 'Result of the MRI performed during pregnancy, using the same category scheme
-      as EXAME_USS.
-
-      '
+    description: 'Result of the MRI performed during pregnancy: normal, altered and suggestive of congenital
+      infection, altered with other findings, indeterminate, not performed, or ignored.'
     code_system: internal
     codelists:
     - REXAME
@@ -389,10 +387,8 @@ variables:
   EXAME_TC:
     official_name: Resultado de tomografia computadorizada
     translated_name: CT scan result
-    description: 'Result of the computed-tomography scan performed during pregnancy, using
-      the same category scheme as EXAME_USS.
-
-      '
+    description: 'Result of the computed-tomography scan performed during pregnancy: normal, altered and suggestive
+      of congenital infection, altered with other findings, indeterminate, not performed, or ignored.'
     code_system: internal
     codelists:
     - REXAME
@@ -439,10 +435,8 @@ variables:
   EXA_TRANSF:
     official_name: Resultado de ultrassonografia transfontanela
     translated_name: Transfontanellar ultrasound result
-    description: 'Result of the transfontanellar ultrasound performed during pregnancy, using
-      the same category scheme as EXAME_USS.
-
-      '
+    description: 'Result of the transfontanellar ultrasound performed during pregnancy: normal, altered and
+      suggestive of congenital infection, altered with other findings, indeterminate, not performed, or ignored.'
     code_system: internal
     codelists:
     - REXAME
@@ -722,11 +716,10 @@ variables:
   RESUL_H:
     official_name: Diagnóstico laboratorial para Herpes vírus
     translated_name: Herpes virus laboratory result (mother)
-    description: 'Laboratory diagnostic result for herpes virus in the mother during pregnancy
-      or immediate postpartum, same reagent/non-reagent scale and EXA_TORSCH auto-fill logic
-      as RESUL_C.
-
-      '
+    description: 'Laboratory diagnostic result for herpes virus in the mother during pregnancy or immediate
+      postpartum: reagent/positive, non-reagent/negative, undetectable/indeterminate, not performed, or ignored.
+      Auto-set to ''not performed''/''ignored'' when EXA_TORSCH (the flag for whether any STORCH panel test
+      was performed) says so.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -736,12 +729,10 @@ variables:
   RESUL_S:
     official_name: Diagnostico laboratorial para Sifilis
     translated_name: Syphilis laboratory result
-    description: 'Laboratory diagnostic result for syphilis during pregnancy or the immediate
-      post-partum period. Auto-set to "nao realizado" if EXA_TORSCH = Nao, and to "ignorado"
-      if EXA_TORSCH = Ignorado; otherwise entered directly, using the same reagent/non-reagent
-      scale as RESUL_Z.
-
-      '
+    description: 'Laboratory diagnostic result for syphilis during pregnancy or the immediate post-partum
+      period: reagent/positive, non-reagent/negative, undetectable/indeterminate, not performed, or ignored.
+      Auto-set to ''nao realizado'' (not performed) if EXA_TORSCH = Nao, and to ''ignorado'' if EXA_TORSCH
+      = Ignorado; otherwise entered directly.'
     code_system: internal
     source: layout_doc
     source_ref: http://tabnet.datasus.gov.br/cgi/RESP/NIT_RESP.pdf
@@ -751,10 +742,10 @@ variables:
   RESUL_TO:
     official_name: Diagnostico laboratorial para Toxoplasmose
     translated_name: Toxoplasmosis laboratory result
-    description: 'Laboratory diagnostic result for toxoplasmosis during pregnancy or the immediate
-      post-partum period; same coding and EXA_TORSCH auto-fill logic as RESUL_S.
-
-      '
+    description: 'Laboratory diagnostic result for toxoplasmosis during pregnancy or the immediate post-partum
+      period: reagent/positive, non-reagent/negative, undetectable/indeterminate, not performed, or ignored.
+      Auto-set to ''nao realizado'' (not performed) if EXA_TORSCH = Nao, and to ''ignorado'' if EXA_TORSCH
+      = Ignorado; otherwise entered directly.'
     code_system: internal
     source: layout_doc
     source_ref: http://tabnet.datasus.gov.br/cgi/RESP/NIT_RESP.pdf
@@ -796,11 +787,9 @@ variables:
   RNPCR_Z:
     official_name: Resultado de PCR do recém-nascido para Zika vírus
     translated_name: Zika PCR result (newborn)
-    description: 'PCR test result for Zika virus in the newborn during pregnancy or immediate
-      postpartum, using the same reagent/non-reagent/indeterminate scale as the mother''s
-      PCR_Z.
-
-      '
+    description: 'PCR test result for Zika virus in the newborn during pregnancy or immediate postpartum:
+      reagent/positive, non-reagent/negative, indeterminate, not performed, or ignored (the mother''s counterpart
+      is PCR_Z).'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -822,10 +811,9 @@ variables:
   RNRESUL_H:
     official_name: Diagnóstico laboratorial do recém-nascido para Herpes vírus
     translated_name: Herpes virus laboratory result (newborn)
-    description: 'Laboratory diagnostic result for herpes virus in the newborn during pregnancy
-      or immediate postpartum, same coding and RNEXA_TORS auto-fill logic as RNRESUL_C.
-
-      '
+    description: 'Laboratory diagnostic result for herpes virus in the newborn during pregnancy or immediate
+      postpartum: reagent/positive, non-reagent/negative, undetectable/indeterminate, not performed, or ignored.
+      Auto-set to ''not performed''/''ignored'' when RNEXA_TORS (the newborn STORCH testing flag) says so.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -849,10 +837,9 @@ variables:
   RNRESUL_TO:
     official_name: Diagnóstico laboratorial do recém-nascido para Toxoplasmose
     translated_name: Toxoplasmosis laboratory result (newborn)
-    description: 'Laboratory diagnostic result for toxoplasmosis in the newborn during pregnancy
-      or immediate postpartum, same coding and RNEXA_TORS auto-fill logic as RNRESUL_S.
-
-      '
+    description: 'Laboratory diagnostic result for toxoplasmosis in the newborn during pregnancy or immediate
+      postpartum: reagent/positive, non-reagent/negative, undetectable/indeterminate, not performed, or ignored.
+      Auto-set to ''not performed''/''ignored'' when RNEXA_TORS (the newborn STORCH testing flag) says so.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -892,10 +879,9 @@ variables:
   RNSO_IGM_Z:
     official_name: Resultado do recém-nascido para Sorologia IgM para Zika Vírus
     translated_name: Zika IgM serology result (newborn)
-    description: 'IgM serology result for Zika virus in the newborn during pregnancy or immediate
-      postpartum, same scale as RNSO_IGG_Z; IgM indicates a more recent infection than IgG.
-
-      '
+    description: 'IgM serology result for Zika virus in the newborn during pregnancy or immediate postpartum:
+      reagent/positive, non-reagent/negative, indeterminate, not performed, or ignored. IgM indicates a more
+      recent infection than IgG.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -903,10 +889,9 @@ variables:
   RNTR_IGG_Z:
     official_name: Resultado do teste rápido Sorologia IgG do recém-nascido para Zika vírus
     translated_name: Zika IgG rapid-test result (newborn)
-    description: 'Rapid point-of-care test IgG result for Zika virus in the newborn, an alternative
-      to the RNSO_IGG_Z laboratory serology, using the same reagent/non-reagent scale.
-
-      '
+    description: 'Rapid point-of-care test IgG result for Zika virus in the newborn, an alternative to the
+      laboratory IgG serology (RNSO_IGG_Z): reagent/positive, non-reagent/negative, indeterminate, not performed,
+      or ignored.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -914,10 +899,9 @@ variables:
   RNTR_IGM_Z:
     official_name: Resultado do teste rápido Sorologia IgM do recém-nascido para Zika vírus
     translated_name: Zika IgM rapid-test result (newborn)
-    description: 'Rapid point-of-care test IgM result for Zika virus in the newborn, an alternative
-      to the RNSO_IGM_Z laboratory serology, using the same reagent/non-reagent scale.
-
-      '
+    description: 'Rapid point-of-care test IgM result for Zika virus in the newborn, an alternative to the
+      laboratory IgM serology (RNSO_IGM_Z): reagent/positive, non-reagent/negative, indeterminate, not performed,
+      or ignored.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -952,10 +936,9 @@ variables:
   SO_IGM_Z:
     official_name: Resultado para Sorologia IgM para Zika Vírus
     translated_name: Zika IgM serology result (mother)
-    description: 'IgM serology result for Zika virus in the mother during pregnancy or immediate
-      postpartum, same scale as SO_IGG_Z; IgM indicates a more recent infection than IgG.
-
-      '
+    description: 'IgM serology result for Zika virus in the mother during pregnancy or immediate postpartum:
+      reagent/positive, non-reagent/negative, indeterminate, not performed, or ignored. IgM indicates a more
+      recent infection than IgG.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -1022,10 +1005,9 @@ variables:
   TR_IGG_Z:
     official_name: Resultado do teste rápido Sorologia IgG para Zika vírus
     translated_name: Zika IgG rapid-test result (mother)
-    description: 'Rapid point-of-care test IgG result for Zika virus in the mother, an alternative
-      to the SO_IGG_Z laboratory serology, using the same reagent/non-reagent scale.
-
-      '
+    description: 'Rapid point-of-care test IgG result for Zika virus in the mother, an alternative to the
+      laboratory IgG serology (SO_IGG_Z): reagent/positive, non-reagent/negative, indeterminate, not performed,
+      or ignored.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo
@@ -1033,10 +1015,9 @@ variables:
   TR_IGM_Z:
     official_name: Resultado do teste rápido Sorologia IgM para Zika vírus
     translated_name: Zika IgM rapid-test result (mother)
-    description: 'Rapid point-of-care test IgM result for Zika virus in the mother, an alternative
-      to the SO_IGM_Z laboratory serology, using the same reagent/non-reagent scale.
-
-      '
+    description: 'Rapid point-of-care test IgM result for Zika virus in the mother, an alternative to the
+      laboratory IgM serology (SO_IGM_Z): reagent/positive, non-reagent/negative, indeterminate, not performed,
+      or ignored.'
     code_system: internal
     source: layout_doc
     source_ref: ftp://ftp.datasus.gov.br/dissemin/publicos/RESP/DOCS/DIC_DADOS_RESP.pdf, campo

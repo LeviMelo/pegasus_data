@@ -10,12 +10,9 @@ variables:
   ABAND:
     official_name: Taxa de Abandono
     translated_name: Vaccination dropout (abandonment) rate
-    description: 'Published dropout-rate percentage for this row''s vaccine/dose/age
-      combination — DIFER (DOSE1 minus DOSEN) divided by DOSE1 and multiplied by 100,
-      the same computation chain documented for DOSE1/DOSEN/DIFER in pni_a.yml, here
-      as the final output figure.
-
-      '
+    description: 'Published dropout-rate percentage for the row''s vaccine, dose and age combination: DIFER
+      (DOSE1 minus DOSEN, the people who received the first dose but never the closing dose) divided by DOSE1
+      and multiplied by 100.'
     code_system: none
     source: web
     source_ref: 'PNI nota técnica ''Taxas de abandono'' (DATASUS) —

@@ -244,8 +244,11 @@ variables:
   CPF_UNICO:
     official_name: Contador de CPF ÚNICO do Profissional
     translated_name: Unique-CPF marker (layout spelling)
-    description: 'The CPFUNICO marker under the layout''s own spelling, as some PF files name it: filled once per
-      distinct CPF across the professional''s rows; "1" on every row whose CPF_PROF is the sentinel 99999999999.'
+    description: 'Deduplication marker, under the layout''s own spelling of CPFUNICO as some PF files name
+      it, populated only once per distinct CPF across the professional''s rows (a professional can appear
+      on several rows: one per establishment, or one per CBO held at the same establishment); "1" on every
+      row whose CPF_PROF is the missing-value sentinel 99999999999, so it cannot deduplicate rows with a missing
+      CPF.'
     code_system: none
     source: layout_doc
     source_ref: IT_CNES_1706.pdf (CNES - Informe Tecnico 2017-06), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/doc/IT_CNES_1706.pdf,

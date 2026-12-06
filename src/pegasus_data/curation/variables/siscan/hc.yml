@@ -678,11 +678,9 @@ variables:
   CO_SEQ_SISCAN_HISTO_COLO_RESID:
     official_name: Sequencial SISCAN histopatologia colo (resultado)
     translated_name: Record sequence number (cervical-histopathology result)
-    description: 'Row-sequence identifier on this HISTO_COLO result/exam-record table
-      — distinct from the _PACNT patient-dimension sequence and from CO_SEQ_SISCAN_CITO_COLO_RESID''s
-      cross-dataset reference.
-
-      '
+    description: Sequence number identifying the row of the cervical histopathology exam-result table (SISCAN_HISTO_COLO).
+      It is not the patient-level sequence of the _PACNT table, and it is not the cervical-cytology exam sequence
+      CO_SEQ_SISCAN_CITO_COLO_RESID.
     code_system: none
     source: inferred
     reasoning: 'RESID reads as resultado; the same PACNT-vs-RESID split recurs for CITO_MAMA,

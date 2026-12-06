@@ -1152,11 +1152,9 @@ variables:
   INSTRMAE:
     official_name: Instrução da mãe
     translated_name: Mother's education level
-    description: 'Educational attainment of the deceased''s mother, coded on the same 0–4
-      scale as INSTRUCAO. Relevant chiefly for fetal/infant deaths, where the mother''s own
-      record is part of the DO.
-
-      '
+    description: Educational attainment of the deceased's mother, coded 0 Ignorado, 1 Nenhuma, 2 Primeiro
+      grau, 3 Segundo grau, 4 Superior (the same scale as INSTRUCAO, the deceased's own). Relevant chiefly
+      for fetal/infant deaths, where the mother's own record is part of the DO.
     code_system: internal
     codelists:
     - INSTRUC
@@ -1168,10 +1166,9 @@ variables:
   INSTRPAI:
     official_name: Instrução do pai
     translated_name: Father's education level
-    description: 'Educational attainment of the deceased''s father, coded on the same 0–4
-      scale as INSTRUCAO. Relevant chiefly for fetal/infant deaths.
-
-      '
+    description: Educational attainment of the deceased's father, coded 0 Ignorado, 1 Nenhuma, 2 Primeiro
+      grau, 3 Segundo grau, 4 Superior (the same scale as INSTRUCAO, the deceased's own). Relevant chiefly
+      for fetal/infant deaths.
     code_system: internal
     codelists:
     - INSTRUC
@@ -1402,8 +1399,9 @@ variables:
   MORTEPARTO:
     official_name: Morte em relação ao parto após investigação
     translated_name: Death relative to delivery, post-investigation
-    description: The same before/during/after judgement as OBITOPARTO, but recorded after
-      the death was investigated. Where the two disagree the investigation is the later evidence.
+    description: Whether the death occurred before, during or after delivery (the distinction between antepartum,
+      intrapartum and neonatal loss), recorded after the death was investigated. It is the post-investigation
+      counterpart of OBITOPARTO; where the two disagree the investigation is the later evidence.
     code_system: internal
     source: layout_doc
     source_ref: '[ESTRUTURA-SIM] sim2025.txt — Estrutura do SIM (CGIAE/DASNT/SVS, atualizado
@@ -1543,11 +1541,10 @@ variables:
   NUMEXPORT:
     official_name: Número de exportação
     translated_name: Export batch control number
-    description: 'Another internal-control field from the 1979–1995 legacy layout, alongside
-      CRITICA — DATASUS''s own documentation describes it only as "data for internal control,"
-      most likely an export/batch marker from whatever process produced the historical file.
-
-      '
+    description: Export batch control number from the 1979-1995 legacy layout, held with the internal-control
+      field CRITICA. DATASUS's own documentation describes it only as "data for internal control", most likely
+      an export/batch marker from whatever process produced the historical file; it carries no epidemiological
+      meaning.
     code_system: none
     source: layout_doc
     source_ref: '[ESTRUTURA-SIM] pos. 45 "NUMEXPORT | C 9 | Dado para controle interno | 1979
@@ -1689,10 +1686,8 @@ variables:
   OCUPPAI:
     official_name: Ocupação do pai
     translated_name: Father's occupation (CBO)
-    description: 'Father''s occupation, coded per the same (pre-2002, 3-digit) CBO scheme
-      as OCUPACAO.
-
-      '
+    description: 'Father''s occupation, coded under the Classificação Brasileira de Ocupações (CBO) in its
+      pre-2002 form: 3-digit CBO family groups, as for the deceased''s own occupation in OCUPACAO.'
     code_system: external
     codelists:
     - OCUPACAO

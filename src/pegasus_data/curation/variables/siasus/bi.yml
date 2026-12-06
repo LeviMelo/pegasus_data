@@ -88,8 +88,9 @@ variables:
   SUBFIN:
     official_name: Subtipo de Financiamento da produção
     translated_name: Production financing subtype
-    description: BPA-I file's own copy of the financing-subtype code — the same concept
-      the unified PA file carries as PA_SUBFIN.
+    description: 'Sub-category of the financing type (TPFIN) on the BPA-I file: a finer-grained DATASUS code
+      for which federal budget line financed the procedure (e.g. a specific strategic-action or incentive
+      program within the broader financing type).'
     code_system: internal
     # As PA_SUBFIN: TP_FINAN keyed by financing type + subtype (ADR-0098).
     codelist: TP_FINAN
@@ -97,8 +98,9 @@ variables:
   TPFIN:
     official_name: Tipo de Financiamento da produção
     translated_name: Production financing type
-    description: BPA-I file's own copy of the SUS financing-type code — the same concept
-      the unified PA file carries as PA_TPFIN.
+    description: DATASUS code for which SUS budget block paid for the procedure (e.g. Atencao Basica, Media/Alta
+      Complexidade, FAEC), on the BPA-I file. It drives how spending is attributed across financing ceilings
+      and is not a clinical attribute of the case.
     code_system: internal
     # The same classification as PA_TPFIN (Informe Técnico SIA; ADR-0098).
     codelist: FINANC

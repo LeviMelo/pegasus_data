@@ -573,7 +573,9 @@ variables:
   DT_RISCO2:
     official_name: Data 2 (situação de risco)
     translated_name: Date of second risk exposure
-    description: The second exposure date. See DT_RISCO1.
+    description: Date of the second risk exposure (situação de risco) before onset, on the leptospirosis form.
+      Up to four exposures are recorded, because the incubation window is one to thirty days and several exposures
+      often fall inside it.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET – Leptospirose v5 — http://portalsinan.saude.gov.br/images/documentos/Agravos/Leptospirose/DIC_DADOS_Leptospirose_v5.pdf,
@@ -581,7 +583,9 @@ variables:
   DT_RISCO3:
     official_name: Data 3 (situação de risco)
     translated_name: Date of third risk exposure
-    description: The third exposure date. See DT_RISCO1.
+    description: Date of the third risk exposure (situação de risco) before onset, on the leptospirosis form.
+      Up to four exposures are recorded, because the incubation window is one to thirty days and several exposures
+      often fall inside it.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET – Leptospirose v5 — http://portalsinan.saude.gov.br/images/documentos/Agravos/Leptospirose/DIC_DADOS_Leptospirose_v5.pdf,
@@ -589,7 +593,9 @@ variables:
   DT_RISCO4:
     official_name: Data 4 (situação de risco)
     translated_name: Date of fourth risk exposure
-    description: The fourth exposure date. See DT_RISCO1.
+    description: Date of the fourth risk exposure (situação de risco) before onset, on the leptospirosis form.
+      Up to four exposures are recorded, because the incubation window is one to thirty days and several exposures
+      often fall inside it.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET – Leptospirose v5 — http://portalsinan.saude.gov.br/images/documentos/Agravos/Leptospirose/DIC_DADOS_Leptospirose_v5.pdf,
@@ -716,10 +722,8 @@ variables:
   LAB_ELIS_2:
     official_name: Sorologia IgM-Elisa - Resultado 2ª amostra
     translated_name: IgM-ELISA serology - 2nd sample result
-    description: 'Same IgM-ELISA test as LAB_ELIS_1, run on a second sample collected
-      later.
-
-      '
+    description: 'Result of the second IgM-ELISA serology sample for leptospirosis, collected later than the
+      first: reagente, não reagente, inconclusivo, or não realizado. Paired with LAB_ELIS_1, the first sample.'
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Leptospirose_v5.pdf, campo 46 "Resultado 2ª Amostra"
@@ -796,10 +800,9 @@ variables:
   LAB_MICR_2:
     official_name: Resultado MICRO aglutinação 2ª amostra
     translated_name: Microscopic agglutination test - 2nd sample result
-    description: 'Same MAT test as LAB_MICR_1, run on the second paired sample (collected
-      after the first) to detect titer rise.
-
-      '
+    description: 'Result of the microscopic agglutination test (MAT), leptospirosis''s reference serology,
+      on the second paired sample (collected after the first) to detect a titer rise: reagente, não reagente,
+      não realizada, or ignorado.'
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Leptospirose_v5.pdf, campo 54 "Resultado MICRO aglutinação

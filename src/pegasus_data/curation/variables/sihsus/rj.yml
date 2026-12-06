@@ -53,11 +53,8 @@ variables:
   ST_SITUAC:
     official_name: Situação rejeição
     translated_name: Rejection status
-    description: 'Flags that this AIH was rejected during processing. The only value
-      observed in this batch, 1 "AIH rejeitada", is consistent with every row of the
-      RJ file being a rejection by construction.
-
-      '
+    description: Flag that this AIH was rejected during processing. The only value observed in the sampled
+      data, 1 "AIH rejeitada", is consistent with every row of the RJ file being a rejection by construction.
     code_system: internal
     codelists:
     - SITREJEICAO

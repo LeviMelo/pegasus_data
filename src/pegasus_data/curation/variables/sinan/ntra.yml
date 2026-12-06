@@ -49,11 +49,9 @@ variables:
   NU_SEMA_EP:
     official_name: Semana epidemiológica
     translated_name: Epidemiological week
-    description: 'Epidemiological week in which this trachoma screening batch''s results
-      were recorded/notified - the standard SINAN time-unit field applied to this aggregate
-      surveillance series.
-
-      '
+    description: 'Epidemiological week in which the results of a trachoma screening report were recorded or
+      notified; the standard SINAN time-unit field applied to this aggregate surveillance series. Meaning
+      inferred from the field name: no documentation of it was found.'
     code_system: none
     source: inferred
     reasoning: 'NU_SEMA_EP = número da semana epidemiológica; standard SINAN aggregate-reporting

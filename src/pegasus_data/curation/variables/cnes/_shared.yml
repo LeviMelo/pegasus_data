@@ -611,11 +611,10 @@ variables:
   ATEND_PR:
     official_name: Atendimento prestado
     translated_name: '"Any service provided" flag'
-    description: 'Summary flag for whether the establishment has any "atendimento prestado"
-      recorded at all. Appears to be a roll-up of a more detailed per-service-type grid (columns
-      named AP01CV01…AP07CV06) that this batch could not independently verify — see notes.
-
-      '
+    description: Summary flag for whether the establishment has any "atendimento prestado" (service provided)
+      recorded at all. It appears to be a roll-up of a more detailed per-service-type grid (columns named
+      AP01CV01 to AP07CV06, each a service flag for one payer type, such as SUS-covered or private-plan patients),
+      but that relationship has not been independently verified.
     code_system: internal
     source: web
     source_ref: '[PCDAS] "Indica a existência de algum atendimento prestado"'
@@ -1056,10 +1055,9 @@ variables:
   MAPORTAR:
     official_name: Campo DT_PORTARIA formatado como AAAAMM
     translated_name: Year-month of the ordinance (portaria)
-    description: 'The AAAAMM year-month of the same ordinance recorded in DTPORTAR/PORTARIA
-      — a coarser, period-grain companion to the exact date.
-
-      '
+    description: The AAAAMM year-month of the ministerial/state ordinance (portaria) that granted or altered
+      the habilitação/accreditation this row records, the same ordinance as in DTPORTAR/PORTARIA - a coarser,
+      period-grain companion to the exact date.
     code_system: none
     source: layout_doc
     source_ref: 'CNES - Informe Técnico 2017-06 (DATASUS) —
@@ -1068,15 +1066,23 @@ variables:
       in GM/EE/EF layouts'
   MICR_REG:
     official_name: Microrregião de saúde
-    translated_name: Health micro-region code (NOAS regionalization)
-    description: 'Code of the health micro-region — a finer subdivision of REGSAUDE — the
-      establishment is assigned to under the same NOAS regionalization framework.
-
-      '
+    translated_name: Health micro-region as typed by the establishment (unreliable free text)
+    description: 'Meant to hold the code of the establishment''s health micro-region, a subdivision of the
+      health region under the NOAS-SUS norms of 2001-2002 (official file layout: ''Código da micro-região
+      de saúde NOAS''). In practice it is free text with no shared code list. In CNES.ST for January 2023
+      it was empty for 91% of establishments in Alagoas and 99% in Sergipe, was written in many forms (''5'',
+      ''08'', ''003'', ''000000''), and differed between establishments of the same municipality. Do not group
+      or count by it: regional groupings come from the establishment''s municipality code (CODUFMUN), through
+      the health_region_current and health_macroregion classifications.'
     code_system: none
-    source: web
-    source_ref: '[PCDAS] "Código da microrregião de saúde NOAS"'
-    notes: Same caveat as REGSAUDE — no codelist is bound to it in this catalog.
+    source: layout_doc
+    source_ref: 'CNES - Informe Técnico 2017-06 (DATASUS), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Doc/IT_CNES_1706.pdf
+      (local: sources/IT_CNES_1706.txt), §2.1 Estabelecimentos (ST*.dbf) SEQ 10 and §2.2 Dados Complementares
+      (DC*.dbf): ''Código da micro-região de saúde NOAS'', CHAR(6); use of the field measured on CNES.ST 2023-01,
+      Alagoas and Sergipe (docs/evaluation/2026-12-06-self-contained-descriptions.md)'
+    notes: 'Measured 2026-12-06 on CNES.ST 2023-01: Alagoas 3,645 of 3,996 establishments empty, 46 distinct
+      values, 33 of 65 municipalities with more than one value; Sergipe 4,139 of 4,193 empty, 17 distinct
+      values. The role is establishment.micro_region_local.'
   NATUREZA:
     official_name: Código da natureza da organização
     translated_name: Organisation nature (legacy)
@@ -1224,20 +1230,26 @@ variables:
       dos Arquivos de CNES, campo REGISTRO'
   REGSAUDE:
     official_name: Região de saúde
-    translated_name: Health-region code (NOAS regionalization)
-    description: 'Code of the health region — a Ministry of Health NOAS-regionalization grouping
-      of several neighbouring municípios used for health-service planning above the municipal
-      level — that the establishment''s municipality belongs to.
-
-      '
+    translated_name: Health region as typed by the establishment (unreliable free text)
+    description: 'Meant to hold the code of the health region the establishment''s municipality belongs to:
+      the official file layout calls it ''Código da região de saúde NOAS'', after the NOAS-SUS norms of 2001-2002,
+      which had each state group neighbouring municipalities into health regions for planning care above the
+      municipal level. In practice it is free text with no shared code list. In CNES.ST for January 2023 it
+      was empty for about 80% of establishments in Alagoas and Sergipe, was written in dozens of forms (''7'',
+      ''07'', ''6ª'', ''8º'', ''0002''), and differed between establishments of the same municipality in three
+      municipalities out of four. Do not group or count by it: an establishment''s health region comes from
+      its municipality code (CODUFMUN), through the health_region_current classification (today''s regions)
+      or health_region (the regions each system published).'
     code_system: none
-    source: web
-    source_ref: '[PCDAS] "Código da região de saúde NOAS"'
-    notes: 'A real regional-planning identifier used across several SUS systems, not a DATASUS-invented
-      code — but no codelist is bound to it in this catalog, so there is no label to resolve
-      it to here.
-
-      '
+    source: layout_doc
+    source_ref: 'CNES - Informe Técnico 2017-06 (DATASUS), ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Doc/IT_CNES_1706.pdf
+      (local: sources/IT_CNES_1706.txt), §2.1 Estabelecimentos (ST*.dbf) SEQ 9 and §2.2 Dados Complementares
+      (DC*.dbf): ''Código da região de saúde NOAS'', CHAR(4); use of the field measured on CNES.ST 2023-01,
+      Alagoas and Sergipe (docs/evaluation/2026-12-06-self-contained-descriptions.md)'
+    notes: 'Measured 2026-12-06 on CNES.ST 2023-01: Alagoas 3,154 of 3,996 establishments empty, 55 distinct
+      values, 56 of 74 municipalities with more than one value; Sergipe 3,414 of 4,193 empty, 42 distinct
+      values, 57 of 75 municipalities with more than one value. The role is establishment.health_region_local
+      (a local mark, not a standard code).'
   RETENCAO:
     official_name: Código de retenção
     translated_name: Tax-withholding classification code

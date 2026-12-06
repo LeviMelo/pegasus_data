@@ -512,10 +512,8 @@ variables:
   LAB_AGSANG:
     official_name: LATEX Sangue/soro
     translated_name: Latex agglutination test - blood/serum
-    description: 'Same latex-agglutination test as LAB_AGLIQU, run on blood/serum instead
-      of CSF.
-
-      '
+    description: Etiologic-agent code from the latex particle agglutination test on blood/serum, part of the
+      meningitis form's four-test-by-four-specimen laboratory grid; the same test on CSF is LAB_AGLIQU.
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "LATEX Sangue/soro"
@@ -583,10 +581,9 @@ variables:
   LAB_BCLESA:
     official_name: Bacterioscopia lesão petequial
     translated_name: Gram stain (bacterioscopy) - petechial lesion
-    description: 'Same Gram-stain test as LAB_BCESCA, run on material from a petechial
-      skin lesion rather than sputum.
-
-      '
+    description: Etiologic-agent code from Gram-stain microscopy (bacterioscopy) of material from a petechial
+      skin lesion, one specimen in the meningitis form's bacterioscopy row (the others are sputum, LAB_BCESCA,
+      skin lesion, LAB_BCLESA, CSF, LAB_BCLIQU, and blood, LAB_BCSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "Bacterioscopia lesão petequial"
@@ -612,10 +609,9 @@ variables:
   LAB_BCLIQU:
     official_name: Bacterioscopia líquor
     translated_name: Gram stain (bacterioscopy) - CSF
-    description: 'Same Gram-stain test as LAB_BCESCA, run on cerebrospinal fluid —
-      the specimen most central to a meningitis diagnosis.
-
-      '
+    description: Etiologic-agent code from Gram-stain microscopy (bacterioscopy) of cerebrospinal fluid, the
+      specimen most central to a meningitis diagnosis, one specimen in the meningitis form's bacterioscopy
+      row (the others are sputum, LAB_BCESCA, skin lesion, LAB_BCLESA, CSF, LAB_BCLIQU, and blood, LAB_BCSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "Bacterioscopia líquor"
@@ -641,9 +637,9 @@ variables:
   LAB_BCSANG:
     official_name: Bacterioscopia Sangue/soro
     translated_name: Gram stain (bacterioscopy) - blood/serum
-    description: 'Same Gram-stain test as LAB_BCESCA, run on blood/serum.
-
-      '
+    description: Etiologic-agent code from Gram-stain microscopy (bacterioscopy) of blood/serum, one specimen
+      in the meningitis form's bacterioscopy row (the others are sputum, LAB_BCESCA, skin lesion, LAB_BCLESA,
+      CSF, LAB_BCLIQU, and blood, LAB_BCSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "Bacterioscopia Sangue/soro"
@@ -690,9 +686,8 @@ variables:
   LAB_CISANG:
     official_name: CIE Sangue/soro
     translated_name: Counterimmunoelectrophoresis - blood/serum
-    description: 'Same CIE test as LAB_CILIQU, run on blood/serum.
-
-      '
+    description: Etiologic-agent code from counterimmunoelectrophoresis (CIE) on blood/serum, an antigen-detection
+      test alongside the latex-agglutination pair on the meningitis form; the same test on CSF is LAB_CILIQU.
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "CIE Sangue/soro"
@@ -744,10 +739,9 @@ variables:
   LAB_CTLESA:
     official_name: Cultura lesão petequial
     translated_name: Culture - petechial lesion
-    description: 'Same culture test as LAB_CTESCA, run on material from a petechial
-      skin lesion.
-
-      '
+    description: Etiologic-agent code from microbial culture of material from a petechial skin lesion, one
+      specimen in the meningitis form's culture row (the others are sputum, LAB_CTESCA, skin lesion, LAB_CTLESA,
+      CSF, LAB_CTLIQU, and blood, LAB_CTSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "Cultura lesão petequial"
@@ -767,10 +761,9 @@ variables:
   LAB_CTLIQU:
     official_name: Cultura Líquor
     translated_name: Culture - CSF
-    description: 'Same culture test as LAB_CTESCA, run on cerebrospinal fluid — the
-      reference specimen for confirming bacterial meningitis.
-
-      '
+    description: Etiologic-agent code from microbial culture of cerebrospinal fluid, the reference specimen
+      for confirming bacterial meningitis, one specimen in the meningitis form's culture row (the others are
+      sputum, LAB_CTESCA, skin lesion, LAB_CTLESA, CSF, LAB_CTLIQU, and blood, LAB_CTSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "Cultura Líquor"
@@ -790,9 +783,9 @@ variables:
   LAB_CTSANG:
     official_name: Cultura Sangue/soro
     translated_name: Culture - blood/serum
-    description: 'Same culture test as LAB_CTESCA, run on blood/serum.
-
-      '
+    description: Etiologic-agent code from microbial culture of blood/serum, one specimen in the meningitis
+      form's culture row (the others are sputum, LAB_CTESCA, skin lesion, LAB_CTLESA, CSF, LAB_CTLIQU, and
+      blood, LAB_CTSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "Cultura Sangue/soro"
@@ -882,10 +875,8 @@ variables:
   LAB_ISLIQU:
     official_name: Isolamento viral líquor
     translated_name: Viral isolation - CSF
-    description: 'Same viral-isolation test as LAB_ISFEZE, attempted on CSF instead
-      of stool.
-
-      '
+    description: Etiologic-agent code from viral isolation attempted on CSF in a meningitis investigation;
+      the same test on stool is LAB_ISFEZE.
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "Isolamento viral líquor"
@@ -994,10 +985,9 @@ variables:
   LAB_PCLESA:
     official_name: PCR lesão petequial
     translated_name: PCR - petechial lesion
-    description: 'Same PCR test as LAB_PCESCA, run on material from a petechial skin
-      lesion.
-
-      '
+    description: Etiologic-agent code from PCR testing of material from a petechial skin lesion on the meningitis
+      form's specimen grid (the other PCR specimens are sputum, LAB_PCESCA, skin lesion, LAB_PCLESA, CSF,
+      LAB_PCLIQU, and blood, LAB_PCSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "PCR lesão petequial"
@@ -1036,9 +1026,9 @@ variables:
   LAB_PCLIQU:
     official_name: PCR líquor
     translated_name: PCR - CSF
-    description: 'Same PCR test as LAB_PCESCA, run on cerebrospinal fluid.
-
-      '
+    description: Etiologic-agent code from PCR testing of cerebrospinal fluid on the meningitis form's specimen
+      grid (the other PCR specimens are sputum, LAB_PCESCA, skin lesion, LAB_PCLESA, CSF, LAB_PCLIQU, and
+      blood, LAB_PCSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "PCR líquor"
@@ -1077,9 +1067,9 @@ variables:
   LAB_PCSANG:
     official_name: PCR Sangue/soro
     translated_name: PCR - blood/serum
-    description: 'Same PCR test as LAB_PCESCA, run on blood/serum.
-
-      '
+    description: Etiologic-agent code from PCR testing of blood/serum on the meningitis form's specimen grid
+      (the other PCR specimens are sputum, LAB_PCESCA, skin lesion, LAB_PCLESA, CSF, LAB_PCLIQU, and blood,
+      LAB_PCSANG).
     code_system: internal
     source: layout_doc
     source_ref: DIC_DADOS_Meningite_v5.pdf, campo 49 "PCR Sangue/soro"

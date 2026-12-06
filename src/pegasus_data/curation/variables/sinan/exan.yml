@@ -199,7 +199,9 @@ variables:
   ID_RE_IGG:
     official_name: IgG no reexame
     translated_name: IgG, re-test
-    description: IgG on the re-tested sample.
+    description: IgG antibody result on the re-tested serum sample, on the exanthematous-disease (measles/rubella)
+      form. The form repeats the same antibody panel for the first sample (S1), the second (S2) and a re-test
+      (RE). Coded with the REAGENTE codelist.
     code_system: internal
     source: def
     source_ref: REAGENTE.CNV
@@ -261,7 +263,9 @@ variables:
   ID_S1_IGG_:
     official_name: IgG na primeira amostra, segundo agente
     translated_name: IgG, first sample, second agent
-    description: IgG for the second agent on the first serum. See ID_S1_IGM_.
+    description: IgG antibody result for the second agent on the first serum sample. Each sample is tested
+      against measles and rubella in parallel, because the exanthematous-disease form is a syndrome channel
+      rather than a single-disease one. The IgM counterpart is ID_S1_IGM_.
     code_system: internal
     source: def
     source_ref: REAGENTE.CNV
@@ -335,7 +339,9 @@ variables:
   ID_S2_IGM:
     official_name: IgM na segunda amostra
     translated_name: IgM, second sample
-    description: IgM on the second serum, the paired counterpart of ID_S1_IGM.
+    description: IgM antibody result on the second serum sample; IgM marks recent infection. It pairs with
+      ID_S1_IGM, the IgM on the first serum, on the exanthematous-disease form, which repeats the same antibody
+      panel for first sample, second sample and re-test.
     code_system: internal
     source: def
     source_ref: REAGENTE.CNV

@@ -253,7 +253,8 @@ variables:
   CLINFAUXE:
     official_name: Linfonodos axilares, esquerda
     translated_name: Axillary nodes, left
-    description: The left axillary nodes; the counterpart of CLINFAUXD.
+    description: 'How the left axillary lymph nodes appear on the breast examination: normal, altered, or
+      not visualised. A radiological reading, distinct from the palpation recorded in C_CLI_LINF.'
     code_system: internal
     source: def
     source_ref: CLINFAUX.CNV
@@ -367,7 +368,8 @@ variables:
   CNODTAME:
     official_name: Tamanho do nódulo, mama esquerda
     translated_name: Nodule size, left breast
-    description: Size of the left-side nodule; the counterpart of CNODTAMD.
+    description: Size of the nodule in the left breast, banded up to 10 mm, 11 to 20, 21 to 50 and over 50.
+      Banded, so it will not give a measured distribution.
     code_system: internal
     source: def
     source_ref: CNODTAM.CNV
@@ -455,7 +457,8 @@ variables:
   CRADCOMPCE:
     official_name: Composição do parênquima, mama esquerda
     translated_name: Parenchyma composition, left breast
-    description: Breast density on the left; the counterpart of CRADCOMPCD.
+    description: 'Breast density on the left breast on the mammogram: dense, fatty, or predominantly one of
+      them. Dense tissue hides tumours, so density measures how much the mammogram can be trusted.'
     code_system: internal
     source: def
     source_ref: CRADCOMPC.CNV
@@ -476,7 +479,8 @@ variables:
   CRADPELEE:
     official_name: Pele, mama esquerda
     translated_name: Skin, left breast
-    description: Skin findings on the left; the counterpart of CRADPELED.
+    description: 'Skin of the left breast on the mammogram: whether it is normal, thickened or retracted.
+      Skin change is a late sign, so an abnormality here rarely accompanies an early lesion.'
     code_system: internal
     source: def
     source_ref: CRADPELE.CNV

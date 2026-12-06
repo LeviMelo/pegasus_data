@@ -9,9 +9,8 @@ variables:
   AB_ANOACOM:
     official_name: Ano do acompanhamento
     translated_name: Follow-up year
-    description: 'Year of follow-up reported on this bariatric APAC, as given by the
-      layout (''Ano de acompanhamento''); read it together with AB_MESACOM, the number
-      of months of follow-up.'
+    description: Year of follow-up ('Ano de acompanhamento') reported on a bariatric APAC; read it together
+      with AB_MESACOM, the number of months of post-operative follow-up.
     code_system: none
     source: layout_doc
     source_ref: 'Informe Técnico SIASUS 2019-07 (DATASUS) —
@@ -124,10 +123,8 @@ variables:
   AB_PRCAIH2:
     official_name: Segundo procedimento da AIH
     translated_name: AIH procedure 2
-    description: 'A second hospital procedure on the same admission. The numbered slots exist
-      because a bariatric admission often carries several billed procedures.
-
-      '
+    description: Second hospital procedure (AIH procedure) billed on the same admission. A bariatric admission
+      often carries several billed procedures, so the record has several numbered procedure columns.
     code_system: external
     codelist: SIGTAP
     source: def
@@ -136,7 +133,8 @@ variables:
   AB_PRCAIH3:
     official_name: Terceiro procedimento da AIH
     translated_name: AIH procedure 3
-    description: A third hospital procedure on the same admission. See AB_PRCAIH2.
+    description: Third hospital procedure (AIH procedure) billed on the same admission. A bariatric admission
+      often carries several billed procedures, so the record has several numbered procedure columns.
     code_system: external
     codelist: SIGTAP
     source: def
@@ -985,11 +983,10 @@ variables:
   CATEND:
     official_name: Carater de Atendimento
     translated_name: Type of care episode
-    description: 'Same CARAT_AT-coded care-character field as AP_CATEND/PA_CATEND, but on
-      the unprefixed BPA-I (and RAAS SAD/PS) layouts, which share this exact field name and
-      definition in the source document.
-
-      '
+    description: Code for the legal/administrative character of the care episode (e.g. elective vs urgent
+      vs follow-up), from the CARAT_AT codelist, on the unprefixed BPA-I (and RAAS SAD/PS) layouts, which
+      share this exact field name and definition in the source document; the same field as AP_CATEND on APAC
+      records and PA_CATEND on the production file.
     codelists:
     - CARAT_AT
     code_system: internal
@@ -1037,10 +1034,9 @@ variables:
   CNPJCPF:
     official_name: CNPJ do Estabelecimento executante
     translated_name: Executing establishment's CNPJ/CPF
-    description: 'Tax ID of the executing establishment on the unprefixed BPA-I/RAAS layouts;
-      same CNPJ-or-CPF ambiguity as AP_CNPJCPF when the executant is an individual professional.
-
-      '
+    description: Tax ID of the executing establishment on the unprefixed BPA-I/RAAS layouts. The field name
+      (CNPJCPF) signals that when the executant is an individual professional rather than a legal entity,
+      this can hold a personal CPF instead of a company CNPJ (the same as AP_CNPJCPF on APAC records).
     code_system: none
     source: layout_doc
     source_ref: 'ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Doc/Informe_Tecnico_SIASUS_2019_07.pdf,
@@ -1105,10 +1101,9 @@ variables:
   CONDIC:
     official_name: Sigla do Tipo de Gestao
     translated_name: Management-type code
-    description: 'Same management-arrangement code as AP_CONDIC/PA_CONDIC, on the unprefixed
-      BPA-I/RAAS layouts.
-
-      '
+    description: Code for the SUS management arrangement (state-managed vs municipality-managed, full vs partial)
+      under which the establishment or municipality is accredited, on the unprefixed BPA-I/RAAS layouts (the
+      same code as AP_CONDIC on APAC records and PA_CONDIC on the production file).
     codelists:
     - TP_GESTAO
     - TP_GEST_C
@@ -1248,10 +1243,9 @@ variables:
   MN_IND:
     official_name: Estabelecimento Mantido / Individual
     translated_name: Maintained-vs-individual establishment flag
-    description: 'Same maintained-vs-standalone establishment flag as AP_MN_IND, on the unprefixed
-      BPA-I/RAAS layouts.
-
-      '
+    description: Flag for whether the executing establishment operates under a parent maintaining organization
+      (mantenedora) or stands alone (individual), on the unprefixed BPA-I/RAAS layouts (the same flag as AP_MN_IND
+      on APAC records).
     codelists:
     - MANT_IND
     codes: {U: Individual}
@@ -1398,8 +1392,8 @@ variables:
   PERMANEN:
     official_name: Permanência em Atendimento
     translated_name: Time in attendance
-    description: Length of time the patient remained under this RAAS service (unit set by
-      the reporting instrument, not spelled out in the layout excerpt covering this batch).
+    description: Length of time the patient remained under this RAAS service. The unit is set by the reporting
+      instrument and is not stated in the layout.
     code_system: none
   QTDATE:
     official_name: Quantidade de Atendimentos
@@ -1437,11 +1431,9 @@ variables:
   TIPPRE:
     official_name: Tipo de Prestador
     translated_name: Provider-type code
-    description: 'Same provider-type concept as AP_TIPPRE/PA_TIPPRE, on the unprefixed BPA-I/
-      RAAS-Psicossocial layouts. No codelist is bound to this exact unprefixed field name
-      in this catalog build, unlike its AP_/PA_-prefixed siblings.
-
-      '
+    description: Codes the legal sphere/type of the executing provider (public federal/state/municipal vs.
+      private contracted, etc.) on the unprefixed BPA-I/RAAS-Psicossocial layouts. No codelist is bound to
+      this exact unprefixed field name in this catalog build.
     code_system: internal
     # 00 on every record from 2016 on (SIA-PA AC: filled with 20/40/50/61 in 2008 and
     # 2012, all 00 in 2016 and 2023): the field stopped being filled (ADR-0105).
@@ -1470,10 +1462,8 @@ variables:
   TPUPS:
     official_name: Tipo de Estabelecimento
     translated_name: Establishment type code
-    description: 'Same CNES establishment-type code as AP_TPUPS, on the unprefixed BPA-I/RAAS
-      layouts.
-
-      '
+    description: Codes the kind of health facility executing the care (hospital, clinic, outpatient unit,
+      etc.) per the CNES establishment-type table, on the unprefixed BPA-I/RAAS layouts.
     codelists:
     - TP_ESTAB
     code_system: internal

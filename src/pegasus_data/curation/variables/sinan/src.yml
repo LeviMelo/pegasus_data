@@ -149,7 +149,7 @@ variables:
   DT_COL2:
     official_name: Data da coleta da 2ª amostra
     translated_name: Date of second sample
-    description: When the second serum was taken.
+    description: Date the second serum sample was collected, on the congenital rubella syndrome form.
     code_system: none
     source: layout_doc
     source_ref: Dicionário de Dados SINAN NET v5.0 – Síndrome da Rubéola Congênita — http://portalsinan.saude.gov.br/images/documentos/Agravos/SRC/DIC_DADOS_SRC_v5.pdf

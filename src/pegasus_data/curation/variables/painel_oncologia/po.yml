@@ -21,7 +21,8 @@ variables:
   ANOMES_TRA:
     official_name: Ano e mês do tratamento
     translated_name: Year and month treatment began
-    description: Treatment month as AAAAMM, the counterpart of ANOMES_DIA.
+    description: Month in which the first cancer treatment began, as AAAAMM (year and month). The full date
+      is in DT_TRAT.
     code_system: internal
     source: def
     source_ref: PERIODO_TRATAMENTO.CNV

@@ -79,6 +79,41 @@ _TOO_LONG = 70
 _ENUMERATED = re.compile(r"\d{1,3}\s*[-–—.:)]?\s*[A-Za-zÀ-ÿ][^,;0-9]{0,40}")
 
 
+#: A description is read alone, on one column's page: one that hands its meaning to another entry ("Same culture test
+#: as LAB_CTESCA", "see that entry for the reasoning") or speaks of how the curation was written ("not in this batch",
+#: "at this fixed grid position") is not a description. Thirty-seven CNES QTINST columns read "count of ... at this fixed
+#: grid position" and no page said what the grid was; 2026-12-06, about a thousand such descriptions were rewritten.
+#: A pointer to another column after the meaning has been stated ("the coded result is HEMO_R1") is fine.
+_DEPENDENT = re.compile(
+    r"^(?:same\b|idem\b|ditto\b|as above\b|see\s)|\bsee (?:that|the above|above) entry\b|\bdescribed under [A-Z]|"
+    r"\bsame (?:caveat|reasoning|confidence caveat) as\b|\bas (?:above|below)\b|"
+    r"\b(?:in|not in|outside|of|covering|from) this (?:batch|extract)\b|\bthis batch's\b|\bgrid position\b|"
+    r"\bat this fixed\b|\blayout excerpt\b|\bin this layout\b",
+    re.I,
+)
+
+
+def self_contained_failures(described: list[tuple[str, str, str]]) -> list[str]:
+    """The (system, column, description) whose description does not stand on its own (`_DEPENDENT`)."""
+    return [f"{system}.{name}: {' '.join(text.split())[:140]}" for system, name, text in described
+            if text and _DEPENDENT.search(" ".join(text.split()))]
+
+
+def check_self_contained() -> int:
+    """Every column description of the current map against `_DEPENDENT`; returns how many fail."""
+    from pegasus_data import _compendium
+
+    conn = sqlite3.connect(f"file:{_compendium.current(wait=True)}?mode=ro", uri=True)
+    try:
+        failures = self_contained_failures(list(conn.execute("SELECT system, name, description FROM variables")))
+    finally:
+        conn.close()
+    for line in failures:
+        print(line)
+    print(f"{len(failures)} descriptions do not stand on their own")
+    return len(failures)
+
+
 def _prose_words(text: str) -> int:
     """Words that are not part of an enumerated code list."""
     return len(_ENUMERATED.sub(" ", text).split())
@@ -158,6 +193,11 @@ def check(catalog_path: str, file_path: Path) -> dict[str, object]:
                 prose.append(
                     f"{doc.field_name}: {_prose_words(text_desc)} words of prose — a "
                     "description, not an essay"
+                )
+            if _DEPENDENT.search(text_desc):
+                prose.append(
+                    f"{doc.field_name}: does not stand on its own — it hands its meaning to another "
+                    "entry or speaks of how the curation was written; say what the column holds"
                 )
             if _AUDITING.search(text_desc):
                 prose.append(
@@ -310,7 +350,11 @@ def main() -> None:
                         help="check every curation file against its declared schema and exit (no catalog needed)")
     parser.add_argument("catalog", nargs="?")
     parser.add_argument("files", nargs="*")
+    parser.add_argument("--self-contained", action="store_true",
+                        help="check every column description of the current map stands on its own and exit")
     args = parser.parse_args()
+    if args.self_contained:
+        sys.exit(1 if check_self_contained() else 0)
     if args.schema:
         sys.exit(1 if check_schemas() else 0)
     if not args.catalog or not args.files:

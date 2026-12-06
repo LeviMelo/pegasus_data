@@ -10,13 +10,11 @@ variables:
   LINHAA_O:
     official_name: Linha A (original)
     translated_name: Death certificate line A cause, as originally entered
-    description: 'CID-10 code(s) entered on Line A of the death certificate (the direct/terminal
-      cause of death) as originally recorded, before any automatic recoding/reselection.
-      Seen only in DOFET files in this batch, where the observed codes are almost entirely
-      ICD-10 Chapter XVI "P" perinatal codes (e.g. "*P209"; each code is preceded by "*", the
-      separator SIM uses in its certificate lines) — expected for fetal deaths.
-
-      '
+    description: CID-10 code(s) entered on Line A of the death certificate (the direct/terminal cause of death)
+      as originally recorded, before any automatic recoding/reselection. Seen only in DOFET (fetal death)
+      files, where the observed codes are almost entirely ICD-10 Chapter XVI "P" perinatal codes (e.g. "*P209";
+      each code is preceded by "*", the separator SIM uses in its certificate lines), as expected for fetal
+      deaths.
     code_system: external
     codelist: ICD10
     # One cell holds several codes, each preceded by '*' (as SIM-DO's LINHAA);
