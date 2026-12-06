@@ -9,11 +9,12 @@ import sys
 import warnings
 
 import pegasus_data as pg
+from pegasus_data.ontology import dataset_key
 from pegasus_data.semantics import column_roles
 
 warnings.simplefilter("ignore")
 dataset, years = sys.argv[1], [int(y) for y in sys.argv[2:]]
-rows = [r for r in column_roles.load_column_roles()[dataset.upper().replace(".", "-")]
+rows = [r for r in column_roles.load_column_roles()[dataset_key(dataset)]
         if not r.derived and r.model not in ("excluded",)]
 fill = pg.field_fill(dataset, [r.column for r in rows], years, geography="BR").to_pylist()
 by = {(f["field"], f["year"]): f for f in fill}

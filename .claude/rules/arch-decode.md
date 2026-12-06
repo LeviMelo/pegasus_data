@@ -6,7 +6,7 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: treat-a-missing-value-as-zero [pattern; new lines only: 1 file(s) still listed as debts], tests/test_measures.py, tests/test_guard_principles.py)
+- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: treat-a-missing-value-as-zero [pattern; whole tree: no debts, `check` holds every file to it at each commit], tests/test_measures.py, tests/test_guard_principles.py)
 - **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule that nulls or recodes a value. Do not write '9999 means open end' or a blanket '9'/'99' = unknown in code. The profiler's DATE_SENTINELS (profile/detectors.py) only keeps a date column from being scored as not-a-date; it changes no value. (guard: tests/test_normalize.py, tests/test_guard_principles.py)
 - **INV-decode-killable**: Every decode runs where it can be killed (a worker process) by default; a timeout ends the work and the pool recovers. Decoding in the caller's process is only the explicit setting decode_isolation=False (PEGASUS_DECODE_ISOLATION=0). (guard: tests/test_decode_isolation.py)
 

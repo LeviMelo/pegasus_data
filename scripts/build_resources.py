@@ -17,7 +17,6 @@ Run it on a catalog that is current: `crawl`, `inventory`, `schemas`,
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import json
 import sqlite3
@@ -28,18 +27,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from pegasus_data.acquire.cache import sha256_file  # noqa: E402
 from pegasus_data.catalog.seed import SEED_NAME, export_seed  # noqa: E402
 from pegasus_data.config import label_build_catalog  # noqa: E402
 
 RESOURCES = ROOT / "src" / "pegasus_data" / "resources"
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def build(catalog_path: Path) -> dict[str, object]:
@@ -77,14 +69,14 @@ def build(catalog_path: Path) -> dict[str, object]:
         "tier": "A",
         "bytes": seed.stat().st_size,
         "rows": sum(rows.values()),
-        "sha256": _sha256(seed),
+        "sha256": sha256_file(seed),
     }
     register_packaged(entries)
     for entry in entries.values():  # every checksum current, whichever command wrote the file
         path = RESOURCES / str(entry["file"])
         if path.is_file():
             entry["bytes"] = path.stat().st_size
-            entry["sha256"] = _sha256(path)
+            entry["sha256"] = sha256_file(path)
     now = datetime.now(UTC)
     manifest.update(
         {
@@ -114,7 +106,7 @@ def register_packaged(entries: dict[str, dict[str, object]]) -> list[str]:
         if path.name == "manifest.json" or path.name in listed or path.suffix not in {".parquet", ".json", ".gz"}:
             continue
         entry: dict[str, object] = {"file": path.name, "tier": "A", "bytes": path.stat().st_size,
-                                    "sha256": _sha256(path)}
+                                    "sha256": sha256_file(path)}
         if path.suffix == ".parquet":
             entry["rows"] = pq.ParquetFile(path).metadata.num_rows
         entries[path.stem] = entry

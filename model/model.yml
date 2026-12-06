@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: 9fef5056
+commit: 35e7f558
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -2152,6 +2152,9 @@ functions:
 - name: field_rate
   in: fields.py
   does: 'A sum field over the resident population: (municipality, year, numerator, population, rate per ``per``).'
+- name: NoDataForYears
+  in: fields.py
+  does: 'None of the years asked of a field has data (`load_field`): a refusal, so that an empty table never reads as a field with no value. A builde'
 - name: load_field
   in: fields.py
   does: 'One field as (municipality, year, value, status, unit), from the lake. A field declared ``level: N3`` (the PNS''s) is published by state: its'

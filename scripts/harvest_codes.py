@@ -36,6 +36,8 @@ from pathlib import Path
 import pdfplumber
 import yaml
 
+from pegasus_data.textenc import fold
+
 ROOT = Path(__file__).resolve().parent.parent
 PDFS = ROOT / "sources" / "pdfs"
 OUT_DIR = ROOT / "src" / "pegasus_data" / "curation" / "codes"
@@ -358,12 +360,10 @@ def _parse_row(row: list[str]) -> tuple[str, dict] | None:
     # SINAN Online's dictionaries (dengue, chikungunya): no type or width cell, the categories in the first cell that
     # reads as codes, the DBF name last (``| 33- Sinais clínicos (Cefaleia) | | | 1 – Sim / 2 – Não | … | CEFALEIA |``);
     # an accent the DBF name cannot carry is dropped (ÁCIDO_PEPT is the column ACIDO_PEPT). Every other check holds
-    import unicodedata
-
     tail = next((c for c in reversed(cells) if c), "")
     last = tail.split()[-1] if tail else ""
-    name = unicodedata.normalize("NFKD", last).encode("ascii", "ignore").decode()
-    if not _DBF.fullmatch(name):
+    name = fold(last)          # textenc.fold upper-cases: only a name already written in capitals is a DBF name
+    if last != last.upper() or not _DBF.fullmatch(name):
         return None
     for k in range(1, len(row) - 1):
         # the first cell that reads as codes, past the internal name a type-less row may carry first (TUBE 2020's
@@ -438,7 +438,9 @@ def _supplement(out: dict[str, dict[str, dict[str, dict]]]) -> None:
     path = OUT_DIR / "supplements.yml"
     if not path.exists():
         return
-    for system, series_map in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items():
+    from pegasus_data.semantics.curation import read_yaml
+
+    for system, series_map in read_yaml(path, shared=True).items():
         for series, fields in series_map.items():
             for field, extra in fields.items():
                 entry = out[system][series].setdefault(field, {"source_ref": ""})

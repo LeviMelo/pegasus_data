@@ -23,6 +23,9 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from pegasus_data.normalize.time import month_of
+from pegasus_data.ontology import dataset_key
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -53,7 +56,7 @@ def _sample(conn: sqlite3.Connection, system: str, series: str, year: int | None
     if not rows:
         return None, None, None
     geo, year, nd, _ = rows[0]
-    month = int(nd) % 100 if nd else None
+    month = month_of(int(nd)) if nd else None
     return (str(geo) if geo else None), int(year), (month or None)
 
 
@@ -152,7 +155,7 @@ def main() -> int:
             out.append(f"   form: {f.get('type')} w={f.get('width')} label={f.get('label')!r} table={f.get('table')!r} "
                        f"codes={f.get('codes')}")
         out.append(f"   values: {profiles.get(name, 'not in any sample read')}")
-    path = ROOT / "data" / "probes" / "review" / f"{args.dataset.upper().replace('.', '-')}.sheet.md"
+    path = ROOT / "data" / "probes" / "review" / f"{dataset_key(args.dataset)}.sheet.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(out[0], "->", path.relative_to(ROOT))

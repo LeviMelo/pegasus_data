@@ -38,13 +38,13 @@ import json
 import re
 import sqlite3
 import sys
-import zipfile
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 from pegasus_data.config import label_build_catalog
+from pegasus_data.decode.archives import ArchiveFile
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "sources" / "cid10csv_v2008.zip"
@@ -53,14 +53,14 @@ CATALOG = label_build_catalog()
 V2019 = ROOT / "sources" / "cnvs_cid10_v2019"
 
 
-def _rows(zf: zipfile.ZipFile, name: str) -> list[dict[str, str]]:
-    text = zf.read(name).decode("latin-1")
+def _rows(zf: ArchiveFile, name: str) -> list[dict[str, str]]:
+    text = zf.open(name).read().decode("latin-1")
     return list(csv.DictReader(io.StringIO(text), delimiter=";"))
 
 
 def official() -> dict[str, tuple[str, str]]:
     out: dict[str, tuple[str, str]] = {}
-    with zipfile.ZipFile(SOURCE) as zf:
+    with ArchiveFile(SOURCE) as zf:
         for r in _rows(zf, "CID-10-CATEGORIAS.CSV"):
             out[r["CAT"].strip()] = (r["DESCRICAO"].strip(), "category")
         for r in _rows(zf, "CID-10-SUBCATEGORIAS.CSV"):

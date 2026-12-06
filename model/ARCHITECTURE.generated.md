@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit 9fef5056). Do not edit: change the model.
+Generated from the model (commit 35e7f558). Do not edit: change the model.
 
 ## Parts
 
@@ -211,20 +211,20 @@ Generated from the model (commit 9fef5056). Do not edit: change the model.
 
 | Job | Home | Never in | Still done beside it |
 |---|---|---|---|
-| read a number written as text (decimal comma or point, optional sign; '1.234,5', '-', blank are null, never 0) | normalize/types.py |  | 2 |
-| put values into closed-open bands by edges (age in years to five-year or declared bands; -1/ZIG where unknown) | _age.py |  | 1 |
-| read, split or compose a period written as YYYYMM (year, month, ranges, month validity) | normalize/time.py |  | 3 |
-| spell a dataset identifier in its one canonical form (SIM.DO -> SIM-DO) | ontology.py |  | 3 |
-| read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it | semantics/categories.py |  | 1 |
-| open a DuckDB connection (memory limit, spill directory) | duckdb_session.py |  | 12 |
-| open an archive (zip, RAR, 7z, tar, LHA) | decode/archives.py, decode/lha.py |  | 6 |
+| read a number written as text (decimal comma or point, optional sign; '1.234,5', '-', blank are null, never 0) | normalize/types.py |  | 1 |
+| put values into closed-open bands by edges (age in years to five-year or declared bands; -1/ZIG where unknown) | _age.py |  | 0 |
+| read, split or compose a period written as YYYYMM (year, month, ranges, month validity) | normalize/time.py |  | 0 |
+| spell a dataset identifier in its one canonical form (SIM.DO -> SIM-DO) | ontology.py |  | 0 |
+| read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it | semantics/categories.py |  | 0 |
+| open a DuckDB connection (memory limit, spill directory) | duckdb_session.py |  | 0 |
+| open an archive (zip, RAR, 7z, tar, LHA) | decode/archives.py, decode/lha.py |  | 1 |
 | read a spreadsheet (xls, xlsx, ods) as a table | decode/spreadsheet.py |  | 0 |
-| make an HTTP request (retries, pacing, resume, the browser agent) | transport.py |  | 2 |
+| make an HTTP request (retries, pacing, resume, the browser agent) | transport.py |  | 0 |
 | open an FTP connection | discovery/ftp_client.py |  | 0 |
-| fold a name for comparison (accents, case, hyphens) | textenc.py |  | 5 |
-| read a curation YAML | semantics/curation.py |  | 9 |
-| ask the machine how much memory is free (admission, floors) | decode/admission.py, duckdb_session.py |  | 1 |
-| put a finished file in place of another (a reader may hold the old one: Windows refuses) | persist/staging.py |  | 1 |
+| fold a name for comparison (accents, case, hyphens) | textenc.py |  | 0 |
+| read a curation YAML | semantics/curation.py |  | 3 |
+| ask the machine how much memory is free (admission, floors) | decode/admission.py, duckdb_session.py |  | 0 |
+| put a finished file in place of another (a reader may hold the old one: Windows refuses) | persist/staging.py |  | 0 |
 | read a dataset: query() is the one public door; fetch, load and scan are internal engines (ADR-0073) | _query_engine/executor.py |  | 0 |
 | prepare and finish a read: one ReadRequest settles what a read asks and one finish renders a source's groups, for the lake (api.read_lake) and the published files (retrieve.read_source) (ADR-0222) | _query_engine/request.py |  | 0 |
 | decide which codelist labels a column: semantics.label_bindings.decide, at query time and in compile_bindings (ADR-0061, ADR-0072, ADR-0082; ARCHITECTURE.md section 4) | semantics/label_bindings.py |  | 0 |
@@ -237,15 +237,15 @@ Generated from the model (commit 9fef5056). Do not edit: change the model.
 | check a curation file's keys: one declared shape per kind of file, checked where the file is parsed (ADR-0223) | semantics/schema.py |  | 0 |
 | keep the home's map current: one file per fingerprint, a 30-minute life for a rebuild started outside the launcher's job, a stale map says so (ADR-0241) | _compendium.py |  | 0 |
 | place a municipality written by name: geography.municipality_name_keys (IBGE's current names, the yearly division's names since 1994, then the source's declared aliases) (ADR-0244) | geography.py |  | 0 |
-| convert a recorded age into years (fractional, from measured unit tables): _age.years_column (ADR-0070) | _age.py |  | 1 |
-| keep a derived file: write it under a temporary name and swap it in (persist.kept.write_atomic, kept, cap_by_recency; ADR-0224) | persist/kept.py, persist/staging.py |  | 1 |
-| place a municipality written by code: geography.place_six / place_municipalities (a state of one municipality is that municipality; 7 digits by the first six; legacy_places) (ADR-0249); geography.six_of gives the 6-digit form of a code already known to be a municipality's seven digits | geography.py, normalize/geo.py |  | 1 |
-| hash a file's bytes (SHA-256 in chunks): acquire.cache.sha256_file (sha256_bytes for bytes in memory) | acquire/cache.py |  | 1 |
+| convert a recorded age into years (fractional, from measured unit tables): _age.years_column (ADR-0070) | _age.py |  | 0 |
+| keep a derived file: write it under a temporary name and swap it in (persist.kept.write_atomic, kept, cap_by_recency; ADR-0224) | persist/kept.py, persist/staging.py |  | 0 |
+| place a municipality written by code: geography.place_six / place_municipalities (a state of one municipality is that municipality; 7 digits by the first six; legacy_places) (ADR-0249); geography.six_of gives the 6-digit form of a code already known to be a municipality's seven digits | geography.py, normalize/geo.py |  | 0 |
+| hash a file's bytes (SHA-256 in chunks): acquire.cache.sha256_file (sha256_bytes for bytes in memory) | acquire/cache.py |  | 0 |
 | open Parquet for a scan (a file, a directory, Hive partitions): persist.parquet.dataset, which reads without pre-buffering (a filtered read of the 3.4 GB population account held 3.8 GB with pyarrow's default, 458 MiB without; 2026-12-06) | persist/parquet.py |  | 0 |
-| turn a value that was not observed into 0 (forbidden by PRIN-missing-is-not-zero: carry the null and count it; only a count of nothing is 0) |  |  | 1 |
-| pad or strip a code to another width (forbidden by PRIN-exact-width: codes match at their exact width; only TabNet's documented rule pads, in semantics/cnv_parser.py and labelpack.py) | semantics/cnv_parser.py, labelpack.py |  | 2 |
+| turn a value that was not observed into 0 (forbidden by PRIN-missing-is-not-zero: carry the null and count it; only a count of nothing is 0) |  |  | 0 |
+| pad or strip a code to another width (forbidden by PRIN-exact-width: codes match at their exact width; only TabNet's documented rule pads, in semantics/cnv_parser.py and labelpack.py) | semantics/cnv_parser.py, labelpack.py |  | 1 |
 | branch on a system's name in code (forbidden by PRIN-data-facts-are-declared: what differs between systems is declared in curation and read) |  |  | 3 |
-| build a path of the data home by hand (forbidden by PRIN-paths-from-the-home: Settings.lake_dir, registry_dir, modelled_dir and the stores' own readers give every path) | config.py, locate.py |  | 1 |
+| build a path of the data home by hand (forbidden by PRIN-paths-from-the-home: Settings.lake_dir, registry_dir, modelled_dir and the stores' own readers give every path) | config.py, locate.py |  | 0 |
 | give a code its label from a hand dict in code ({'1': 'M'}, {'4': 'Parda'}) (forbidden by PRIN-never-guess-a-code: labels come from the codelists through lookups and semantics.categories) | lookups.py, semantics/categories.py |  | 0 |
 
 ## Seams: how a thing of a kind enters

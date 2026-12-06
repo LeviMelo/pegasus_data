@@ -33,10 +33,10 @@ import warnings
 from pathlib import Path
 from typing import Any
 
-import duckdb
 import pyarrow as pa
 
 from pegasus_data.config import UF_ABBREVIATIONS
+from pegasus_data.duckdb_session import connect
 from pegasus_data.linkage.roles import dataset_roles, role_table
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,7 +86,7 @@ def read(dataset: str, period: object, roles: list[str], extra: list[str] | None
         return table.replace_schema_metadata({**(table.schema.metadata or {}), b"missing_states": ",".join(missing).encode()})
 
 
-def q(con: duckdb.DuckDBPyConnection, sql: str) -> list[tuple]:
+def q(con: Any, sql: str) -> list[tuple]:
     return con.execute(sql).fetchall()
 
 
@@ -94,7 +94,7 @@ def cols(names: list[str]) -> str:
     return ", ".join(f'"{n}"' for n in names)
 
 
-def entropy(con: duckdb.DuckDBPyConnection, names: list[str], where: str = "") -> tuple[float, float]:
+def entropy(con: Any, names: list[str], where: str = "") -> tuple[float, float]:
     """Joint entropy in bits, and the share of rows whose combination is unique."""
     (h, unique, n) = q(con, f"""
         WITH g AS (SELECT count(*) c FROM t {where} GROUP BY {cols(names)}),
@@ -108,7 +108,7 @@ def bits(dataset: str, period: str) -> dict[str, Any]:
     pair_roles = sorted({r for pair in PAIRS[dataset] for r in pair})
     extra = ["admission.modality"] if dataset == "CIHA" else []
     table = read(dataset, period, keys + pair_roles, extra)
-    con = duckdb.connect()
+    con = connect()
     con.register("t", table)
     where = "WHERE \"admission.modality\" = '02'" if dataset == "CIHA" else ""
     n = q(con, f"SELECT count(*) FROM t {where}")[0][0]
@@ -178,7 +178,7 @@ def date_error(a: str, b: str) -> str:
 def channels(dataset: str, period: str) -> dict[str, Any]:
     """Disagreements between records that share an exact person identifier."""
     table = read(dataset, period, ["patient.id", "patient.birth_date", "patient.sex", "patient.residence"])
-    con = duckdb.connect()
+    con = connect()
     con.register("t", table)
     people = q(con, 'SELECT count(DISTINCT "patient.id") FROM t WHERE "patient.id" IS NOT NULL')[0][0]
     multi = q(con, """SELECT count(*) FROM (SELECT "patient.id" FROM t WHERE "patient.id" IS NOT NULL
@@ -220,7 +220,7 @@ def flows(dataset: str, period: str) -> dict[str, Any]:
     """Residence → place of care, by care type."""
     table = read(dataset, period, ["patient.residence", "admission.facility_municipality",
                                    "admission.facility", "admission.procedure", "admission.diagnosis"])
-    con = duckdb.connect()
+    con = connect()
     con.register("t", table)
     out: dict[str, Any] = {"dataset": dataset, "period": period, "records": table.num_rows, "care": {}}
     base = '"patient.residence" IS NOT NULL AND "admission.facility_municipality" IS NOT NULL'
@@ -248,7 +248,7 @@ def coverage(period: str) -> dict[str, Any]:
     key = ["patient.birth_date", "patient.sex", "admission.facility", "admission.start", "admission.end"]
     ciha = read("CIHA", period, key, ["admission.modality", "admission.payer", "patient.residence"])
     sih = read("SIH-RD", period, key)
-    con = duckdb.connect()
+    con = connect()
     con.register("c", ciha)
     con.register("s", sih)
     out: dict[str, Any] = {"period": period, "ciha_records": ciha.num_rows, "sih_admissions": sih.num_rows}
@@ -268,12 +268,11 @@ def coverage(period: str) -> dict[str, Any]:
 
 def joins(period: str, uf: str) -> dict[str, Any]:
     """Rows per key for every member of curation/joins.yml's AIH and APAC keys (OQ-20)."""
-    import yaml
-
     from pegasus_data import query
     from pegasus_data.retrieve import NothingPublished
+    from pegasus_data.semantics.curation import read_yaml
 
-    spec = yaml.safe_load((ROOT / "src" / "pegasus_data" / "curation" / "joins.yml").read_text(encoding="utf-8"))
+    spec = read_yaml(ROOT / "src" / "pegasus_data" / "curation" / "joins.yml", shared=True)
     out: dict[str, Any] = {"period": period, "uf": uf, "keys": {}}
     for key in ("AIH", "APAC"):
         members = {}
@@ -287,7 +286,7 @@ def joins(period: str, uf: str) -> dict[str, Any]:
             except (NothingPublished, KeyError, ValueError) as exc:
                 members[member["dataset"]] = {"declared": member["rows_per_key"], "error": type(exc).__name__}
                 continue
-            con = duckdb.connect()
+            con = connect()
             con.register("t", table)
             rows, keys, top, multi = q(con, f"""WITH g AS (SELECT "{column}" k, count(*) c FROM t
                                           WHERE "{column}" IS NOT NULL GROUP BY 1)

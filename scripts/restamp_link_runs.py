@@ -13,13 +13,13 @@ are the same. Any other run stays stale and is recomputed on its next call.
 from __future__ import annotations
 
 import json
-import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
 from pegasus_data.config import load_settings
 from pegasus_data.linkage import roles, store
+from pegasus_data.persist.kept import write_atomic
 from pegasus_data.persist.lake import published_files
 from pegasus_data.retrieve import parse_dataset
 
@@ -73,9 +73,8 @@ def main(apply: bool) -> None:
             if apply:
                 run["fingerprint"] = now
                 body["run"] = run
-                tmp = report_path.with_suffix(".json.tmp")
-                tmp.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
-                os.replace(tmp, report_path)
+                text = json.dumps(body, ensure_ascii=False, indent=1)
+                write_atomic(report_path, lambda tmp, text=text: tmp.write_text(text, encoding="utf-8"))
     print(json.dumps(counts))
 
 

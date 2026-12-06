@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-import duckdb
+from pegasus_data.duckdb_session import connect
 
 
 def audit(path: Path) -> dict[str, int]:
@@ -58,7 +58,7 @@ def audit(path: Path) -> dict[str, int]:
             f"COUNT(DISTINCT source_code) n FROM {relation} GROUP BY 1,2,3)"
         ),
     }
-    connection = duckdb.connect()
+    connection = connect()
     try:
         return {name: int(connection.execute(sql).fetchone()[0] or 0) for name, sql in queries.items()}
     finally:

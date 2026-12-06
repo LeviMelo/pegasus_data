@@ -44,13 +44,12 @@ def _stats(con, value: str, reference: str, table: str, where: str = "TRUE", gro
 
 
 def against_brdwgd(root: Path, settings, names=("tmax", "tmin", "precipitation")) -> dict:  # type: ignore[no-untyped-def]
-    import duckdb
-
+    from pegasus_data.duckdb_session import connect
     from pegasus_data.sources import brdwgd, cptec
 
     months, release = brdwgd.municipality_months(load_settings(root=root).registry_dir("brdwgd"))
     daily = cptec.daily(list(names), start="2000-01-01", end="2024-02-29", weight="area", settings=settings)
-    con = duckdb.connect()
+    con = connect()
     con.register("bm", months)
     con.register("d", daily)
     mean = {"tmax": "avg", "tmin": "avg", "precipitation": "sum"}
@@ -77,9 +76,9 @@ def against_brdwgd(root: Path, settings, names=("tmax", "tmin", "precipitation")
 def _station_days(root: Path, year: int):  # type: ignore[no-untyped-def]
     """Each automatic station's day under three windows (UTC day, local day, the 24 h ending 12 UTC): Tmax, Tmin and the
     mean of the hourly readings, the precipitation total, and the hours behind each."""
-    import duckdb
+    from pegasus_data.duckdb_session import connect
 
-    con = duckdb.connect()
+    con = connect()
     path = (load_settings(root=root).registry_dir("inmet") / "inmet_autoh_db.parquet").as_posix()
     con.execute(f"""CREATE TABLE h AS SELECT CAST(station_id AS VARCHAR) AS station_id, datetime, temp_db, p FROM read_parquet('{path}')
         WHERE datetime >= TIMESTAMP '{year - 1}-12-31' AND datetime < TIMESTAMP '{year + 1}-01-02'""")
@@ -91,11 +90,11 @@ def _station_days(root: Path, year: int):  # type: ignore[no-untyped-def]
 
 
 def against_stations_and_store(root: Path, settings, year: int, variables=VARIABLES) -> dict:  # type: ignore[no-untyped-def]
-    import duckdb
     import numpy as np
     import pandas as pd
     import pyarrow as pa
 
+    from pegasus_data.duckdb_session import connect
     from pegasus_data.sources import cptec
     from pegasus_data.transport import request
 
@@ -141,7 +140,7 @@ def against_stations_and_store(root: Path, settings, year: int, variables=VARIAB
     pq.write_table(grid, cache)
     (cache.with_suffix(".consistency.json")).write_text(json.dumps(consistency, default=str), encoding="utf-8")
     station = _station_days(root, year)
-    con = duckdb.connect()
+    con = connect()
     con.register("g", grid)
     con.register("s", station)
     out: dict = {"store_against_its_files": consistency, "windows": {}}
