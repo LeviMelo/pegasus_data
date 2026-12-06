@@ -1,6 +1,6 @@
 # pegasus_data: status
 
-Generated from the model, the log and the open work (commit b58ca40b). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
+Generated from the model, the log and the open work (commit afcd8797). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
 
 ## Debts: 6 places where a pattern finds a job done beside its home
 
@@ -84,4 +84,4 @@ A pattern is a regular expression over single lines: a reworded copy passes it. 
 ## The log
 
 - 267 decisions, 257 in force; 11 of 79 components have no decision naming them
-- 275 measurements; 0 do not say which commit they measured
+- 276 measurements; 0 do not say which commit they measured

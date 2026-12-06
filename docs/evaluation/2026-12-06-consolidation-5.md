@@ -107,3 +107,8 @@ asked.
 persons and one warning that the run is not stored. Nothing was written to the home either way.
 
 The offline suite on the code of `03b5f1f3`: 1,716 passed, 30 skipped, 0 failed.
+
+A column asked for by name as code or as label came back half-rendered (reported by the encyclopedia's session):
+`query("CNES.ST", period="2010-01", geography="AL", select=["URGEMERG"], render={"URGEMERG": "code"})` gave
+`0 (?)`, `"label"` gave `Não (?)`. After: `0`, `Não`; `"both"` and no override `Não (0)`, as before
+(`view._with_label_companions`).

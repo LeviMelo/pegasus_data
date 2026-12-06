@@ -1,0 +1,53 @@
+# The home's migrations after the consolidation
+
+**Regime.** The one home (`C:/Users/Galaxy/pegasus_core_data`), on the owner's go, 2026-12-06; code of `b58ca40b`,
+then `afcd8797`. The catalog was copied first (`_catalog/catalog.before-migration-2026-12-06.sqlite`, SQLite's
+backup). Probes and reports: `data/probes/migration/`.
+
+## Intake units out of `uf=BR` (`pegasus-data intake-register`, ADR-0266)
+
+What was counted: every part file of the twelve per-state sources, by name and row count, before and after
+(`inventory.py`), since a move must change a file's folder and nothing else; then reads by state and whole against
+the rows those files held.
+
+| source | parts | rows | under `uf=BR` before | after |
+|---|---|---|---|---|
+| ans | 140 | 72,574,431 | 140 | 0 |
+| ans_tiss_hosp_cons | 3,564 | 70,249,019 | 3,564 | 0 |
+| ans_tiss_hosp_det | 3,564 | 462,606,221 | 3,564 | 0 |
+| ans_tiss_hosp_rem | 972 | 23,810,804 | 972 | 0 |
+| census2010 (four datasets) | 28 each | 26,993,136 | 112 | 0 |
+| siops_municipal | 624 | 132,911 | 624 | 0 |
+| siops_subfunction | 156 | 500,760 | 156 | 0 |
+| siconfi_dca_functions | 351 | 13,322,175 | 351 | 0 |
+| fns_transfers | 756 | 19,912,407 | 756 | 0 |
+
+Every file has the same name and rows after as before. Read back, Alagoas and whole, equal to the files held:
+ANS-TISS_HOSP_CONS 2022 AL 114,762; SIOPS-MUNICIPAL 2020 102 and 5,564; SIOPS-SUBFUNCAO 2020 whole 83,460;
+SICONFI-DCA_I_E 2020 15,655 and 994,401; FNS-REPASSES 2020 19,624 and 1,004,486. `siops_subfunction` and
+`siconfi_dca_functions` report their API units as not re-registered (known: STATUS); their parts moved and their
+catalog rows followed.
+
+## A file read for several datasets was one publication, and the last dataset registered took it
+
+Found by the read-back: `query("CENSO2010-PESSOAS", geography="RR")` refused ("not a publication partition") after
+the move, and so did the other census datasets but the one registered last. The four are read from one archive per
+state; the catalog keeps one row per publication path, and each registration replaced the others' file facts and
+family files. Before the move no state read was possible, so nothing had shown it. A source whose origin keeps its
+file for several datasets (`store`) now registers `<file>#of=<SERIES>#year=<year>` (`persist.lake.OF`,
+`intake._publication`); a record still names the file (`record_source`).
+
+| check | result |
+|---|---|
+| fresh scratch home, emigration and mortality landed for Roraima | both whole and by state: 165 and 236; again after `intake-register` |
+| the home, after `intake-register` of the four | file facts 28 per dataset over 27 places; emigration AL 207, RR 165, SP 9,626, whole 53,777; mortality AL 1,861, RR 236, SP 20,304, whole 111,555; households RR 16,314; persons RR 63,765: each the rows of the files held |
+
+## The air graph rebuilt (`pegasus-data mobility --layer anac_air`)
+
+| | edges | `flights` zero | `flights` null | passengers null | passengers (weight) |
+|---|---|---|---|---|---|
+| before | 351,105 | 74,503 | 0 | 0 | 1,867,097,127 |
+| after | 351,943 | 0 | 74,346 | 4,357 | 1,876,167,113 |
+
+A blank count is null, as the code has written it since round four; the edges and passengers added are ANAC's
+months published since the last build.

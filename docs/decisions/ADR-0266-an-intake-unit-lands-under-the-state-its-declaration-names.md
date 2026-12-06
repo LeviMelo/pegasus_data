@@ -41,3 +41,8 @@ records exist. Homes keep their folders; only reads change. Evidence:
 `docs/evaluation/2026-12-06-consolidation-5.md`.
 
 **What would reverse it.** A source whose `uf` axis is not the state of the file's records.
+
+**Amended 2026-12-06 (the home's migration).** A file kept for several datasets (the origin's `store`: the 2010
+census archives) is one publication per dataset, `<file>#of=<SERIES>#year=<year>`: under the file's bare path each
+dataset's registration replaced the others' rows, and only the last answered by state
+(`docs/evaluation/2026-12-06-home-migrations.md`).

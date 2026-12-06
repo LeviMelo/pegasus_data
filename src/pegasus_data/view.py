@@ -1150,11 +1150,14 @@ def _render_column(ctx: _RenderContext, name: str) -> _Emitted:
 
 
 def _with_label_companions(
-    columns: list[Any], names: list[str], docs: Mapping[str, VariableDoc],
+    columns: list[Any], names: list[str], docs: Mapping[str, VariableDoc], asked: Mapping[str, RenderMode] | None = None,
 ) -> tuple[list[Any], list[str]]:
     """THE INVARIANT (ADR-0086): a column the curation says is coded leaves with a label companion, null where nothing
     decoded it, so the presentation shows "9 (?)" instead of a bare code that reads like a value. Enforced once here
-    rather than in each of the rendering's refusal branches."""
+    rather than in each of the rendering's refusal branches. A column the caller asked for by name as "code" or as
+    "label" (``asked``, the read's ``render``) is what they asked for and takes no companion: the presentation folded
+    the empty one in and answered "0 (?)" for a code as filed and "Não (?)" for a label (2026-12-06)."""
+    alone = {name for name, mode in (asked or {}).items() if mode in ("code", "label")}
     present_names = set(names)
     final_columns: list[Any] = []
     final_names: list[str] = []
@@ -1163,7 +1166,7 @@ def _with_label_companions(
         final_names.append(col_name)
         label_name = f"{col_name}{LABEL_SUFFIX}"
         if (not col_name.endswith(LABEL_SUFFIX) and label_name not in present_names
-                and _coded(docs.get(col_name.upper()))):
+                and col_name.upper() not in alone and _coded(docs.get(col_name.upper()))):
             final_columns.append(pa.nulls(len(col), type=LABEL_TYPE))
             final_names.append(label_name)
     return final_columns, final_names
@@ -1234,7 +1237,7 @@ def _render_table(
     _report_reference_decisions(report, collected, system, strict=strict)
 
     if not codes_only:
-        columns, names = _with_label_companions(columns, names, docs)
+        columns, names = _with_label_companions(columns, names, docs, overrides)
     rendered_table = pa.Table.from_arrays([contiguous(c) for c in columns], names=names)
 
     # A derived column the caller names is built under every profile. The codes
