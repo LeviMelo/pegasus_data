@@ -59,7 +59,12 @@ then its rewrite workers died ten times. Each dead worker left its DuckDB sort i
 34 GB), nothing swept them, and at 1.9 GB free the run ended on an I/O error with no report. Lake files are swapped in
 whole, so none was left half-written; the dead workers' `.reencode` temporaries stayed beside their targets. The sort
 of one 257 MB file (SIA-PA, MG 2016, 38.4 million rows) held 13 GB of spill when it was stopped after nine minutes.
-Why the workers died is not established: the log holds no trace of theirs.
+Why the workers died was found on the third run, which prints a dead worker's exit code: 15, the machine guard's
+kill (`~/.claude/research/guard.log`: thirty workers killed "by memory pressure", with 0.0 to 1.2 GB of physical
+memory and 0.1 to 3.9 GB of commit free). Admission counted physical memory less 2 GB and nothing for a sort's DuckDB
+gigabyte, while other programs held the commit. `decode.admission.available_memory` now answers the lesser of physical
+memory and free commit, the re-encode keeps 6 GiB free, and a sorted file's worker is counted with DuckDB's limit.
+The second run also failed eight files on a race of the spill sweep between workers; only the driving process sweeps.
 
 Changed (`persist/lake.py`): the spill of a process that no longer exists is removed before a new one is made and
 when a run starts, with the `.reencode` temporaries; a sort is admitted only when its spill (1.2 times the rows' size

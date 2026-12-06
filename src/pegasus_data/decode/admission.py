@@ -47,8 +47,33 @@ WORKER_BASE = _GIB // 2
 
 
 def available_memory() -> int:
-    """Bytes of physical memory the OS can give now (psutil's ``available``): the one question every floor asks."""
-    return psutil.virtual_memory().available
+    """Bytes of memory a process can take now: the one question every floor asks. The lesser of the physical memory
+    the OS can give (psutil's ``available``) and, on Windows, the commit still free: an allocation is refused at the
+    commit limit however much physical memory is idle, and with a full disk the page file cannot grow. On
+    2026-12-06 the lake's re-encode admitted workers on 6 GB of physical memory while 1 GB of commit was free, and
+    the machine guard killed them thirty times."""
+    physical = psutil.virtual_memory().available
+    commit = _commit_free()
+    return physical if commit is None else min(physical, commit)
+
+
+def _commit_free() -> int | None:
+    """Bytes of commit charge still free (Windows' ``ullAvailPageFile``); None where the OS has no such limit."""
+    if os.name != "nt":
+        return None
+    import ctypes
+
+    class _Status(ctypes.Structure):
+        _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                    *[(n, ctypes.c_ulonglong) for n in ("ullTotalPhys", "ullAvailPhys", "ullTotalPageFile",
+                                                       "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual",
+                                                       "ullAvailExtendedVirtual")]]
+
+    status = _Status()
+    status.dwLength = ctypes.sizeof(status)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        return None
+    return int(status.ullAvailPageFile)
 
 
 def total_memory() -> int:

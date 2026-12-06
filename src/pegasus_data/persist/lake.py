@@ -1001,13 +1001,13 @@ def _spill_dir(path: Path) -> Path:
 
     base = path.parents[5] / STAGING_DIR / "duckdb"
     base.mkdir(parents=True, exist_ok=True)
-    _sweep_spill(base)
     return Path(tempfile.mkdtemp(prefix=f"{os.getpid()}-", dir=base))
 
 
 def _sweep_spill(base: Path) -> int:
     """Remove the spill folders of processes that no longer exist, and say how many bytes they held. A worker that
-    dies leaves its sort on disk: ten dead pools left 34 GB and filled the disk (2026-12-06)."""
+    dies leaves its sort on disk: ten dead pools left 34 GB and filled the disk (2026-12-06). Called by the one
+    process that drives a re-encode, never by its workers: two sweeping one folder failed each other's files."""
     import shutil
 
     import psutil
@@ -1019,7 +1019,11 @@ def _sweep_spill(base: Path) -> int:
         owner = folder.name.split("-", 1)[0]
         if not folder.is_dir() or not owner.isdigit() or psutil.pid_exists(int(owner)):
             continue
-        freed += sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())
+        for f in folder.rglob("*"):
+            try:
+                freed += f.stat().st_size if f.is_file() else 0
+            except OSError:
+                continue
         shutil.rmtree(folder, ignore_errors=True)
     return freed
 
@@ -1275,7 +1279,7 @@ WORKER_GROUP_FACTOR = 1.5
 REENCODE_DISK_RESERVE_BYTES = 10 * 2**30
 SORT_SPILL_FACTOR = 1.2
 #: memory left free for the rest of the machine while workers are admitted
-REENCODE_RESERVE_BYTES = 2 * 2**30
+REENCODE_RESERVE_BYTES = 6 * 2**30      # above the machine guard's floors (4 GB of commit, 6% of the RAM), which kill
 
 
 def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool = False,
@@ -1343,8 +1347,10 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
     def need(r: Any) -> int:
         rel = str(r["relative_path"])
         group = CLOSED_ROW_GROUP_ROWS if rel in closing else ROW_GROUP_ROWS
-        per_row = int(choices.get(_family_of(root / rel), {}).get("arrow_bytes_per_row") or 1000)
-        return int(WORKER_BASE_BYTES + WORKER_GROUP_FACTOR * min(int(r["row_count"] or group), group) * per_row)
+        choice = choices.get(_family_of(root / rel), {})
+        per_row = int(choice.get("arrow_bytes_per_row") or 1000)
+        sort = 2**30 if rel in closing and choice.get("order") else 0     # DuckDB's limit, which a sort fills
+        return int(WORKER_BASE_BYTES + sort + WORKER_GROUP_FACTOR * min(int(r["row_count"] or group), group) * per_row)
 
     def sort_disk(r: Any) -> int:
         """The disk a file's sort takes: DuckDB sorts beyond its memory on disk, about the rows' size in memory (a
@@ -1441,7 +1447,9 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                 # fresh pool, and one that has died twice is left as it was and named
                 lost = [rel for rel, _, _ in running.values()]
                 running.clear()
-                pool.shutdown(wait=False, cancel_futures=True)
+                died = sorted({p.exitcode for p in getattr(pool, "_processes", {}).values() if p.exitcode not in (None, 0)})
+                pool.shutdown(wait=True, cancel_futures=True)
+                out["swept_bytes"] = out.get("swept_bytes", 0) + _sweep_spill(root / STAGING_DIR / "duckdb")
                 pool = ProcessPoolExecutor(max_workers=workers)
                 for rel in reversed(lost):
                     tries[rel] = tries.get(rel, 0) + 1
@@ -1449,7 +1457,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                         out.setdefault("died", []).append(rel)
                     else:
                         pending.insert(0, by_rel[rel])
-                print(f"worker died; asking again {len(lost)} files", file=sys.stderr, flush=True)
+                print(f"worker died (exit codes {died}); asking again {len(lost)} files: {lost[:3]}", file=sys.stderr, flush=True)
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
     return out
