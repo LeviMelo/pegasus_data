@@ -81,15 +81,22 @@ def _reference_version(lake_root: Path, codelist: str, registries: Path | None =
     return tuple(stamps)
 
 
-@lru_cache(maxsize=1)
 def _packed_codelists() -> frozenset[str]:
-    """Every code list the shipped label pack holds, in any validity window."""
+    """Every code list the shipped label pack holds, in any validity window: read once per pack file
+    (`labelpack.pack_identity`), so a pack replaced in place is read again."""
+    from .labelpack import pack_identity
+
+    return _packed_codelists_of(pack_identity())
+
+
+@lru_cache(maxsize=2)
+def _packed_codelists_of(identity: tuple[str, int, int] | None) -> frozenset[str]:
     import pyarrow.parquet as pq
 
-    path = Path(__file__).resolve().parent / "resources" / "labels.parquet"
-    if not path.exists():
+    if identity is None:
         return frozenset()
-    return frozenset(str(v).upper() for v in pq.read_table(path, columns=["codelist"]).column(0).unique().to_pylist())
+    column = pq.read_table(identity[0], columns=["codelist"]).column(0)
+    return frozenset(str(v).upper() for v in pc.unique(column).to_pylist())
 
 
 def _exists_anywhere(lake_root: Path, codelist: str, registries: Path | None = None) -> bool:
@@ -436,7 +443,8 @@ def _merged_lookup(
     692,004-row registry twelve times was 16 million ``setdefault`` calls in a
     year's query (ADR-0097). Tables with no vintages drop the year from the key.
     """
-    if any(str(c).upper() in structures() for c in codelists):
+    declared = structures()
+    if any(str(c).upper() in declared for c in codelists):
         # These answer codes the column does not literally hold (a category
         # for an unlisted subcategory): never cut to the observed ones.
         only = None
@@ -444,15 +452,19 @@ def _merged_lookup(
     vintages = tuple(_vintage_of(Path(lake), c, system, year, competencia, None) for c in codelists)
     versions = tuple(_reference_version(Path(lake), c, registries) for c in codelists)
     reg = None if registries is None else str(registries)
-    return _cached_merged_lookup(str(lake), reg, codelists, system, vintages, versions, only)
+    # the declared structures of these tables are part of the answer (`codelists.yml` is edited while jobs run)
+    shapes = repr(sorted((t, sorted(body.items())) for t, body in declared.items()
+                         if t in {str(c).upper() for c in codelists}))
+    return _cached_merged_lookup(str(lake), reg, codelists, system, vintages, versions, only, shapes)
 
 
 @lru_cache(maxsize=512)
 def _cached_merged_lookup(
     lake: str, registries: str | None, codelists: tuple[str, ...], system: str | None,
     vintages: tuple[tuple[int | None, int | None], ...], versions: tuple[tuple[int, ...], ...],
-    only: frozenset[str] | None = None,
+    only: frozenset[str] | None = None, shapes: str = "",
 ) -> tuple[Mapping[str, str], list[str]]:
+    del shapes                     # the memo's key: the structures read below, as they were when it was built
     missing: list[str] = []
     maps: list[Mapping[str, str]] = []
     for codelist, (year, competencia) in zip(codelists, vintages, strict=True):
@@ -664,24 +676,94 @@ def _widest(values: pa.Array) -> int:
     return 0
 
 
+#: The type of every label a read writes per row (a ``<name>_label`` column, a rendered cell, a derived dimension):
+#: the distinct labels once, and each row an index into them (2026-12-06: a state-year of SIH-RD in the analysis
+#: presentation held 5.9 GB of label characters, and the readable one did not fit in memory).
+LABEL_TYPE = pa.dictionary(pa.int32(), pa.string())
+
+
+def _is_text(kind: pa.DataType) -> bool:
+    return pa.types.is_string(kind) or pa.types.is_large_string(kind)
+
+
 def expand(
     values: pa.Array | pa.ChunkedArray, indices: pa.Array | pa.ChunkedArray, *, widest: int | None = None,
 ) -> pa.ChunkedArray:
     """``values`` at ``indices`` for every row (a null index gives a null): a few distinct values taken back to a column
-    of rows, as a ChunkedArray of pieces no larger than ``PIECE_BYTES``.
+    of rows.
 
-    ``values.take(indices)`` is one array, and a label of 40 characters for 58.6 million rows (SNGPC-IND 2014) is 2.3 GB
-    of characters in it: "Take operation overflowed binary array capacity". The rows are cut so that even if every one
-    of them took the longest value the piece stays under the limit; a result that fits is one piece, as it was one
-    array. ``widest``: the bytes of the longest element, when ``values`` is a type whose elements cannot be measured
-    here (a list of strings).
+    Text comes back dictionary-encoded (``dictionary<int32, string>``, `LABEL_TYPE`): the values a row takes, each once
+    (unused entries, repeats and nulls of ``values`` dropped, so a dictionary is the column's distinct values whatever
+    ``values`` was: a 692,004-row registry taken by a few hospitals is a dictionary of those hospitals), and each row an
+    index. A row costs four bytes whatever its text, and no column is too large for one array.
+
+    Any other type (a list of codes, a count) is taken row by row, in pieces no larger than ``PIECE_BYTES``:
+    ``values.take(indices)`` is one array, and 2 GiB of characters overflow its offsets ("Take operation overflowed
+    binary array capacity"). The rows are cut so that even if every one of them took the longest value the piece stays
+    under the limit; a result that fits is one piece. ``widest``: the bytes of the longest element, when ``values`` is a
+    type whose elements cannot be measured here (a list of strings).
     """
     flat_values = values.combine_chunks() if isinstance(values, pa.ChunkedArray) else values
     rows = indices.combine_chunks() if isinstance(indices, pa.ChunkedArray) else indices
+    if pa.types.is_dictionary(flat_values.type) and _is_text(flat_values.type.value_type):
+        flat_values = pc.cast(flat_values, flat_values.type.value_type)   # the few values, never the rows
+    if _is_text(flat_values.type):
+        return _taken_as_dictionary(flat_values, rows)
     longest = _widest(flat_values) if widest is None else widest
     step = max(1, PIECE_BYTES // longest) if longest else max(len(rows), 1)
     pieces = [flat_values.take(rows.slice(start, step)) for start in range(0, len(rows), step)]
     return pa.chunked_array(pieces or [flat_values.slice(0, 0)], type=flat_values.type)
+
+
+def _taken_as_dictionary(values: pa.Array, rows: pa.Array) -> pa.ChunkedArray:
+    """`expand` for text: the entries of ``values`` some row takes, deduplicated, and each row's index into them."""
+    import numpy as np
+
+    kind = pa.dictionary(pa.int32(), values.type)
+    if not len(rows):
+        return pa.chunked_array([pa.DictionaryArray.from_arrays(pa.array([], pa.int32()), values.slice(0, 0))],
+                                type=kind)
+    n = len(values)
+    # which values some row takes (a null index counted in the slot past them, which no value fills)
+    used = np.bincount(pc.fill_null(rows, n).to_numpy(zero_copy_only=False), minlength=n + 1)[:n] > 0
+    if values.null_count:
+        used &= pc.is_valid(values).to_numpy(zero_copy_only=False)
+    kept = np.flatnonzero(used)
+    distinct, position = dictionary_of(values.take(pa.array(kept)))
+    remap = np.full(n, -1, dtype=np.int32)
+    remap[kept] = position.to_numpy(zero_copy_only=False)
+    # each value's place among the distinct ones, taken by every row: a null value or index stays null
+    indices = pc.take(pa.array(remap, mask=remap < 0), rows)
+    return pa.chunked_array([pa.DictionaryArray.from_arrays(indices, distinct)], type=kind)
+
+
+def first_valid(*columns: pa.Array | pa.ChunkedArray) -> pa.ChunkedArray:
+    """Row by row, the first of ``columns`` that is not null (``coalesce``), for text columns plain or dictionary-encoded
+    alike, as a `LABEL_TYPE` column: decided on the indices, so no row's text is built."""
+    import numpy as np
+
+    dictionaries: list[pa.Array] = []
+    chosen: np.ndarray | None = None
+    offset = 0
+    for column in columns:
+        values, at = dictionary_of(column if pa.types.is_dictionary(column.type) else pc.cast(column, pa.string()))
+        here = pc.fill_null(pc.add(pc.cast(at, pa.int64()), offset), -1).to_numpy(zero_copy_only=False)
+        chosen = here if chosen is None else np.where(chosen < 0, here, chosen)
+        dictionaries.append(pc.cast(values, pa.string()))
+        offset += len(values)
+    assert chosen is not None
+    return expand(pa.concat_arrays(dictionaries), pa.array(chosen, mask=chosen < 0))
+
+
+def as_labels(column: pa.Array | pa.ChunkedArray) -> pa.ChunkedArray:
+    """A text column as a `LABEL_TYPE` column: its distinct values once, each row an index. A column already of the type
+    is returned as it is (its chunks may carry dictionaries of their own, one a rendered group); another encoding is
+    re-indexed into its distinct values, never decoded row by row."""
+    if column.type == LABEL_TYPE:
+        return column if isinstance(column, pa.ChunkedArray) else pa.chunked_array([column], type=LABEL_TYPE)
+    if pa.types.is_null(column.type):
+        return pa.chunked_array([pa.nulls(len(column), LABEL_TYPE)], type=LABEL_TYPE)
+    return expand(*dictionary_of(column if pa.types.is_dictionary(column.type) else pc.cast(column, pa.string())))
 
 
 _CUT = "\x1f"
@@ -750,42 +832,22 @@ def _labels_for(column: pa.Array | pa.ChunkedArray, lookup: Mapping[str, str]) -
     exact string comparison enforces this by construction, and
     :func:`_check_width` is what stops a future "helpful" pad from undoing it.
 
-    The labels are a ``string`` ChunkedArray (`expand`): one chunk while they fit one array, several past 2 GiB of
-    characters, never an error. The code is looked up once per distinct value over the whole column, so what a code is
-    labelled does not depend on how the column was cut.
+    The labels are a `LABEL_TYPE` column (`expand`): the distinct labels once, each row an index. The code is looked up
+    once per distinct value over the whole column (a million-row field with six distinct values is six lookups and an
+    index remap inside Arrow), so what a code is labelled does not depend on how the column was cut.
     """
-    # Resolved once per DISTINCT code, not once per row. A million-row
-    # categorical field with six distinct values was doing a million Python
-    # dictionary lookups to answer six questions; dictionary-encoding it turns
-    # that into six lookups and an index remap that stays inside Arrow.
-    if not len(column):
-        return pa.chunked_array([pa.array([], type=pa.string())])
-    try:
-        distinct, indices = dictionary_of(column)
-    except (pa.ArrowInvalid, pa.ArrowNotImplementedError):  # pragma: no cover
-        chunks = column.chunks if isinstance(column, pa.ChunkedArray) else [column]
-        return pa.chunked_array([
-            pa.array([None if v is None else lookup.get(str(v).strip()) for v in chunk.to_pylist()], type=pa.string())
-            for chunk in chunks
-        ], type=pa.string())
-    mapped = pa.array(
-        [None if u is None else lookup.get(str(u).strip()) for u in distinct.to_pylist()],
-        type=pa.string(),
-    )
-    # take() carries the nulls through: a null index yields a null label.
-    return expand(mapped, indices)
+    return _per_distinct(column, lambda u: lookup.get(str(u).strip()))
 
 
-def _per_distinct(codes: object, fn: Callable[[Any], str | None]) -> pa.Array | pa.ChunkedArray:
-    """``fn`` of every value, computed once per distinct value and expanded by
-    index; a null stays null. A file is a million cells and a few dozen
-    distinct codes: the row loops this replaced were most of a role table's
-    build (CIHA PR 2022, 1.4M rows: 35 of 40 s in rendering, 2026-10-03).
-
-    An Arrow column comes back as a ``string`` ChunkedArray (`expand`), whatever its size; an iterable of Python values,
-    as an array."""
+def _per_distinct(codes: object, fn: Callable[[Any], str | None]) -> pa.ChunkedArray:
+    """``fn`` of every value, computed once per distinct value and taken back by index (`expand`) as a `LABEL_TYPE`
+    column; a null stays null. A file is a million cells and a few dozen distinct codes: the row loops this replaced
+    were most of a role table's build (CIHA PR 2022, 1.4M rows: 35 of 40 s in rendering, 2026-10-03). An iterable of
+    Python values is read as a column of them."""
     if not isinstance(codes, (pa.Array, pa.ChunkedArray)):
-        return pa.array([None if v is None else fn(v) for v in codes], type=pa.string())  # type: ignore[attr-defined]
+        codes = pa.array(list(codes))  # type: ignore[call-overload]
+    if not len(codes):
+        return pa.chunked_array([], type=LABEL_TYPE)
     distinct, indices = dictionary_of(codes)
     mapped = pa.array([None if u is None else fn(u) for u in distinct.to_pylist()], type=pa.string())
     return expand(mapped, indices)

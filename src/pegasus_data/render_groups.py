@@ -220,6 +220,23 @@ def split_by_source(
     return out
 
 
+def _labels_alike(parts: list[pa.Table]) -> list[pa.Table]:
+    """The groups with a column that is labels in one group (`lookups.LABEL_TYPE`) and text or nulls in another made
+    labels in all: a column asked in the label mode is the code where a group decoded nothing. Encoded, never decoded:
+    the other groups' rows stay indices."""
+    from .lookups import LABEL_TYPE, as_labels
+
+    labelled = {f.name for p in parts for f in p.schema if f.type == LABEL_TYPE}
+    out = []
+    for part in parts:
+        for name in labelled:
+            at = part.schema.get_field_index(name)
+            if at >= 0 and part.schema.field(at).type != LABEL_TYPE:
+                part = part.set_column(at, name, as_labels(part.column(at)))
+        out.append(part)
+    return out
+
+
 def render_groups(
     groups: Iterable[Group],
     *,
@@ -242,7 +259,8 @@ def render_groups(
     rendering into a failure.
 
     The combine appends chunks (`pa.concat_tables`) and never flattens a column, and every rendered column keeps its
-    type whatever its size (``X`` and ``X_label`` are ``string``; see `view.render_table`), so the groups' columns
+    type whatever its size (``X`` is as filed, ``X_label`` is `lookups.LABEL_TYPE`, each group's chunks carrying their
+    own dictionary; see `view.render_table`), so the groups' columns
     concatenate at any total length: a column of more than 2 GiB of characters is several chunks.
     """
     from .view import RenderReport, render_table
@@ -272,6 +290,7 @@ def render_groups(
         return pa.table({}), RenderReport()
     if len(parts) == 1:
         return parts[0], report or RenderReport()
+    parts = _labels_alike(parts)
     combined = (
         pa.concat_tables(parts)
         if len({tuple(p.schema.names) for p in parts}) == 1

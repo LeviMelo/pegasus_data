@@ -123,8 +123,8 @@ def _render_values(
     """``shown`` replaces the code printed beside a label (a municipality's
     6-digit code by its 7-digit IBGE code); the label lookup already happened.
 
-    A ``string`` ChunkedArray at any size (`lookups.expand`): the cells of 58.6 million rows are more than the 2 GiB of
-    characters one array holds."""
+    A `lookups.LABEL_TYPE` column (`lookups.expand`): the distinct cells once, each row an index, so 58.6 million rows
+    are 58.6 million indices, not their characters."""
     # Formatted once per distinct (code, label), in Arrow up to that point: a
     # year of a 38-column file is 1.4 million cells and a few thousand
     # distinct pairs (ADR-0097). A pair is told apart as two integers, the
@@ -137,8 +137,8 @@ def _render_values(
 
     from .lookups import dictionary_of, expand
 
-    code_values, code_at = dictionary_of(pc.cast(codes, pa.string()))
-    label_values, label_at = dictionary_of(pc.cast(labels, pa.string()))
+    code_values, code_at = dictionary_of(_text(codes))
+    label_values, label_at = dictionary_of(_text(labels))
     no_code, no_label = len(code_values), len(label_values)
     width = no_label + 1
     pair_at = pc.add(
@@ -156,6 +156,18 @@ def _render_values(
             code_v = shown.get(code_v, code_v)
         shown_values.append(_render_value(code_v, label_v, p))
     return expand(pa.array(shown_values, type=pa.string()), indices)
+
+
+def _text(column: pa.ChunkedArray | pa.Array) -> pa.ChunkedArray | pa.Array:
+    """A column as text for `lookups.dictionary_of`: a dictionary-encoded one as it is (its values, never its rows, are
+    read), any other cast to ``string``."""
+    import pyarrow.compute as pc
+
+    if pa.types.is_dictionary(column.type) and pa.types.is_string(column.type.value_type):
+        return column
+    if pa.types.is_dictionary(column.type):
+        return pc.cast(column, pa.dictionary(column.type.index_type, pa.string()))
+    return pc.cast(column, pa.string())
 
 
 def _render_value(code: object, label: object, p: Presentation) -> str | None:
@@ -193,6 +205,8 @@ def present(
     ``names`` maps a column (upper case) to its (Portuguese, English) documented
     name; a column with neither is headed by its code.
     """
+    from .lookups import as_labels
+
     p = resolve(spec, default)
     raw = set(table.schema.names)
     columns: list[pa.ChunkedArray] = []
@@ -202,6 +216,10 @@ def present(
         if is_label and not p.companions:
             continue  # folded into its code column below, or dropped
         column = table.column(name)
+        if is_label and not p.codes_only:
+            # every label column leaves as the distinct labels and an index a row (`lookups.LABEL_TYPE`), whoever
+            # wrote it: rendering writes them so, an enrichment or a column read through another dataset may not
+            column = as_labels(column)
         base = name[: -len(LABEL_SUFFIX)] if is_label else name
         if not is_label and f"{name}{LABEL_SUFFIX}" in raw and not p.companions and not p.codes_only:
             municipal = name.upper() in getattr(names, "municipal", frozenset())
@@ -228,8 +246,9 @@ class ColumnNames(dict):  # type: ignore[type-arg]
     municipal: frozenset[str] = frozenset()
 
 
-#: ``codelist -> whether its codes are municipalities``, read once per process from the shipped pack.
+#: ``codelist -> whether its codes are municipalities``, read once per pack file (``_MUNICIPAL_OF`` names it).
 _MUNICIPAL: dict[str, bool] = {}
+_MUNICIPAL_OF: list[Any] = []
 
 
 def municipal_codelists(names: Iterable[str]) -> frozenset[str]:
@@ -239,11 +258,16 @@ def municipal_codelists(names: Iterable[str]) -> frozenset[str]:
     while no other reaches 0.26 (MUNICDF and MUNIC_DF, whose codes are the Federal District's administrative regions;
     CBO's 6-digit occupations meet a municipality code 6% of the time), measured 2026-11-21. Name prefixes (BR_MUNIC*,
     MUNIC*) had missed the tables keyed by municipality and labelled with its region (SP_REGSAUD, CIRSP, BR_TERRCID)."""
+    import pyarrow.compute as pc
     import pyarrow.dataset as pads
 
     from .geography import municipalities, six_of
-    from .labelpack import _dataset
+    from .labelpack import _dataset, pack_identity
 
+    identity = pack_identity()
+    if [identity] != _MUNICIPAL_OF:          # another pack file: what was read of the old one does not stand
+        _MUNICIPAL.clear()
+        _MUNICIPAL_OF[:] = [identity]
     wanted = {str(n).upper() for n in names if n}
     todo = sorted(wanted - set(_MUNICIPAL))
     dataset = _dataset() if todo else None
@@ -252,14 +276,18 @@ def municipal_codelists(names: Iterable[str]) -> frozenset[str]:
         places |= {six_of(code) for code in places}
         rows = dataset.to_table(columns=["codelist", "code_lo", "code_hi"],
                                 filter=pads.field("codelist").isin(todo + [t.lower() for t in todo]))
-        codes: dict[str, set[str]] = {}
-        for codelist, lo, hi in zip(*(rows.column(c).to_pylist() for c in ("codelist", "code_lo", "code_hi")),
-                                    strict=True):
-            if lo == hi and lo is not None:
-                codes.setdefault(str(codelist).upper(), set()).add(str(lo))
+        # the distinct single codes of each codelist, and how many of them are municipalities, counted in Arrow
+        single = rows.filter(pc.fill_null(pc.equal(rows["code_lo"], rows["code_hi"]), False))
+        single = pa.table({"codelist": pc.utf8_upper(pc.cast(single["codelist"], pa.string())),
+                           "code": pc.cast(single["code_lo"], pa.string())}).group_by(["codelist", "code"]).aggregate([])
+        single = single.append_column("place", pc.is_in(single["code"], value_set=pa.array(sorted(places), pa.string())))
+        counted = single.group_by("codelist").aggregate([("code", "count"), ("place", "sum")])
+        held = dict(zip(counted["codelist"].to_pylist(),
+                        zip(counted["code_count"].to_pylist(), counted["place_sum"].to_pylist(), strict=True),
+                        strict=True))
         for name in todo:
-            held = codes.get(name, set())
-            _MUNICIPAL[name] = bool(held) and 2 * len(held & places) > len(held)
+            total, placed = held.get(name, (0, 0))
+            _MUNICIPAL[name] = bool(total) and 2 * int(placed or 0) > total
     return frozenset(name for name in wanted if _MUNICIPAL.get(name))
 
 

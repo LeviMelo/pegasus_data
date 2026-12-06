@@ -888,8 +888,9 @@ def read_packed(
     re-reads the winner — so the same codelist was decoded from Parquet several
     times over. That was 10.7s of a 17.2s fetch. Misses are cached too: `CNES`
     is bound to 31 `CADGER*` directories that the pack deliberately does not
-    ship, and rediscovering their absence cost as much as a hit.
+    ship, and rediscovering their absence cost as much as a hit. The memos are of one pack file (`_follow_pack`).
     """
+    _follow_pack()
     table, note, missing, borrowed = _read_packed(
         codelist.upper(),
         (system or "").upper() or None,
@@ -966,7 +967,7 @@ def clear_caches() -> None:
     """
     # `_dataset` may have been monkeypatched to a bare callable; clear what
     # is clearable rather than requiring every stand-in to be an lru_cache.
-    for fn in (_read_packed, _expand_runs, _vintage_runs, _scoped_windows, _scoped_rows,
+    for fn in (_read_packed, _expand_runs, _vintage_windows, _runs_in_windows, _table_of_windows, _scoped_windows, _scoped_rows,
                _codelist_rows, _packed_fingerprint, _dataset):
         clear = getattr(fn, "cache_clear", None)
         if clear is not None:
@@ -1026,10 +1027,31 @@ def packed_fingerprint(codelist: str, system: str | None) -> str:
     Content, not time: the rows are sorted, so a pack rebuilt with the same rows in another order is the same
     fingerprint. Memoised by the pack file's size and time (the content digest of 3,445 codelists is not
     recomputed per call; a replaced pack is a different memo entry)."""
+    return _packed_fingerprint(codelist.upper(), (system or "").upper(), pack_identity())
+
+
+def pack_identity() -> tuple[str, int, int] | None:
+    """``(path, size, mtime_ns)`` of the shipped pack, None when this build carries none: what every memo of the pack
+    is keyed on, one ``stat`` a call."""
     path = _pack_path()
-    stat = path.stat() if path is not None else None
-    identity = (str(path), stat.st_size, stat.st_mtime_ns) if stat is not None else None
-    return _packed_fingerprint(codelist.upper(), (system or "").upper(), identity)
+    try:
+        stat = path.stat() if path is not None else None
+    except OSError:
+        return None
+    return (str(path), stat.st_size, stat.st_mtime_ns) if stat is not None else None
+
+
+#: The pack file the read path's memos were built from (`_follow_pack`).
+_MEMOS_OF: list[tuple[str, int, int] | None] = []
+
+
+def _follow_pack() -> None:
+    """Forget the memos of the pack (`clear_caches`) when the file is not the one they were built from: a pack replaced
+    in place under a running process is read again, never served from the old one's memos."""
+    identity = pack_identity()
+    if _MEMOS_OF and _MEMOS_OF[0] != identity:
+        clear_caches()
+    _MEMOS_OF[:] = [identity]
 
 
 @lru_cache(maxsize=4096)
@@ -1105,26 +1127,34 @@ def _as_runs(hit: Any) -> tuple:
 
 
 @lru_cache(maxsize=4096)
-def _vintage_runs(codelist: str, system: str | None, span: tuple[int, int] | None) -> tuple[tuple, str | None]:
-    """The runs :func:`select_windows` picks for a span, in the codelist's own order.
+def _vintage_windows(codelist: str, system: str | None, span: tuple[int, int] | None) -> tuple[tuple[int, ...], str | None]:
+    """The validity windows :func:`select_windows` picks for a span, as indices into :func:`_scoped_windows`.
 
     ``served`` is what the caller must record: None when a window covers the
     span, ``"current"`` when the open-ended (or, with no span, the newest) window
-    stands in, ``"unresolved"`` when nothing answers and the runs are empty.
+    stands in, ``"unresolved"`` when nothing answers and no window is chosen.
+    Everything built from the rows is keyed by the windows, not the span: a year of months is one selection.
     """
+    hit = _scoped_rows(codelist, system)
+    if hit is None or not hit.num_rows:
+        return (), "unresolved"
+    windows, _index = _scoped_windows(codelist, system)
+    chosen, served = select_windows(windows, span)
+    return tuple(chosen), served
+
+
+@lru_cache(maxsize=1024)
+def _runs_in_windows(codelist: str, system: str | None, chosen: tuple[int, ...]) -> tuple:
+    """The runs of the chosen validity windows, built once per selection: the twelve months of a year are usually one
+    selection, and the runs were rebuilt for each (301 builds, 1.5 s of a state-year of SIH-RD, 2026-12-06)."""
     import pyarrow as pa
     import pyarrow.compute as pc
 
     hit = _scoped_rows(codelist, system)
-    if hit is None or not hit.num_rows:
-        return (), "unresolved"
     windows, index = _scoped_windows(codelist, system)
-    chosen, served = select_windows(windows, span)
-    if not chosen:
-        return (), served
     if len(chosen) == len(windows):
-        return _as_runs(hit), served
-    return _as_runs(hit.filter(pc.is_in(index, value_set=pa.array(chosen, index.type)))), served
+        return _as_runs(hit)
+    return _as_runs(hit.filter(pc.is_in(index, value_set=pa.array(list(chosen), index.type))))
 
 
 def windows_answering(
@@ -1227,7 +1257,7 @@ def _read_packed(
         span = (int(competencia), int(competencia))
     elif year is not None:
         span = year_bounds(year)
-    vintage_runs, served = _vintage_runs(codelist, system, span)
+    chosen_windows, served = _vintage_windows(codelist, system, span)
     if not has_windows and asked is not None and _is_historical(asked) and policy == "refuse":
         # REFUSE, rather than answer 1995 with today's mapping. This pack
         # carries no validity windows, so it cannot choose the historically
@@ -1244,8 +1274,7 @@ def _read_packed(
         )
     if served is not None and (has_windows or asked is not None):
         note = (codelist, str(asked) if asked is not None else "unscoped", served, has_windows)
-    runs = list(vintage_runs)
-    if not runs:
+    if not chosen_windows:
         # Nothing answers this request (note: "unresolved"): an empty table, as
         # the warehouse returns, never a merge of whichever windows exist.
         import pyarrow as pa
@@ -1253,7 +1282,17 @@ def _read_packed(
         empty = pa.table({"code": pa.array([], pa.string()), "label": pa.array([], pa.string()),
                           "code_width": pa.array([], pa.int32())})
         return (empty, note, None, False)
+    table, missing, borrowed = _table_of_windows(codelist, system, chosen_windows, code_width, allow_borrowed)
+    return (table, note, missing, borrowed)
 
+
+@lru_cache(maxsize=1024)
+def _table_of_windows(
+    codelist: str, system: str | None, chosen_windows: tuple[int, ...], code_width: int | None, allow_borrowed: bool,
+) -> tuple[Any, str | None, bool]:
+    """``(table, missing, borrowed)`` of :func:`_read_packed` for the runs of the chosen windows: built once per
+    selection, never per month that selects it."""
+    runs = _runs_in_windows(codelist, system, chosen_windows)
     wanted = system
     specific = [r for r in runs if r[0] and str(r[0]).upper() == wanted]
     shared = [r for r in runs if not r[0]]
@@ -1262,7 +1301,6 @@ def _read_packed(
         if not allow_borrowed:
             return (
                 None,
-                note,
                 f"reference table {codelist!r} has no {wanted} mapping; "
                 "cross-system labels are disabled",
                 False,
@@ -1272,13 +1310,8 @@ def _read_packed(
 
     table = _expand_runs(tuple(chosen), code_width)
     if table is None:
-        return (
-            None,
-            note,
-            f"reference table {codelist!r} has no rows at width {code_width}",
-            borrowed,
-        )
-    return (table, note, None, borrowed)
+        return None, f"reference table {codelist!r} has no rows at width {code_width}", borrowed
+    return table, None, borrowed
 
 
 def build_cnes_registry_pack(
