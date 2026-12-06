@@ -959,6 +959,16 @@ def upper95(control: int, pairs: int) -> float | None:
     return round(100.0 * (chi2.ppf(0.975, 2 * (control + 1)) / 2) / pairs, 2)
 
 
+def strongest_held_out(validations: dict[str, dict[str, Any]]) -> float | None:
+    """The agreement, in percent, of the strongest HELD-OUT validation that compared at least
+    `thresholds.engine.min_compared` pairs, the one a verdict reads (`judge`); None when none qualifies. A validation on
+    a key or a compared field (``circular``) agrees by construction and never counts."""
+    held = [float(v["agreement_percent"]) for v in validations.values()
+            if not v.get("circular") and v.get("agreement_percent") is not None
+            and (v.get("pairs_compared") or 0) >= min_compared()]
+    return max(held) if held else None
+
+
 def judge(
     pairs: int,
     worst_chance: float | None,
@@ -973,10 +983,7 @@ def judge(
     `thresholds.engine.min_compared` pairs: a validation on a key or a compared field agrees by construction. A placebo that did not reach
     its blocks (``placebo_failures``) measured no chance at all: not viable."""
     reasons = list(placebo_failures)
-    held = [float(v["agreement_percent"]) for v in validations.values()
-            if not v.get("circular") and v["agreement_percent"] is not None
-            and (v.get("pairs_compared") or 0) >= min_compared()]
-    best = max(held) if held else None
+    best = strongest_held_out(validations)
     if not pairs:
         reasons.append("no pairs")
     if worst_chance is None:
@@ -1174,5 +1181,5 @@ def side_counts(name: str, *, period: object, side: str, by: str, method: str | 
         ON m.id = x._id {joined} GROUP BY 1 ORDER BY 1""").fetch_arrow_table()
 
 
-__all__ = ["Codes", "LinkNotViable", "LinkResult", "LinkSpec", "PassReport", "bind", "link", "link_method",
+__all__ = ["Codes", "LinkNotViable", "LinkResult", "LinkSpec", "PassReport", "bind", "link", "link_method", "strongest_held_out",
            "load_links", "normalise_codes", "run", "side_counts", "stored_key"]

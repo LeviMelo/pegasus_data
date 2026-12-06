@@ -16,3 +16,4 @@ paths:
 - **ADR-0241** The home's map is one file per version, rebuilt outside the launcher's job, and a stale map says so: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0241-the-homes-map-is-one-file-per-version-rebuilt-outside-the-launchers-job-and-a-stale-map-says-so.md`)
 - **ADR-0257** Every column of the map names its source, and an undocumented one says so: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0257-every-column-names-its-source.md`)
 - **ADR-0258** `code_tables` keeps a kit's reference tables only; the map is the portable form of the home: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0258-the-catalog-keeps-a-kits-reference-tables-only-and-the-map-is-the-portable-form.md`)
+- **ADR-0265** The map carries the connections layer: subjects, vocabularies, link details, bridges, crosswalks, ge: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0265-the-map-carries-the-connections-layer.md`)

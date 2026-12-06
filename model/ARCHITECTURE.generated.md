@@ -1,6 +1,6 @@
-# pegasus_data: architecture
+# connections-layer-669c87: architecture
 
-Generated from the model (commit d018bbcb). Do not edit: change the model.
+Generated from the model (commit b4c73292). Do not edit: change the model.
 
 ## Parts
 
@@ -187,10 +187,10 @@ Generated from the model (commit d018bbcb). Do not edit: change the model.
 
 ### describe
 
-- `_compendium.py`: ``compendium()`` — a portable map of DATASUS, as one SQLite file. (5 decisions)
+- `_compendium.py`: ``compendium()`` — a portable map of DATASUS, as one SQLite file. (6 decisions)
 - `_holdings.py`: What the data home holds against what describes it, variable by variable (docs/plans/recon.md, gap 2).
 - `_info.py`: ``info()`` — metadata on any node of the ontology. (3 decisions)
-- `_manual.py`: The manual: the home's map written as plain text files an agent greps and reads (docs/plans/agent-interface.md). (1 decisions)
+- `_manual.py`: The manual: the home's map written as plain text files an agent greps and reads (docs/plans/agent-interface.md). (2 decisions)
 - `_search.py`: ``search()``: find anything pegasus_data holds or can do, by what it means. (2 decisions)
 - `_translate.py`: Decode DATASUS data you already have. (1 decisions)
 - `_unknowns.py`: `gaps()` and `questions()` — what the module cannot tell you. (1 decisions)
@@ -285,4 +285,4 @@ Generated from the model (commit d018bbcb). Do not edit: change the model.
 - **The semantic build**: semantics/ -> labelpack.py -> persist/
 - **Aggregates and the frontend**: _aggregate.py -> cubes.py -> serve/
 
-Log: 264 decisions; 254 are in force and name a file that exists.
+Log: 265 decisions; 255 are in force and name a file that exists.

@@ -97,7 +97,11 @@ def links_dir(settings: Any) -> Path:
     return Path(settings.lake_dir) / "links"
 
 
-def _fingerprint_of(settings: Any, spec: str, period: str, seen: frozenset[str] = frozenset()) -> str:
+def _fingerprint_of(settings: Any, spec: str, period: str, seen: frozenset[str] = frozenset(),
+                    keys: dict[tuple[str, int], str] | None = None) -> str:
+    """``keys`` holds the role-table keys already computed in this pass (a dataset-year globs the lake: 430 stored
+    runs re-read the same few dozen keys for minutes)."""
+    keys = {} if keys is None else keys
     sides = load_links()[spec]
     years = sorted({int(t) for t in re.findall(r"\d{4}", period)})
     h = hashlib.sha256(f"{LINKAGE_VERSION}|{spec}|".encode())
@@ -107,14 +111,17 @@ def _fingerprint_of(settings: Any, spec: str, period: str, seen: frozenset[str] 
         roles_of_side = declared.get(side.dataset.upper())
         h.update(f"{side.dataset}|setting={roles_of_side.setting if roles_of_side else None}|".encode())
         for year in range(years[0], years[-1] + 1) if years else ():
-            h.update(f"{side.dataset}|{year}|{table_key(side.dataset, year, settings)}|".encode())
+            key = keys.get((side.dataset, year))
+            if key is None:
+                key = keys[(side.dataset, year)] = table_key(side.dataset, year, settings)
+            h.update(f"{side.dataset}|{year}|{key}|".encode())
     # a link that takes a role from another stored link (`inherit`) is as current as that link
     body = (raw_links().get("links") or {}).get(spec) or {}
     for side in ("left", "right"):
         for item in ((body.get("probabilistic") or {}).get("inherit") or {}).get(side) or []:
             via = str(item["via"])
             if via not in seen:
-                h.update(_fingerprint_of(settings, via, period, seen | {spec}).encode())
+                h.update(_fingerprint_of(settings, via, period, seen | {spec}, keys).encode())
     return h.hexdigest()[:20]
 
 
@@ -186,21 +193,23 @@ def load(settings: Any, key: RunKey, *, allow_stale: bool = False) -> tuple[pa.T
 
 
 def runs(settings: Any) -> list[dict[str, Any]]:
-    """Every stored run's report, current spec or not (``current`` says which)."""
+    """Every stored run's report, current spec or not (``current`` says which; ``file`` names the report)."""
     out: list[dict[str, Any]] = []
     root = links_dir(settings)
     if not root.exists():
         return out
+    keys: dict[tuple[str, int], str] = {}
     for report in sorted(root.glob("*/*.json")):
         body = json.loads(report.read_text(encoding="utf-8"))
         run = body.get("run", {})
+        run["file"] = report.name
         try:
             run["current"] = run.get("spec_digest") == _spec_digest(run.get("spec", ""))
         except Exception:  # noqa: BLE001 - a spec deleted since is simply not current
             run["current"] = False
         try:
             run["fingerprint_current"] = run.get("fingerprint") == _fingerprint_of(settings, run.get("spec", ""),
-                                                                                    str(run.get("period", "")))
+                                                                                    str(run.get("period", "")), keys=keys)
         except Exception:  # noqa: BLE001
             run["fingerprint_current"] = False
         body["run"] = run

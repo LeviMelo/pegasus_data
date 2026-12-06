@@ -96,6 +96,26 @@ bridges:
     SIGTAP_H: {classification: SIGTAP, width: 10}
     CBO94: {classification: CBO2002, width: 6}
   unique: 0.95
+  # Bridges from a double-coding study, served for counts with the study's shares (`code_structures.code_bridge`), never
+  # as a code's meaning: the bridge's name in resources/code_bridges.parquet, the classification it leaves and the one
+  # it lands in, and the period the study coded (the map's `code_bridges`).
+  studies:
+    ICD9-ICD10 NCHS 1996: {from: ICD9, to: ICD10, period: "1996"}
+
+# The canonical tables (`persist.reference.CLASSIFICATIONS`, ADR-0087): what each is and who publishes it, as its builder
+# (scripts/build_*.py) names its source. A column whose role or binding names one of these exactly uses that vocabulary
+# for every system; every other codelist stays its system's own (the map's `vocabularies`, ADR-0265).
+canonical:
+  ICD10: {name: "ICD-10", kind: classification, authority: "WHO; DATASUS CID-10 releases (V2008, v2019)", what: "International Classification of Diseases, 10th revision: chapters, groups, categories and subcategories."}
+  CBO2002: {name: "CBO 2002", kind: classification, authority: "Ministério do Trabalho (CBO 2002), with DATASUS's extension codes", what: "Brazilian Classification of Occupations 2002: occupations (6 digits) and their family, subgroup and group levels."}
+  SIGTAP: {name: "SIGTAP", kind: classification, authority: "Ministério da Saúde / DATASUS (SIGTAP, Tabela de Procedimentos do SUS)", what: "SUS procedures, medicines and supplies (10 digits), with group, subgroup and form of organisation."}
+  CNAE20: {name: "CNAE 2.0", kind: classification, authority: "IBGE / CONCLA", what: "National Classification of Economic Activities 2.0: classes (5 digits) and subclasses (7 digits)."}
+  TUSS: {name: "TUSS", kind: classification, authority: "ANS (TUSS, PDA 049)", what: "Unified Terminology of Supplementary Health: terms of private health plan claims, keyed by table and code."}
+  BANCO_BR: {name: "Brazilian banks (STR)", kind: registry, authority: "Banco Central do Brasil (Participantes do STR)", what: "Bank compensation codes (3 digits) and institution names, as currently registered."}
+  NATURALIDADE: {name: "Naturality (state or country)", kind: classification, authority: "DATASUS (SIM TabWin table TABPAIS)", what: "Naturality: 800 Brazil, 8xx a Brazilian state, any other code a country."}
+  UF_BR: {name: "IBGE states", kind: geography, authority: IBGE, what: "Federative units (states) by IBGE's 2-digit code."}
+  MUNIC_BR7: {name: "IBGE municipalities", kind: geography, authority: IBGE, what: "Municipalities by IBGE's 7-digit code (6 digits plus check digit)."}
+  CIR_BR: {name: "Health regions (CIR)", kind: geography, authority: "DATASUS TabNet (CIR regionalisation)", what: "Health regions (Regiões de Saúde) of the Ministry's regionalisation."}
 
 # Lookup tables of the TabWin kits worth promoting to first-class reference sets: the table-name prefix (longest wins),
 # the column that holds the code and the one that holds the label, and the reference set it becomes. Discovered by

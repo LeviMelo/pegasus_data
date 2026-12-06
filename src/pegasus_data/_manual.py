@@ -2,8 +2,9 @@
 
 ``<home>/manual/`` holds ``INDEX.md`` (under 2,000 tokens: what kinds of things exist, how many, where to read on),
 one page per dataset (``datasets/<CODE>.md``, what ``info <CODE>`` prints), one per dataset's columns and roles
-(``columns/<CODE>.md``, a grep for a column finds its meaning), one per link (``links/<name>.md``), and one page each for
-the context fields, the products, the operations and the SIDRA tables. Every page is generated from the map
+(``columns/<CODE>.md``, a grep for a column finds its meaning), one per link (``links/<name>.md``, its passes and runs),
+subject (``subjects/<subject>.md``) and vocabulary (``vocabularies/<name>.md``), ``connections.md`` and
+``open_questions.md``, and one page each for the context fields, the products, the operations and the SIDRA tables. Every page is generated from the map
 (`_compendium`), so it says what a call would find, and is written whole beside the old manual and swapped in, so a
 reader never sees half of one.
 """
@@ -105,6 +106,156 @@ def _write_populations(staged: Path, cfg: Settings) -> int:
     return len(rows)
 
 
+def _years(first: Any, last: Any) -> str:
+    return f"{first or ''}-{last or ''}" if first or last else ""
+
+
+def _link_page(q: Any, link: Any, described: Any) -> str:
+    """A link's page: what ``info`` says of it, then its passes and its stored runs as tables from the map."""
+    import json
+
+    name = link["name"]
+    passes = q("SELECT pass_order, name, keys FROM link_passes WHERE link = ? ORDER BY pass_order", (name,)).fetchall()
+    runs = q("SELECT * FROM link_runs WHERE link = ? ORDER BY method, period, geography, file", (name,)).fetchall()
+    lines = [f"# {name}: {link['left_dataset']} -> {link['right_dataset']}", "",
+             "One pair is " + ("the same event in both datasets." if link["same_event"] else "two events of one person."),
+             "", "## Passes (exact keys, strictest first)", "",
+             *_table(["#", "pass", "keys (left = right)"],
+                     [[p["pass_order"], p["name"], "; ".join(f"{a} = {b}" for a, b in json.loads(p["keys"]))]
+                      for p in passes]),
+             "", f"## Stored runs ({len(runs)})", "",
+             "The verdict is judged on the chance rate's 95% upper bound and the strongest held-out validation "
+             "(links.yml `verdict`: viable at most 5% and at least 90%; caution 20% and 75%).", "",
+             *_table(["method", "period", "geography", "codes", "verdict", "chance %", "upper 95 %", "held-out %",
+                      "left", "right", "pairs", "linked", "current"],
+                     [[r["method"], r["period"], r["geography"],
+                       ", ".join(map(str, (json.loads(r["params"]) or {}).get("codes") or [])) if r["params"] else "",
+                       r["verdict"], r["chance_percent"], r["chance_upper95_percent"], r["held_out_percent"],
+                       r["left_records"], r["right_records"], r["pairs"], r["linked_share"],
+                       "yes" if r["current"] else "stale"] for r in runs]),
+             "", "## As `info` describes it", "", "```text", str(described), "```"]
+    return "\n".join(lines) + "\n"
+
+
+def _write_subjects(staged: Path, q: Any) -> int:
+    """One page per subject: what it is, the columns that state its properties and those that name one, by dataset."""
+    subjects = q("SELECT * FROM subjects ORDER BY subject").fetchall()
+    for s in subjects:
+        name = s["subject"]
+        rows = q("SELECT * FROM subject_members WHERE subject = ? ORDER BY relation DESC, dataset, column_name",
+                 (name,)).fetchall()
+        lines = [f"# {name}", "", f"{s['kind'] or 'kind not defined'}: {s['what'] or 'not defined (curation/subjects.yml)'}",
+                 "", f"{s['columns']} columns state a property of it and {s['named_by']} name one, in {s['datasets']} "
+                 "datasets. A column with a join key joins records at that key's grain; `as of` marks a key whose "
+                 "target is versioned in time (joined at another month, it answers what the target is then). A "
+                 "personal identifier names one person: it passes through unmodified.", ""]
+        for relation, title in (("states", "Columns stating its properties"), ("names", "Columns naming one")):
+            part = [r for r in rows if r["relation"] == relation]
+            if part:
+                lines += [f"## {title} ({len(part)})", "",
+                          *_table(["dataset", "roles file", "column", "role", "kind", "key", "grain", "as of", "personal", "years"],
+                                  [[r["dataset"], r["roles_file"], r["column_name"], r["role"], r["kind"], r["join_key"] or "",
+                                    r["grain"] if r["join_key"] else "", r["as_of"] or "",
+                                    "yes" if r["personal_identifier"] else "", _years(r["first_year"], r["last_year"])]
+                                   for r in part]), ""]
+        (staged / "subjects" / f"{name}.md").write_text("\n".join(lines), encoding="utf-8")
+    return len(subjects)
+
+
+def _write_vocabularies(staged: Path, q: Any) -> int:
+    """One page per vocabulary that a column uses (and every canonical one): what it is, its versions and bridges, and
+    the columns coded in it. A system's own codelist's page is ``SYSTEM__CODELIST.md``."""
+    import json
+
+    vocabularies = q("SELECT * FROM vocabularies WHERE scope = 'canonical' OR members > 0 "
+                     "ORDER BY scope = 'canonical' DESC, vocabulary").fetchall()
+    for v in vocabularies:
+        name = v["vocabulary"]
+        rows = q("SELECT * FROM vocabulary_members WHERE vocabulary = ? ORDER BY dataset, column_name, basis",
+                 (name,)).fetchall()
+        head = {"canonical": f"{v['label']}: one table for every system",
+                "column": f"{v['label']}: codes the curation defines for this column ({v['system']})"}.get(
+            v["scope"], f"{v['system']}'s own codelist {v['codelist']}, keyed by its system (never borrowed by another)")
+        listed = q("SELECT code, label, valid_from, valid_to FROM vocabulary_codes WHERE vocabulary = ? ORDER BY code",
+                   (name,)).fetchall()
+        facts = [f"kind: {v['kind'] or 'not declared'}", f"authority: {v['authority'] or 'not declared'}",
+                 f"codes: {v['codes'] if v['codes'] is not None else 'not held in this install'}"]
+        if v["resource"]:
+            facts.append(f"served from resources/{v['resource']}")
+        if v["vintages"]:
+            facts.append(f"{v['vintages']} versions, {v['window_min'] or 'open'} to {v['window_max'] or 'current'}")
+        if v["dated_codes"]:
+            facts.append("each code dated by its own validity window (`codes/<classification>.md`)")
+        if v["bridged_from"]:
+            facts.append("bridged from " + ", ".join(json.loads(v["bridged_from"])))
+        lines = [f"# {name}", "", f"{head}. {v['what'] or ''}".strip(), "", *(f"- {f}" for f in facts), "",
+                 f"## Columns ({v['members']} in {v['datasets']} datasets)", "",
+                 "`basis`: role (the column's declared role names the codelist), binding (the catalog binds it by "
+                 "evidence), municipality_fields (geography.yml lists the column as municipality codes).", "",
+                 *_table(["dataset", "column", "codelist", "basis", "role", "years"],
+                         [[r["dataset"], r["column_name"], r["codelist"], r["basis"], r["role"] or "",
+                           _years(r["first_year"], r["last_year"])] for r in rows])]
+        if listed:
+            lines += ["", f"## Codes ({len(listed)})", "",
+                      *_table(["code", "label", "valid"],
+                              [[c["code"], c["label"], "" if not (c["valid_from"] or c["valid_to"])
+                                else f"{c['valid_from'] or '...'} to {c['valid_to'] or 'current'}"] for c in listed])]
+        (staged / "vocabularies" / f"{str(name).replace(':', '__')}.md").write_text("\n".join(lines) + "\n",
+                                                                                  encoding="utf-8")
+    return len(vocabularies)
+
+
+def _write_connections(staged: Path, q: Any) -> None:
+    """``connections.md``: the join keys, crosswalks, code bridges, geography levels, aliases and editions."""
+    keys = q("SELECT k.name, k.as_of, k.what, GROUP_CONCAT(m.dataset || '.' || m.column_name || ' (' || m.rows_per_key"
+             " || ')', '; ') FROM join_keys k LEFT JOIN join_key_members m ON m.key = k.name GROUP BY k.name").fetchall()
+    lines = ["# How datasets connect", "",
+             "A shared identifier or a judged link (`links/`) joins records; a shared vocabulary (`vocabularies/`) or a "
+             "place only lets aggregates be compared. Subjects (`subjects/`) list every column observing each thing.", "",
+             "## Join keys (curation/joins.yml)", "",
+             *_table(["key", "as of", "what", "members (rows per key)"], [list(k) for k in keys]), "",
+             "## Crosswalks between identifier namespaces", "",
+             *_table(["crosswalk", "rows", "from codes", "to codes", "valid from", "valid to", "open-ended", "temporal",
+                      "authority", "routes"],
+                     [[c["name"], c["rows"], c["from_codes"], c["to_codes"], c["valid_from"], c["valid_to"],
+                       c["open_ended"], c["temporal"], c["authority"], c["routes"]]
+                      for c in q("SELECT * FROM crosswalks ORDER BY name")]), "",
+             "## Code bridges between classifications", "",
+             *_table(["bridge", "kind", "from", "to", "rows", "from codes", "to codes", "period", "source", "call"],
+                     [[b["bridge"], b["kind"], b["from_classification"], b["to_vocabulary"], b["rows"], b["from_codes"],
+                       b["to_codes"], b["period"], b["source"], b["call"]]
+                      for b in q("SELECT * FROM code_bridges ORDER BY bridge")]), "",
+             "## Geography levels a municipality rolls up to", "",
+             *_table(["level", "authority", "source", "status", "partial", "municipalities", "groups", "what"],
+                     [[g["level"], g["authority"], g["source"], g["status"], "yes" if g["partial"] else "",
+                       g["municipalities"], g["members"], (g["what"] or "")[:200]]
+                      for g in q("SELECT * FROM geography_levels ORDER BY authority, level")]), "",
+             "## Editions (curation/editions.yml)", "",
+             *_table(["edition", "default", "system", "what it is", "differs"],
+                     [[e["edition"], "yes" if e["is_default"] else "", e["system"] or "every system", e["what_it_is"],
+                       e["differs"] or ""] for e in q("SELECT * FROM editions ORDER BY is_default DESC, edition, system")]),
+             "", "## Aliases", "",
+             *_table(["code", "kind", "also found as"],
+                     [list(a) for a in q("SELECT code, kind, GROUP_CONCAT(alias, ', ') FROM aliases GROUP BY code, kind"
+                                         " ORDER BY kind, code")])]
+    (staged / "connections.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_open_questions(staged: Path, q: Any) -> int:
+    """``open_questions.md``: the project's open questions, then the catalog's, open ones first. Returns the open count."""
+    rows = q("SELECT * FROM open_questions ORDER BY scope DESC, status, key").fetchall()
+    open_rows = [r for r in rows if r["status"] == "open"]
+    lines = ["# Open questions", "",
+             "What is not known, stated rather than filled in. `project`: OPEN_QUESTIONS.md of the repository; "
+             "`catalog`: the per-column questions the catalog tracks (`pegasus-data questions`), answered ones with "
+             "their answer.", "",
+             *_table(["scope", "key", "status", "question", "blocks", "how to resolve / answer"],
+                     [[r["scope"], r["key"], r["status"], (r["question"] or "")[:400], r["blocking"],
+                       (r["resolution"] or r["how_to_resolve"] or "")[:300]] for r in rows])]
+    (staged / "open_questions.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return len(open_rows)
+
+
 def write_manual(*, settings: Settings | None = None, root: str | Path | None = None) -> dict[str, int]:
     """Write the manual from the home's current map (built here when stale). Returns the pages written by kind."""
     from ._compendium import current
@@ -118,7 +269,7 @@ def write_manual(*, settings: Settings | None = None, root: str | Path | None = 
     import uuid
 
     staged = target.with_name(f".manual.staging.{uuid.uuid4().hex[:10]}")
-    for sub in ("datasets", "columns", "links"):
+    for sub in ("datasets", "columns", "links", "subjects", "vocabularies"):
         (staged / sub).mkdir(parents=True)
     con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
@@ -152,9 +303,13 @@ def write_manual(*, settings: Settings | None = None, root: str | Path | None = 
         counts["datasets"] = len(datasets)
         links = q("SELECT * FROM links ORDER BY name").fetchall()
         for link in links:
-            (staged / "links" / f"{link['name']}.md").write_text(
-                f"# {link['name']}\n\n```text\n{info(str(link['name']), settings=cfg)}\n```\n", encoding="utf-8")
+            (staged / "links" / f"{link['name']}.md").write_text(_link_page(q, link, info(str(link["name"]), settings=cfg)),
+                                                                 encoding="utf-8")
         counts["links"] = len(links)
+        counts["subjects"] = _write_subjects(staged, q)
+        counts["vocabularies"] = _write_vocabularies(staged, q)
+        _write_connections(staged, q)
+        counts["open_questions"] = _write_open_questions(staged, q)
         fields = q("SELECT name, label, what, unit, source, years, years_held FROM fields ORDER BY name").fetchall()
         (staged / "fields.md").write_text("\n".join(
             ["# Context fields: `load_field(<name>, years=...)`, one value per municipality and year (a field the table says is by state: per state, keyed by `uf`)", "",
@@ -191,7 +346,14 @@ def write_manual(*, settings: Settings | None = None, root: str | Path | None = 
             f"- `datasets/<CODE>.md`: one per dataset ({len(datasets)}; {len(held)} with records in this install's lake): "
             "what one row is, its years, biases, gotchas, how to query it.",
             "- `columns/<CODE>.md`: its columns with their meaning, codelist and fill, and the roles they state.",
-            f"- `links/<name>.md`: record linkages ({len(links)}) with their stored runs and verdicts.",
+            f"- `links/<name>.md`: record linkages ({len(links)}): the two sides, passes and keys, and every stored run "
+            "with its verdict, chance rate and held-out agreement.",
+            f"- `subjects/<subject>.md`: what the data observes ({counts['subjects']}: patient, admission, facility, "
+            "municipality...): every column stating or naming it, with its key, grain and personal-identifier flag.",
+            f"- `vocabularies/<name>.md`: code systems ({counts['vocabularies']} with columns: ICD10, CBO2002, SIGTAP, "
+            "a system's own `SYSTEM__CODELIST`) and the columns coded in each.",
+            "- `connections.md`: join keys, crosswalks, code bridges, geography levels, aliases and editions; "
+            f"`open_questions.md` ({counts['open_questions']} open) what is not known.",
             f"- `fields.md` ({len(fields)} municipal context fields), `products.md` ({len(products)}), `operations.md` "
             f"({len(operations)} functions and commands), `sidra.md` ({len(sidra)} IBGE tables), `populations.md` (the "
             "population series with their places, years and ages).",

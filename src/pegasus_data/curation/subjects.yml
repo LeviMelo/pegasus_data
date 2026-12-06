@@ -1,0 +1,86 @@
+# Subjects: what the data observes. Each subject is an entity the column roles (`roles/*.yml`, `<entity>.<property>`)
+# state a property of, with its kind and a plain definition (ADR-0265). The map's `subjects` table reads this file
+# beside the roles; nobody else publishes these definitions, so they are written here, from what the roles state.
+# An entity the roles use and this file does not define is shown undefined in the map, never given a guessed one.
+#
+#   kind   person       a human being the record is about or names (patient, mother, certifier)
+#          event        something that happened and was recorded once (an admission, a death, a notification)
+#          institution  an organisation or its parts, kept in a register (facility, team, operator)
+#          place        a territory (municipality)
+#          thing        an object or document with its own identity (a sample, a medicine, a water supply)
+#          aggregate    a count or rate for a place and period, not a record of one thing
+#
+# personal_identifiers: which columns identify a natural person, so they stay flagged (CLAUDE.md §6). A column is a
+# personal identifier when its role's kind is identifier, institution or text and either one of its property's
+# `_`-separated words is in `tokens` (a CNS, a CPF, a council registration, a NIS, a pseudonymous patient code: each a
+# number given to one person; `identifiers.py`: a CPF identifies a person, a CNPJ a legal entity), or the whole property
+# is in `properties` (a person's name filed under another entity). A CPF/CNPJ column is flagged: CNES files an
+# individual proprietor's CPF there (`variables/cnes/_shared.yml`).
+personal_identifiers:
+  tokens: [cns, cnspac, cpf, crm, nis, pseudonym]
+  properties: [council_registration, patient_code, name, responsible_physicians_name_text, facility_directors_name,
+               informant_name, responsible_name]
+  # `name` counts only for a subject of kind person (a professional's or certifier's name); an institution's or a
+  # supply's name is not a person's
+  person_only: [name]
+
+subjects:
+  patient: {kind: person, what: "The person an admission, an outpatient procedure, an authorisation or a care record is about."}
+  notification: {kind: event, what: "A notification of a notifiable disease or condition (SINAN, e-SUS Notifica, RESP): the report itself, when and where it was made."}
+  case: {kind: event, what: "The disease or condition a notification reports, as investigated: its onset, symptoms, tests, classification and outcome."}
+  facility: {kind: institution, what: "A health establishment (hospital, clinic, laboratory) as a record names it, identified by its CNES code or its CNPJ."}
+  authorisation: {kind: event, what: "An outpatient high-complexity procedure authorisation (APAC) and what it authorised: the procedure, the patient's clinical data, the establishments involved."}
+  treatment: {kind: event, what: "A treatment a case or an authorisation records (drugs, antivenoms, chemotherapy), with its dates and doses."}
+  mother: {kind: person, what: "The mother of a child whose birth or death is recorded, or of a pregnancy."}
+  pregnancy: {kind: event, what: "A pregnancy: its gestational age, prenatal care, obstetric history and tests, as a birth, death, admission or notification records it."}
+  exam: {kind: event, what: "A cancer screening or diagnostic exam (SISCAN, SISCOLO, SISMAMA): cytology, histopathology or mammography, and its result."}
+  establishment: {kind: institution, what: "A health establishment as the CNES register describes it: its identity, services, beds, equipment, staff links and management."}
+  birth: {kind: event, what: "A birth (SINASC's live-birth declaration), or the birth facts a death certificate records about the deceased: weight, gestation, delivery, Apgar."}
+  admission: {kind: event, what: "A hospital admission (an AIH in SIH, a stay in CIH/CIHA, a private hospitalisation in TISS): its dates, diagnoses, procedures and amounts."}
+  deceased: {kind: person, what: "The person a death certificate (or a census mortality record) is about."}
+  population: {kind: aggregate, what: "A population count or a census indicator for a place, year and stratum (IBGE's estimates and census tables)."}
+  vaccination: {kind: aggregate, what: "Vaccine doses applied and coverage for a place, period and vaccine (PNI)."}
+  death: {kind: event, what: "A death as its certificate records it: date, place, causes, circumstances and certification."}
+  certifier: {kind: person, what: "The physician or other person who certified a death."}
+  father: {kind: person, what: "The father of a deceased child (fetal or infant death certificate)."}
+  supply: {kind: thing, what: "A drinking-water supply system or alternative solution (SISAGUA): its sources, treatment and the population it serves."}
+  professional: {kind: person, what: "A health professional as a register or a billed act names them."}
+  institution: {kind: institution, what: "The institution responsible for a water supply or its monitoring (SISAGUA)."}
+  sample: {kind: thing, what: "A water sample collected for monitoring: where and when it was collected."}
+  analysis: {kind: event, what: "A laboratory analysis of a water sample: the parameter, result and limits."}
+  baby: {kind: person, what: "The child born whose birth a live-birth declaration records."}
+  care: {kind: event, what: "An outpatient care episode recorded per patient (psychosocial or home care, RAAS): dates, diagnoses and the establishment."}
+  operator: {kind: institution, what: "A private health plan operator registered with ANS."}
+  plan: {kind: thing, what: "A private health plan registered with ANS."}
+  epizootic: {kind: event, what: "An epizootic (animal deaths or illness) notified for yellow fever or another zoonosis surveillance."}
+  survey: {kind: event, what: "A field survey or control activity (schistosomiasis, Chagas, vector surveys): what was searched, collected and found."}
+  procedure: {kind: event, what: "An outpatient procedure billed in SIA (BPA, APAC lines): what was done, by whom, where, and its amounts."}
+  act: {kind: event, what: "A professional act billed inside a hospital admission (SIH SP and MT lines)."}
+  informant: {kind: person, what: "The person who supplied the information on a live-birth declaration."}
+  medicine: {kind: thing, what: "A controlled medicine sold under prescription (SNGPC)."}
+  sale: {kind: event, what: "Sales of a controlled medicine in a place and month (SNGPC)."}
+  prescriber: {kind: person, what: "The prescriber of a controlled medicine."}
+  prescription: {kind: thing, what: "The prescription form under which a controlled medicine was sold."}
+  beneficiary: {kind: person, what: "A beneficiary of a private health plan (ANS)."}
+  beneficiaries: {kind: aggregate, what: "Counts of private health plan beneficiaries for a plan and month."}
+  stock: {kind: thing, what: "A stock position of a medicine or supply held by a facility (BNAFAR)."}
+  household: {kind: thing, what: "A census household (Census 2010 microdata)."}
+  emigrant: {kind: person, what: "A household member living abroad (Census 2010 emigration record)."}
+  person: {kind: person, what: "A census respondent (Census 2010 person record)."}
+  team: {kind: institution, what: "A health team registered in CNES (family health, primary care), with its area and the populations it serves."}
+  equipment: {kind: thing, what: "Equipment a CNES establishment holds and makes available to SUS."}
+  habilitation: {kind: thing, what: "An accreditation (habilitação) of a CNES establishment to provide a service."}
+  bed: {kind: thing, what: "Beds of a CNES establishment by type and specialty."}
+  service: {kind: thing, what: "A specialised service a CNES establishment provides."}
+  school: {kind: institution, what: "A school in the INEP school census."}
+  dose: {kind: event, what: "One vaccine dose applied to a person (PNI microdata via RNDS)."}
+  municipality: {kind: place, what: "A Brazilian municipality, with its IBGE code and the regions it belongs to."}
+  disaster: {kind: event, what: "A disaster recognised by the federal civil defence (S2ID): type, damage and people affected."}
+  distribution: {kind: event, what: "A distribution of strategic supplies to a place (SIES)."}
+  maintainer: {kind: institution, what: "The legal entity that maintains a hospital billing SIH."}
+  outbreak: {kind: event, what: "A foodborne or waterborne disease outbreak investigated (SINAN): cases, symptoms, food and agents."}
+  perpetrator: {kind: person, what: "The probable author of a notified act of violence."}
+  declaration: {kind: aggregate, what: "A municipality's yearly declaration of public health spending (SIOPS)."}
+  tanker: {kind: thing, what: "A water tanker truck registered to supply drinking water (SISAGUA)."}
+  monitoring: {kind: aggregate, what: "Monthly water-quality control results of a supply, per parameter (SISAGUA)."}
+  family: {kind: thing, what: "The family of a pregnant woman registered in SISPRENATAL, through its representative."}

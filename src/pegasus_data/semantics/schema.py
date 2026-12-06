@@ -246,8 +246,11 @@ KINDS: tuple[tuple[str, Any], ...] = (
         ("products.yml", obj("products", sub={"products": free(obj(
             "build call grain inputs kind label parameters period source stores systems what",
             required="call grain kind label period source stores what"))})),
-        ("codelists.yml", obj("bridges code_windows codebook kit_tables label_bindings mentions roles semantic_types structures", sub={
-            "bridges": obj("names targets unique", sub={"targets": free(obj("classification width"))}),
+        ("codelists.yml", obj("bridges canonical code_windows codebook kit_tables label_bindings mentions roles semantic_types structures", sub={
+            "bridges": obj("names studies targets unique", sub={"targets": free(obj("classification width")),
+                                                               "studies": free(obj("from period to", required="from to"))}),
+            "canonical": free(obj("authority kind name what", required="authority kind name what",
+                                  sub={"kind": enum("classification", "geography", "registry")})),
             "codebook": obj("max_codes max_width"),
             "kit_tables": free(obj("code label reference")),
             "structures": free(obj("item kind levels segment width", required="kind",
@@ -279,6 +282,10 @@ KINDS: tuple[tuple[str, Any], ...] = (
             "seed": free(obj("area blocking question verification_procedure",
                              required="area blocking question verification_procedure")),
             "settled": free(obj("area question resolution", required="area question resolution"))})),
+        ("subjects.yml", obj("personal_identifiers subjects", required="personal_identifiers subjects", sub={
+            "personal_identifiers": obj("person_only properties tokens", required="properties tokens"),
+            "subjects": free(obj("kind what", required="kind what",
+                                 sub={"kind": enum("aggregate", "event", "institution", "person", "place", "thing")}))})),
         ("snapshots.yml", obj("snapshots", sub={"snapshots": free(obj("directories months pattern ufs what"))})),
         ("editions.yml", obj("default editions", required="default editions", sub={"editions": free(obj(
             "path_prefix systems what_it_is", sub={"systems": free(obj("differs evidence"))}))})),

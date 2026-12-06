@@ -1,6 +1,6 @@
-project: pegasus_data
-repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: d018bbcb
+project: connections-layer-669c87
+repo: C:/Users/Galaxy/LEVI/projects/pegasus_data/.claude/worktrees/connections-layer-669c87
+commit: b4c73292
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -2578,6 +2578,9 @@ functions:
 - name: upper95
   in: linkage/engine.py
   does: 95% upper bound, in percent, of a chance rate of `control` coincidences among `pairs` pairs (exact Poisson bound on the control count).
+- name: strongest_held_out
+  in: linkage/engine.py
+  does: The agreement, in percent, of the strongest HELD-OUT validation that compared at least `thresholds.engine.min_compared` pairs, the one a ver
 - name: judge
   in: linkage/engine.py
   does: 'The verdict fixed before any result (ADR-0107), judged on the 95% upper bound of the chance rate when one is given (ADR-0113: 13 maternal de'
@@ -2775,7 +2778,7 @@ functions:
   does: A stored run (its pairs and its `report`), or None when there is none or it is not current; ``allow_stale`` returns it anyway with ``report[
 - name: runs
   in: linkage/store.py
-  does: Every stored run's report, current spec or not (``current`` says which).
+  does: Every stored run's report, current spec or not (``current`` says which; ``file`` names the report).
 - name: StoredResult
   in: linkage/store.py
   does: A stored run, shaped like a fresh result for callers.

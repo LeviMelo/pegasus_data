@@ -7,3 +7,4 @@ paths:
 ## Decisions in force that bind these files (read one before changing what it decides)
 
 - **ADR-0258** `code_tables` keeps a kit's reference tables only; the map is the portable form of the home: `src/pegasus_data/_manual.py` (`docs/decisions/ADR-0258-the-catalog-keeps-a-kits-reference-tables-only-and-the-map-is-the-portable-form.md`)
+- **ADR-0265** The map carries the connections layer: subjects, vocabularies, link details, bridges, crosswalks, ge: `src/pegasus_data/_manual.py` (`docs/decisions/ADR-0265-the-map-carries-the-connections-layer.md`)

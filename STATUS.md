@@ -13,7 +13,9 @@ generates (second implementations owed, elements no check covers, names other pr
   `model/ARCHITECTURE.generated.md` generated; the principles and invariants reach an agent per file through
   `.claude/rules/arch-*.md`, and the commit hooks check the model against the code (RUNBOOK §1).
 - **The map** (ADR-0216, ADR-0241, ADR-0257, ADR-0258): `compendium()`, `search()`, `info` and the manual
-  (`<home>/manual/`) describe every dataset, column, field, role, link, product, function and command. Every column
+  (`<home>/manual/`) describe every dataset, column, field, role, link, product, function and command, and how they
+  connect (ADR-0265): subjects, vocabularies with their columns and curated codes, link passes and judged runs, bridges,
+  crosswalks, geography levels, dataset names; open questions, the catalog's and `OPEN_QUESTIONS.md`'s. Every column
   names its source; 105 that no document defines are `source: undocumented`. One store has no reader yet:
   `registries/tse` (the electorate zip).
 - **Storage.** A replaced version is a delta against its successor (ADR-0234); a file is held whole by the lake or by

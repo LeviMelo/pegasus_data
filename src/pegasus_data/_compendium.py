@@ -14,6 +14,13 @@ So the shape is driven by the questions a researcher actually asks:
 "did the columns change over the period I need?"             ``schema_generations``
 "what columns are there, and what do they mean?"             ``variables``
 "which datasets carry DIAG_PRINC?"                           ``dataset_variables``
+"which datasets observe a facility, and through which key?"  ``subjects``, ``subject_members``
+"which columns are coded in ICD-10, CBO, SIGTAP?"           ``vocabularies``, ``vocabulary_members``
+"can SIH admissions be linked to SIM deaths, how well?"      ``links``, ``link_passes``, ``link_runs``
+"how do I get from a CNES code to a CNPJ, CBO 94 to 2002?"   ``crosswalks``, ``code_bridges``
+"what can a municipality be rolled up to?"                   ``geography_levels``
+"which dataset is SIH-RD, or an old system name?"            ``dataset_names``, ``aliases``, ``editions``
+"what is not known?"                                         ``open_questions``
 "what do the codes mean?"                                    ``codes`` *(opt-in)*
 "what values actually occur?"                                ``value_frequencies`` *(opt-in)*
 ===========================================================  ====================
@@ -265,11 +272,19 @@ CREATE TABLE joins_not_established (
 );
 
 -- What is NOT known, stated rather than filled in ---------------------------
+-- Two scopes. `catalog`: the per-column questions the catalog tracks (`pegasus-data questions`), every one with its
+-- status, so a question answered stays readable with its answer ("we checked"). `project`: the rows of the
+-- repository's OPEN_QUESTIONS.md, read when the map is built from a checkout that has it.
 CREATE TABLE open_questions (
-  key      TEXT PRIMARY KEY,
-  area     TEXT,
-  question TEXT,
-  blocking TEXT
+  key        TEXT,
+  scope      TEXT,                    -- catalog | project
+  area       TEXT,
+  status     TEXT,                    -- open | resolved | wontfix
+  question   TEXT,
+  blocking   TEXT,
+  resolution TEXT,                    -- the answer, for a resolved one
+  how_to_resolve TEXT,
+  PRIMARY KEY (scope, key)
 );
 
 -- Context fields: a property of a place and a period that is not a health
@@ -318,8 +333,47 @@ CREATE TABLE links (
   description TEXT,
   left_dataset  TEXT,
   right_dataset TEXT,
-  same_event  INTEGER,
-  runs_held   INTEGER                 -- stored runs in the lake (lake/links/<name>)
+  same_event  INTEGER,                -- 1: one event in both (a death in hospital); 0: two events of one person
+  runs_held   INTEGER,                -- stored runs in the lake (lake/links/<name>)
+  left_where  TEXT,                   -- the records of each side it reads
+  right_where TEXT,
+  person_left TEXT,                   -- the role prefix naming, on each side, the person both records are about
+  person_right TEXT,
+  control_role TEXT,                  -- the left role shifted for the negative control, by control_shift_days
+  control_shift_days INTEGER,
+  validations TEXT,                   -- JSON: the held-out checks declared, by name
+  compared    TEXT,                   -- JSON: the role pairs the probabilistic engine compares
+  per_codes   INTEGER                 -- 1: run per set of the caller's codes (`params`), never alone
+);
+-- Each deterministic pass, strictest first, and the role pairs it requires equal.
+CREATE TABLE link_passes (
+  link        TEXT REFERENCES links(name),
+  pass_order  INTEGER,
+  name        TEXT,
+  keys        TEXT,                   -- JSON: [[left role, right role], ...]
+  PRIMARY KEY (link, pass_order)
+);
+-- Every stored run (linkage.store.runs), with what its verdict was judged on (engine.judge: the chance rate's 95%
+-- upper bound against the strongest held-out validation, bands in links.yml `verdict`).
+CREATE TABLE link_runs (
+  link        TEXT REFERENCES links(name),
+  file        TEXT,                   -- the run's report under lake/links/<link>/
+  method      TEXT,                   -- deterministic | probabilistic
+  period      TEXT,
+  geography   TEXT,
+  params      TEXT,                   -- JSON: the codes a per-codes run was made for
+  current     INTEGER,                -- 1: made under the spec and inputs in force; 0: stale, link() recomputes it
+  verdict     TEXT,                   -- viable | use with caution | not viable
+  verdict_reasons TEXT,               -- JSON
+  chance_percent REAL,                -- false-match rate measured by the control (or the placebo's estimated FDR)
+  chance_upper95_percent REAL,
+  held_out_percent REAL,              -- the strongest held-out validation's agreement (engine.strongest_held_out)
+  validations TEXT,                   -- JSON: name -> {pairs_compared, agreement_percent}
+  left_records INTEGER,
+  right_records INTEGER,
+  pairs       INTEGER,
+  linked_share REAL,
+  PRIMARY KEY (link, file)
 );
 
 -- Declared aggregates (curation/aggregates) and whether this install built them.
@@ -359,8 +413,7 @@ CREATE TABLE products (
   held    INTEGER,
   stores_declared INTEGER
 );
--- The members of the two product families declared in their own files: population series
--- (populations.yml) and geography memberships (geography.yml).
+-- The members of a product family declared in its own file: the population series (populations.yml).
 CREATE TABLE product_members (
   product TEXT,
   name    TEXT,
@@ -395,6 +448,7 @@ CREATE TABLE operations (
 -- index search() reads. `folded` is name and prose without accents or case.
 CREATE TABLE entries (
   kind    TEXT,                       -- dataset | variable | field | product | role | event | link | aggregate | operation | sidra
+                                      -- | edition | subject | vocabulary | bridge | crosswalk | geography
   system  TEXT,
   name    TEXT,
   title   TEXT,
@@ -404,6 +458,168 @@ CREATE TABLE entries (
   folded  TEXT
 );
 CREATE INDEX ix_entries_kind ON entries(kind);
+
+-- How datasets connect (ADR-0265). Five kinds of connection, each with its grain and validity: a shared identifier
+-- (subject_members with a join_key; join_keys), a shared vocabulary (vocabularies), a crosswalk between identifier
+-- namespaces (crosswalks), a record linkage (links), a place (geography_levels). An identifier or a judged link joins
+-- RECORDS; a vocabulary or a place only lets aggregates be compared.
+
+-- What the data observes: every entity the column roles state a property of (roles/*.yml), defined in
+-- curation/subjects.yml. An entity the roles use and that file does not define has kind and what NULL.
+CREATE TABLE subjects (
+  subject   TEXT PRIMARY KEY,         -- patient, admission, facility, municipality
+  kind      TEXT,                     -- person | event | institution | place | thing | aggregate
+  what      TEXT,
+  columns   INTEGER,                  -- member rows that state a property of it (relation 'states')
+  named_by  INTEGER,                  -- member rows of other entities whose value names one (relation 'names')
+  datasets  INTEGER                   -- distinct datasets with a member of either relation
+);
+-- One row per column observing a subject. `states`: the column states a property of the role's own entity
+-- (patient.sex under patient). `names`: the column's value names an instance of another subject, which the role spells
+-- as its property (admission.facility names a facility; death.municipality a municipality): the declared rule, a
+-- property spelled as an entity's name, so nothing is matched by guess.
+CREATE TABLE subject_members (
+  subject      TEXT REFERENCES subjects(subject),
+  relation     TEXT,                  -- states | names
+  dataset      TEXT,                  -- the map's dataset code; the roles file's name when it covers no dataset (SINAN-*,
+                                      -- the template each SINAN agravo's own file repeats)
+  roles_file   TEXT,                  -- the roles file declaring it: a dataset's publications may have one each
+                                      -- (SIASUS-AB and DADOS_ABERTOS-APAC_AB are both SIA.AB)
+  column_name  TEXT,
+  role         TEXT,                  -- entity.property, as declared
+  property     TEXT,
+  kind         TEXT,                  -- the role's kind: identifier, institution, place, code_tree, category, ...
+  model        TEXT,
+  join_key     TEXT,                  -- the key of joins.yml this column is a member of, if any
+  grain        TEXT,                  -- rows per key value: one | many (joins.yml), else unmeasured
+  as_of        TEXT,                  -- the key's as_of (competence): its target is versioned in time
+  personal_identifier INTEGER,        -- 1: identifies a natural person (curation/subjects.yml `personal_identifiers`)
+  first_year   INTEGER,
+  last_year    INTEGER,
+  PRIMARY KEY (subject, relation, roles_file, column_name, role)
+);
+CREATE INDEX ix_subject_members_dataset ON subject_members(dataset);
+
+-- Code systems and the columns that use each. The rule, declared and nothing guessed: a codelist named exactly as one
+-- of the canonical tables (persist.reference.CLASSIFICATIONS: ICD10, CBO2002, SIGTAP, ...) is that vocabulary for every
+-- system; a column geography.yml lists in `municipality_fields` uses IBGE's municipality code (MUNIC_BR7, written in six
+-- digits and placed by geography.place_municipalities); every other codelist stays its system's own, `SYSTEM:CODELIST`
+-- (CLAUDE.md §6). A kit's CID10 table is SIHSUS:CID10, not ICD10. A codelist the curation writes for one column
+-- (`CURATED.<SYSTEM>[.<SERIES>].<FIELD>`, inline or harvested from the form's dictionary) is its own vocabulary, named by
+-- its id, and its codes are in `vocabulary_codes`.
+CREATE TABLE vocabularies (
+  vocabulary TEXT PRIMARY KEY,
+  scope      TEXT,                    -- canonical (one table for every system) | system (a system's own) | column (curated)
+  label      TEXT,                    -- a readable name: the declared one, the form's label, the column's name; else the id
+  system     TEXT,                    -- the system that keys it; NULL for a canonical one
+  codelist   TEXT,
+  kind       TEXT,                    -- classification | geography | registry, as declared (codelists.yml); NULL: not declared
+  authority  TEXT,
+  what       TEXT,
+  resource   TEXT,                    -- the shipped file a canonical one is served from
+  codes      INTEGER,                 -- codes it holds; NULL when this install's catalog does not hold the table
+  vintages   INTEGER,                 -- versions of a system's table (codelist_vintages); NULL: unknown
+  window_min TEXT,
+  window_max TEXT,
+  dated_codes INTEGER,                -- 1: each code carries its own validity window (codelists.yml `code_windows`)
+  bridged_from TEXT,                  -- JSON: the code_bridges that land in it
+  members    INTEGER,
+  datasets   INTEGER
+);
+CREATE TABLE vocabulary_codes (     -- the codes of each column vocabulary (scope column), from the curation itself
+  vocabulary TEXT REFERENCES vocabularies(vocabulary),
+  code       TEXT,                    -- as written ("01" is not "1")
+  label      TEXT,
+  valid_from TEXT,                    -- AAAAMM; NULL: since the first year
+  valid_to   TEXT,                    -- AAAAMM; NULL: still current
+  source     TEXT,                    -- inline (curation/variables, intake.yml) | harvested (curation/codes)
+  PRIMARY KEY (vocabulary, code)
+);
+CREATE TABLE vocabulary_members (
+  vocabulary  TEXT REFERENCES vocabularies(vocabulary),
+  dataset     TEXT,
+  roles_file  TEXT,                   -- for basis role: the roles file declaring it; else NULL
+  column_name TEXT,
+  codelist    TEXT,                   -- as the role declares or the catalog binds it
+  basis       TEXT,                   -- role (roles/*.yml codelists) | binding (catalog label binding) | municipality_fields
+  role        TEXT,
+  first_year  INTEGER,
+  last_year   INTEGER,
+  PRIMARY KEY (vocabulary, dataset, roles_file, column_name, basis)
+);
+CREATE INDEX ix_vocabulary_members_dataset ON vocabulary_members(dataset);
+
+-- Maps from one classification to another (resources/bridges.parquet, code_bridges.parquet; codelists.yml `bridges`).
+CREATE TABLE code_bridges (
+  bridge     TEXT PRIMARY KEY,
+  kind       TEXT,                    -- conversion (the official old-to-new map) | comparability (a double-coding study's shares)
+  from_classification TEXT,
+  to_vocabulary TEXT,
+  rows       INTEGER,
+  from_codes INTEGER,
+  to_codes   INTEGER,
+  source     TEXT,
+  period     TEXT,                    -- the period the bridge describes; NULL when nothing declares one
+  call       TEXT
+);
+
+-- Maps between identifier namespaces (the CNES <-> CNPJ table), with the enrichments (joins.yml) that resolve through it.
+CREATE TABLE crosswalks (
+  name       TEXT PRIMARY KEY,        -- CNES->CNPJ
+  from_namespace TEXT,
+  to_namespace TEXT,
+  rows       INTEGER,
+  from_codes INTEGER,
+  to_codes   INTEGER,
+  valid_from TEXT,                    -- earliest window start (YYYYMM); NULL: every row open at the start
+  valid_to   TEXT,                    -- latest window end; NULL when some row is open-ended
+  open_ended INTEGER,                 -- rows with no end: the current register
+  systems    TEXT,                    -- JSON: the systems whose registers it was extracted from
+  temporal   TEXT,                    -- how a join reads its windows (resources.yml)
+  authority  TEXT,
+  resource   TEXT,
+  routes     TEXT                     -- JSON: the enrichments that use it
+);
+
+-- The territorial levels a municipality rolls up to (geography.yml), with the shipped membership pack's counts.
+CREATE TABLE geography_levels (
+  level      TEXT PRIMARY KEY,
+  authority  TEXT,                    -- datasus | ibge | tabnet | ipea
+  source     TEXT,                    -- the codelist or publisher it is compiled from
+  what       TEXT,
+  status     TEXT,                    -- current | legacy, where declared
+  partial    INTEGER,                 -- 1: most municipalities belong to none (absence is not unknown)
+  attribute  INTEGER,                 -- 1: an attribute (capital), not a partition of Brazil
+  municipalities INTEGER,             -- municipalities the pack assigns
+  members    INTEGER,                 -- distinct groups
+  systems    TEXT,                    -- JSON: the publishing systems whose assignment the pack keeps
+  call       TEXT
+);
+
+-- Other names a system or dataset is found under: the series codes a dataset was observed as and the crawler's names
+-- for a system (ontology.yml).
+CREATE TABLE dataset_names (        -- the name a roles, events, links or aggregates row gives a dataset
+  name   TEXT PRIMARY KEY,            -- e.g. SIH-RD, CIHA, SIASUS-AR (a curation file's name)
+  code   TEXT,                        -- datasets.code it stands for; NULL when nothing resolves it
+  basis  TEXT                         -- code | roles_file | resolved | unresolved
+);
+CREATE TABLE aliases (
+  code   TEXT,                        -- the system or dataset
+  kind   TEXT,                        -- system | dataset
+  alias  TEXT,
+  PRIMARY KEY (code, alias)
+);
+-- The channels a publisher issues a dataset through (editions.yml, ADR-0256): one row per edition and system it
+-- holds; the default edition, which holds every system, has system NULL.
+CREATE TABLE editions (
+  edition    TEXT,
+  is_default INTEGER,
+  what_it_is TEXT,
+  path_prefix TEXT,
+  system     TEXT,
+  differs    TEXT,                    -- JSON: how this edition's files differ from the default's
+  evidence   TEXT
+);
 
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 
@@ -638,7 +854,7 @@ def fingerprint(settings: Settings, options: dict[str, Any] | None = None) -> st
 
     for path in (settings.catalog_path, Path(f"{settings.catalog_path}-wal"),
                  settings.registry_dir("sidra", "registry.sqlite"), Path(__file__),
-                 Path(__file__).with_name("holdings.py")):
+                 Path(__file__).with_name("holdings.py"), _PROJECT_QUESTIONS):
         stamp(path)
     # what the home holds outside the lake: a store landed or changed makes the holdings stale
     if settings.registries_dir.is_dir():
@@ -835,8 +1051,10 @@ def overview(*, settings: Settings | None = None, root: str | Path | None = None
         commands = [r[0].removeprefix("pegasus-data ") for r in
                     q("SELECT name FROM operations WHERE kind = 'command' ORDER BY name").fetchall()]
         out.append("  commands: pegasus-data " + ", ".join(commands))
-        n_open = q("SELECT COUNT(*) FROM open_questions").fetchone()[0]
-        out += ["", f"OPEN QUESTIONS in the catalog: {n_open} (the project's are in OPEN_QUESTIONS.md)."]
+        n_cat, n_proj = q("SELECT SUM(scope = 'catalog' AND status = 'open'), SUM(scope = 'project' AND status = 'open')"
+                          " FROM open_questions").fetchone()
+        out += ["", f"OPEN QUESTIONS: {n_proj or 0} of the project (OPEN_QUESTIONS.md), {n_cat or 0} in the catalog "
+                "(`pegasus-data questions`); the map's open_questions keeps the answered ones with their answers."]
         return "\n".join(out)
     finally:
         con.close()
@@ -1361,19 +1579,61 @@ def _write_systems(
 
 
 def _write_open_questions(db: sqlite3.Connection, store: _Store, report: CompendiumReport) -> None:
-    """The catalog's open questions."""
-    questions = [
-        (str(r["key"]), r["area"], r["question"], r["blocking"])
+    """Every question the catalog tracks, with its status and answer (scope ``catalog``), and the project's own
+    (``OPEN_QUESTIONS.md``, scope ``project``). The map once carried only the catalog's OPEN questions: when the
+    generated label-width hazards were retired (ADR-0216) and the rest answered, all 742 were resolved and the map
+    held none, while the project's open questions were never in it (2026-12-06, ADR-0265)."""
+    rows = [
+        ("catalog", str(r["key"]), r["area"], r["status"], r["question"], r["blocking"], r["resolution"],
+         r["verification_procedure"])
         for r in store.query(
-            "SELECT key, area, question, blocking FROM open_questions WHERE status = 'open'"
+            "SELECT key, area, status, question, blocking, resolution, verification_procedure FROM open_questions"
         )
     ]
+    rows += [("project", *row) for row in _project_questions()]
     db.executemany(
-        "INSERT OR REPLACE INTO open_questions (key, area, question, blocking)"
-        " VALUES (?,?,?,?)",
-        questions,
+        "INSERT OR REPLACE INTO open_questions (scope, key, area, status, question, blocking, resolution,"
+        " how_to_resolve) VALUES (?,?,?,?,?,?,?,?)",
+        rows,
     )
-    report.rows["open_questions"] = len(questions)
+    report.rows["open_questions"] = len(rows)
+    if not any(r[0] == "project" for r in rows):
+        report.skipped.append("project open questions (OPEN_QUESTIONS.md is not beside this package)")
+
+
+#: The repository's own open questions, beside the package in a checkout (absent from an installed wheel).
+_PROJECT_QUESTIONS = Path(__file__).resolve().parents[2] / "OPEN_QUESTIONS.md"
+
+
+def _project_questions() -> list[tuple[Any, ...]]:
+    """The rows of the repository's ``OPEN_QUESTIONS.md`` table (``#``, question, blocks, how to resolve, status), read
+    with the Markdown reader; none when the package does not run from a checkout that has the file."""
+    from markdown_it import MarkdownIt
+
+    if not _PROJECT_QUESTIONS.is_file():
+        return []
+    tokens = MarkdownIt("commonmark").enable("table").parse(_PROJECT_QUESTIONS.read_text(encoding="utf-8"))
+    rows: list[list[str]] = []
+    cells: list[str] | None = None
+    for i, tok in enumerate(tokens):
+        if tok.type == "tr_open":
+            cells = []
+        elif tok.type in ("td_open", "th_open") and cells is not None:
+            cells.append(tokens[i + 1].content if tokens[i + 1].type == "inline" else "")
+        elif tok.type == "tr_close" and cells is not None:
+            rows.append(cells)
+            cells = None
+    header, body = (rows[0], rows[1:]) if rows else ([], [])
+    at = {name.strip().lower(): n for n, name in enumerate(header)}
+    out = []
+    for cells in body:
+        def cell(name: str, cells: list[str] = cells) -> str | None:
+            n = at.get(name)
+            return cells[n].strip() or None if n is not None and n < len(cells) else None
+        if cell("#"):
+            out.append((cell("#"), None, (cell("status") or "").lower() or None, cell("question"), cell("blocks"), None,
+                        cell("how to resolve")))
+    return out
 
 
 # ------------------------------------------------------- what this install holds
@@ -1599,14 +1859,15 @@ def _write_holdings(
     _write_roles(db, report)
     _write_links(db, cfg, report)
     _write_aggregates(db, cfg, report)
+    _write_connections(db, onto, cfg, report)
     _write_sidra(db, cfg, report)
     _write_operations(db, report)
 
 
 def _write_products(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport) -> None:
     """What the package serves besides datasets and fields (``curation/products.yml``), with whether this install holds
-    each one's stores; the population series (``populations.yml``) and geography memberships (``geography.yml``) from
-    their own declarations; and every store folder of the home that nothing describes."""
+    each one's stores; the population series (``populations.yml``) from their own declaration (the geography levels are
+    `geography_levels`); and every store folder of the home that nothing describes."""
     from .semantics.curation import products, read_yaml
 
     base = curation_root()
@@ -1627,12 +1888,6 @@ def _write_products(db: sqlite3.Connection, cfg: Settings, report: CompendiumRep
         what = " ".join(str(spec.get(k) or "") for k in ("kind", "authority", "notes")).strip()
         members.append(("population_series", name, what, spec.get("axes") and json.dumps(spec["axes"]),
                         f'load_population(series="{name}")'))
-    geo = read_yaml(base / "geography.yml", missing_ok=True) or {}
-    for section in ("classifications", "ibge_classifications", "tabnet_classifications", "ipea_classifications"):
-        for name, spec in sorted((geo.get(section) or {}).items()):
-            if isinstance(spec, dict):
-                members.append(("geography_memberships", name, str(spec.get("what") or "").strip()[:400] or None,
-                                spec.get("authority") or spec.get("source"), f'memberships("{name}")'))
     db.executemany("INSERT INTO product_members VALUES (?,?,?,?,?)", members)
     report.rows["product_members"] = len(members)
 
@@ -1758,16 +2013,376 @@ def _write_roles(db: sqlite3.Connection, report: CompendiumReport) -> None:
 
 
 def _write_links(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport) -> None:
-    from .linkage.engine import load_links
+    """Each declared link with its sides, persons, control, held-out checks and passes (``links.yml`` through
+    ``load_links``), and every stored run (``linkage.store.runs``) with the figures its verdict was judged on."""
+    from .linkage.engine import load_links, raw_links, strongest_held_out
+    from .linkage.store import links_dir
+    from .linkage.store import runs as stored_runs
+
+    specs, raw = load_links(), raw_links()
+    rows, passes = [], []
+    for name, spec in sorted(specs.items()):
+        body = raw.get(name) or {}
+        held_dir = links_dir(cfg) / name
+        n_runs = sum(1 for _ in held_dir.rglob("*.parquet")) if held_dir.is_dir() else 0
+        person = list(body.get("person") or [None, None])
+        compared = [list(c[:2]) for c in ((body.get("probabilistic") or {}).get("compare") or [])]
+        rows.append((name, (spec.description or "").strip() or None, spec.left.dataset, spec.right.dataset,
+                     1 if spec.same_event else 0, n_runs, spec.left.where or None, spec.right.where or None,
+                     person[0], person[1] if len(person) > 1 else None, spec.control_role, spec.control_shift_days,
+                     json.dumps([v.name for v in spec.validations], ensure_ascii=False),
+                     json.dumps(compared) if compared else None, 1 if spec.params else 0))
+        passes += [(name, i, p.name, json.dumps([list(k) for k in p.keys])) for i, p in enumerate(spec.passes, 1)]
+    db.executemany(f"INSERT INTO links VALUES ({','.join('?' * 15)})", rows)
+    db.executemany("INSERT INTO link_passes VALUES (?,?,?,?)", passes)
+
+    run_rows = []
+    for body in stored_runs(cfg):
+        run = body.get("run") or {}
+        if run.get("spec") not in specs:
+            continue
+        chance = body.get("chance_percent", body.get("estimated_fdr_percent"))
+        upper = body.get("chance_upper95_percent", body.get("fdr_upper95_percent"))
+        validations = body.get("validations") or {}
+        run_rows.append((run["spec"], run.get("file"), run.get("method") or body.get("method"), run.get("period"),
+                         run.get("geography"), json.dumps(body.get("params")) if body.get("params") else None,
+                         1 if run.get("current") and run.get("fingerprint_current") else 0, body.get("verdict"),
+                         json.dumps(body.get("verdict_reasons") or [], ensure_ascii=False), chance, upper,
+                         strongest_held_out(validations) if validations else None,
+                         json.dumps(validations, ensure_ascii=False, default=str) if validations else None,
+                         body.get("left_records"), body.get("right_records"), body.get("pairs"), body.get("linked_share")))
+    db.executemany(f"INSERT OR REPLACE INTO link_runs VALUES ({','.join('?' * 17)})", run_rows)
+    report.rows.update(links=len(rows), link_passes=len(passes), link_runs=len(run_rows))
+
+
+# ------------------------------------------------------------- how datasets connect (ADR-0265)
+
+
+def _write_connections(db: sqlite3.Connection, onto: Ontology, cfg: Settings, report: CompendiumReport) -> None:
+    """The connections layer: subjects and the columns observing them, vocabularies and the columns using them, code
+    bridges, crosswalks, geography levels, aliases and editions. Each read through the loader the package uses."""
+    from .semantics.column_roles import load_column_roles
+
+    declared = load_column_roles()
+    code_of = _roles_datasets(db, onto, declared)
+    system_of = _catalog_systems(db)
+    _write_subjects(db, onto, declared, code_of, report)
+    _write_vocabularies(db, declared, code_of, system_of, report)
+    _write_code_bridges(db, report)
+    _write_crosswalks(db, cfg, report)
+    _write_geography_levels(db, report)
+    _write_aliases_editions(db, onto, report)
+    _write_dataset_names(db, onto, code_of, report)
+
+
+def _roles_datasets(db: sqlite3.Connection, onto: Ontology, declared: dict[str, Any]) -> dict[str, str]:
+    """roles file -> the map's dataset it covers: the file the roles loader picks for each dataset (CIHA for CIHA.CIHA),
+    else the dataset the ontology's resolver finds for the file's name (SIHSUS-SP is SIH.SP), else the file's name."""
+    from .semantics.column_roles import _declared_key_in
+
+    found: dict[str, str] = {}
+    for (code,) in db.execute("SELECT code FROM datasets ORDER BY code"):
+        try:
+            found.setdefault(_declared_key_in(declared, str(code)), str(code))
+        except KeyError:
+            continue
+    for stem in declared:
+        if stem not in found:
+            hit = onto.resolve(stem)
+            found[stem] = hit[1].code if hit and hit[0] == "dataset" else stem
+    return found
+
+
+def _catalog_systems(db: sqlite3.Connection) -> dict[str, str]:
+    """dataset -> the system its codelists are keyed by in the catalog (``dataset_variables.system``: SIHSUS for SIH.RD),
+    else the dataset's own system."""
+    found = {str(d): str(s) for d, s in db.execute("SELECT dataset, MIN(system) FROM dataset_variables GROUP BY dataset")}
+    for code, system in db.execute("SELECT code, system FROM datasets"):
+        found.setdefault(str(code), str(system))
+    return found
+
+
+def _write_subjects(db: sqlite3.Connection, onto: Ontology, declared: dict[str, Any], code_of: dict[str, str],
+                    report: CompendiumReport) -> None:
+    from .semantics.curation import declared as curated
+
+    defined = curated("subjects.yml", "subjects")
+    rule = curated("subjects.yml", "personal_identifiers")
+    tokens, whole = set(rule["tokens"]), set(rule["properties"])
+    person_only = set(rule.get("person_only") or ())
+    keys: dict[tuple[str, str], tuple[str, str, str | None]] = {}
+    for key in onto.keys.values():
+        for m in key.members:
+            keys[(m.dataset, str(m.column).upper())] = (key.name, m.rows_per_key, key.as_of)
+    entities = {c.entity for cols in declared.values() for c in cols}
+
+    def personal(entity: str, prop: str, kind: str) -> int:
+        if kind not in ("identifier", "institution", "text"):
+            return 0
+        if set(prop.split("_")) & tokens:
+            return 1
+        person = (defined.get(entity) or {}).get("kind") == "person"
+        return 1 if prop in whole and (prop not in person_only or person) else 0
 
     rows = []
-    for name, spec in sorted(load_links().items()):
-        held_dir = cfg.lake_dir / "links" / name
-        runs = sum(1 for _ in held_dir.rglob("*.parquet")) if held_dir.is_dir() else 0
-        rows.append((name, (spec.description or "").strip() or None, spec.left.dataset, spec.right.dataset,
-                     1 if spec.same_event else 0, runs))
-    db.executemany("INSERT INTO links VALUES (?,?,?,?,?,?)", rows)
-    report.rows["links"] = len(rows)
+    for stem, cols in declared.items():
+        code = code_of[stem]
+        for c in cols:
+            key, grain, as_of = keys.get((code, c.column.upper()), (None, "unmeasured", None))
+            base = (code, stem, c.column, c.role, c.property, c.kind, c.model, key, grain, as_of,
+                    personal(c.entity, c.property, c.kind), c.years[0], c.years[1])
+            rows.append((c.entity, "states", *base))
+            if c.property in entities and c.property != c.entity:
+                rows.append((c.property, "names", *base))
+    db.executemany(f"INSERT INTO subject_members VALUES ({','.join('?' * 15)})", rows)
+    subjects = []
+    for name in sorted(entities):
+        spec = defined.get(name) or {}
+        n_states, n_names, n_sets = db.execute(
+            "SELECT SUM(relation = 'states'), SUM(relation = 'names'), COUNT(DISTINCT dataset) FROM subject_members"
+            " WHERE subject = ?", (name,)).fetchone()
+        subjects.append((name, spec.get("kind"), spec.get("what"), n_states or 0, n_names or 0, n_sets))
+    db.executemany("INSERT INTO subjects VALUES (?,?,?,?,?,?)", subjects)
+    report.rows.update(subjects=len(subjects), subject_members=len(rows))
+    undefined = [s[0] for s in subjects if s[1] is None]
+    if undefined:
+        report.skipped.append(f"subjects without a definition in subjects.yml: {', '.join(undefined)}")
+
+
+def _write_vocabularies(db: sqlite3.Connection, declared: dict[str, Any], code_of: dict[str, str],
+                        system_of: dict[str, str], report: CompendiumReport) -> None:
+    from .geography import municipality_fields
+    from .labelpack import _role_of, codelist_roles
+    from .persist.reference import CLASSIFICATIONS, MUNIC_BR7
+    from .semantics.curation import CURATED_PREFIX, _harvested_fields, inline_codelist, inline_windows
+    from .semantics.curation import declared as curated
+
+    def vocabulary(system: str, codelist: str) -> str:
+        if codelist.upper() in CLASSIFICATIONS or codelist.upper().startswith(CURATED_PREFIX):
+            return codelist.upper()
+        return f"{system}:{codelist}"
+
+    members: dict[tuple[Any, ...], tuple[Any, ...]] = {}
+
+    def add(vocab: str, dataset: str, column: str, codelist: str | None, basis: str, role: str | None,
+            years: tuple[Any, Any] = (None, None), roles_file: str | None = None) -> None:
+        members.setdefault((vocab, dataset, roles_file, column, basis),
+                           (vocab, dataset, roles_file, column, codelist, basis, role, *years))
+
+    for stem, cols in declared.items():
+        code = code_of[stem]
+        for c in cols:
+            for codelist in c.codelists:
+                add(vocabulary(system_of.get(code, stem.split("-")[0]), codelist), code, c.column, codelist, "role",
+                    c.role, c.years, stem)
+    role_of = {(m[1], m[3].upper()): m[6] for m in members.values()}
+    for dataset, system, name, lists in db.execute(
+            "SELECT dataset, system, name, codelists FROM dataset_variables WHERE codelists IS NOT NULL"):
+        # a binding element may join several codelists with commas (a candidate list): each is one member
+        for codelist in {p.strip() for e in json.loads(lists or "[]") for p in str(e).split(",") if p.strip()}:
+            add(vocabulary(system, codelist), dataset, name, codelist, "binding",
+                role_of.get((dataset, str(name).upper())))
+    # a municipality field is in IBGE's code whatever codelist labels it (geography.yml): no codelist is assigned
+    for dataset, system, name in db.execute("SELECT dataset, system, name FROM dataset_variables"):
+        if str(name).upper() in municipality_fields(system):
+            add(MUNIC_BR7, dataset, name, None, "municipality_fields", role_of.get((dataset, str(name).upper())))
+    db.executemany("INSERT INTO vocabulary_members VALUES (?,?,?,?,?,?,?,?,?)", list(members.values()))
+
+    canonical = curated("codelists.yml", "canonical")
+    windows = set(curated("codelists.yml", "code_windows"))
+    targets = curated("codelists.yml", "bridges", "targets")
+    studies = curated("codelists.yml", "bridges", "studies")
+    bridged: dict[str, list[str]] = {}
+    for bridge, target in targets.items():
+        bridged.setdefault(str(target["classification"]).upper(), []).append(str(bridge))
+    for bridge, study in studies.items():
+        bridged.setdefault(str(study["to"]).upper(), []).append(str(bridge))
+    vintages = {(str(cl), str(sy)): (n, lo, hi, codes) for cl, sy, n, lo, hi, codes in db.execute(
+        "SELECT codelist, system, vintages, window_min, window_max, codes FROM codelist_vintages")}
+    roles = codelist_roles()
+    used = {m[0]: m for m in members.values()}
+    names = {(str(s), str(n).upper()): t for s, n, t in db.execute(
+        "SELECT system, name, translated_name FROM variables WHERE translated_name IS NOT NULL")}
+    forms = _harvested_fields()
+    systems_of: dict[str, str] = {}
+    for vocab, dataset, *_ in members.values():
+        systems_of.setdefault(vocab, system_of.get(dataset, ""))
+    rows: list[tuple[Any, ...]] = []
+    codes: list[tuple[Any, ...]] = []
+    for vocab in sorted(set(used) | set(CLASSIFICATIONS)):
+        n, n_sets = db.execute("SELECT COUNT(*), COUNT(DISTINCT dataset) FROM vocabulary_members WHERE vocabulary = ?",
+                               (vocab,)).fetchone()
+        if vocab in CLASSIFICATIONS:
+            spec, table = canonical.get(vocab) or {}, CLASSIFICATIONS[vocab]
+            rows.append((vocab, "canonical", spec.get("name") or vocab, None, vocab, spec.get("kind"),
+                         spec.get("authority"), spec.get("what"),
+                         table.resource, table.read().num_rows, None, None, None, 1 if vocab in windows else 0,
+                         json.dumps(bridged[vocab]) if vocab in bridged else None, n, n_sets))
+        elif vocab.startswith(CURATED_PREFIX):
+            listed = inline_codelist(vocab) or {}
+            dated = inline_windows(vocab)
+            codes += [(vocab, code, label, *(w or None for w in dated.get(code, ("", ""))),
+                       "harvested" if vocab in forms else "inline") for code, label in listed.items()]
+            system = systems_of.get(vocab) or vocab.split(".")[1]
+            field = vocab.rsplit(".", 1)[1]
+            label = (forms.get(vocab) or {}).get("label") or names.get((system, field)) or f"codes defined for {field}"
+            rows.append((vocab, "column", str(label), system, vocab, _role_of(vocab, roles), None, None, None,
+                         len(listed), None, None, None, 1 if dated else 0, None, n, n_sets))
+        else:
+            system, codelist = vocab.split(":", 1)
+            held = vintages.get((codelist, system), (None, None, None, None))
+            rows.append((vocab, "system", codelist, system, codelist, _role_of(codelist, roles), None, None, None,
+                         held[3], held[0], held[1], held[2], 1 if codelist.upper() in windows else 0, None, n, n_sets))
+    db.executemany(f"INSERT INTO vocabularies VALUES ({','.join('?' * 17)})", rows)
+    db.executemany("INSERT INTO vocabulary_codes VALUES (?,?,?,?,?,?)", codes)
+    report.rows.update(vocabularies=len(rows), vocabulary_members=len(members), vocabulary_codes=len(codes))
+
+
+def _write_code_bridges(db: sqlite3.Connection, report: CompendiumReport) -> None:
+    """The bridges the package ships: the official old-to-new conversions (``bridges.parquet``, codelists.yml
+    ``bridges.targets``) and a double-coding study's shares (``code_bridges.parquet``, ``bridges.studies``); what each
+    is, its source and period from the product that serves it (products.yml)."""
+    from importlib.resources import files as _files
+
+    from .duckdb_session import connect
+    from .semantics.curation import declared as curated
+    from .semantics.curation import products
+
+    resources = _files("pegasus_data.resources")
+    served = {str(store): spec for spec in products(curation_root()).values() for store in spec.get("stores") or ()}
+    targets = curated("codelists.yml", "bridges", "targets")
+    studies = curated("codelists.yml", "bridges", "studies")
+    rows = []
+    con = connect(memory_gb=1)
+    try:
+        for resource, old, new, kind in (("bridges.parquet", "old_code", "new_code", "conversion"),
+                                         ("code_bridges.parquet", "from_code", "to_category", "comparability")):
+            product = served.get(f"resources/{resource}") or {}
+            found = con.execute(f"SELECT bridge, COUNT(*), COUNT(DISTINCT {old}), COUNT(DISTINCT {new})"
+                                " FROM read_parquet(?) GROUP BY bridge ORDER BY bridge",
+                                [str(resources / resource)]).fetchall()
+            for bridge, n, n_from, n_to in found:
+                study = studies.get(bridge) or {}
+                to = (targets.get(bridge) or {}).get("classification") or study.get("to")
+                rows.append((bridge, kind, study.get("from") or (bridge if bridge in targets else None), to, n, n_from,
+                             n_to, product.get("source"),
+                             str(study["period"]) if study.get("period") else None, product.get("call")))
+    finally:
+        con.close()
+    db.executemany("INSERT INTO code_bridges VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+    report.rows["code_bridges"] = len(rows)
+
+
+def _write_crosswalks(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport) -> None:
+    """The identifier crosswalks: the resources the enrichment routes require (joins.yml ``enrichments``), as the
+    resource manager resolves each (the home's build, else the shipped one), summarised per namespace pair, with what
+    resources.yml declares of it and the routes that resolve through it."""
+    from ._resources import ResourceManager
+    from .duckdb_session import connect
+    from .semantics.curation import declared as curated
+
+    resources = curated("resources.yml", "resources")
+    routes = curated("joins.yml", "enrichments")
+    required = sorted({str(r) for body in routes.values() for r in body.get("requires") or ()})
+    manager = ResourceManager(cfg)
+    rows = []
+    con = connect(memory_gb=1)
+    try:
+        for name in required:
+            try:
+                path = Path(manager.ensure(name).path)
+            except FileNotFoundError:
+                report.skipped.append(f"crosswalk {name} (not available in this install)")
+                continue
+            found = con.execute(
+                "SELECT source_namespace, target_namespace, COUNT(*), COUNT(DISTINCT source_code),"
+                " COUNT(DISTINCT target_code), MIN(NULLIF(valid_from, '')), MAX(NULLIF(valid_to, '')),"
+                " SUM(CASE WHEN COALESCE(valid_to, '') = '' THEN 1 ELSE 0 END),"
+                " LIST(DISTINCT source_system ORDER BY source_system) FROM read_parquet(?) GROUP BY ALL ORDER BY ALL",
+                [str(path)]).fetchall()
+            decl = resources.get(name) or {}
+            using = json.dumps(sorted(r for r, body in routes.items() if name in (body.get("requires") or ())))
+            for src, dst, n, n_from, n_to, lo, hi, open_ended, systems in found:
+                rows.append((f"{src}->{dst}", src, dst, n, n_from, n_to, lo, None if open_ended else hi, open_ended,
+                             json.dumps(list(systems)), decl.get("temporal"), decl.get("authority"), path.name, using))
+    finally:
+        con.close()
+    db.executemany(f"INSERT INTO crosswalks VALUES ({','.join('?' * 14)})", rows)
+    report.rows["crosswalks"] = len(rows)
+
+
+def _write_geography_levels(db: sqlite3.Connection, report: CompendiumReport) -> None:
+    """Every declared classification of municipalities (``geography.classifications``) with the shipped membership
+    pack's counts of municipalities and groups."""
+    from .duckdb_session import connect
+    from .geography import _pack_path, classifications
+
+    pack = _pack_path(None)
+    counts: dict[str, tuple[int, int, list[str]]] = {}
+    if pack is not None:
+        con = connect(memory_gb=1)
+        try:
+            counts = {str(c): (m, g, list(s or [])) for c, m, g, s in con.execute(
+                "SELECT classification, COUNT(DISTINCT municipality), COUNT(DISTINCT member_code),"
+                " LIST(DISTINCT system ORDER BY system) FILTER (WHERE system IS NOT NULL AND system <> '')"
+                " FROM read_parquet(?) GROUP BY classification", [str(pack)]).fetchall()}
+        finally:
+            con.close()
+    rows = []
+    for level, spec in sorted(classifications().items()):
+        m, g, systems = counts.get(level, (None, None, []))
+        rows.append((level, spec.get("authority"), spec.get("codelist") or spec.get("source") or spec.get("table"),
+                     " ".join(str(spec.get("what") or "").split()) or None, spec.get("status"),
+                     1 if spec.get("partial_coverage") else 0, 1 if spec.get("attribute") else 0, m, g,
+                     json.dumps(systems) if systems else None, f'memberships("{level}")'))
+    db.executemany(f"INSERT INTO geography_levels VALUES ({','.join('?' * 11)})", rows)
+    report.rows["geography_levels"] = len(rows)
+
+
+def _write_aliases_editions(db: sqlite3.Connection, onto: Ontology, report: CompendiumReport) -> None:
+    from .semantics.editions import editions
+
+    aliases = {(s.code, "system", a) for s in onto.systems.values() for a in s.crawled_as if a != s.code}
+    aliases |= {(d.code, "dataset", a) for d in onto.datasets.values() for a in d.observed_as if a != d.short_code}
+    db.executemany("INSERT OR IGNORE INTO aliases VALUES (?,?,?)", sorted(aliases))
+    declared = editions()
+    rows = []
+    for e in declared.editions:
+        is_default = 1 if e.name == declared.default else 0
+        if is_default or not e.systems:
+            rows.append((e.name, is_default, e.what_it_is or None, e.path_prefix or None, None, None, None))
+        for system, notes in sorted(e.systems.items()):
+            rows.append((e.name, is_default, e.what_it_is or None, e.path_prefix or None, system,
+                         json.dumps(notes.get("differs") or [], ensure_ascii=False), notes.get("evidence")))
+    db.executemany("INSERT INTO editions VALUES (?,?,?,?,?,?,?)", rows)
+    report.rows.update(aliases=len(aliases), editions=len(rows))
+
+
+def _write_dataset_names(db: sqlite3.Connection, onto: Ontology, code_of: dict[str, str],
+                         report: CompendiumReport) -> None:
+    """Every name the roles, events, links and aggregates tables give a dataset (a curation file's name: SIH-RD,
+    CIHA, SIASUS-AR) with the ``datasets.code`` it stands for: the dataset the roles loader gives that file, else the
+    one the ontology's resolver finds, else none (the name is kept, unresolved)."""
+    names = {str(n) for (n,) in db.execute(
+        "SELECT dataset FROM roles UNION SELECT dataset FROM events UNION SELECT dataset FROM aggregates "
+        "UNION SELECT left_dataset FROM links UNION SELECT right_dataset FROM links") if n}
+    codes = {str(c) for (c,) in db.execute("SELECT code FROM datasets")}
+    rows = []
+    for name in sorted(names):
+        if name in codes:
+            rows.append((name, name, "code"))
+        elif code_of.get(name) in codes:
+            rows.append((name, code_of[name], "roles_file"))
+        else:
+            hit = onto.resolve(name)
+            code = hit[1].code if hit and hit[0] == "dataset" else None
+            rows.append((name, code if code in codes else None, "resolved" if code in codes else "unresolved"))
+    db.executemany("INSERT INTO dataset_names VALUES (?,?,?)", rows)
+    report.rows.update(dataset_names=len(rows))
+    unresolved = [r[0] for r in rows if r[1] is None]
+    if unresolved:
+        report.skipped.append(f"dataset_names: {len(unresolved)} names match no dataset of the map: "
+                              f"{', '.join(unresolved[:12])}")
 
 
 def _write_aggregates(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport) -> None:
@@ -1886,6 +2501,19 @@ def _write_entries(db: sqlite3.Connection, report: CompendiumReport) -> None:
         add("event", None, f"{r[0]}:{r[1]}", r[2], r[3], f'count_events("{r[0]}", ...)')
     for r in db.execute("SELECT name, description, left_dataset, right_dataset, runs_held FROM links"):
         add("link", None, r[0], f"{r[2]} -> {r[3]}", f"{r[1] or ''} [{r[4]} runs held]", f"pegasus-data link {r[0]}")
+    for r in db.execute("SELECT subject, kind, what, columns, named_by, datasets FROM subjects"):
+        add("subject", r[1], r[0], r[2], f"[{r[3]} columns state it, {r[4]} name it, in {r[5]} datasets]",
+            f"manual/subjects/{r[0]}.md")
+    for r in db.execute("SELECT vocabulary, kind, authority, what, members, datasets FROM vocabularies"
+                        " WHERE scope = 'canonical' OR members > 0"):
+        add("vocabulary", r[1], r[0], r[3], f"{r[2] or ''} [{r[4]} columns in {r[5]} datasets]",
+            f"manual/vocabularies/{str(r[0]).replace(':', '__')}.md")
+    for r in db.execute("SELECT bridge, kind, from_classification, to_vocabulary, source FROM code_bridges"):
+        add("bridge", r[1], r[0], f"{r[2] or '?'} -> {r[3] or '?'}", r[4], "manual/connections.md")
+    for r in db.execute("SELECT name, temporal, authority, routes FROM crosswalks"):
+        add("crosswalk", None, r[0], r[2], f"{r[1] or ''} [routes {r[3]}]", "manual/connections.md")
+    for r in db.execute("SELECT level, authority, what, call FROM geography_levels"):
+        add("geography", r[1], r[0], r[2], None, str(r[3]))
     for r in db.execute("SELECT id, dataset, label, built FROM aggregates"):
         add("aggregate", None, r[0], r[2], f"[{r[1]}; {'built' if r[3] else 'not built'}]", f'aggregate("{r[0]}")')
     for r in db.execute("SELECT name, kind, area, summary, usage FROM operations"):
