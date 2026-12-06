@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 import pyarrow as pa
+import pyarrow.compute as pc
 
 from ._age import bands
 
@@ -41,11 +42,44 @@ WHO_2000: tuple[float, ...] = (8860, 8690, 8600, 8470, 8220, 7930, 7610, 7150, 6
 __all__ = ["BANDS", "WHO_2000", "age_standardised_rates", "indirect_standardised"]
 
 
-def _band(age_years: float | None) -> int | None:
-    if age_years is None:
-        return None
-    found = int(bands(np.array([age_years]), BANDS)[0])
-    return None if found < 0 else BANDS[found]
+def _distinct(column: Any) -> tuple[list[Any], np.ndarray]:
+    """A column's distinct values (null among them) and each row's index into them.
+
+    What depends on one value (its municipality, its sex code) is decided once per distinct value and taken back by
+    index: a year of SP deaths is 410,048 records over about a thousand codes."""
+    if isinstance(column, pa.ChunkedArray):
+        column = column.combine_chunks()
+    encoded = pc.dictionary_encode(column, null_encoding="encode")
+    return encoded.dictionary.to_pylist(), encoded.indices.to_numpy(zero_copy_only=False).astype(np.int64)
+
+
+def _groups(column: Any) -> tuple[list[str], np.ndarray]:
+    """Each row's municipality as an index into the 6-digit codes it places (`geography.place_six`, each distinct code
+    placed once), -1 where it places none."""
+    from .geography import place_six
+
+    values, rows = _distinct(column)
+    placed = place_six(values)
+    names = sorted({p for p in placed if p is not None})
+    at = {name: i for i, name in enumerate(names)}
+    of_value = np.array([-1 if p is None else at[p] for p in placed], dtype=np.int64)
+    return names, of_value[rows] if len(rows) else np.zeros(0, dtype=np.int64)
+
+
+def _band_index(values: Any) -> np.ndarray:
+    """Each value's band (an index into BANDS; -1 where the age is missing or below 0), by `_age.bands`."""
+    return bands(values, BANDS)
+
+
+def _sums(group: np.ndarray, band: np.ndarray, weight: np.ndarray | None, n_groups: int) -> np.ndarray:
+    """Per (group, band) cell, the count of rows (``weight`` None) or the sum of ``weight`` over rows where it is
+    present, accumulated in row order. ``band`` is 0..len(BANDS) where len(BANDS) stands for no band."""
+    width = len(BANDS) + 1
+    key = group * width + band
+    if weight is None:
+        return np.bincount(key, minlength=n_groups * width).reshape(n_groups, width)
+    present = ~np.isnan(weight)
+    return np.bincount(key[present], weights=weight[present], minlength=n_groups * width).reshape(n_groups, width)
 
 
 def _standard(name: str, settings: Any) -> dict[int, float]:
@@ -56,15 +90,18 @@ def _standard(name: str, settings: Any) -> dict[int, float]:
 
         table = load_population(series="POPSVS", years=2022, by=("municipality", "year", "sex", "age"),
                                 settings=settings)
-        weights: dict[int, float] = dict.fromkeys(BANDS, 0.0)
-        for age, people in zip(table.column("age").to_pylist(), table.column("population").to_pylist(), strict=True):
-            band = _band(age)
-            if band is None:
-                # Unknown age has no band; a standard is the age-known structure.
-                continue
-            weights[band] += float(people or 0)
-        return weights
+        # Unknown age has no band; a standard is the age-known structure. A null population adds nothing.
+        band = _band_index(table.column("age"))
+        known = band >= 0
+        people = _people(table.column("population"))
+        sums = _sums(np.zeros(int(known.sum()), dtype=np.int64), band[known], people[known], 1)[0]
+        return {b: float(sums[i]) for i, b in enumerate(BANDS)}
     raise ValueError("standard is who2000 or brazil2022")
+
+
+def _people(column: Any) -> np.ndarray:
+    """A population column as float64, NaN where it is null (left out of every sum, never counted as people)."""
+    return pc.cast(column, pa.float64()).to_numpy(zero_copy_only=False).astype(np.float64)
 
 
 def age_standardised_rates(
@@ -106,41 +143,47 @@ def age_standardised_rates(
     from .config import load_settings
 
     settings = settings or load_settings()
-    ages = records.column(age).to_pylist()
-    from .geography import place_six
-
-    raw = records.column(by).to_pylist() if by else []
-    groups = place_six(raw) if by else ["all"] * records.num_rows
-    unplaced = sum(1 for g in groups if g is None)
+    if by:
+        names, group = _groups(records.column(by))
+    else:
+        names, group = ["all"], np.zeros(records.num_rows, dtype=np.int64)
+    placed = group >= 0
+    unplaced = int((~placed).sum())
+    band = _band_index(records.column(age))
+    band = np.where(band >= 0, band, len(BANDS))  # len(BANDS): no band (a missing or negative age)
+    counts = _sums(group[placed], band[placed], None, len(names))
     cases: dict[tuple[str, int], int] = {}
     unaged: dict[str, int] = {}
-    for group, value in zip(groups, ages, strict=True):
-        if group is None:
-            continue
-        band = _band(value)
-        if band is None:
-            unaged[group] = unaged.get(group, 0) + 1
-            continue
-        cases[(group, band)] = cases.get((group, band), 0) + 1
+    for g, b in zip(*np.nonzero(counts), strict=True):
+        if b == len(BANDS):
+            unaged[names[g]] = int(counts[g, b])
+        else:
+            cases[(names[g], BANDS[b])] = int(counts[g, b])
 
     prefixes = tuple(str(a) for a in ([area] if isinstance(area, str) else area or ()))
     states = ([uf] if isinstance(uf, str) else list(uf)) if uf else (
         sorted({a[:2] for a in prefixes}) if prefixes and by else sorted({g[:2] for g, _ in cases}) if by else None)
     population = load_population(series="POPSVS", years=year, uf=states,
                                  by=("municipality", "year", "sex", "age"), settings=settings)
+    # person-years by (place, band); a row of no band (unknown age) still names its place, and a null population
+    # adds nothing to its cell
+    keep = np.ones(population.num_rows, dtype=bool)
+    if sex is not None:
+        sex_values, sex_rows = _distinct(population.column("sex"))
+        wanted = np.array([str(v) == str(sex) for v in sex_values], dtype=bool)
+        keep = wanted[sex_rows] if len(sex_rows) else keep
+    if by:
+        pop_names, pop_group = _groups(population.column("municipality"))
+    else:
+        pop_names, pop_group = ["all"], np.zeros(population.num_rows, dtype=np.int64)
+    keep &= pop_group >= 0
+    pop_band = _band_index(population.column("age"))
+    pop_band = np.where(pop_band >= 0, pop_band, len(BANDS))
+    seen = _sums(pop_group[keep], pop_band[keep], None, len(pop_names))
+    summed = _sums(pop_group[keep], pop_band[keep], _people(population.column("population"))[keep], len(pop_names))
     people: dict[tuple[str, int | None], float] = {}
-    distinct = sorted({str(m) for m in population.column("municipality").to_pylist()})
-    placed_pop = dict(zip(distinct, place_six(distinct), strict=True)) if by else {}
-    for municipality, s, a, n in zip(population.column("municipality").to_pylist(), population.column("sex").to_pylist(),
-                                     population.column("age").to_pylist(), population.column("population").to_pylist(),
-                                     strict=True):
-        if sex is not None and str(s) != str(sex):
-            continue
-        group = placed_pop[str(municipality)] if by else "all"
-        if group is None:
-            continue
-        key = (group, _band(a))
-        people[key] = people.get(key, 0.0) + float(n or 0)
+    for g, b in zip(*np.nonzero(seen), strict=True):
+        people[(pop_names[g], None if b == len(BANDS) else BANDS[b])] = float(summed[g, b])
 
     weights = _standard(standard, settings)
     total_weight = sum(weights.values())
@@ -193,7 +236,8 @@ def _sex_of(records: pa.Table, sex: str, sex_codes: dict | None) -> list[str | N
     writes female 3, SIM 2, role tables F), so they are mapped from ``sex_codes`` or from the labels a
     ``present="analysis"`` query carries (``<sex>_label``, read whole as curation/categories.yml spells a sex,
     `semantics.categories.canonical_sex`), never assumed."""
-    raw = [None if v is None else str(v) for v in records.column(sex).to_pylist()]
+    values, rows = _distinct(records.column(sex))
+    raw = [None if v is None else str(v) for v in values]  # each distinct code once, taken back by `rows`
     if sex_codes is None:
         label = f"{sex}_label"
         if label not in records.column_names:
@@ -201,14 +245,21 @@ def _sex_of(records: pa.Table, sex: str, sex_codes: dict | None) -> list[str | N
                              f"read with present='analysis', which carry {label!r}")
         from .semantics.categories import canonical_sex
 
+        # each code's category is its first record's label, as when the records were walked in order
+        distinct_at, first = np.unique(rows, return_index=True)
+        in_order = np.argsort(first, kind="stable")
+        distinct_at, first = distinct_at[in_order], first[in_order]
+        categories = canonical_sex(records.column(label)).take(pa.array(first)).to_pylist() if len(first) else []
         sex_codes = {}
-        for code, category in zip(raw, canonical_sex(records.column(label)).to_pylist(), strict=True):
+        for at, category in zip(distinct_at, categories, strict=True):
+            code = raw[at]
             if code is not None and code not in sex_codes:
                 sex_codes[code] = {"M": "1", "F": "2"}.get(category)
     bad = {v for v in sex_codes.values() if v not in ("1", "2", None)}
     if bad:
         raise ValueError(f"sex_codes map to '1' (male), '2' (female) or None, not {sorted(bad)}")
-    return [None if v is None else sex_codes.get(v) for v in raw]
+    mapped = np.array([None if v is None else sex_codes.get(v) for v in raw] or [None], dtype=object)
+    return list(mapped[rows])
 
 
 def indirect_standardised(
@@ -270,7 +321,9 @@ def indirect_standardised(
         idx = bands(np.asarray(values, dtype=np.float64), BANDS)
         return np.where(idx >= 0, np.asarray(BANDS)[np.clip(idx, 0, None)], -1)
 
-    ev = pd.DataFrame({"mun6": place_six(records.column(by).to_pylist()),
+    distinct_codes, code_rows = _distinct(records.column(by))
+    placed_codes = np.array(place_six(distinct_codes) or [None], dtype=object)
+    ev = pd.DataFrame({"mun6": list(placed_codes[code_rows]),
                        "age": pd.to_numeric(pd.Series(records.column(age).to_pylist(), dtype="object"), errors="coerce"),
                        "sex": _sex_of(records, sex, sex_codes) if sex else "all"})
     lost = {"unplaced": int(ev.mun6.isna().sum())}

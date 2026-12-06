@@ -27,6 +27,26 @@ for _d in range(10):
             _ADJ[_d, _e] = True
 
 
+def _distinct(values: pa.Array | np.ndarray) -> tuple[pa.Array, np.ndarray]:
+    """The distinct values (in first-seen order) and each row's index into them, by Arrow's hash dictionary.
+
+    A level that depends on one value is computed on the distinct values and gathered back by index: candidate
+    pairs repeat a few thousand values millions of times, and sorting them (``np.unique``) cost more than the level."""
+    if isinstance(values, np.ndarray):
+        values = pa.array(values)
+    elif isinstance(values, pa.ChunkedArray):
+        values = values.combine_chunks()
+    encoded = pc.dictionary_encode(values)
+    return encoded.dictionary, encoded.indices.to_numpy(zero_copy_only=False)
+
+
+def _as_text(codes: pa.Array) -> pa.Array:
+    """Codes as one string array (a municipality role is text; any other type is written as its value)."""
+    if isinstance(codes, pa.ChunkedArray):
+        codes = codes.combine_chunks()
+    return codes if codes.type == pa.string() else pc.cast(codes, pa.string())
+
+
 def _days_of(dates: pa.Array) -> tuple[np.ndarray, np.ndarray]:
     """Days since 1970 and the missing mask."""
     if isinstance(dates, pa.ChunkedArray):
@@ -40,8 +60,8 @@ def _digits_of_days(days: np.ndarray) -> np.ndarray:
     """(n, 8) DDMMYYYY digits, computed once per distinct day and gathered:
     candidate dates repeat (a block shares them), and the calendar arithmetic
     per row was most of a date comparison's cost (profile 2026-10-03)."""
-    uniq, inverse = np.unique(days, return_inverse=True)
-    d64 = uniq.astype("datetime64[D]")
+    distinct, inverse = _distinct(days)
+    d64 = distinct.to_numpy(zero_copy_only=False).astype("datetime64[D]")
     months = d64.astype("datetime64[M]")
     year = d64.astype("datetime64[Y]").astype(np.int64) + 1970
     month = months.astype(np.int64) % 12 + 1
@@ -211,17 +231,18 @@ def _levels_integer(a: pa.Array, b: pa.Array) -> Levels:
 _DISTANCE_BANDS = ((25.0, "within 25 km"), (100.0, "within 100 km"))
 
 
-def _municipality_km(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+def _municipality_km(a: pa.Array, b: pa.Array) -> np.ndarray:
     """Great-circle km between the population centres of codes ``a`` and ``b`` (NaN if unknown).
 
-    Each distinct code is looked up once; candidate batches run to millions
-    of pairs over a few thousand municipalities.
+    Each distinct code is looked up once, found by Arrow's hash dictionary over both sides: candidate batches run to
+    millions of pairs over a few thousand municipalities, and a string per pair sorted by NumPy was a fifth of a
+    probabilistic link (7.9 s of 43 s, BA 2019, 2026-12-06).
     """
     from ..geography import _points, great_circle_km
 
     points = _points()
-    codes, inverse = np.unique(np.concatenate([a, b]).astype(str), return_inverse=True)
-    rows = [points.get(c) for c in codes]
+    codes, inverse = _distinct(pa.concat_arrays([_as_text(a), _as_text(b)]))
+    rows = [points.get(c) for c in codes.to_pylist()]
     lon = np.array([r["population_lon"] if r and r.get("population_lon") is not None else np.nan for r in rows],
                    dtype=float)
     lat = np.array([r["population_lat"] if r and r.get("population_lat") is not None else np.nan for r in rows],
@@ -242,9 +263,7 @@ def _levels_municipality(a: pa.Array, b: pa.Array) -> Levels:
         # Different municipalities, by how far apart their people live: a
         # residence written as the neighbouring town is a common error, a
         # distant one is not (OQ-63). Bands cross state lines.
-        av = pc.fill_null(a, "").to_numpy(zero_copy_only=False)[rest]
-        bv = pc.fill_null(b, "").to_numpy(zero_copy_only=False)[rest]
-        km = _municipality_km(av, bv)
+        km = _municipality_km(pc.take(a, rest), pc.take(b, rest))
         for limit, name in reversed(_DISTANCE_BANDS):
             out.set(rest[km <= limit], name)
     out.set(eq, "equal")

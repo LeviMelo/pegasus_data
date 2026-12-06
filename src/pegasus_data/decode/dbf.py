@@ -98,30 +98,104 @@ def _dedupe(names: list[str]) -> list[str]:
     return out
 
 
-def _string_array(block: np.ndarray, offset: int, width: int, encoding: str) -> pa.Array:
+#: The padding trimmed from both ends of a value. Every one is an ASCII byte at or below 0x20, so a column whose
+#: smallest byte is above 0x20 holds none, and trimming bytes is trimming characters (a UTF-8 multi-byte character
+#: never contains a byte below 0x80).
+_PAD = " \t\r\n\x00"
+_PAD_CEILING = 0x20
+
+
+def _utf8_lengths(encoding: str) -> np.ndarray | None:
+    """How many UTF-8 bytes each byte becomes under a single-byte codepage; None for any other encoding.
+
+    Decoding a single-byte codepage is byte by byte (one byte, one character, `errors="replace"` giving U+FFFD to a
+    byte the codepage leaves undefined), so a record's UTF-8 length is the sum of its bytes' lengths."""
+    if encoding in _UTF8_LENGTHS:
+        return _UTF8_LENGTHS[encoding]
+    lengths: np.ndarray | None = np.zeros(256, dtype=np.uint8)
+    try:
+        for byte in range(256):
+            char = bytes([byte]).decode(encoding, errors="replace")
+            if len(char) != 1:
+                lengths = None
+                break
+            lengths[byte] = len(char.encode("utf-8"))
+    except LookupError:
+        lengths = None
+    _UTF8_LENGTHS[encoding] = lengths
+    return lengths
+
+
+_UTF8_LENGTHS: dict[str, np.ndarray | None] = {}
+
+
+def _transcoded(sub: np.ndarray, encoding: str) -> pa.Array:
+    """A fixed-width column of codepage bytes as UTF-8 strings: one decode of the column, no Python per record.
+
+    The column is decoded and re-encoded whole; under a single-byte codepage each record's share of the result is the
+    sum of its bytes' UTF-8 lengths, which gives the offsets. Any other encoding is decoded and cut by width."""
+    n, width = sub.shape
+    text = sub.tobytes().decode(encoding, errors="replace")
+    lengths = _utf8_lengths(encoding)
+    if lengths is None:
+        return pa.array([text[i * width : (i + 1) * width] for i in range(n)], type=pa.string())
+    values = text.encode("utf-8")
+    offsets = np.zeros(n + 1, dtype=np.int64)
+    np.cumsum(lengths[sub].sum(axis=1, dtype=np.int64), out=offsets[1:])
+    if offsets[-1] != len(values) or len(values) >= 2**31:
+        return pa.array([text[i * width : (i + 1) * width] for i in range(n)], type=pa.string())
+    return pa.Array.from_buffers(
+        pa.string(), n, [None, pa.py_buffer(offsets.astype(np.int32)), pa.py_buffer(values)]
+    )
+
+
+def _string_array(
+    block: np.ndarray,
+    offset: int,
+    width: int,
+    encoding: str,
+    low: np.ndarray | None = None,
+    high: np.ndarray | None = None,
+) -> pa.Array:
     """Build an Arrow string column from a fixed-width slice of the record block.
 
-    The happy path is zero-copy: the slice's bytes become the values buffer and
-    the offsets are pure arithmetic. Only when the bytes are not valid UTF-8 do we
-    pay for a transcode, which is rare — DATASUS payloads are overwhelmingly
-    digits and uppercase ASCII, with accents confined to name/description fields.
+    The slice's bytes become the values buffer and the offsets are arithmetic. Bytes that are all ASCII are UTF-8 by
+    construction and skip validation; bytes that are valid UTF-8 are kept as they are; only a column (of this block)
+    that is not valid UTF-8 is transcoded from the file's codepage, which is rare: DATASUS payloads are overwhelmingly
+    digits and uppercase ASCII, with accents confined to name/description fields. Values are trimmed of `_PAD`, and a
+    value that is all padding is null.
+
+    ``low`` and ``high`` are the block's smallest and largest byte per record position (one pass over the block for
+    all its columns): a column whose smallest byte is above 0x20 holds no padding, so it is neither trimmed nor
+    searched for blanks, and one whose largest is below 0x80 is ASCII.
     """
     n = block.shape[0]
     if n == 0:
         return pa.array([], type=pa.string())
     sub = np.ascontiguousarray(block[:, offset : offset + width])
-    values = sub.tobytes()
+    lowest = int(low[offset : offset + width].min()) if low is not None else 0
+    ascii_only = high is not None and int(high[offset : offset + width].max()) < 0x80
     offsets = np.arange(0, (n + 1) * width, width, dtype=np.int32)
-    binary = pa.Array.from_buffers(
-        pa.binary(), n, [None, pa.py_buffer(offsets), pa.py_buffer(values)]
-    )
-    try:
-        arr = binary.cast(pa.string())
-    except pa.ArrowInvalid:
-        text = values.decode(encoding, errors="replace")
-        arr = pa.array([text[i * width : (i + 1) * width] for i in range(n)], type=pa.string())
-    arr = pc.utf8_trim(arr, characters=" \t\r\n\x00")
-    return pc.if_else(pc.equal(arr, ""), pa.scalar(None, pa.string()), arr)
+    transcoded = False
+    if ascii_only:
+        arr = pa.Array.from_buffers(pa.string(), n, [None, pa.py_buffer(offsets), pa.py_buffer(sub)])
+    else:
+        binary = pa.Array.from_buffers(pa.binary(), n, [None, pa.py_buffer(offsets), pa.py_buffer(sub)])
+        try:
+            arr = binary.cast(pa.string())
+        except pa.ArrowInvalid:
+            arr = _transcoded(sub, encoding)
+            transcoded = True
+    if lowest > _PAD_CEILING and not transcoded:
+        return arr  # no byte of this column is padding: nothing to trim, no value is blank
+    # `ascii_trim` and `utf8_trim` agree here (every pad character is one ASCII byte); the byte form is the cheaper
+    arr = pc.ascii_trim(arr, characters=_PAD)
+    present = pc.not_equal(pc.binary_length(arr), 0)
+    if present.false_count == 0:
+        return arr
+    if arr.offset or present.offset:
+        return pc.if_else(present, arr, pa.scalar(None, pa.string()))
+    return pa.Array.from_buffers(pa.string(), n, [present.buffers()[1], *arr.buffers()[1:]])
 
 
 def _batch_from_block(
@@ -141,8 +215,10 @@ def _batch_from_block(
     # Byte 0 of a record is ' ' for live rows and '*' for deleted ones.
     deleted = block[:, 0] == 0x2A
     indices = range(len(header.fields)) if wanted is None else wanted
+    low = block.min(axis=0) if block.shape[0] else None
+    high = block.max(axis=0) if block.shape[0] else None
     columns = [
-        _string_array(block, offsets[i], header.fields[i].width or 0, encoding)
+        _string_array(block, offsets[i], header.fields[i].width or 0, encoding, low, high)
         for i in indices
     ]
     batch = pa.RecordBatch.from_arrays(

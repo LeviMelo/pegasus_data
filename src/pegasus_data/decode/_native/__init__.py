@@ -145,11 +145,16 @@ _ERRORS = {
     -4: "compressed stream ended mid-symbol — truncated input",
     -5: "stream expands past what the DBF header promised — corrupt stream",
     -6: "bit pattern matches no symbol — corrupt stream",
+    -7: "the destination refused the inflated bytes",
 }
 
 
 _native = None
 _native_tried = False
+#: The chunked engine's sink: handed each filled window (pointer, length); non-zero stops the inflation.
+_SINK = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.POINTER(ctypes.c_ubyte), ctypes.c_size_t)
+#: The chunked engine's window: what one decode holds of the inflated DBF, however large the file.
+CHUNK_BYTES = 64 << 20
 
 
 def _load_native():
@@ -166,6 +171,12 @@ def _load_native():
                 ctypes.c_char_p, ctypes.c_size_t,
                 ctypes.POINTER(ctypes.c_ubyte), ctypes.c_size_t,
                 ctypes.POINTER(ctypes.c_size_t),
+            ]
+            lib.pegasus_explode_chunked.restype = ctypes.c_int
+            lib.pegasus_explode_chunked.argtypes = [
+                ctypes.c_char_p, ctypes.c_size_t,
+                ctypes.POINTER(ctypes.c_ubyte), ctypes.c_size_t, ctypes.c_size_t,
+                _SINK, ctypes.POINTER(ctypes.c_size_t),
             ]
             _native = lib
     except OSError:
@@ -407,17 +418,17 @@ def dbc_to_dbf_bytes(data: bytes) -> bytes:
 def dbc_file_to_dbf(src: str | Path, dst: str | Path) -> None:
     """File-level convenience with the same guarantees, without holding the DBF in RAM.
 
-    The native engine inflates straight into a memory-mapped destination file: the only
-    resident copies are the compressed stream and the pages the OS is writing back, which it
-    can reclaim under pressure. (It used to build the inflated DBF three or four times over
-    as Python objects: about ten times its size in RAM per decode worker.)
+    The native engine inflates into a window of `CHUNK_BYTES` that is written to the destination each time it fills
+    (keeping the last 4 KiB the format's back-references can reach), so what one decode holds is the compressed stream
+    and one window, however large the DBF. Before 2026-12-06 it inflated into a memory map of the whole destination,
+    and the mapped pages counted against the worker: the largest SIA-PA file (124 MiB to a 1,549 MiB DBF) peaked at
+    1,729 MiB. (Earlier still it built the DBF three or four times over as Python objects.)
     """
     lib = _load_native()
     if lib is None:
         payload = Path(src).read_bytes()
         Path(dst).write_bytes(dbc_to_dbf_bytes(payload))
         return
-    import mmap
 
     with open(src, "rb") as fh:
         prefix = fh.read(12)
@@ -432,32 +443,35 @@ def dbc_file_to_dbf(src: str | Path, dst: str | Path) -> None:
         fh.seek(header_len + 4)  # skip the 4-byte CRC after the header
         stream = fh.read()
     _check_header(bytes(header), n_records, header_len, record_len, len(stream))
+    header[header_len - 1] = 0x0D  # see dbc_to_dbf_bytes
     if n_records == 0:  # an empty file: a header and no records, nothing to inflate (see dbc_to_dbf_bytes)
-        header[header_len - 1] = 0x0D
         Path(dst).write_bytes(bytes(header))
         return
     expected = n_records * max(record_len, 1)
     body_cap = expected + 1  # records + optional 0x1A EOF
-    header[header_len - 1] = 0x0D  # see dbc_to_dbf_bytes
-    with open(dst, "w+b") as out:
-        out.truncate(header_len + body_cap)
-        view = mmap.mmap(out.fileno(), header_len + body_cap)
-        try:
-            buffer = (ctypes.c_ubyte * body_cap).from_buffer(view, header_len)
-            outlen = ctypes.c_size_t(0)
+    window = (ctypes.c_ubyte * max(min(body_cap, CHUNK_BYTES), 8192))()
+    with open(dst, "wb") as out:
+        out.write(header)
+        failure: list[BaseException] = []
+
+        def write(data, length):  # noqa: ANN001 - ctypes hands a pointer and a size
             try:
-                rc = lib.pegasus_explode(stream, len(stream), buffer, body_cap, ctypes.byref(outlen))
-            finally:
-                del buffer  # release the exported buffer before the map can close
-            if rc != 0:
-                raise _stream_damage(DbcError(_ERRORS.get(rc, f"explode failed with code {rc}")))
-            if outlen.value < expected:
-                raise DbcStreamError(
-                    f"stream inflated to {outlen.value} bytes; the header promises "
-                    f"{n_records} records of {record_len} — truncated input"
-                )
-            view[:header_len] = bytes(header)
-            view.flush()
-        finally:
-            view.close()
-        out.truncate(header_len + outlen.value)
+                out.write(ctypes.string_at(data, length))
+                return 0
+            except BaseException as exc:  # noqa: BLE001 - re-raised below; ctypes would print and swallow it
+                failure.append(exc)
+                return 1
+
+        sink = _SINK(write)
+        outlen = ctypes.c_size_t(0)
+        rc = lib.pegasus_explode_chunked(stream, len(stream), window, len(window), body_cap, sink,
+                                         ctypes.byref(outlen))
+        if failure:
+            raise failure[0]
+        if rc != 0:
+            raise _stream_damage(DbcError(_ERRORS.get(rc, f"explode failed with code {rc}")))
+        if outlen.value < expected:
+            raise DbcStreamError(
+                f"stream inflated to {outlen.value} bytes; the header promises "
+                f"{n_records} records of {record_len} — truncated input"
+            )

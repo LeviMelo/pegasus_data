@@ -29,6 +29,7 @@
  */
 
 #include <stddef.h>
+#include <string.h>
 
 #define MAXBITS 13
 #define OK 0
@@ -38,6 +39,7 @@
 #define ERR_INPUT_EXHAUSTED (-4)
 #define ERR_OUTPUT_OVERFLOW (-5)
 #define ERR_BAD_CODE (-6)       /* bits form no symbol in the code */
+#define ERR_SINK (-7)           /* the chunked caller's sink refused the bytes */
 
 struct state {
     const unsigned char *in;
@@ -158,9 +160,37 @@ static const unsigned char distlen[] = {2, 20, 53, 230, 247, 151, 248};
 static const short base[16] = {3, 2, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24, 40, 72, 136, 264};
 static const char extra[16] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8};
 
-__declspec(dllexport)
-int pegasus_explode(const unsigned char *in, size_t inlen,
-                    unsigned char *out, size_t outcap, size_t *outlen)
+/* What a chunked caller is handed each time the window fills: the bytes are
+ * valid only during the call; a non-zero return stops the inflation. */
+typedef int (*pegasus_sink)(const unsigned char *data, size_t len);
+
+/* The longest back-reference the format can code: (63 << 6) + 63 + 1 with the
+ * 4 KiB dictionary. Keeping this many bytes when the window is flushed is what
+ * lets the output be written in bounded pieces. */
+#define WINDOW 4096
+#define MAXMATCH 518
+
+/* Hand the window's unsent bytes to the sink and keep its last WINDOW bytes
+ * at the front for back-references. */
+static int flush_window(struct state *s, pegasus_sink sink, size_t *dropped, size_t *pending)
+{
+    size_t keep;
+    if (sink(s->out + *pending, s->next - *pending) != 0) return ERR_SINK;
+    keep = s->next < WINDOW ? s->next : WINDOW;
+    memmove(s->out, s->out + (s->next - keep), keep);
+    *dropped += s->next - keep;
+    s->next = keep;
+    *pending = keep;
+    return OK;
+}
+
+/* One inflation. With `sink` NULL, `out` is the whole output (`outcap` bytes).
+ * With a sink, `out` is a window of `bufcap` bytes (more than WINDOW + MAXMATCH)
+ * that is handed to the sink whenever it fills, keeping the last WINDOW bytes
+ * for back-references; `outcap` still bounds the total. */
+static int explode(const unsigned char *in, size_t inlen,
+                   unsigned char *out, size_t bufcap, size_t outcap,
+                   pegasus_sink sink, size_t *outlen)
 {
     struct state s;
     short litcnt[MAXBITS + 1], litsym[256];
@@ -169,14 +199,17 @@ int pegasus_explode(const unsigned char *in, size_t inlen,
     struct huffman litcode = {litcnt, litsym};
     struct huffman lencode = {lencnt, lensym};
     struct huffman distcode = {distcnt, distsym};
-    int lit, dict, symbol, len, dist;
+    int lit, dict, symbol, len, dist, rc;
+    size_t dropped = 0;  /* bytes already handed over and dropped from the window's front */
+    size_t pending = 0;  /* first byte of the window not yet handed to the sink */
 
     if (construct(&litcode, litlen, sizeof(litlen)) != 0) return ERR_BAD_CODE;
     if (construct(&lencode, lenlen, sizeof(lenlen)) != 0) return ERR_BAD_CODE;
     if (construct(&distcode, distlen, sizeof(distlen)) != 0) return ERR_BAD_CODE;
+    if (sink != NULL && bufcap <= WINDOW + MAXMATCH) return ERR_OUTPUT_OVERFLOW;
 
     s.in = in; s.left = inlen; s.bitbuf = 0; s.bitcnt = 0;
-    s.out = out; s.outcap = outcap; s.next = 0; s.err = OK;
+    s.out = out; s.outcap = sink == NULL ? outcap : bufcap; s.next = 0; s.err = OK;
 
     lit = bits(&s, 8);
     if (s.err) return s.err;
@@ -201,7 +234,12 @@ int pegasus_explode(const unsigned char *in, size_t inlen,
             dist++;
 
             if ((size_t)dist > s.next) return ERR_DISTANCE;
-            if (s.next + (size_t)len > s.outcap) return ERR_OUTPUT_OVERFLOW;
+            if (dropped + s.next + (size_t)len > outcap) return ERR_OUTPUT_OVERFLOW;
+            if (s.next + (size_t)len > s.outcap) {
+                if (sink == NULL) return ERR_OUTPUT_OVERFLOW;
+                rc = flush_window(&s, sink, &dropped, &pending);
+                if (rc) return rc;
+            }
             /* Byte-by-byte on purpose: dist can be smaller than len, and the
              * overlap semantics (repeat what is being written) are the
              * format's, exactly as memmove would NOT preserve them. */
@@ -212,11 +250,37 @@ int pegasus_explode(const unsigned char *in, size_t inlen,
         } else {
             symbol = lit ? decode(&s, &litcode) : bits(&s, 8);
             if (s.err) return s.err;
-            if (s.next >= s.outcap) return ERR_OUTPUT_OVERFLOW;
+            if (dropped + s.next >= outcap) return ERR_OUTPUT_OVERFLOW;
+            if (s.next >= s.outcap) {
+                if (sink == NULL) return ERR_OUTPUT_OVERFLOW;
+                rc = flush_window(&s, sink, &dropped, &pending);
+                if (rc) return rc;
+            }
             s.out[s.next++] = (unsigned char)symbol;
         }
     }
 
-    *outlen = s.next;
+    if (sink != NULL && s.next > pending && sink(s.out + pending, s.next - pending) != 0) return ERR_SINK;
+    *outlen = dropped + s.next;
     return OK;
+}
+
+/* The whole output in one caller-sized buffer. */
+__declspec(dllexport)
+int pegasus_explode(const unsigned char *in, size_t inlen,
+                    unsigned char *out, size_t outcap, size_t *outlen)
+{
+    return explode(in, inlen, out, outcap, outcap, NULL, outlen);
+}
+
+/* The output in pieces: `window` (bufcap bytes) is handed to `sink` each time
+ * it fills and at the end, so the memory held does not grow with the output;
+ * `outcap` bounds the total exactly as in pegasus_explode. */
+__declspec(dllexport)
+int pegasus_explode_chunked(const unsigned char *in, size_t inlen,
+                            unsigned char *window, size_t bufcap, size_t outcap,
+                            pegasus_sink sink, size_t *outlen)
+{
+    if (sink == NULL) return ERR_SINK;
+    return explode(in, inlen, window, bufcap, outcap, sink, outlen);
 }
