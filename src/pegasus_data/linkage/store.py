@@ -13,7 +13,7 @@ import json
 import re
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -39,17 +39,22 @@ STATE_IDENTITY = "content-key-1"
 #: not orphan stored runs. `person` names who the records are about, for
 #: merging links into entities (linkage/entities.py); `same_event` what the pairs mean; `sensitivity` which side's
 #: linked share measures the link (engine.side_counts).
-_NOT_LINKING = ("person", "same_event", "sensitivity")
+_NOT_LINKING = ("person", "same_event", "sensitivity", "description")
+#: `description` joined the list on 2026-12-06: rewording nine links' descriptions (0068e339) had left every stored
+#: run of them unserved. A run written before that carries the digest that hashed the description (`_digest_before`):
+#: it is served while the description is as it was, so the runs then current stayed current.
+_HASHED_BEFORE = ("description",)
 #: Keys inside a linking part that describe the pairs for the quality measures and choose none of them: the outcome's
 #: ``known`` (the events the left records itself) and a pass's ``known_only`` (`followup.quantities`). Hashing them
 #: orphaned every stored sih_admissions_to_sim run when Q1 declared them (019cc63f; t07, 2026-11-23).
 _NOT_LINKING_INSIDE = {"outcome": ("known",), "passes": ("known_only",)}
 
 
-def _spec_digest(name: str) -> str:
+def _spec_digest(name: str, *, _keep: tuple[str, ...] = ()) -> str:
     body = dict((raw_links().get("links") or {}).get(name) or {})
     for key in _NOT_LINKING:
-        body.pop(key, None)
+        if key not in _keep:
+            body.pop(key, None)
     if isinstance(body.get("outcome"), dict):
         body["outcome"] = {k: v for k, v in body["outcome"].items() if k not in _NOT_LINKING_INSIDE["outcome"]}
     for part in ("deterministic", "probabilistic"):
@@ -61,6 +66,16 @@ def _spec_digest(name: str) -> str:
         body["passes"] = [{k: v for k, v in p.items() if k not in _NOT_LINKING_INSIDE["passes"]}
                           if isinstance(p, dict) else p for p in body["passes"]]
     return hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
+def _digest_before(name: str) -> str:
+    """The digest a run of ``name`` was stored under while the description was hashed."""
+    return _spec_digest(name, _keep=_HASHED_BEFORE)
+
+
+def spec_digests(name: str) -> tuple[str, str]:
+    """The digests a stored run of ``name`` may carry and still be the spec's: today's, and the one before it."""
+    return _spec_digest(name), _digest_before(name)
 
 
 def _scope(value: object) -> str:
@@ -180,11 +195,21 @@ def save(settings: Any, key: RunKey, pairs: pa.Table, summary: dict[str, Any]) -
     return target
 
 
+def _held_key(settings: Any, key: RunKey) -> RunKey:
+    """``key``, or the same run under the digest before (`_digest_before`) when only that one is stored."""
+    folder = links_dir(settings) / key.spec
+    if key.digest != _spec_digest(key.spec) or (folder / f"{key.stem}.json").exists():
+        return key
+    before = replace(key, digest=_digest_before(key.spec))
+    return before if (folder / f"{before.stem}.json").exists() else key
+
+
 def report(settings: Any, key: RunKey, *, allow_stale: bool = False) -> dict[str, Any] | None:
     """A stored run's report without its pairs, or None when there is none or it is not current: written under other
     inputs (``fingerprint``) or before runs carried one, or its pairs file is not the one the report describes.
     ``allow_stale`` returns it anyway with ``["stale"]`` naming why. The one currency rule of every reader: PegaSUS read
     the report file directly and took runs of the code before the placebo fix for current (2026-10-14)."""
+    key = _held_key(settings, key)
     folder = links_dir(settings) / key.spec
     pairs, path = folder / f"{key.stem}.parquet", folder / f"{key.stem}.json"
     if not (pairs.exists() and path.exists()):
@@ -209,7 +234,7 @@ def load(settings: Any, key: RunKey, *, allow_stale: bool = False) -> tuple[pa.T
     body = report(settings, key, allow_stale=allow_stale)
     if body is None:
         return None
-    return pq.read_table(links_dir(settings) / key.spec / f"{key.stem}.parquet"), body
+    return pq.read_table(links_dir(settings) / key.spec / f"{_held_key(settings, key).stem}.parquet"), body
 
 
 def runs(settings: Any) -> list[dict[str, Any]]:
@@ -224,7 +249,7 @@ def runs(settings: Any) -> list[dict[str, Any]]:
         run = body.get("run", {})
         run["file"] = report.name
         try:
-            run["current"] = run.get("spec_digest") == _spec_digest(run.get("spec", ""))
+            run["current"] = run.get("spec_digest") in spec_digests(run.get("spec", ""))
         except Exception:  # noqa: BLE001 - a spec deleted since is simply not current
             run["current"] = False
         try:
@@ -275,6 +300,8 @@ def save_params(settings: Any, key: RunKey, summary: dict[str, Any]) -> Path:
 def load_params(settings: Any, key: RunKey) -> dict[str, Any] | None:
     """The national reference of ``key``'s spec and period, or None when there is none or it is not current."""
     path = _params_path(settings, key.spec, key.period)
+    if not path.exists():
+        path = path.with_name(f"{key.spec}_{_digest_before(key.spec)}_{key.period}.json")
     if not path.exists():
         return None
     body = json.loads(path.read_text(encoding="utf-8"))

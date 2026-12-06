@@ -40,3 +40,4 @@ paths:
 - **ADR-0226** race after infancy is measured by linking a death to the dead person's own birth; a false link is pr: `src/pegasus_data/linkage/roles.py` (`docs/decisions/ADR-0226-race-after-infancy-by-the-own-birth-link.md`)
 - **ADR-0231** the record key is computed on read, not stored in the lake: `src/pegasus_data/linkage/roles.py` (`docs/decisions/ADR-0231-the-record-key-is-computed-not-stored.md`)
 - **ADR-0249** A municipality code is placed by one rule in every system and year: `src/pegasus_data/linkage/roles.py` (`docs/decisions/ADR-0249-a-municipality-code-is-placed-by-one-rule-in-every-system.md`)
+- **ADR-0267** A pass may pair a date within declared days, and a link's wording is not its spec: `src/pegasus_data/linkage/engine.py`, `src/pegasus_data/linkage/store.py` (`docs/decisions/ADR-0267-a-pass-may-pair-a-date-within-declared-days-and-a-links-wording-is-not-its-spec.md`)

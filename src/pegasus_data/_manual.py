@@ -130,7 +130,7 @@ def _link_page(q: Any, link: Any, described: Any) -> str:
              "One pair is " + ("the same event in both datasets." if link["same_event"] else "two events of one person."),
              "", "## Passes (exact keys, strictest first)", "",
              *_table(["#", "pass", "keys (left = right)"],
-                     [[p["pass_order"], p["name"], "; ".join(f"{a} = {b}" for a, b in json.loads(p["keys"]))]
+                     [[p["pass_order"], p["name"], "; ".join(f"{k[0]} = {k[1]}" + (f" ({k[2]})" if len(k) > 2 else "") for k in json.loads(p["keys"]))]
                       for p in passes]),
              "", f"## Stored runs ({len(runs)})", "",
              f"The verdict is judged on the chance rate's 95% upper bound and the strongest held-out validation "

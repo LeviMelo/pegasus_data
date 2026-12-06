@@ -75,3 +75,26 @@ three that write curation). Left: three branches on a system's name (a fact to m
 padded to its three digits, and `verify_distribution.py`, which runs on the standard library alone. Build scripts
 were parsed, not run.
 
+## A day's tolerance in the hospital pass of admissions to deaths (ADR-0267)
+
+Scratch work root, the one home read only, 2019, `sih_admissions_to_sim` deterministic; "after" is the public
+`link(..., persist=False)`, "before" the same spec with the old pass. Pass 2 pairs / its control pairs:
+
+| window | AL I21 | BA I21 | AL chapter I | RR chapter I | BA chapter I |
+|---|---|---|---|---|---|
+| on the day (before) | 12/2 | 75/0 | 105/2 | 30/0 | 601/3 |
+| `[0, +1]` | 13/2 | 77/0 | 107/3 | 30/1 | 607/3 |
+| **`[-1, 0]`** (declared) | 13/2 | 78/0 | 111/2 | 30/0 | 633/3 |
+| `[-2, +2]` | 15/2 | 82/0 | 118/6 | 30/1 | 651/4 |
+
+Total pairs, chapter I: AL 2,882 to 2,888, RR 360 to 360, BA 13,996 to 14,028; every earlier pair keeps its
+certificate. The validations that do not read the day hardly move (BA death in hospital 98.81 to 98.82%). The defect
+was recorded as "the day after": measured, it is the day before (AL I21: one death at -1, one at +1).
+
+Found beside it. The pass is `known_only`, but it does not ask that the admission ended in death: 4 of AL's 105
+pairs and 7 of BA's 32 gained are other discharges (STATUS). RR I21's pass is dropped by its control on 3 pairs.
+
+Stored runs, the one home read only: 466 reports. A reworded description no longer changes the digest; the 101 runs
+of nine links stored under the earlier digest are found and served (`store.report` on one: served). The 29 runs of
+three links whose only change was the rewording of 0068e339, and the 189 of `sih_admissions_to_sim`, recompute when
+asked.

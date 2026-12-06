@@ -2052,7 +2052,7 @@ def _write_links(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport
                      person[0], person[1] if len(person) > 1 else None, spec.control_role, spec.control_shift_days,
                      json.dumps([v.name for v in spec.validations], ensure_ascii=False),
                      json.dumps(compared) if compared else None, 1 if spec.params else 0))
-        passes += [(name, i, p.name, json.dumps([list(k) for k in p.keys])) for i, p in enumerate(spec.passes, 1)]
+        passes += [(name, i, p.name, json.dumps(p.keys_listed())) for i, p in enumerate(spec.passes, 1)]
     db.executemany(f"INSERT INTO links VALUES ({','.join('?' * 16)})", rows)
     db.executemany("INSERT INTO link_passes VALUES (?,?,?,?)", passes)
 

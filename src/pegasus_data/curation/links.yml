@@ -5,7 +5,10 @@
 #                  names: "admission.death"); `group` makes one record per group
 #                  (the live births of one delivery); `explode_days` turns an
 #                  interval into one row per day [start role, end role, new role]
-#   passes         strictest first; each key pairs a left role with a right role
+#   passes         strictest first; each key pairs a left role with a right role;
+#                  a date key's third element {days: [first, last]} pairs the
+#                  right date from `first` to `last` days after the left one
+#                  (one such key per pass; Pass.near)
 #   control        the left role shifted for the negative control, and by how
 #                  many days
 #   person         [left person, right person]: the role prefix naming, on each
@@ -624,10 +627,17 @@ links:
                [patient.residence, deceased.residence], [follow_up.day, death.date]]
       # what the first pass leaves of the admissions that ended in death: a residence the two files write differently, or
       # a namesake who died in the same year (the window cannot tell them apart, the day and the hospital can: the
-      # pass of sih_deaths_to_sim). Without the hospital the control found 233 of its 288 pairs by chance
-      - name: birth date, sex, death on the discharge day, hospital
-        keys: [[patient.birth_date, deceased.birth_date], [patient.sex, deceased.sex], [admission.end, death.date],
-               [admission.facility, death.facility]]
+      # pass of sih_deaths_to_sim). Without the hospital the control found 233 of its 288 pairs by chance.
+      # The certificate may be dated the day before the discharge (a death near midnight, the AIH closed the next day):
+      # of the in-hospital deaths pass 1 links (it does not key the discharge day), Alagoas 2019 chapter I 838 on the
+      # day, 32 the day before, 6 the day after; Bahia 4022, 99, 61. Of the deaths both passes left, those with a
+      # certificate of the same birth date, sex and hospital: Bahia chapter I 25 the day before, 3 the day after,
+      # 3 two days after, about 1 a day further out. The day before, in Alagoas, Roraima and Bahia 2019 (I21, chapter I):
+      # chapter I +38 pairs (+28 deaths), control 5 -> 5; the day after too: 8 pairs more, control +2. No pair
+      # changes partner (2026-12-06).
+      - name: birth date, sex, death on the discharge day or the day before, hospital
+        keys: [[patient.birth_date, deceased.birth_date], [patient.sex, deceased.sex],
+               [admission.end, death.date, {days: [-1, 0]}], [admission.facility, death.facility]]
         known_only: true   # a death in the hospital on the discharge day: one the admission records
     control: {role: patient.birth_date, shift_days: 7}
     validate:

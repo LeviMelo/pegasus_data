@@ -430,7 +430,7 @@ def _run_current(cfg: Settings, name: str, run: dict[str, Any]) -> bool:
     from .linkage import store
 
     try:
-        return (run.get("spec_digest") == store._spec_digest(name)
+        return (run.get("spec_digest") in store.spec_digests(name)
                 and run.get("fingerprint") == store._fingerprint_of(cfg, name, str(run.get("period") or "")))
     except Exception:  # noqa: BLE001 - a run that cannot be checked is not served as current
         return False
@@ -462,7 +462,7 @@ def _link(name: str, cfg: Settings) -> Info:
             "pairs": d.get("pairs"), "linked_share": d.get("linked_share"), "false_match_percent": rate,
             "false_match_upper95": upper, "horizons": horizons, "file": path.name,
         })
-    keys = [{"pass": p.name, "keys": [f"{a} = {b}" for a, b in p.keys]} for p in spec.passes]
+    keys = [{"pass": p.name, "keys": p.keys_text()} for p in spec.passes]
     validations = [v.name for v in spec.validations]
     lines = [f"link: {name} — {spec.left.dataset} → {spec.right.dataset}", ""]
     lines += ["  " + line for line in _wrap(spec.description, 76)]

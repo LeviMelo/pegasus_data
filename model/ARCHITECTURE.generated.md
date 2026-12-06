@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit 7ca9b410). Do not edit: change the model.
+Generated from the model (commit 6bb624bf). Do not edit: change the model.
 
 ## Parts
 
@@ -176,7 +176,7 @@ Generated from the model (commit 7ca9b410). Do not edit: change the model.
 - `concepts.py`: The concept index: which sources hold a condition's codes, in which role, measured on what they publish.
 - `cubes.py`: The cube: one measure observed over place × period × strata, the one space × time object (docs/plans/cubes.md). (9 decisions)
 - `fields.py`: Context fields: IBGE's municipal statistics as a place × year layer. (8 decisions)
-- `linkage/`: Record linkage: records about the same person across systems (ADR-0107). (25 decisions)
+- `linkage/`: Record linkage: records about the same person across systems (ADR-0107). (26 decisions)
 - `measures.py`: The aggregation algebra: what may be combined, and along which axis. (5 decisions)
 - `modelled.py`: The modelled tier: estimates, typed as estimates, never in place of an official series. (3 decisions)
 - `proximity.py`: Proximity graphs between municipalities, as edge lists (handoff §6; DESIGN §4). (7 decisions)
@@ -285,4 +285,4 @@ Generated from the model (commit 7ca9b410). Do not edit: change the model.
 - **The semantic build**: semantics/ -> labelpack.py -> persist/
 - **Aggregates and the frontend**: _aggregate.py -> cubes.py -> serve/
 
-Log: 266 decisions; 256 are in force and name a file that exists.
+Log: 267 decisions; 257 are in force and name a file that exists.
