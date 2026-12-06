@@ -171,6 +171,15 @@ def test_a_published_week_is_never_recomputed(week):
     assert _normalise(["20210102"], DT_NOTIFIC={"semantic_type": "date"})["DT_NOTIFIC_epi_week"] == [53]
 
 
+@pytest.mark.parametrize("week", ["SEM_NOT", "SEM_PRI", "sem_not"])
+def test_a_published_week_typed_as_a_date_is_not_parsed(week):
+    """PRIN-official-values-not-recomputed: a source's week column the profile typed as a date keeps its published
+    value in the column itself (never parsed into a date, so never nulled) and gets no derived week."""
+    out = _normalise(["202101", "202153"], **{week: {"semantic_type": "date"}})
+    assert out[week] == ["202101", "202153"]
+    assert not [n for n in out if n.startswith(f"{week}_epi")]
+
+
 def test_the_number_reader_never_turns_a_missing_cell_into_zero():
     """PRIN-missing-is-not-zero at THE numeric reader (normalize.types): a blank, a dash, a malformed number and a NaN
     are null, never 0, read as a column or as a column its container declares numeric."""
@@ -484,6 +493,22 @@ def test_query_keeps_the_union_schema_and_says_what_a_generation_lacks(built_lak
     assert report.structural_absence == {"DIAG_SECUN": [new]}
     assert json.loads(table.schema.metadata[b"pegasus.structural_absence"]) == {"DIAG_SECUN": [new]}
     assert sorted(table.column("DIAG_SECUN").to_pylist(), key=str) == ["E119", None, None, None]
+
+
+def test_query_over_fetched_years_null_fills_a_year_whose_generation_lacks_the_column(settings, seeded):
+    """PRIN-missing-column-raises through query() on the fetch path: a year whose every generation lacks a column that
+    another year's generation carries comes back null for it, named in the report and a warning, never an error."""
+    from pegasus_data import query
+    from pegasus_data._query_engine.model import StructuralSchemaWarning
+
+    _second_generation(settings, seeded)
+    with pytest.warns(StructuralSchemaWarning):
+        table, report = query("SIH-RD", period=(2023, 2025), geography="AL", select=["SEXO", "DIAG_SECUN"],
+                              settings=settings, present="analysis", return_report=True)
+    assert report.structural_absence == {"DIAG_SECUN": ["F1"]}
+    # the 2023 files (F1) hold two rows each, the 2025 file (F2) one, whose DIAG_SECUN is E119
+    values = table.column("DIAG_SECUN").to_pylist()
+    assert table.num_rows == 5 and sorted(values, key=str) == ["E119", None, None, None, None]
 
 
 @pytest.mark.parametrize("order", [1, -1])
