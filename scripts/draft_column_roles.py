@@ -37,7 +37,8 @@ from pathlib import Path
 import yaml
 
 from pegasus_data.config import label_build_catalog
-from pegasus_data.semantics.curation import harvested_field
+from pegasus_data.semantics.curation import harvested_field, read_yaml
+from pegasus_data.textenc import fold
 
 ROOT = Path(__file__).resolve().parent.parent
 CURATION = ROOT / "src" / "pegasus_data" / "curation"
@@ -78,10 +79,8 @@ def _datasets(conn: sqlite3.Connection) -> dict[str, tuple]:
 
 def _label(field: dict) -> str:
     """A form's label of a field, compared case, accents, numbering and spacing aside."""
-    import unicodedata
-
-    text = unicodedata.normalize("NFKD", str(field.get("label") or "")).encode("ascii", "ignore").decode().lower()
-    return " ".join(re.sub(r"[^a-z0-9 ]", " ", text).split())
+    text = fold(field.get("label") or "")
+    return " ".join(re.sub(r"[^A-Z0-9 ]", " ", text).split())
 
 
 def _sibling_precedents(system: str, series: str) -> dict[str, tuple[dict, str]]:
@@ -157,7 +156,7 @@ TEXT = re.compile(r"(_DESC|_O|_OUT|DESCR|OBS|_ESP|ESPECIF)$", re.I)
 
 
 def _yaml(path: Path) -> dict:
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {} if path.exists() else {}
+    return read_yaml(path, missing_ok=True)
 
 
 def _docs(system: str, stem: str | None) -> dict[str, dict]:

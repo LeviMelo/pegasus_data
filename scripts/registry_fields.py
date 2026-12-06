@@ -18,7 +18,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import yaml
+from pegasus_data.semantics.curation import read_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 VARIABLES = ROOT / "src" / "pegasus_data" / "curation" / "variables"
@@ -48,7 +48,7 @@ def classify(name: str, body: dict) -> str | None:
 def main() -> int:
     rows = []
     for path in sorted(VARIABLES.rglob("*.yml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        data = read_yaml(path, shared=True)
         for name, body in (data.get("variables") or {}).items():
             body = body or {}
             kind = classify(str(name), body)

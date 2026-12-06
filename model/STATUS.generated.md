@@ -1,23 +1,20 @@
-# pegasus_data: status
+# agent-ad9927e932ba3eae2: status
 
-Generated from the model, the log and the open work (commit 0dfc254e). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
+Generated from the model, the log and the open work (commit 0068e339). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
 
-## Debts: 57 places where a pattern finds a job done beside its home
+## Debts: 9 places where a pattern finds a job done beside its home
 
 A pattern matches text, so each is a candidate until read: a real second implementation stays here until it is moved; a help text or a name that only mentions the job goes to the capability's `not_the_job`.
 
 - `intake.py`: "read a number written as text (decimal comma or point, optio" (13 decisions name its component)
 - `scripts/verify_distribution.py`: "open an archive (zip, RAR, 7z, tar, LHA)" (0 decisions name its component)
-- `scripts/validate_curation.py`: "read a curation YAML" (0 decisions name its component)
-- `scripts/sih_money_units.py`: "read, split or compose a period written as YYYYMM (year, mon" (0 decisions name its component)
-- `scripts/sih_money_units.py`: "read a number written as text (decimal comma or point, optio" (0 decisions name its component)
-- `scripts/sih_money_units.py`: "make an HTTP request (retries, pacing, resume, the browser a" (0 decisions name its component)
-- `scripts/route_pairs_by_age.py`: "open a DuckDB connection (memory limit, spill directory)" (0 decisions name its component)
-- `scripts/role_evidence.py`: "spell a dataset identifier in its one canonical form (SIM.DO" (0 decisions name its component)
-- `scripts/role_evidence.py`: "read, split or compose a period written as YYYYMM (year, mon" (0 decisions name its component)
-- `scripts/restamp_link_runs.py`: "put a finished file in place of another (a reader may hold t" (0 decisions name its component)
-- `scripts/restamp_link_runs.py`: "keep a derived file: write it under a temporary name and swa" (0 decisions name its component)
 - `scripts/reorganize_curation.py`: "read a curation YAML" (0 decisions name its component)
+- `scripts/propose_missing.py`: "branch on a system's name in code (forbidden by PRIN-data-fa" (0 decisions name its component)
+- `scripts/linkage_study.py`: "branch on a system's name in code (forbidden by PRIN-data-fa" (0 decisions name its component)
+- `scripts/harvest_codes.py`: "read a curation YAML" (0 decisions name its component)
+- `scripts/draft_column_roles.py`: "read a curation YAML" (0 decisions name its component)
+- `scripts/draft_column_roles.py`: "branch on a system's name in code (forbidden by PRIN-data-fa" (0 decisions name its component)
+- `scripts/build_banks.py`: "pad or strip a code to another width (forbidden by PRIN-exac" (0 decisions name its component)
 
 ## Stated and enforced by nothing
 
@@ -57,7 +54,7 @@ A pattern is a regular expression over single lines: a reworded copy passes it. 
 
 ## Where copies of a job are looked for
 
-`check` and `ratchet` scan the same 300 source files (tests, built and vendored folders and the model's `ignore` excluded): `scripts/` 65, `src/` 235
+`check` and `ratchet` scan the same 285 source files (tests, built and vendored folders and the model's `ignore` excluded): `scripts/` 50, `src/` 235
 
 ## Open questions: 48
 

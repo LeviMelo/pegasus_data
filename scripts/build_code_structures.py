@@ -41,12 +41,14 @@ import csv
 import io
 import re
 import sys
-import zipfile
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
+
+from pegasus_data._age import _DAY
+from pegasus_data.decode.archives import ArchiveFile
 
 ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "src" / "pegasus_data" / "resources"
@@ -68,8 +70,8 @@ LISTS = {
 }
 
 
-def _csv(zf: zipfile.ZipFile, name: str) -> list[dict[str, str]]:
-    return list(csv.DictReader(io.StringIO(zf.read(name).decode("latin-1")), delimiter=";"))
+def _csv(zf: ArchiveFile, name: str) -> list[dict[str, str]]:
+    return list(csv.DictReader(io.StringIO(zf.open(name).read().decode("latin-1")), delimiter=";"))
 
 
 def _within(code: str, lo: str, hi: str) -> bool:
@@ -78,7 +80,7 @@ def _within(code: str, lo: str, hi: str) -> bool:
 
 def icd10() -> list[dict]:
     icd = pq.read_table(RESOURCES / "icd10.parquet").to_pylist()
-    with zipfile.ZipFile(CID_ZIP) as zf:
+    with ArchiveFile(CID_ZIP) as zf:
         chapters = _csv(zf, "CID-10-CAPITULOS.CSV")
         groups = _csv(zf, "CID-10-GRUPOS.CSV")
     rows: list[dict] = []
@@ -173,7 +175,7 @@ def icd10_attributes() -> list[dict]:
     """The DATASUS release's attributes of every ICD-10 category and subcategory (ARCHITECTURE §3.3 of PegaSUS; its
     handoff part B). A subcategory row of a category without subcategories ("A01 ", the fourth character blank)
     is that category's own row, and carries its sex and cause-of-death fields."""
-    with zipfile.ZipFile(CID_ZIP) as zf:
+    with ArchiveFile(CID_ZIP) as zf:
         chapters = _csv(zf, "CID-10-CAPITULOS.CSV")
         cats = _csv(zf, "CID-10-CATEGORIAS.CSV")
         subs = _csv(zf, "CID-10-SUBCATEGORIAS.CSV")
@@ -266,8 +268,8 @@ PLACE_EXCEPTIONS: list[str] = []
 
 NCHS_EDITS = ROOT / "sources" / "nchs_pt11_2023.txt"
 # Table G's edit codes, as its own legend defines what each code is "limited to": (sex allowed, age from, age to), ages in
-# years (28 days = 28/365.25), the upper bound exclusive
-_D28 = 28 / 365.25
+# years (28 days, in the years `_age` converts a day to), the upper bound exclusive
+_D28 = 28 * _DAY
 NCHS_LIMITS = {2: (None, 0, 1), 3: (None, _D28, None), 4: (None, 1, None), 5: (None, 2, None), 6: (None, 5, None),
                7: (None, 20, None), 9: (None, 65, None), 10: ("M", 0, None), 11: ("F", 0, None), 13: ("F", _D28, None),
                14: ("F", 10, 55), 17: (None, 0, 18), 18: ("F", 10, None), 19: ("M", 10, None), 20: (None, 10, None),
@@ -391,8 +393,8 @@ def icd9_bridge() -> list[dict]:
     the study excludes (flag "Y" at position 441, blank ICD-10 code) are left out. ICD-9 external causes are written
     as SIM writes them, without the E (SIM's 3-digit 880 is E880)."""
     counts: dict[tuple[str, str], int] = {}
-    with zipfile.ZipFile(NCHS_BRIDGE) as zf:
-        name = next(n for n in zf.namelist() if n.upper().endswith(".DAT"))
+    with ArchiveFile(NCHS_BRIDGE) as zf:
+        name = next(n for n in zf.names() if n.upper().endswith(".DAT"))
         with zf.open(name) as fh:
             for raw in fh:
                 line = raw.decode("latin-1")

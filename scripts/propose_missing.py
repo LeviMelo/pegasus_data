@@ -37,8 +37,10 @@ import warnings
 import pyarrow.compute as pc
 
 import pegasus_data as pg
+from pegasus_data.ontology import dataset_key
 from pegasus_data.semantics import column_roles
 from pegasus_data.semantics.curation import harvested_codelist, inline_codelist
+from pegasus_data.textenc import fold
 
 #: whole labels only: a phrase ending in "ignorado" names its own subject, which may not be the column's ("Idade
 #: gestacional ignorada" is a pregnancy of unknown age, not an unknown pregnancy status; SIA's MNDIF 9 "município de
@@ -95,7 +97,7 @@ def main(dataset: str, spec: str, write: bool) -> None:
     lo, _, hi = spec.partition("-")
     years = list(range(int(lo), int(hi or lo) + 1))
     year = f"{SAMPLE[0]} {SAMPLE[1]}" if SAMPLE else spec    # the comments name what was read
-    key = dataset.upper().replace(".", "-")
+    key = dataset_key(dataset)
     rows = [r for r in column_roles.load_column_roles()[key]
             if r.kind == "category" and r.model in ("mark", "dimension") and r.reviewed and r.missing is None]
     numbers(dataset, years[-1], write)
@@ -238,7 +240,7 @@ def by_form(system: str, series: str, column: str, miss: list[str], tabnet: str,
 def numbers(dataset: str, year: int, write: bool) -> None:
     """The measurements' domains from the tabulation bands DATASUS binds to them (the module's docstring)."""
     read = f"{SAMPLE[0]} {SAMPLE[1]}" if SAMPLE else str(year)
-    key = dataset.upper().replace(".", "-")
+    key = dataset_key(dataset)
     rows = [r for r in column_roles.load_column_roles()[key] if r.kind == "number" and r.measure and r.reviewed
             and r.missing is None and (r.years[0] or 0) <= year <= (r.years[1] or 9999)]
     if not rows:
@@ -349,12 +351,7 @@ def _codelist_labels(system: str, column: str, seen: dict[str, str | None] | Non
 
 def _same(a: str, b: str) -> bool:
     """Two labels of one code agree (case, accents and spacing aside)."""
-    import unicodedata
-
-    def norm(s: str) -> str:
-        return " ".join(unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower().split())
-
-    return norm(a) == norm(b)
+    return fold(a) == fold(b)
 
 
 def _table(column: str, values: list[str]):
@@ -370,7 +367,7 @@ def check(dataset: str, year: int, write: bool = False) -> None:
     its declaration, its codes the tabulation does not call not recorded reported for a correction by hand. One year's
     labels can be narrower than the years a declaration rests on (SINAN-DENG HOSPITALIZ: 2021's labels cover 9 only,
     2019-2023's also 0 and 3-8), so a check is read against the declaration's own years before it is written."""
-    key = dataset.upper().replace(".", "-")
+    key = dataset_key(dataset)
     rows = [r for r in column_roles.load_column_roles()[key]
             if r.kind == "category" and r.model in ("mark", "dimension") and r.missing
             and (r.years[0] or 0) <= year <= (r.years[1] or 9999)]

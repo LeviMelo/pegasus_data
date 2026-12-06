@@ -20,11 +20,12 @@ from __future__ import annotations
 
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+
+from pegasus_data.transport import request
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "sources" / "ibge_cnae"
@@ -37,9 +38,7 @@ def _fetch(level: str) -> list[dict]:
     cached = CACHE / f"{level}.json"
     if not cached.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        request = urllib.request.Request(API + level, headers={"Accept-Encoding": "identity"})
-        with urllib.request.urlopen(request, timeout=300) as response:
-            cached.write_bytes(response.read())
+        cached.write_bytes(request(API + level, headers={"Accept-Encoding": "identity"}, timeout=300).content)
     return json.loads(cached.read_text(encoding="utf-8"))
 
 

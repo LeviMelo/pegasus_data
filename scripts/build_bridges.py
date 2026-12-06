@@ -26,12 +26,13 @@ from __future__ import annotations
 import csv
 import json
 import sys
-import zipfile
 from collections import defaultdict
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+
+from pegasus_data.decode.archives import ArchiveFile
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "pegasus_data" / "resources" / "bridges.parquet"
@@ -45,9 +46,9 @@ def main() -> int:
     observed_path = Path(sys.argv[2]) if len(sys.argv) > 2 else OBSERVED
     rows: list[tuple[str, str, str, float, str]] = []  # bridge, old, new, strength, source
 
-    with zipfile.ZipFile(tup) as z:
+    with ArchiveFile(tup) as z:
         links: dict[tuple[str, str], set[str]] = defaultdict(set)
-        for line in z.read("rl_procedimento_sia_sih.txt").decode("latin-1").splitlines():
+        for line in z.open("rl_procedimento_sia_sih.txt").read().decode("latin-1").splitlines():
             if line.strip():
                 links[(line[10:20].strip(), line[20:21])].add(line[0:10].strip())
     for (old, kind), targets in sorted(links.items()):

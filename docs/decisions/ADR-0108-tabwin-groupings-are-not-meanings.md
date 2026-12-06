@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-30. **Status:** active (first instance; the general rule is
 measured under the linkage plan, workstream B).
-**Binds:** `src/pegasus_data/curation/variables/sihsus/_shared.yml`, `src/pegasus_data/curation/variables/sinasc/_shared.yml`, `scripts/catchall_audit.py`
+**Binds:** `src/pegasus_data/curation/variables/sihsus/_shared.yml`, `src/pegasus_data/curation/variables/sinasc/_shared.yml`
 **Rests on:** PRIN-never-guess-a-code
 
 **Context.**
@@ -58,3 +58,5 @@ Two columns remain:
 
 Artifact: `data/probes/catchall_audit.json`; EVALUATION 2026-09-30, "Catch-all
 ranges".
+
+**Amended 2026-12-06 (the scripts pay their debts):** `scripts/catchall_audit.py` was removed: the sweep it ran is recorded in EVALUATION 2026-09-30 and nothing runs it again.

@@ -255,7 +255,6 @@ capabilities:
     witness: ['x = float(text.replace(".", "").replace(",", "."))']
     debts:
       - intake.py   # :1407 `figure`: TabNet prints '-' for a true zero, so 0.0 is the source's meaning there; to_number would null it and break the check-total sum. Stays until a TabNet unit shows what changes
-      - scripts/sih_money_units.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
       - _age.py   # :265 formats a count with a thousands dot for display
       - workbook.py   # :374 formats a note's thousands separator
@@ -264,17 +263,13 @@ capabilities:
     home: [_age.py]                # bands, band_column
     detect: 'np\.digitize\(|pd\.cut\(|//\s*5\b'
     witness: ['band = np.digitize(age, edges)', group = age // 5]
-    debts:     # paid 2026-12-06: four study modules band through _age.bands by edges
-      - scripts/live.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # paid 2026-12-06: four study modules band through _age.bands by edges
   read-a-period:
     job: "read, split or compose a period written as YYYYMM (year, month, ranges, month validity)"
     home: [normalize/time.py]      # competencia_to_year_month, year_of, month_of, compose, month_range, ...
     detect: '//\s*100\b|%\s*100\b'
     witness: [year = competencia // 100, month = competencia % 100]
-    debts:     # paid 2026-12-06 (nine modules)
-      - scripts/live.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/role_evidence.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/sih_money_units.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # paid 2026-12-06 (nine modules)
     not_the_job:
       - intake.py   # :929 a two-digit year for a file name
       - linkage/levels.py   # :50 digit decomposition of a year
@@ -284,17 +279,13 @@ capabilities:
     home: [ontology.py]            # dataset_key
     detect: '\.upper\(\)\.replace\(\s*[''"]\.[''"]\s*,\s*[''"]-[''"]\s*\)|\.replace\(\s*[''"]\.[''"]\s*,\s*[''"]-[''"]\s*\)\.upper\(\)'
     witness: ['key = name.upper().replace(".", "-")']
-    debts:                      # paid on 2026-11-09 (ten copies); registered so a new one is caught
-      - scripts/audit_role_years.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/propose_missing.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/role_evidence.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []                      # paid on 2026-11-09 (ten copies); registered so a new one is caught
   read-a-sex-from-its-label:
     job: "read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it"
     home: [semantics/categories.py]    # canonical_sex, canonical
     detect: 'startswith\(\s*[''"][mMfF][''"]\s*\)|\[0\]\s*==\s*[''"][mMfF][''"]|==\s*[''"]M[''"]\s+else|[''"](?i:masculino|feminino)[''"]'
     witness: ['if label.startswith("M"):', sex = 1 if label == "Masculino" else 2]
-    debts:     # rates.py paid 2026-12-06: categories.yml gained the label pack's male/female spellings
-      - scripts/catchall_audit.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # rates.py paid 2026-12-06: categories.yml gained the label pack's male/female spellings
     not_the_job:
       - studies/sus_dependent.py   # :136 maps canonical_sex's M/F to the account's sex index; no label is read
 
@@ -307,19 +298,7 @@ capabilities:
     home: [duckdb_session.py]
     detect: 'duckdb\.connect\(|memory_limit'
     witness: [con = duckdb.connect()]
-    debts:
-      - scripts/audit_crosswalk.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/climate_validation.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/cptec_validation.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/link_coverage.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/link_impossibility.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/linkage_study.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/neonatal_size_codes.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/profile_hotpaths.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/race_across_systems.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/race_code_swap.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/race_settings.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/route_pairs_by_age.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []
   open-an-archive-zip-rar-7z-tar:
     imports: [zipfile, rarfile, py7zr, tarfile, 'shutil:unpack_archive']
     job: "open an archive (zip, RAR, 7z, tar, LHA)"
@@ -327,11 +306,6 @@ capabilities:
     detect: 'zipfile\.ZipFile\(|tarfile\.open\(|\bpy7zr\b|\brarfile\b'
     witness: ['with zipfile.ZipFile(path) as z:', import py7zr]
     debts:     # thirteen modules paid 2026-12-06
-      - scripts/build_bridges.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/build_cbo.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/build_code_structures.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/build_icd10.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/ibge_dtb_vintages.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/verify_distribution.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
       - pipeline.py   # :816 a docstring that names the library; the archive is opened by decode.archives
@@ -348,9 +322,7 @@ capabilities:
     home: [transport.py]
     detect: '\bhttpx\.(get|post|stream|Client)\(|urllib\.request\.urlopen\(|\brequests\.(get|post)\('
     witness: [r = httpx.get(url), r = requests.get(url)]
-    debts:     # paid 2026-12-06
-      - scripts/build_cnae.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/sih_money_units.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # paid 2026-12-06
   open-an-ftp-connection:
     imports: [ftplib]
     job: "open an FTP connection"
@@ -363,12 +335,7 @@ capabilities:
     home: [textenc.py]
     detect: 'unicodedata\.normalize\('
     witness: ['s = unicodedata.normalize("NFKD", name)']
-    debts:     # paid 2026-12-06
-      - scripts/audit_sinan_dictionaries.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/draft_column_roles.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/harvest_codes.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/ibge_dtb_vintages.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/propose_missing.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # paid 2026-12-06
   read-a-curation-yaml:
     imports: [yaml]
     job: "read a curation YAML"
@@ -376,15 +343,9 @@ capabilities:
     detect: '\byaml\.(safe_)?load\('
     witness: [spec = yaml.safe_load(handle)]
     debts:
-      - scripts/attach_codelists.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/audit_sinan_dictionaries.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/audit_vagueness.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/draft_column_roles.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/harvest_codes.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/linkage_study.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/registry_fields.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/reorganize_curation.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/validate_curation.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
       - scripts/check_docs.py   # :85, :87 read model/model.yml and model/overlay.yml (the architecture model, not a curation file); the check runs without importing the package
   ask-the-machine-how-much-memory-is:
@@ -393,16 +354,14 @@ capabilities:
     home: [decode/admission.py, duckdb_session.py]
     detect: 'psutil\.virtual_memory\('
     witness: [free = psutil.virtual_memory().available]
-    debts:     # five modules paid 2026-12-06
-      - scripts/profile_hotpaths.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # five modules paid 2026-12-06
   put-a-finished-file-in-place-of:
     imports: ['os:replace', 'shutil:move']
     job: "put a finished file in place of another (a reader may hold the old one: Windows refuses)"
     home: [persist/staging.py]
     detect: 'os\.replace\('
     witness: ['os.replace(tmp, target)']
-    debts:     # five modules paid 2026-12-06 (staging.publish)
-      - scripts/restamp_link_runs.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # five modules paid 2026-12-06 (staging.publish)
 
   # ---- Rows of the former ARCHITECTURE.md section 5 ("What overlaps"), decided by ADR-0260. Three became patterns
   # (convert-an-age, write-a-derived-file, place-a-municipality-written-by-code). The finished unifications no
@@ -463,15 +422,13 @@ capabilities:
     home: [_age.py]
     detect: '365\.25|/\s*365(\.0)?\b|\*\s*365(\.0)?\b'     # a day-to-year conversion, the tell of a hand age converter
     witness: [years = days / 365.25, years = days / 365]
-    debts:
-      - scripts/build_code_structures.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []
   write-a-derived-file:
     job: "keep a derived file: write it under a temporary name and swap it in (persist.kept.write_atomic, kept, cap_by_recency; ADR-0224)"
     home: [persist/kept.py, persist/staging.py]
     detect: 'with_suffix\([^)]*\.(tmp|part)[''"]|\+\s*[''"]\.(tmp|part)[''"]|\.(tmp|part)[''"]\)|mkstemp\(|NamedTemporaryFile\('
     witness: [tmp = path.with_suffix(".tmp"), 'fd, name = tempfile.mkstemp()']
-    debts:     # paid 2026-12-06: the blob store and the seed call kept.write_if_absent, modelled.reencode write_atomic, sigtap write_parquet_atomic
-      - scripts/restamp_link_runs.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # paid 2026-12-06: the blob store and the seed call kept.write_if_absent, modelled.reencode write_atomic, sigtap write_parquet_atomic
     not_the_job:
       - acquire/cache.py           # sweeps the leftovers of downloads (incoming/*.part), writes none
       - transport.py               # :204 a resumable download's .part, kept for If-Range resume: another job
@@ -480,8 +437,7 @@ capabilities:
     home: [geography.py, normalize/geo.py]
     detect: 'str\(\w+\)\[:6\]|\b(code7?|c7|code|municipality\w*|muni\w*|six|seven|mun\w*|cod\w*)\)?\[:6\]|starts?_?with\(\s*[''"]53|LIKE\s+''53'
     witness: ['six = str(code)[:6]', 'if code.startswith(''53''):']
-    debts:     # paid 2026-12-06: a known 7-digit code goes through geography.six_of, a record's code through place_six
-      - scripts/ciha_residence_check.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []     # paid 2026-12-06: a known 7-digit code goes through geography.six_of, a record's code through place_six
     not_the_job:
       - sources/sigtap.py          # :319 a SIGTAP procedure code's first six digits (its organisation form), not a place
 
@@ -491,8 +447,7 @@ capabilities:
     home: [acquire/cache.py]
     detect: 'def \w*(sha256|sha1|digest|hash)\w*\(\s*(path|p|file|f|fp|filename)\b'     # a hand-defined file digest function
     witness: ['def sha256_of(path):']
-    debts:
-      - scripts/build_resources.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []
     not_the_job:
       - persist/reference.py       # :681 _resource_digest_at now calls the home; the matching line is the memo's own def
       - persist/versions.py        # :57 file_digests reads a partition's stored provenance digests, hashes nothing
@@ -516,9 +471,9 @@ capabilities:
     home: []
     detect: 'fill_null\(\s*0|fill_null\([^()]*(\([^()]*\))?[^()]*,\s*0(\.0)?\s*\)|fillna\(\s*0|nan_to_num\('     # widened 2026-12-06: pc.fill_null(x, 0) passed the first form
     witness: ['x = pc.fill_null(x, 0)', df = df.fillna(0), v = np.nan_to_num(v)]
-    debts:
-      - scripts/live.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []
     not_the_job:
+      - scripts/live.py            # :555 sizes and sums of three groupbys set side by side: a (sex, band) group one side does not have is a count of nothing, 0 by definition
       - cubes.py                   # :686 a row-wise sum of several columns: a part with no number adds nothing, a row where no part holds one stays null (the if_else beside it)
       - intake.py                  # :2110 counts of two sides after a join: no row on a side is a count of 0
       - linkage/levels.py          # :343 a difference computed under a mask: rows with a null on either side are set apart by `missing`
@@ -533,7 +488,6 @@ capabilities:
     witness: [code = code.zfill(6), code = code.lstrip("0")]
     debts:     # fields.py and profile/detectors.py paid 2026-12-06: no state code has one digit, the pad did nothing
       - scripts/build_banks.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/ibge_dtb_vintages.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
       - semantics/label_bindings.py   # a composite key's parts at the widths curation declares for them: a declared width, not one guessed to make a join succeed
       - sources/census_codes.py    # IBGE's workbook types '0412' as the number 412 inside the two blocks its own heading rows mark; the classification's width is restored there and nowhere else
@@ -555,8 +509,7 @@ capabilities:
     home: [config.py, locate.py]
     detect: '/\s*[''"](lake|registries|modelled)[''"]|joinpath\(\s*[''"](lake|registries|modelled)[''"]|Path\([^)]*,\s*[''"](lake|registries|modelled)[''"]'
     witness: [lake = root / "lake"]
-    debts:
-      - scripts/climate_validation.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []
   give-a-code-its-label-by-hand:
     job: "give a code its label from a hand dict in code ({'1': 'M'}, {'4': 'Parda'}) (forbidden by PRIN-never-guess-a-code: labels come from the codelists through lookups and semantics.categories)"
     home: [lookups.py, semantics/categories.py]

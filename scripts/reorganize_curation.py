@@ -44,6 +44,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pegasus_data.ontology import Ontology  # noqa: E402
+from pegasus_data.semantics.curation import load_yaml_text, read_yaml  # noqa: E402
 
 ROOT = Path("src/pegasus_data/curation/variables")
 
@@ -94,7 +95,7 @@ def main() -> None:
     duplicates: list[str] = []
 
     for path in sorted(ROOT.rglob("*.yml")):
-        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        doc = read_yaml(path)
         system = str(doc.get("system", "")).upper()
         if not system:
             print(f"  SKIP {path.name}: no system: key")
@@ -199,7 +200,7 @@ def main() -> None:
     # ---- verify, then swap ------------------------------------------------
     after: dict[tuple[str, str], dict[str, Any]] = {}
     for path in sorted(staging.rglob("*.yml")):
-        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        doc = load_yaml_text(path.read_text(encoding="utf-8")) or {}
         system = str(doc.get("system", "")).upper()
         for name, body in (doc.get("variables") or {}).items():
             after[(system, str(name))] = dict(body or {})

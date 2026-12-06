@@ -39,6 +39,17 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+#: the p90 radius of a CEP's addresses in bands closed below (`_age.bands`)
+_RADIUS_BANDS = ["<300 m", "300 m-1 km", "1-2 km", ">=2 km"]
+
+
+def _radius_band(values: Any) -> Any:
+    import pandas as pd
+
+    from pegasus_data._age import bands
+
+    return pd.Series(pd.Categorical.from_codes(bands(values, [-1, 300, 1000, 2000]), categories=_RADIUS_BANDS), index=values.index)
+
 ROOT = Path(__file__).resolve().parents[1]
 PROBES = ROOT / "data" / "probes" / "live"
 #: A home kept across runs; unset, each run makes a new one and adopts it into the one data home after it.
@@ -335,6 +346,7 @@ def s_conditions() -> dict[str, Any]:
 def s_sweep() -> dict[str, Any]:
     """Every declared dataset, queried for its cheapest publication: does it return labelled rows?"""
     from pegasus_data import PublishedEmpty, explore, plan, query
+    from pegasus_data.normalize.time import month_of
     from pegasus_data.ontology import Ontology
 
     only = [x.strip().upper() for x in os.environ.get("PEGASUS_SWEEP", "").split(",") if x.strip()]
@@ -376,7 +388,7 @@ def s_sweep() -> dict[str, Any]:
                 entry["skip"] = f"sweep budget of {budget_mb:.0f} MB reached"
                 results[code] = entry
                 continue
-            month = int(cheapest.get("yyyymm") or 0) % 100
+            month = month_of(cheapest.get("yyyymm")) or 0
             period = f"{year}-{month:02d}" if month else str(year)
             uf = cheapest.get("uf")
             geography = uf if uf and uf != "BR" else None
@@ -648,7 +660,7 @@ def s_cnefe_cep() -> dict[str, Any]:
                           "of_which_not_the_only": int((~keyed.only & keyed.suffix_000).sum()),
                           "only_cep_municipalities": int(ceps[ceps.municipality_ceps == 1].municipality.nunique())}
     counts = keyed.CEP.value_counts().head(5)
-    spread = pd.cut(keyed.radius_p90_m, [-1, 300, 1000, 2000, np.inf], labels=["<=300 m", "300 m-1 km", "1-2 km", ">2 km"])
+    spread = _radius_band(keyed.radius_p90_m)
     out["spread_of_the_patients_cep"] = {
         "rows": len(keyed), "p90_radius_m_quantiles_of_rows": {f"{int(q * 100)}": round(float(keyed.radius_p90_m.quantile(q)), 1)
                                                                for q in (0.1, 0.25, 0.5, 0.75, 0.9)},
@@ -696,10 +708,8 @@ def s_cnefe_cep() -> dict[str, Any]:
             "municipalities": len(municipalities), "municipalities_with_one_cep": int((municipalities.ceps == 1).sum()),
             "addresses_in_them": int(municipalities[municipalities.ceps == 1].addresses.sum()), "addresses": int(municipalities.addresses.sum()),
             "address_levels": {k: int(levels[f"n_coord_level_{k}"]) for k in ibge_cnefe.LEVELS},
-            "cep_rows_by_p90_radius": {str(k): int(v) for k, v in every.groupby(pd.cut(every.radius_p90_m, [-1, 300, 1000, 2000, np.inf],
-                labels=["<=300 m", "300 m-1 km", "1-2 km", ">2 km"]), observed=False).size().items()},
-            "addresses_by_p90_radius": {str(k): int(v) for k, v in every.groupby(pd.cut(every.radius_p90_m, [-1, 300, 1000, 2000, np.inf],
-                labels=["<=300 m", "300 m-1 km", "1-2 km", ">2 km"]), observed=False).n_addresses.sum().items()},
+            "cep_rows_by_p90_radius": {str(k): int(v) for k, v in every.groupby(_radius_band(every.radius_p90_m), observed=False).size().items()},
+            "addresses_by_p90_radius": {str(k): int(v) for k, v in every.groupby(_radius_band(every.radius_p90_m), observed=False).n_addresses.sum().items()},
             "landmarks_m_from_the_known_place": {
                 cep: ({"addresses": int(r.n_addresses), "radius_p50_m": round(float(r.radius_p50_m)),
                        "metres": round(float(great_circle_km(r.lon, r.lat, lon, lat) * 1000))} if len(found_row) else "not in the CNEFE")

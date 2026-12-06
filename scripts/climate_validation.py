@@ -27,21 +27,21 @@ PAIRS = (("midrange", "(g.tmax + g.tmin) / 2", "temperature_midrange"), ("mid vs
 
 
 def main() -> None:
-    import duckdb
-
+    from pegasus_data.duckdb_session import connect
     from pegasus_data.sources import brdwgd, inmet
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    months, release = brdwgd.municipality_months(load_settings(root=args.root).registry_dir("brdwgd"))
-    stations = inmet.station_months(load_settings(root=args.root).registry_dir("inmet"))
-    con = duckdb.connect()
+    settings = load_settings(root=args.root)
+    months, release = brdwgd.municipality_months(settings.registry_dir("brdwgd"))
+    stations = inmet.station_months(settings.registry_dir("inmet"))
+    con = connect()
     con.register("bm", months)
     con.register("sm", stations)
     con.execute(f"""CREATE TABLE placed AS SELECT DISTINCT station_id, municipality7
-        FROM read_parquet('{(args.root / 'lake' / 'fields' / 'climate').as_posix()}/*/*.parquet', hive_partitioning = true)""")
+        FROM read_parquet('{(settings.lake_dir / 'fields' / 'climate').as_posix()}/*/*.parquet', hive_partitioning = true)""")
     # a gridded month is complete when the product holds the whole month; the last, partial month of a release is left out
     con.execute("""CREATE TABLE g AS SELECT municipality7, year, month, tmax_sum / days AS tmax, tmin_sum / days AS tmin,
             precipitation_mm_sum / days * date_diff('day', make_date(year, month, 1), make_date(year, month, 1) + INTERVAL 1 MONTH) AS precipitation_mm

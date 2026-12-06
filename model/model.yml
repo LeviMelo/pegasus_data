@@ -1,6 +1,6 @@
-project: pegasus_data
-repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: 0dfc254e
+project: agent-ad9927e932ba3eae2
+repo: C:/Users/Galaxy/LEVI/projects/pegasus_data/.claude/worktrees/agent-ad9927e932ba3eae2
+commit: 0068e339
 parts:
 - name: pegasus_data
   root: src/pegasus_data

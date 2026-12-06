@@ -24,13 +24,13 @@ import io
 import re
 import sqlite3
 import sys
-import zipfile
 from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 from pegasus_data.config import label_build_catalog
+from pegasus_data.decode.archives import ArchiveFile
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "sources" / "estrutura-cbo.zip"
@@ -47,9 +47,9 @@ LEVELS = {
 
 def official() -> dict[str, tuple[str, str]]:
     out: dict[str, tuple[str, str]] = {}
-    with zipfile.ZipFile(SOURCE) as zf:
+    with ArchiveFile(SOURCE) as zf:
         for name, level in LEVELS.items():
-            text = zf.read(name).decode("latin-1")
+            text = zf.open(name).read().decode("latin-1")
             for row in csv.DictReader(io.StringIO(text), delimiter=";"):
                 code = (row.get("CODIGO") or "").strip()
                 title = re.sub(r"\s+", " ", (row.get("TITULO") or "").strip())

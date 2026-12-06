@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** the author's review of f30096aa (abnc2027_neuro
 `papers/TRIAL_t06b.md`, W7): "replace, never build beside" (CLAUDE.md §4).
-**Binds:** `src/pegasus_data/decode/spreadsheet.py`, `src/pegasus_data/intake.py`, `src/pegasus_data/sources/ibge_dtb.py`, `scripts/ibge_dtb_vintages.py`
+**Binds:** `src/pegasus_data/decode/spreadsheet.py`, `src/pegasus_data/intake.py`, `src/pegasus_data/sources/ibge_dtb.py`
 **Rests on:** PRIN-one-home-per-job
 
 **Context.** Six places read a spreadsheet, each with its own idea of where the header is and what a cell is:
@@ -23,3 +23,5 @@ removed.
 home equal the home's rows cell for cell (133,704 municipality-months); the probe script writes the same JSON. Still
 open, recorded in ARCHITECTURE §5: the four older source modules keep their own `read_excel` until each is moved
 with its source re-landed and its totals compared.
+
+**Amended 2026-12-06 (the scripts pay their debts):** `scripts/ibge_dtb_vintages.py` was removed: it was a one-off study (OQ-11) whose result stands in `curation/geography.yml`, and its reading of the DTB workbooks is `src/pegasus_data/sources/ibge_dtb.py`.

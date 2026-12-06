@@ -31,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from pegasus_data.semantics.curation import CurationError, parse_variable_file  # noqa: E402
+from pegasus_data.semantics.curation import CurationError, load_yaml_text, parse_variable_file  # noqa: E402
 
 #: Words that make a claim about shape, and what the data would have to look like
 #: for the claim to hold.
@@ -126,9 +126,7 @@ def _evidence(conn: sqlite3.Connection, system: str) -> dict[str, dict[str, obje
 
 
 def check(catalog_path: str, file_path: Path) -> dict[str, object]:
-    import yaml
-
-    raw = yaml.safe_load(file_path.read_text(encoding="utf-8"))
+    raw = load_yaml_text(file_path.read_text(encoding="utf-8"))
     try:
         docs = parse_variable_file(file_path, raw)
     except CurationError as exc:
@@ -286,7 +284,6 @@ def check_schemas() -> int:
 
     from pegasus_data.config import curation_root
     from pegasus_data.semantics import schema
-    from pegasus_data.semantics.curation import load_yaml_text
 
     root = curation_root()
     per_kind: collections.Counter[str] = collections.Counter()
