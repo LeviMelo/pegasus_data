@@ -6,7 +6,7 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-labels-at-read-time**: Labels are joined at read time by the code's validity window, and never taken from today's table for an old year. The lake stores codes: a `<name>_label` column is written only when the person building asks (build --labels, NormalizePlan.emit_labels, off by default, ADR-0173), and a read never answers from a stored label. Do not add label columns in build, intake or normalisation any other way. (guard: tests/test_api.py)
+- **PRIN-labels-at-read-time**: Labels are joined at read time by the code's validity window, and never taken from today's table for an old year. The lake stores codes: a `<name>_label` column is written only when the person building asks (build --labels, NormalizePlan.emit_labels, off by default, ADR-0173), and a read never answers from a stored label. Do not add label columns in build, intake or normalisation any other way. (guard: tests/test_api.py, tests/test_guard_principles.py)
 - **INV-lake-writes-staged**: Writes to the lake are staged beside the target and published atomically; a failed write leaves the old version whole and no debris. (guard: tests/test_staging.py)
 
 ## Decisions in force that bind these files (read one before changing what it decides)

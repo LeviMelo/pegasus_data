@@ -6,7 +6,7 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-column-raises**: A requested column that a generation lacks is never null-filled silently, and no empty table stands for an answer. load, scan, fetch and export raise (MissingColumnError, naming the generations) unless the caller says on_missing_column='null_fill'. query() keeps the declared union schema: the column comes back null for those generations and the answer says so three ways (report.structural_absence, the Arrow metadata pegasus.structural_absence, a warning); a filter on such a column raises. (guard: tests/test_api.py)
+- **PRIN-missing-column-raises**: A requested column that a generation lacks is never null-filled silently, and no empty table stands for an answer. load, scan, fetch and export raise (MissingColumnError, naming the generations) unless the caller says on_missing_column='null_fill'. query() keeps the declared union schema: the column comes back null for those generations and the answer says so three ways (report.structural_absence, the Arrow metadata pegasus.structural_absence, a warning); a filter on such a column raises. (guard: tests/test_api.py, tests/test_guard_principles.py)
 - **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (guard: tests/test_guards.py)
 - **INV-fresh-catalog-is-seed**: A fresh catalog is the shipped seed; every door reads the catalog, never a shipped file directly, except the label pack and the geography packs. (guard: tests/test_query_api.py)
 

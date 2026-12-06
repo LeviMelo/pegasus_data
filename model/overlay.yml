@@ -119,18 +119,18 @@ principles:
   PRIN-missing-is-not-zero:
     text: "Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence."
     applies_to: [_aggregate.py, cubes.py, measures.py, render_groups.py, _vintage.py, intake.py, rates.py, fields.py, retrieve.py, decode/, sources/, studies/]
-    enforced_by: [treat-a-missing-value-as-zero, tests/test_measures.py]
+    enforced_by: [treat-a-missing-value-as-zero, tests/test_measures.py, tests/test_guard_principles.py]
     guard_covers: "capability treat-a-missing-value-as-zero (Python fill_null(0)/fillna(0)/nan_to_num: arch.py ratchet refuses a new line outside its debts; new lines only; SQL COALESCE(x, 0) is not matched, its 19 hits are counts and sort keys) and tests/test_measures.py (an empty mean is undefined, a row where no column parses stays null), run by check K-guards"
     source: "CLAUDE.md §6; ADR-0034, ADR-0169; principles-audit-2 S3, S9"
   PRIN-missing-column-raises:
     text: "A requested column that a generation lacks is never null-filled silently, and no empty table stands for an answer. load, scan, fetch and export raise (MissingColumnError, naming the generations) unless the caller says on_missing_column='null_fill'. query() keeps the declared union schema: the column comes back null for those generations and the answer says so three ways (report.structural_absence, the Arrow metadata pegasus.structural_absence, a warning); a filter on such a column raises."
     applies_to: [_query_engine/, api.py, retrieve.py, normalize/engine.py, view.py, cubes.py]
-    enforced_by: tests/test_api.py     # test_requesting_a_column_no_generation_has_raises (load over a two-generation lake); also tests/test_entry_point_parity.py (load, scan, export raise by default) and tests/test_retrieve.py::TestFetchAppliesThePolicy (fetch); all run by check K-guards
+    enforced_by: [tests/test_api.py, tests/test_guard_principles.py]     # test_requesting_a_column_no_generation_has_raises (load over a two-generation lake); also tests/test_entry_point_parity.py (load, scan, export raise by default) and tests/test_retrieve.py::TestFetchAppliesThePolicy (fetch); all run by check K-guards
     source: "CLAUDE.md §6; ADR-0034; tests/test_missing_column_policy.py docstring (CR-03)"
   PRIN-labels-at-read-time:
     text: "Labels are joined at read time by the code's validity window, and never taken from today's table for an old year. The lake stores codes: a `<name>_label` column is written only when the person building asks (build --labels, NormalizePlan.emit_labels, off by default, ADR-0173), and a read never answers from a stored label. Do not add label columns in build, intake or normalisation any other way."
     applies_to: [build.py, intake.py, normalize/, persist/lake.py, view.py, semantics/label_bindings.py, labelpack.py, lookups.py]
-    enforced_by: tests/test_api.py     # test_labels_are_joined_not_projected: a SEXO_label stored in the Parquet never reaches the answer, the label comes from the read-time join (check K-guards). The "never written into the lake" half is unguarded: normalize/engine.py emits <name>_label when a plan asks (emit_labels); a `_label` pattern hit 1 real of 5 lines and is no guard
+    enforced_by: [tests/test_api.py, tests/test_guard_principles.py]     # test_labels_are_joined_not_projected: a SEXO_label stored in the Parquet never reaches the answer, the label comes from the read-time join (check K-guards). The "never written into the lake" half is unguarded: normalize/engine.py emits <name>_label when a plan asks (emit_labels); a `_label` pattern hit 1 real of 5 lines and is no guard
     source: "CLAUDE.md §6; ADR-0011, ADR-0014, ADR-0048, ADR-0185"
   PRIN-exact-width:
     text: "Codes match at their exact width. Never zfill, rjust, lstrip('0') or slice a code to make a join or lookup succeed; a code of another width is refused and counted. Only TabNet's documented rule (semantics/cnv_parser.py, labelpack.py) and a width curation declares pad. A level of a declared code structure (an ICD category, a SIGTAP group) is read through semantics.code_structures, not cut by hand."
@@ -152,12 +152,12 @@ principles:
   PRIN-sentinels-per-field:
     text: "Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule that nulls or recodes a value. Do not write '9999 means open end' or a blanket '9'/'99' = unknown in code. The profiler's DATE_SENTINELS (profile/detectors.py) only keeps a date column from being scored as not-a-date; it changes no value."
     applies_to: [normalize/, decode/, profile/detectors.py, semantics/ledger.py, crosswalk.py, registry.py, linkage/]
-    enforced_by: tests/test_normalize.py     # test_sentinel_nulling_is_per_field: normalize_batch nulls "9" in SEXO, where it is declared, and keeps it in ESCOLARIDADE (check K-guards). A code-side global rule written elsewhere is not caught
+    enforced_by: [tests/test_normalize.py, tests/test_guard_principles.py]     # test_sentinel_nulling_is_per_field: normalize_batch nulls "9" in SEXO, where it is declared, and keeps it in ESCOLARIDADE (check K-guards). A code-side global rule written elsewhere is not caught
     source: "CLAUDE.md §6; ADR-0010, ADR-0106, ADR-0189; principles-audit-2 T11, T22"
   PRIN-keep-the-raw-value:
     text: "Writing a label never discards the raw value: the code stays beside its label ('Masculino (1)', '9 (?)' when undecoded) and a parsed column keeps its _raw text. Only the presentation the caller asks for by name (present='labels': labels alone) returns a label without its code; nothing stored and no default does. Do not overwrite a code column with its label or drop _raw."
     applies_to: [view.py, presentation.py, semantics/label_bindings.py, normalize/, _query_engine/request.py, cubes.py]
-    enforced_by: tests/test_api.py     # TestLoad: an internal and an external code keep their code beside the label through load() (check K-guards)
+    enforced_by: [tests/test_api.py, tests/test_guard_principles.py]     # TestLoad: an internal and an external code keep their code beside the label through load() (check K-guards)
     source: "CLAUDE.md §6; ADR-0010, ADR-0084"
   PRIN-record-source-conflicts:
     text: "When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update."
@@ -177,13 +177,13 @@ principles:
   PRIN-identifiers-pass-through:
     text: "Personal identifiers (CNS, CPF, names, CNPJ) pass through unmodified and stay flagged as identifiers: never hash, trim or normalise the stored column, and never put one inside a label."
     applies_to: [normalize/, linkage/, view.py, presentation.py, labelpack.py, registry.py, crosswalk.py]
-    unchecked: true
-    why: "looked for: hashing or trimming beside a CNS/CPF/CNPJ name (2 hits, both label splits in labelpack.py); tests/test_profile.py flags an identifier but nothing tests that it passes through unmodified"
+    enforced_by: [tests/test_guard_principles.py]
+    guard_covers: "test_an_identifier_passes_through_byte_identical: normalize_batch leaves an identifier's bytes as filed (a trim or an upper-casing in the string branch fails it, seen 2026-12-06). Linkage, view.py and labelpack.py are not covered"
     source: "CLAUDE.md §6; ADR-0032, ADR-0102"
   PRIN-aggregates-are-sums:
     text: "A stored aggregate holds mergeable sums and counts (accumulator state), never a finished mean, rate or share; ratios are computed at read time from the stored sums and counts."
     applies_to: [_aggregate.py, measures.py, cubes.py, rates.py, serve/]
-    enforced_by: tests/test_measures.py     # the monoid laws, test_mean_of_the_union_equals_merging_the_states (a stored finished mean would fail it), non-mergeable kinds refused at declaration (check K-guards)
+    enforced_by: [tests/test_measures.py, tests/test_guard_principles.py]     # the monoid laws, test_mean_of_the_union_equals_merging_the_states (a stored finished mean would fail it), non-mergeable kinds refused at declaration (check K-guards)
     source: "CLAUDE.md §6; ADR-0050"
   PRIN-data-facts-are-declared:
     text: "Facts about the data live in curation YAML, not code: no column names, code meanings ('1' means SUS), system branches (== 'SIM'), dataset lists, thresholds or published tables in Python. Declare them (roles, fields.yml, codelists.yml, products.yml, quality.yml) and read them."
@@ -234,7 +234,7 @@ invariants:
   - id: INV-lake-writes-staged
     text: "Writes to the lake are staged beside the target and published atomically; a failed write leaves the old version whole and no debris."
     applies_to: [persist/staging.py, persist/kept.py, persist/lake.py, intake.py, build.py]
-    guard: tests/test_staging.py       # target appears only when the write finishes; failed write/rebuild leaves the old intact
+    guard: tests/test_staging.py       # target appears only when the write finishes; failed write/rebuild leaves the old intact; tests/test_guard_principles.py (run by K-guards) fails when a partition is written unstaged, staging is left behind, or publish copies
     source: "former ARCHITECTURE.md invariants; ADR-0038, ADR-0224"
   - id: INV-resources-not-written
     text: "resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory."
@@ -252,6 +252,7 @@ capabilities:
     job: "read a number written as text (decimal comma or point, optional sign; '1.234,5', '-', blank are null, never 0)"
     home: [normalize/types.py]     # to_number, cast_numeric
     detect: '[''"],[''"]\s*,\s*[''"]\.[''"]'     # a comma-to-point swap, the tell of a hand-rolled decimal-comma reader
+    witness: ['x = float(text.replace(".", "").replace(",", "."))']
     debts:
       - intake.py   # :1407 `figure`: TabNet prints '-' for a true zero, so 0.0 is the source's meaning there; to_number would null it and break the check-total sum. Stays until a TabNet unit shows what changes
       - scripts/sih_money_units.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -262,12 +263,14 @@ capabilities:
     job: "put values into closed-open bands by edges (age in years to five-year or declared bands; -1/ZIG where unknown)"
     home: [_age.py]                # bands, band_column
     detect: 'np\.digitize\(|pd\.cut\(|//\s*5\b'
+    witness: ['band = np.digitize(age, edges)', group = age // 5]
     debts:     # paid 2026-12-06: four study modules band through _age.bands by edges
       - scripts/live.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
   read-a-period:
     job: "read, split or compose a period written as YYYYMM (year, month, ranges, month validity)"
     home: [normalize/time.py]      # competencia_to_year_month, year_of, month_of, compose, month_range, ...
     detect: '//\s*100\b|%\s*100\b'
+    witness: [year = competencia // 100, month = competencia % 100]
     debts:     # paid 2026-12-06 (nine modules)
       - scripts/live.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/role_evidence.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -280,6 +283,7 @@ capabilities:
     job: "spell a dataset identifier in its one canonical form (SIM.DO -> SIM-DO)"
     home: [ontology.py]            # dataset_key
     detect: '\.upper\(\)\.replace\(\s*[''"]\.[''"]\s*,\s*[''"]-[''"]\s*\)|\.replace\(\s*[''"]\.[''"]\s*,\s*[''"]-[''"]\s*\)\.upper\(\)'
+    witness: ['key = name.upper().replace(".", "-")']
     debts:                      # paid on 2026-11-09 (ten copies); registered so a new one is caught
       - scripts/audit_role_years.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/propose_missing.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -288,6 +292,7 @@ capabilities:
     job: "read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it"
     home: [semantics/categories.py]    # canonical_sex, canonical
     detect: 'startswith\(\s*[''"][mMfF][''"]\s*\)|\[0\]\s*==\s*[''"][mMfF][''"]|==\s*[''"]M[''"]\s+else|[''"](?i:masculino|feminino)[''"]'
+    witness: ['if label.startswith("M"):', sex = 1 if label == "Masculino" else 2]
     debts:     # rates.py paid 2026-12-06: categories.yml gained the label pack's male/female spellings
       - scripts/catchall_audit.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
@@ -301,6 +306,7 @@ capabilities:
     job: "open a DuckDB connection (memory limit, spill directory)"
     home: [duckdb_session.py]
     detect: 'duckdb\.connect\(|memory_limit'
+    witness: [con = duckdb.connect()]
     debts:
       - scripts/audit_crosswalk.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/climate_validation.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -319,6 +325,7 @@ capabilities:
     job: "open an archive (zip, RAR, 7z, tar, LHA)"
     home: [decode/archives.py, decode/lha.py]
     detect: 'zipfile\.ZipFile\(|tarfile\.open\(|\bpy7zr\b|\brarfile\b'
+    witness: ['with zipfile.ZipFile(path) as z:', import py7zr]
     debts:     # thirteen modules paid 2026-12-06
       - scripts/build_bridges.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/build_cbo.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -333,12 +340,14 @@ capabilities:
     job: "read a spreadsheet (xls, xlsx, ods) as a table"
     home: [decode/spreadsheet.py]
     detect: 'read_excel\(|\bxlrd\.|openpyxl\.load_workbook'
+    witness: [df = pd.read_excel(path), wb = openpyxl.load_workbook(path)]
     debts: []     # seven modules paid 2026-12-06; sheets(typed=) for readers that need the cell's type
   make-an-http-request-retries-pacing-resume:
     imports: [requests, httpx, urllib.request]
     job: "make an HTTP request (retries, pacing, resume, the browser agent)"
     home: [transport.py]
     detect: '\bhttpx\.(get|post|stream|Client)\(|urllib\.request\.urlopen\(|\brequests\.(get|post)\('
+    witness: [r = httpx.get(url), r = requests.get(url)]
     debts:     # paid 2026-12-06
       - scripts/build_cnae.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/sih_money_units.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -347,11 +356,13 @@ capabilities:
     job: "open an FTP connection"
     home: [discovery/ftp_client.py]
     detect: 'ftplib\.FTP\('
+    witness: [ftp = ftplib.FTP(host)]
     debts: []
   fold-a-name-for-comparison-accents-case:
     job: "fold a name for comparison (accents, case, hyphens)"
     home: [textenc.py]
     detect: 'unicodedata\.normalize\('
+    witness: ['s = unicodedata.normalize("NFKD", name)']
     debts:     # paid 2026-12-06
       - scripts/audit_sinan_dictionaries.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/draft_column_roles.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -363,6 +374,7 @@ capabilities:
     job: "read a curation YAML"
     home: [semantics/curation.py]
     detect: '\byaml\.(safe_)?load\('
+    witness: [spec = yaml.safe_load(handle)]
     debts:
       - scripts/attach_codelists.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/audit_sinan_dictionaries.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -380,6 +392,7 @@ capabilities:
     job: "ask the machine how much memory is free (admission, floors)"
     home: [decode/admission.py, duckdb_session.py]
     detect: 'psutil\.virtual_memory\('
+    witness: [free = psutil.virtual_memory().available]
     debts:     # five modules paid 2026-12-06
       - scripts/profile_hotpaths.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
   put-a-finished-file-in-place-of:
@@ -387,6 +400,7 @@ capabilities:
     job: "put a finished file in place of another (a reader may hold the old one: Windows refuses)"
     home: [persist/staging.py]
     detect: 'os\.replace\('
+    witness: ['os.replace(tmp, target)']
     debts:     # five modules paid 2026-12-06 (staging.publish)
       - scripts/restamp_link_runs.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
 
@@ -448,12 +462,14 @@ capabilities:
     job: "convert a recorded age into years (fractional, from measured unit tables): _age.years_column (ADR-0070)"
     home: [_age.py]
     detect: '365\.25|/\s*365(\.0)?\b|\*\s*365(\.0)?\b'     # a day-to-year conversion, the tell of a hand age converter
+    witness: [years = days / 365.25, years = days / 365]
     debts:
       - scripts/build_code_structures.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
   write-a-derived-file:
     job: "keep a derived file: write it under a temporary name and swap it in (persist.kept.write_atomic, kept, cap_by_recency; ADR-0224)"
     home: [persist/kept.py, persist/staging.py]
     detect: 'with_suffix\([^)]*\.(tmp|part)[''"]|\+\s*[''"]\.(tmp|part)[''"]|\.(tmp|part)[''"]\)|mkstemp\(|NamedTemporaryFile\('
+    witness: [tmp = path.with_suffix(".tmp"), 'fd, name = tempfile.mkstemp()']
     debts:     # paid 2026-12-06: the blob store and the seed call kept.write_if_absent, modelled.reencode write_atomic, sigtap write_parquet_atomic
       - scripts/restamp_link_runs.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
@@ -463,6 +479,7 @@ capabilities:
     job: "place a municipality written by code: geography.place_six / place_municipalities (a state of one municipality is that municipality; 7 digits by the first six; legacy_places) (ADR-0249); geography.six_of gives the 6-digit form of a code already known to be a municipality's seven digits"
     home: [geography.py, normalize/geo.py]
     detect: 'str\(\w+\)\[:6\]|\b(code7?|c7|code|municipality\w*|muni\w*|six|seven|mun\w*|cod\w*)\)?\[:6\]|starts?_?with\(\s*[''"]53|LIKE\s+''53'
+    witness: ['six = str(code)[:6]', 'if code.startswith(''53''):']
     debts:     # paid 2026-12-06: a known 7-digit code goes through geography.six_of, a record's code through place_six
       - scripts/ciha_residence_check.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
@@ -473,6 +490,7 @@ capabilities:
     job: "hash a file's bytes (SHA-256 in chunks): acquire.cache.sha256_file (sha256_bytes for bytes in memory)"
     home: [acquire/cache.py]
     detect: 'def \w*(sha256|sha1|digest|hash)\w*\(\s*(path|p|file|f|fp|filename)\b'     # a hand-defined file digest function
+    witness: ['def sha256_of(path):']
     debts:
       - scripts/build_resources.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
@@ -496,16 +514,23 @@ capabilities:
   treat-a-missing-value-as-zero:
     job: "turn a value that was not observed into 0 (forbidden by PRIN-missing-is-not-zero: carry the null and count it; only a count of nothing is 0)"
     home: []
-    detect: 'fill_null\(\s*0|fillna\(\s*0|nan_to_num\('
+    detect: 'fill_null\(\s*0|fill_null\([^()]*(\([^()]*\))?[^()]*,\s*0(\.0)?\s*\)|fillna\(\s*0|nan_to_num\('     # widened 2026-12-06: pc.fill_null(x, 0) passed the first form
+    witness: ['x = pc.fill_null(x, 0)', df = df.fillna(0), v = np.nan_to_num(v)]
     debts:
       - scripts/live.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
     not_the_job:
+      - cubes.py                   # :686 a row-wise sum of several columns: a part with no number adds nothing, a row where no part holds one stays null (the if_else beside it)
+      - intake.py                  # :2110 counts of two sides after a join: no row on a side is a count of 0
+      - linkage/levels.py          # :343 a difference computed under a mask: rows with a null on either side are set apart by `missing`
+      - render_groups.py           # :153 a null held as 0 only to find runs; 0 is refused as a value to ask for
+      - semantics/event_types.py   # :810-827 a grid of counts summed with its unfilled cells counted apart (`unquantified`, `n_filled`)
       - rates.py                   # event counts after a merge (no event observed is a count of 0); the population reported as 0 was fixed 2026-12-06
       - proximity.py               # :157 a sort key of a column coerced to numbers; no value is reported
   pad-a-code-to-a-width:
     job: "pad or strip a code to another width (forbidden by PRIN-exact-width: codes match at their exact width; only TabNet's documented rule pads, in semantics/cnv_parser.py and labelpack.py)"
     home: [semantics/cnv_parser.py, labelpack.py]
     detect: '\.zfill\(|\.rjust\(|lstrip\(\s*[''"]0[''"]\s*\)|utf8_lpad\(|\blpad\('
+    witness: [code = code.zfill(6), code = code.lstrip("0")]
     debts:     # fields.py and profile/detectors.py paid 2026-12-06: no state code has one digit, the pad did nothing
       - scripts/build_banks.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/ibge_dtb_vintages.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -520,6 +545,7 @@ capabilities:
     job: "branch on a system's name in code (forbidden by PRIN-data-facts-are-declared: what differs between systems is declared in curation and read)"
     home: []
     detect: '(==|!=)\s*[''"](SIM|SIH|SIHSUS|SINASC|SINAN|SIA|SIASUS|CNES|CIHA)[''"]|[''"](SIM|SIHSUS|SINASC|SINAN|SIASUS|CNES|CIHA)[''"]\s*(==|!=)|\b(in|not in)\s*[\(\[\{]\s*[''"](SIM|SIH|SIHSUS|SINASC|SINAN|SIA|SIASUS|CNES|CIHA)[''"]'
+    witness: ['if system == "SIM":', 'if system in ("SIHSUS", "CNES"):']
     debts:
       - scripts/draft_column_roles.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
       - scripts/linkage_study.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
@@ -528,12 +554,14 @@ capabilities:
     job: "build a path of the data home by hand (forbidden by PRIN-paths-from-the-home: Settings.lake_dir, registry_dir, modelled_dir and the stores' own readers give every path)"
     home: [config.py, locate.py]
     detect: '/\s*[''"](lake|registries|modelled)[''"]|joinpath\(\s*[''"](lake|registries|modelled)[''"]|Path\([^)]*,\s*[''"](lake|registries|modelled)[''"]'
+    witness: [lake = root / "lake"]
     debts:
       - scripts/climate_validation.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
   give-a-code-its-label-by-hand:
     job: "give a code its label from a hand dict in code ({'1': 'M'}, {'4': 'Parda'}) (forbidden by PRIN-never-guess-a-code: labels come from the codelists through lookups and semantics.categories)"
     home: [lookups.py, semantics/categories.py]
     detect: '[''"][0-9][''"]\s*:\s*[''"](M|F|I|Homem|Mulher|Masc\w*|Fem\w*|Ignorado|Branca|Preta|Parda|Amarela|Ind[ií]gena)[''"]'
+    witness: ['SEX = {''1'': ''Masculino'', ''2'': ''Feminino''}']
     debts: []
     not_the_job:
       - semantics/curation.py      # :97 a comment showing the shape of an inline codelist
@@ -545,6 +573,6 @@ checks:
   - {id: K-docs, run: "python scripts/check_docs.py", timeout: 120}
   - {id: K-layers, run: "python scripts/layers.py", timeout: 120}
   - id: K-guards
-    run: "python -m pytest -q -p no:cacheprovider tests/test_guards.py tests/test_api.py tests/test_entry_point_parity.py tests/test_retrieve.py::TestFetchAppliesThePolicy tests/test_measures.py tests/test_normalize.py tests/test_semantics.py::TestDictionaryMerge tests/test_view.py::TestSystemScoping"
+    run: "python -m pytest -q -p no:cacheprovider tests/test_guards.py tests/test_guard_principles.py tests/test_api.py tests/test_entry_point_parity.py tests/test_retrieve.py::TestFetchAppliesThePolicy tests/test_measures.py tests/test_normalize.py tests/test_semantics.py::TestDictionaryMerge tests/test_view.py::TestSystemScoping"
     timeout: 300
     guards: [INV-resources-not-written]

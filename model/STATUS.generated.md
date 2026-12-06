@@ -1,6 +1,6 @@
 # pegasus_data: status
 
-Generated from the model, the log and the open work (commit abdc0b13). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
+Generated from the model, the log and the open work (commit 828c7f04). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
 
 ## Debts: 57 places where a pattern finds a job done beside its home
 
@@ -22,29 +22,27 @@ A pattern matches text, so each is a candidate until read: a real second impleme
 ## Stated and enforced by nothing
 
 - 12 capabilities
-- 23 capabilities whose pattern or imports were never shown to match (no `witness`)
 - 16 capabilities held by a pattern alone (a reworded call passes; no `imports`)
 - 1 invariants with no test or check named
-- 1 principles enforced by nothing
 
 ## What guards each principle and invariant
 
 A pattern is a regular expression over single lines: a reworded copy passes it. An import list holds whatever the spelling. A test or a check runs code.
 
 - PRIN-never-guess-a-code: 2 patterns (regex alone)
-- PRIN-missing-is-not-zero: 1 patterns, 1 tests
-- PRIN-missing-column-raises: 1 tests
-- PRIN-labels-at-read-time: 1 tests
+- PRIN-missing-is-not-zero: 1 patterns, 2 tests
+- PRIN-missing-column-raises: 2 tests
+- PRIN-labels-at-read-time: 2 tests
 - PRIN-exact-width: 2 patterns (regex alone)
 - PRIN-place-municipality-by-the-rule: 1 patterns (regex alone)
 - PRIN-codelist-keyed-by-system: 1 tests
-- PRIN-sentinels-per-field: 1 tests
-- PRIN-keep-the-raw-value: 1 tests
+- PRIN-sentinels-per-field: 2 tests
+- PRIN-keep-the-raw-value: 2 tests
 - PRIN-record-source-conflicts: 1 tests
 - PRIN-period-geography-select-publications: 1 tests
 - PRIN-official-values-not-recomputed: 1 tests
-- PRIN-identifiers-pass-through:  (unchecked)
-- PRIN-aggregates-are-sums: 1 tests
+- PRIN-identifiers-pass-through: 1 tests
+- PRIN-aggregates-are-sums: 2 tests
 - PRIN-data-facts-are-declared: 1 patterns (regex alone)
 - PRIN-paths-from-the-home: 1 patterns (regex alone)
 - PRIN-one-home-per-job: 16 patterns, 8 import lists
@@ -91,5 +89,5 @@ A pattern is a regular expression over single lines: a reworded copy passes it. 
 
 ## The log
 
-- 262 decisions, 252 in force; 12 of 79 components have no decision naming them
-- 269 measurements; 0 do not say which commit they measured
+- 263 decisions, 253 in force; 11 of 79 components have no decision naming them
+- 270 measurements; 0 do not say which commit they measured

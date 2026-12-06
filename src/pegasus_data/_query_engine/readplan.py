@@ -149,6 +149,33 @@ def schema_presence(store: CatalogStore, families: Sequence[Mapping[str, Any]]) 
     return store.memo(("presence", signatures), load_presence)
 
 
+def widest_filed(store: CatalogStore, families: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """``FIELD -> the widest any of these generations files it`` (the DBF header's declared width, from the schema
+    census), for the fields every generation that carries them declares a width for. A cell can be shorter than its
+    field (trailing blanks are trimmed), never longer: a code of more characters matches no record."""
+    signatures = tuple(sorted({str(f["schema_signature"]) for f in families}))
+    if not signatures:
+        return {}
+
+    def load_widths() -> dict[str, int]:
+        widest: dict[str, int] = {}
+        unknown: set[str] = set()
+        for start in range(0, len(signatures), 500):
+            chunk = signatures[start:start + 500]
+            marks = ",".join("?" for _ in chunk)
+            for row in store.query(
+                f"SELECT field_name AS fld, width AS w FROM schema_header_facts WHERE schema_signature IN ({marks})", chunk,
+            ):
+                name, width = str(row["fld"]).upper(), row["w"]
+                if not width or int(width) <= 0:
+                    unknown.add(name)
+                else:
+                    widest[name] = max(widest.get(name, 0), int(width))
+        return {name: width for name, width in widest.items() if name not in unknown}
+
+    return store.memo(("widths", signatures), load_widths)
+
+
 def require_known_columns(
     store: CatalogStore, system: str, series: str | None, dataset_families: Sequence[Mapping[str, Any]],
     columns: Sequence[str], *, exempt: frozenset[str] = frozenset(),

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal, cast
 
 from ..crosswalk import EnrichmentReport, EnrichmentRequest
-from ..normalize.time import month_label, month_of, parse_month, year_bounds, year_of
+from ..normalize.time import add_months, month_label, month_of, parse_month, year_bounds, year_of
 from ..persist.lake import LakePartition
 from ..providers import ResourceRequirement
 
@@ -103,6 +103,15 @@ class Adaptation:
     requested: str
     effective: str
     reason: str
+
+    @property
+    def answers_as_asked(self) -> bool:
+        """Whether the answer is exactly what was requested, reached another way: the nation read as its states, a
+        year read once where it is published twice, a partition read from the source. Such an adaptation is recorded
+        (`report.adaptations`) and not warned about; one that returns something else (a coarser period, months the
+        source never filed) is a warning. Before 2026-12-06 every national read of a per-state dataset warned, once
+        per year read, with a text that called the states an "effective period"."""
+        return self.kind in ("geography", "lake_partition")
 
 
 @dataclass(frozen=True, slots=True)
@@ -260,8 +269,8 @@ def _period(value: object) -> Period | None:
     if value is None:
         return None
     values = list(value) if isinstance(value, (tuple, list)) else [value]
-    if len(values) not in {1, 2}:
-        raise ValueError("period must be one value or a (start, end) pair")
+    if not values:
+        raise ValueError("period is empty: pass one value (2019, \"2019-03\") or a (start, end) pair")
 
     def parse(item: object, *, end: bool) -> tuple[int, str]:
         text = str(item).strip()
@@ -273,6 +282,17 @@ def _period(value: object) -> Period | None:
             return month, "month"
         raise ValueError(f"period value {item!r} must be YYYY or YYYY-MM")
 
+    if len(values) > 2:
+        # a list of more than two periods is the range it spells when its periods follow one another with no gap
+        # ([2017, 2018, 2019]); a list with a gap is refused, because a Period is one stretch of time and reading the
+        # periods between would answer more than was asked
+        spans = sorted({(parse(v, end=False)[0], parse(v, end=True)[0], parse(v, end=False)[1]) for v in values})
+        gap = any(add_months(before[1], 1) != after[0] for before, after in zip(spans, spans[1:], strict=False))
+        if gap or len({kind for _first, _last, kind in spans}) > 1:
+            raise ValueError(f"period {values!r} is a list of {len(values)} values that do not follow one another: pass "
+                             "one value, a (start, end) pair, or consecutive years or months; read separate stretches "
+                             "in separate calls")
+        return Period(spans[0][0], spans[-1][1], cast("Literal['year', 'month']", spans[0][2]))
     start, start_precision = parse(values[0], end=False)
     end, end_precision = parse(values[-1], end=True)
     if start > end:

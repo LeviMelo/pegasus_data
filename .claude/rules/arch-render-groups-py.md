@@ -6,7 +6,7 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: treat-a-missing-value-as-zero [pattern; new lines only: 1 file(s) still listed as debts], tests/test_measures.py)
+- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: treat-a-missing-value-as-zero [pattern; new lines only: 1 file(s) still listed as debts], tests/test_measures.py, tests/test_guard_principles.py)
 
 ## Decisions in force that bind these files (read one before changing what it decides)
 

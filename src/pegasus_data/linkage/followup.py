@@ -300,6 +300,13 @@ def _followup(dataset: str, codes: Iterable[str] | str, *, years: object, geogra
     outcome = spec.outcome
     assert outcome is not None
     table = _table(spec, run.pairs, report, period, area, list(roles), query_kwargs)
+    if table.num_rows == 0:
+        import warnings
+
+        asked = [codes] if isinstance(codes, str) else list(codes)
+        warnings.warn(f"no record of {dataset} in {period}, {area} has a code starting with {asked} (match={match!r}): the "
+                      "follow-up is empty. A code is matched by prefix as the source writes it (I21, not I21.0)",
+                      UserWarning, stacklevel=3)
     if partner_roles := list(partner_roles):
         table = _with_partner(table, spec, run.pairs, partner_roles, right_period or period, right_geo or area, query_kwargs)
     linked = int(table.column("death_date").drop_null().length())

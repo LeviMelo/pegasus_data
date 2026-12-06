@@ -86,6 +86,7 @@ else:
 __all__ = [
     "Catalog",
     "describe",
+    "categories_of",
     "levels",
     "load",
     "load_population",
@@ -1019,8 +1020,10 @@ def load_population(
 ) -> pa.Table:
     """Load a denominator series, refusing a stratification it cannot support and a year it does not hold.
 
-    ``by`` names the axes the caller needs; ``POPTCU`` carries no age and no sex, so asking it for an age breakdown
-    raises rather than silently returning a coarser table that would then be labelled age-standardised. An axis is
+    ``by`` names the axes the caller needs and is a check, not a grouping: the rows come back as the series files
+    them (every sex and age it holds, whatever ``by`` says), and the caller sums them to the axes it wants. ``POPTCU``
+    carries no age and no sex, so asking it for an age breakdown raises rather than silently returning a coarser table
+    that would then be labelled age-standardised. An axis is
     refused by name when the producer does not publish it, and again when the series' files do not carry it. A year
     the files do not hold is refused with the years they do hold: an empty table must not look like a population of
     zero. The municipality codes are as filed (`sources.ibge.materialised`: ``code_widths``; ``geography.to_code7``
@@ -1157,6 +1160,29 @@ def _state_codes(values: Sequence[str]) -> list[str] | None:
         if code not in codes:
             codes.append(code)
     return codes
+
+
+def categories_of(
+    dataset: str,
+    field: str,
+    codes: Sequence[str | None],
+    category: str,
+    *,
+    year: int | None = None,
+    catalog: Catalog | None = None,
+    root: str | Path | None = None,
+    settings: Settings | None = None,
+) -> dict[str, str | None]:
+    """``code -> category`` for the codes of one field of ``dataset``: each code's label in ``year`` (`levels`) read
+    whole as ``curation/categories.yml`` spells the ``category`` (``sex``: M or F; ``race``: white ... indigenous).
+    Every system codes a category its own way (sex is 1/3 in SIH, 1/2 in SIM and SINASC, M/F in SINASC 2014), so a code
+    is never read as a category by itself; a code whose label is none of the declared spellings (ignorado) is None."""
+    from .semantics.categories import canonical
+
+    present = sorted({str(c).strip() for c in codes if c is not None and str(c).strip()})
+    labels = levels(dataset, field, present, year=year, catalog=catalog, root=root, settings=settings)
+    read = canonical(category, pa.array([labels.get(c) for c in present], pa.string())).to_pylist()
+    return dict(zip(present, read, strict=True))
 
 
 def _one_sex_coding(table: pa.Table) -> pa.Table:

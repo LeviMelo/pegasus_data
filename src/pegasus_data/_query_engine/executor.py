@@ -219,8 +219,10 @@ def _require_known_columns(
         # a column NO generation of the dataset carries is a typo or a renamed field: refused here, for the lake and
         # the fetch path alike, instead of coming back as an all-null column with a warning
         with shared_catalog(resolved) as known_store:
-            request.require_known(known_store, resolve_family(
-                known_store, retrieval.system, retrieval.series, None, retrieval.edition))
+            families = resolve_family(known_store, retrieval.system, retrieval.series, None, retrieval.edition)
+            request.require_known(known_store, families)
+            if request.filters:
+                request.warn_wider_than_filed(known_store, families)
 
 
 def _month_range(period: Any) -> tuple[int, int] | None:
@@ -404,6 +406,8 @@ def _report_absence_and_adaptations(report: QueryReport, source_reports: list[An
         item.kind == "time_resolution" for item in retrieval.adaptations
     )
     for adaptation in retrieval.adaptations:
+        if adaptation.answers_as_asked:
+            continue
         message = (
             f"requested {adaptation.requested}; effective period {adaptation.effective}: "
             f"{adaptation.reason}"

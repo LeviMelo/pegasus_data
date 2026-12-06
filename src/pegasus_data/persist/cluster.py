@@ -35,13 +35,16 @@ MIN_GAIN = 0.10
 MIN_REPEAT = 0.20
 MAX_KEY = 6
 PROBE_ROWS = 2_000_000
-#: event records (no repeats) are tried in one more order, on the probe's first rows: its columns of few values, fewest
-#: first. Measured on 400,000 rows (2026-11-26): SIA-PA AL 2015 0.84 of the file order, CIHA RS 2018 0.83; SIH-RD, SIM-DO
+#: event records (no repeats) are tried in one more order, on the probe's first rows: the publication, then its columns of
+#: few values, fewest first. The publication leads so that a month's rows stay together and a month's read skips the
+#: other row groups: sorted by cardinality alone (rule 2), a month of SIA-PA BA 2016 read all 18 groups for 1.52 of
+#: 18.0 million rows; on SIA-PA AC 2016 (827,701 rows) the file order is 6.33 MiB, cardinality alone 4.47, the
+#: publication first 4.68 (2026-12-06). Measured on 400,000 rows (2026-11-26): SIA-PA AL 2015 0.84 of the file order, CIHA RS 2018 0.83; SIH-RD, SIM-DO
 #: and SINASC-DN larger (1.05, 1.15, 1.39), where the file order stays
 EVENT_BLOCK = 400_000
 LOW_CARDINALITY = 0.05
 #: the rule's version: a family's kept choice made by another is measured again
-ORDER_RULE = 2
+ORDER_RULE = 3
 
 
 def _q(name: str) -> str:
@@ -158,17 +161,19 @@ def choose_order(path: Path, con: Any) -> dict[str, Any]:
 
 def _event_order(con: Any, rel: str, names: Sequence[str], data: Sequence[str], out: dict[str, Any],
                  why: str) -> dict[str, Any]:
-    """Records that do not repeat: their columns of few values (under `LOW_CARDINALITY` of the rows, by DuckDB's
-    approximate count), fewest first, against the file order, on the probe's first `EVENT_BLOCK` rows."""
+    """Records that do not repeat: within each publication, their columns of few values (under `LOW_CARDINALITY` of the
+    rows, by DuckDB's approximate count), fewest first, against the file order, on the probe's first `EVENT_BLOCK`
+    rows."""
     by = ", _row" if "_row" in names else ""
     con.execute(f"CREATE OR REPLACE TEMP TABLE _block AS SELECT * FROM {rel} ORDER BY {PUBLICATION}{by} "
                 f"LIMIT {EVENT_BLOCK}")
     try:
         block = int(con.execute("SELECT count(*) FROM _block").fetchone()[0])
         cards = con.execute("SELECT " + ", ".join(f"approx_count_distinct({_q(c)})" for c in data) + " FROM _block").fetchone()
-        order = [c for n, c in sorted((int(n or 0), c) for n, c in zip(cards, data, strict=True)) if 1 < n < LOW_CARDINALITY * block]
-        if not order:
+        few = [c for n, c in sorted((int(n or 0), c) for n, c in zip(cards, data, strict=True)) if 1 < n < LOW_CARDINALITY * block]
+        if not few:
             return {**out, "order": None, "why": f"{why}; no column of few values"}
+        order = [PUBLICATION, *few]
         file_size = _closed_size(con.execute(f"SELECT * FROM _block ORDER BY {PUBLICATION}{by}").to_arrow_table())
         size = _closed_size(con.execute("SELECT * FROM _block ORDER BY " + ", ".join(_q(c) for c in order) + by).to_arrow_table())
     finally:

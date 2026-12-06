@@ -236,6 +236,25 @@ class ReadRequest:
         if names:
             require_known_columns(store, self.system, self.series, families, names, exempt=self.derived_names)
 
+    def warn_wider_than_filed(self, store: CatalogStore, families: Sequence[Mapping[str, Any]]) -> None:
+        """Say so when a row filter's code has more characters than its column is filed with in any generation: codes
+        match at the width filed, so that code selects no record (``CODMUNRES`` is six digits; a seven-digit IBGE code
+        gave an empty table and no word, 2026-11)."""
+        import warnings
+
+        from .readplan import widest_filed
+
+        widths = widest_filed(store, families)
+        for column, prefixes in self.filters.items():
+            width = widths.get(str(column).upper())
+            wider = [p for p in prefixes if width and len(p) > width]
+            if wider:
+                label = f"{self.system}.{self.series}" if self.series else self.system
+                warnings.warn(
+                    f"rows[{column!r}]: {wider[:5]} {'has' if len(wider) == 1 else 'have'} more characters than "
+                    f"{label} files {column} with (at most {width}); codes match at the width filed, so "
+                    f"{'it selects' if len(wider) == 1 else 'they select'} no record", UserWarning, stacklevel=4)
+
 
 def finish(
     request: ReadRequest, groups: Iterable[Group], *, store: CatalogStore, settings: Settings,

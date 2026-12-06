@@ -69,8 +69,11 @@ def cube(source: str, *, place: str = "municipality", by: Sequence[str] = (), wh
     [...]}}`` and a two-column code ``{"A+B": [...]}``. ``periods`` are years, or months (``"2023-12"``) to read those
     months only. ``derived`` names strata made from the record (a records cube): ``{"FAIXA_ETARIA": {"age": "IDADE_anos",
     "bands": [0, 1, 5, ...]}}`` bands the years `query` derives by the system's declared age, ``{"PESO_FAIXA":
-    {"field": "PESO", "bands": [...]}}`` bands a number; a value not decodable is its own level (``ZIG``). Each named in
-    ``by``. ``support`` names a records cube (``records:CNES-ST/rows``) whose places are the ones the source could
+    {"field": "PESO", "bands": [...]}}`` bands a number; a value not decodable is its own level (``ZIG``).
+    ``{"sex": {"category": "sex", "of": "SEXO"}}`` reads a column's codes as a category of ``curation/categories.yml``
+    from each code's label in the period's year (M or F for ``sex``, whatever the system's own codes: SIH's women are 3,
+    SIM's 2), null where the label is none of them; ``"codes": {"M": "1", "F": "2"}`` writes the categories in another
+    cube's coding (the population account's), so the two join. Each named in ``by``. ``support`` names a records cube (``records:CNES-ST/rows``) whose places are the ones the source could
     have recorded: inside it a cell with no record is 0 (``zero``), outside it there is no row. The facts must be held or
     fetchable; a cube of nothing raises, never returns an empty table that could pass for an empty result.
     ``edition`` (a records cube) names the publication channel its records are read from (`semantics.editions`,
@@ -313,6 +316,32 @@ class _Bindings:
 
 
 @dataclass(frozen=True)
+class _CategoryDimension:
+    """A derived stratum that reads a column's codes as a declared category (`api.categories_of`)."""
+
+    name: str
+    category: str
+    field_name: str
+    dataset: str
+    codes: tuple[tuple[str, str], ...] = ()     # category -> the value written for it; empty: the category itself
+
+    def column(self, table: pa.Table, year: int | None = None) -> pa.Array:
+        import pyarrow.compute as pc
+
+        from .api import categories_of
+
+        encoded = pc.dictionary_encode(pc.cast(table.column(self.field_name), pa.string()))
+        if isinstance(encoded, pa.ChunkedArray):
+            encoded = encoded.combine_chunks()
+        distinct = encoded.dictionary.to_pylist()
+        read = categories_of(self.dataset, self.field_name, distinct, self.category, year=year)
+        written = dict(self.codes)
+        levels = [read.get(str(code).strip()) if code is not None else None for code in distinct]
+        mapped = pa.array([written.get(level, level) if written and level is not None else level for level in levels], pa.string())
+        return pc.take(mapped, encoded.indices)
+
+
+@dataclass(frozen=True)
 class _Strata:
     """What `where`, `measure` and `derived` ask of a records cube, resolved against the columns it reads."""
 
@@ -503,12 +532,16 @@ def _kept(table: pa.Table, after: Mapping[str, Any]) -> pa.Table:
     return table
 
 
-def _banded(table: pa.Table, bands: Mapping[str, Any]) -> pa.Table:
-    """The derived strata of ``table``'s input columns (`_age.band_column`, `NumericBandDimension.column`)."""
+def _banded(table: pa.Table, bands: Mapping[str, Any], span: Any = None) -> pa.Table:
+    """The derived strata of ``table``'s input columns (`_age.band_column`, `NumericBandDimension.column`,
+    `_CategoryDimension.column`, whose labels are those of ``span``'s year)."""
     from ._age import band_column, years_column
 
     for name, dim in bands.items():
-        column = band_column(dim, years_column(dim, table)) if hasattr(dim, "form") else dim.column(table)
+        if isinstance(dim, _CategoryDimension):
+            column = dim.column(table, year_of(str(span)[:4]) if span is not None else None)
+        else:
+            column = band_column(dim, years_column(dim, table)) if hasattr(dim, "form") else dim.column(table)
         table = table.append_column(name, column)
     return table
 
@@ -552,7 +585,7 @@ def _count_span(req: _Request, span: Any) -> pa.Table:
         counted = _banded(_placed(_kept(count_events(req.dataset, req.event, period=span, geography=req.publications,
                                                      by=s.group, condition=req.condition, edition=req.edition,
                                                      **s.extra), s.after),
-                                  req.bound), s.bands)
+                                  req.bound), s.bands, span)
         return counted.group_by(cell).aggregate([("events", "sum")]).rename_columns([*cell, "events"])
     if req.condition is not None:
         raise ValueError("a condition on roles applies to an event type's records")
@@ -569,7 +602,7 @@ def _count_span(req: _Request, span: Any) -> pa.Table:
             return streamed
     table = _banded(_placed(_kept(query(req.dataset, period=span, geography=req.publications,
                                         select=columns, present="codes", edition=req.edition, **s.extra), s.after),
-                                 req.bound), s.bands)
+                                 req.bound), s.bands, span)
     return _reduce_rows(table, s, parts_summed, req.bound.place_column)
 
 
@@ -614,7 +647,7 @@ def _count_span_streamed(req: _Request, year: int, columns: list[str], parts_sum
         for column, codes in exact.items():      # a code list on a plain column, as the query's ``rows=`` keeps it
             text = pc.cast(table.column(column), pa.string())
             table = table.filter(pc.fill_null(pc.is_in(text, pa.array([str(c) for c in codes], pa.string())), False))
-        table = _banded(_placed(_kept(table.select(columns), s.after), req.bound), s.bands)
+        table = _banded(_placed(_kept(table.select(columns), s.after), req.bound), s.bands, year)
         return _reduce_rows(table, s, parts_summed, req.bound.place_column, partial=True)
 
     partials: list[pa.Table] = []
@@ -1234,7 +1267,18 @@ def _derived_dimensions(dataset: str, derived: Mapping[str, Mapping[str, Any]]) 
     out: dict[str, Any] = {}
     for name, body in derived.items():
         body = dict(body)
-        if "field" in body:
+        if "category" in body:
+            from .semantics.categories import spellings
+
+            if set(body) - {"category", "of", "codes"} or "of" not in body:
+                raise ValueError(f"derived stratum {name!r}: a category stratum is {{category, of[, codes]}}, got {sorted(body)}")
+            known = set(spellings(str(body["category"]))[1])           # raises on an undeclared category
+            written = {str(k): str(v) for k, v in (body.get("codes") or {}).items()}
+            if written and set(written) != known:
+                raise ValueError(f"derived stratum {name!r}: codes must name every {body['category']} category "
+                                 f"{sorted(known)}, got {sorted(written)}")
+            out[name] = _CategoryDimension(name, str(body["category"]), str(body["of"]), dataset, tuple(sorted(written.items())))
+        elif "field" in body:
             out[name] = parse_band_dimensions({name: body})[0]
         elif "age" in body:
             out[name] = parse_age({"form": "years", "fields": [body["age"]],

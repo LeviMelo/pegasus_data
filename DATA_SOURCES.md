@@ -204,7 +204,8 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
 - **SIM leaves an infant's birth weight and mother's age blank more often the older the infant** (AL 2019, 654 infant
   deaths): weight blank for 50% and maternal age for 36% of deaths at 91-364 days, 5% and 16% at day 0. A link that
   needs either (`sim_infant_deaths_to_sinasc`) reaches 79.6% at day 0 and 25.0% at 91-364 days, and 24% of the children
-  born the year before against 67.5%: its linked share is not a sensitivity (STATUS, open defects).
+  born the year before against 67.5%: its linked share is not one sensitivity but one per age at death (the link's
+  description says so).
 - **SINASC's `CODANOMAL` misses many anomalies a baby is born with** (ABNc t04, 2013-2023): of 517 infant deaths from
   spina bifida (Q05) linked to their birth record, the record codes Q05 in 298 (58%), any neural tube defect in 360 (70%),
   any anomaly in 399 (77%); recording among survivors may differ. Published: about 40% of defects unreported (Luquetti &

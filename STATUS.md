@@ -38,11 +38,17 @@ generates (second implementations owed, elements no check covers, names other pr
 1. **Link evidence and quality as quantities** (`docs/plans/linkage-evidence.md`). Built: quality per horizon on the
    events of the left side (`followup.quantities`, 019cc63f). Not built: evidence declared by the consuming study, one
    cohort engine chosen by measurement, life tables for excess mortality.
-2. **The read and write paths** (profiled 2026-12-06, `docs/evaluation/2026-12-06-consolidation-2.md`): label cells as
-   dictionaries, typed columns in the analysis presentation from the roles' kinds, per-query fixed costs memoised,
-   the month in the cluster order, the provenance columns' size, the DBC inflate in chunks, linkage levels.
-3. **Stronger guards**: 15 of 21 principle guards pass a broken rule (same evaluation); the tests to write are listed
-   there. `scripts/` holds 56 copies of a job listed as debts by file.
+2. **The read and write paths** (ADR-0263; `docs/evaluation/2026-12-06-consolidation-3.md`). Done: labels as
+   dictionaries, the publication first in the cluster order, the DBC inflate in chunks, linkage levels, rates. Left:
+   typed columns in the analysis presentation from declared types (the DBF header's `N`, the roles' kinds; a column
+   with a codelist stays text, an unparsed value is null and counted); a year's read still spends about 12 s on
+   codelist selection and per-group lookups; a link peaks above 3 GB for one small state and most probabilistic
+   time is `probabilistic._distributions_stream`; closed lake files re-sort to the new order only at a re-encode.
+3. **Stronger guards**: 15 of 21 principle guards passed a broken rule
+   (`docs/evaluation/2026-12-06-consolidation-2.md`); seven rules now have a test seen to fail under mutation
+   (`tests/test_guard_principles.py`), eight are left, with what the seven do not cover. `scripts/` holds 56 copies of a
+   job listed as debts by file. The 25 modules under `sources/` are the seam's baseline: each is to become an intake
+   declaration or say which general key it lacks.
 4. **Storage** (`docs/plans/storage.md`): snapshot runs in the lake, cluster keys per dataset, typed DBF numerics.
 5. **The [data] units of `../pegasus_project/BACKLOG.md`**: the concept index; the source assessments of the DEMAS
    API and ANVISA; the publication audit; source definitions and caveats as declarations; SIASI and the DSEI support;
@@ -57,14 +63,10 @@ Each is a call that answers wrong or a gap in a built mechanism; questions about
 | `query("SIM-DO", AL, "2019-03")` | the year's 20,287 rows with a warning ("source publishes annual data; the enclosing publication is returned"): no decision records why | the month's rows by the event-date role the dataset declares, the file's year still named |
 | `query(present="analysis")` | 184 of 188 SIH-RD columns are text: typing waits on catalog profiles this home does not hold | numbers and dates typed from the roles' declared kinds, the raw text kept |
 | intake files published per state land under `uf=BR` (ANS TISS, ICB, BB) | the state is only in the file name; `query(geography=<state>)` refuses them; `info` says so (71aabe05) | land each `across: uf` unit in its state's partition, record its state; move the about 3,600 held TISS files when no session reads ANS |
-| `linked_deaths("SIH.RD", "ZZZ", ...)` | an empty Followup (n=0), no message | refuse or warn: the code matches no record |
-| `query(..., rows={"CODMUNRES": ["2704302"]})` (a width the column never holds) | 0 rows, silently; width-exact by design, a warning was left out for the scan it costs (9779ee89) | a warning when a filter value's width is never held, as labels already warn |
 | `sih_admissions_to_sim` pass 2 | keys on discharge day = death day exactly, plus facility; a death filed the day after discharge with a namesake in the year is lost (AL 2019 I21: 2 of 108 in-hospital deaths) | a one-day tolerance, or the ambiguity resolved by facility |
-| `sim_infant_deaths_to_sinasc`'s spec says the linked share "approximates sensitivity" | the share falls with age at death (79.6% at day 0, 25.0% at 91-364 days) because SIM leaves birth weight and maternal age blank for older infants (DATA_SOURCES §1.7) | the spec states the age gradient; `sensitivity:` not claimed |
-| sex as filed differs across products | SIH women are `3`, SIM/SINASC and the population series `2`, role tables `F`; municipality codes are int or string, 6 or 7 digits; a join of `cube(... by=["SEXO"])` with a population cube silently loses SIH's women | one coding of sex across cube outputs, or a refusal to join unlike codings |
-| `load_population(by=[...])` | `by` is only validated; every sex × age row comes back (POPSVS AL 2010: 16,524 rows for any `by`) | aggregate to `by`, or a docstring that says it does not |
-| `field_rate("cnes_beds_total", years=2019)` | the "requested BR; effective period ..." warning twice | once |
-| `link(..., right_period=[2017, 2018, 2019])` | "period must be one value or a (start, end) pair", not saying a list is refused | the message names the list |
+| municipality codes differ across products | int or string, 6 or 7 digits, by product; a join on the code as filed can lose rows (sex has one coding since 2026-12-06: a cube's category stratum) | one municipality code form across cube outputs |
+| a blank counted as 0 in two places | `sources/anac_air.py:213` sums a blank passenger count as 0; `intake.py:533` lands a row with no year in partition `year=0` | null carried and counted; an unknown-year partition that is not a year (both need the stored files rebuilt) |
+| a curation edit during a running process | `semantics/epoch.curation_epoch` is computed once per process and `lookups._reference_version` stamps only lake and registry files: an inline codelist edited meanwhile is served from the memo | the memo keyed on the curation files it read |
 | a month-named date role not in the lake | 86 such roles declare no `precision` (read correctly by measured layout) | declared when their files are read |
 | three build functions over 200 lines (`labelpack.build_label_pack`, `Builder._materialise_partition`, `Builder.build`) | left: a split is verified only by a label-pack or lake build of hours | split with that verification |
 

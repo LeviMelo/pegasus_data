@@ -405,6 +405,9 @@ class Fetcher:
         terminal = [0]
         _last_seen = [0]
         _last_moved = [time.monotonic()]
+        #: Set by a worker when a path ends or the worker leaves, so the scheduler wakes at once instead of
+        #: finding out on its next 0.25 s poll.
+        moved = threading.Event()
 
         def worker() -> None:
             client = FtpClient(
@@ -425,6 +428,7 @@ class Fetcher:
                 with lock:
                     stats.workers_lost += 1
                     stats.diagnostics.append(("<connect>", str(exc)))
+                moved.set()
                 return
             try:
                 while not cancelled.is_set():
@@ -453,7 +457,9 @@ class Fetcher:
                         with lock:
                             terminal[0] += 1
                         work.task_done()
+                        moved.set()
             finally:
+                moved.set()
                 client.close()
 
         # One session per path at most: each connects, logs in and sends FEAT and SYST before it looks at the queue,
@@ -492,7 +498,8 @@ class Fetcher:
                 elif time.monotonic() - _last_moved[0] > self.stall_timeout:
                     deadline_hit = True
                     break
-                time.sleep(0.25)
+                moved.wait(0.25)
+                moved.clear()
 
         if deadline_hit:
             cancelled.set()

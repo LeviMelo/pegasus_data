@@ -129,7 +129,11 @@ links:
     description: >
       Deaths before one year of life, to
       their birth record. Both files are organised by residence, so almost every
-      such death should have a birth: the linked share approximates sensitivity.
+      such death should have a birth, and the linked share estimates how many of
+      the true pairs the link finds. That share falls with the age at death (79.6%
+      at day 0, 25.0% at 91 to 364 days, AL 2019), because SIM leaves birth weight
+      and the mother's age blank for older infants (DATA_SOURCES.md): report it
+      by age at death, and one share over all infant deaths mixes the ages.
     person: [deceased, baby]   # the same person on each side (linkage/entities.py)
     same_event: false   # a death and the birth before it: two events of one person
     sensitivity: left   # every infant death has its birth: the deaths' linked share is the link's sensitivity

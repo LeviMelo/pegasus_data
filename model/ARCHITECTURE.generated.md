@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit abdc0b13). Do not edit: change the model.
+Generated from the model (commit 828c7f04). Do not edit: change the model.
 
 ## Parts
 
@@ -9,19 +9,19 @@ Generated from the model (commit abdc0b13). Do not edit: change the model.
 ## Principles
 
 - **PRIN-never-guess-a-code**: None *(enforced by: ['read-a-sex-from-its-label', 'give-a-code-its-label-by-hand'])*
-- **PRIN-missing-is-not-zero**: None *(enforced by: ['treat-a-missing-value-as-zero', 'tests/test_measures.py'])*
-- **PRIN-missing-column-raises**: None *(enforced by: tests/test_api.py)*
-- **PRIN-labels-at-read-time**: None *(enforced by: tests/test_api.py)*
+- **PRIN-missing-is-not-zero**: None *(enforced by: ['treat-a-missing-value-as-zero', 'tests/test_measures.py', 'tests/test_guard_principles.py'])*
+- **PRIN-missing-column-raises**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py'])*
+- **PRIN-labels-at-read-time**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py'])*
 - **PRIN-exact-width**: None *(enforced by: ['pad-a-code-to-a-width', 'place-a-municipality-written-by-code'])*
 - **PRIN-place-municipality-by-the-rule**: None *(enforced by: ['place-a-municipality-written-by-code'])*
 - **PRIN-codelist-keyed-by-system**: None *(enforced by: tests/test_view.py)*
-- **PRIN-sentinels-per-field**: None *(enforced by: tests/test_normalize.py)*
-- **PRIN-keep-the-raw-value**: None *(enforced by: tests/test_api.py)*
+- **PRIN-sentinels-per-field**: None *(enforced by: ['tests/test_normalize.py', 'tests/test_guard_principles.py'])*
+- **PRIN-keep-the-raw-value**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py'])*
 - **PRIN-record-source-conflicts**: None *(enforced by: tests/test_semantics.py)*
 - **PRIN-period-geography-select-publications**: None *(enforced by: tests/test_guards.py)*
 - **PRIN-official-values-not-recomputed**: None *(enforced by: tests/test_normalize.py)*
-- **PRIN-identifiers-pass-through**: None
-- **PRIN-aggregates-are-sums**: None *(enforced by: tests/test_measures.py)*
+- **PRIN-identifiers-pass-through**: None *(enforced by: ['tests/test_guard_principles.py'])*
+- **PRIN-aggregates-are-sums**: None *(enforced by: ['tests/test_measures.py', 'tests/test_guard_principles.py'])*
 - **PRIN-data-facts-are-declared**: None *(enforced by: ['branch-on-a-system-name'])*
 - **PRIN-paths-from-the-home**: None *(enforced by: ['build-a-path-in-the-home'])*
 - **PRIN-one-home-per-job**: None *(enforced by: ['parse-a-number-written-as-text', 'band-an-age-or-a-number', 'read-a-period', 'spell-a-dataset-id', 'read-a-sex-from-its-label', 'open-a-duckdb-connection-memory-limit-spill', 'open-an-archive-zip-rar-7z-tar', 'read-a-spreadsheet-xls-xlsx-ods-as', 'make-an-http-request-retries-pacing-resume', 'open-an-ftp-connection', 'fold-a-name-for-comparison-accents-case', 'read-a-curation-yaml', 'ask-the-machine-how-much-memory-is', 'put-a-finished-file-in-place-of', 'convert-an-age', 'write-a-derived-file', 'place-a-municipality-written-by-code', 'hash-a-file-s-bytes', 'open-a-parquet-dataset', 'treat-a-missing-value-as-zero', 'pad-a-code-to-a-width', 'branch-on-a-system-name', 'build-a-path-in-the-home', 'give-a-code-its-label-by-hand'])*
@@ -123,10 +123,10 @@ Generated from the model (commit abdc0b13). Do not edit: change the model.
 - `acquire/`: Downloads into the content-addressed blob store: cache.py (the store, sha256_file), fetcher.py (bounded concurrent downloads, unchanged files skipped; an FTP failure falls back to the mirror, recorded as mirror:<url>, ADR-0122). (6 decisions)
 - `catalog/`: The SQLite catalog, the only memory: store.py (CatalogStore: migrations, upserts, history; shared()/memo(), one read-only connection per process, reads remembered until data_version moves, ADR-0163), seed.py (exports the seed and installs it into a fresh catalog, ADR-0067). (5 decisions)
 - `concurrency.py`: How many transfers run at once: found by the throughput they give, not fixed. (1 decisions)
-- `decode/`: One reader per format, run where it can be killed: service.py (decode_source, the entry), registry.py (dispatch by content probe), base.py, dbc/dbf/lha/duckdb_/text_ readers, archives.py (the one opener of an archive, ADR-0242), spreadsheet.py (the one reader of a sheet, ADR-0243), header.py (DBF headers for the census), duckdb_remote.py (a remote database's tables by ranged reads), isolation.py and _worker.py (killable workers), admission.py (machine-wide decode slots and a free-RAM floor), _native/ (the PKWare DCL decompressor). (15 decisions)
+- `decode/`: One reader per format, run where it can be killed: service.py (decode_source, the entry), registry.py (dispatch by content probe), base.py, dbc/dbf/lha/duckdb_/text_ readers, archives.py (the one opener of an archive, ADR-0242), spreadsheet.py (the one reader of a sheet, ADR-0243), header.py (DBF headers for the census), duckdb_remote.py (a remote database's tables by ranged reads), isolation.py and _worker.py (killable workers), admission.py (machine-wide decode slots and a free-RAM floor), _native/ (the PKWare DCL decompressor). (16 decisions)
 - `discovery/`: The crawl of the FTP tree: ftp_client.py (the one FTP connection; listing verb per directory), crawler.py (concurrent, resumable), listing.py, reconcile.py (moves and disappearances; a crawl that would withdraw a large share fails), https_client.py (the S3 mirror fallback, ADR-0122). (7 decisions)
 - `inventory/`: What each file is, from its name and header: naming.py (system, series, UF, date, part, logical_id), systems.py (resolve_system), build.py, strata.py, schemas.py (the header census by ranged reads), families.py (one family per schema signature and edition). (15 decisions)
-- `persist/`: What is kept: lake.py (writes the lake, reads it from the catalog's list of partitions), staging.py (atomic publish), kept.py (the one way a derived file is kept: write_atomic, kept, cap_by_recency, ADR-0224), held.py (what the home holds of each published file, ADR-0236), versions.py (replaced versions as deltas), cluster.py (row order of a closed partition, ADR-0239), duck.py (DuckDB views), reference.py (version-scoped code tables with the label pack as fallback), decisions.py (label substitutions). (28 decisions)
+- `persist/`: What is kept: lake.py (writes the lake, reads it from the catalog's list of partitions), staging.py (atomic publish), kept.py (the one way a derived file is kept: write_atomic, kept, cap_by_recency, ADR-0224), held.py (what the home holds of each published file, ADR-0236), versions.py (replaced versions as deltas), cluster.py (row order of a closed partition, ADR-0239), duck.py (DuckDB views), reference.py (version-scoped code tables with the label pack as fallback), decisions.py (label substitutions). (29 decisions)
 - `profile/`: Streaming per-field profiles: accumulators.py, detectors.py (semantic detectors), drift.py (schema drift), runner.py. (2 decisions)
 - `progress.py`: No stage may hang silently: a per-item deadline and a heartbeat (§A). (1 decisions)
 - `raw_text.py`: The value as filed, kept where it says more than the typed value: a render learned per column and per landing. (3 decisions)
@@ -138,7 +138,7 @@ Generated from the model (commit abdc0b13). Do not edit: change the model.
 - `_resources.py`: Versioned runtime resources and optional local registry state. (1 decisions)
 - `geography.py`: Supramunicipal geography: which region a municipality belongs to. (11 decisions)
 - `labelpack.py`: The label layer, distilled small enough to ship. (8 decisions)
-- `lookups.py`: Code -> label lookups: the reference tables a rendered column is decoded with. (8 decisions)
+- `lookups.py`: Code -> label lookups: the reference tables a rendered column is decoded with. (9 decisions)
 - `normalize/`: Records into typed columns: engine.py (vectorised normalisation driven by the ledger; MissingColumnError), types.py (to_number, cast_numeric), time.py (the one period module: competencia arithmetic, date readers, epidemiological weeks), geo.py (6- and 7-digit municipality codes, check digit). (8 decisions)
 - `ontology.py`: The data ontology: what the systems and datasets ARE, and how the crawl binds to them. (2 decisions)
 - `registry.py`: Registries (establishments, units, teams) from DATASUS's own current kit (ADR-0086). (5 decisions)
@@ -151,7 +151,7 @@ Generated from the model (commit abdc0b13). Do not edit: change the model.
 - `_availability.py`: When a column existed — as distinct from when it was filled in. (1 decisions)
 - `_dictionary.py`: The dictionary for a fetched table: what each column is, in English.
 - `_explore.py`: What is on DATASUS — answered without downloading anything. (1 decisions)
-- `_query_engine/`: ``query()`` and ``plan()``: source intent before source mechanics. (13 decisions)
+- `_query_engine/`: ``query()`` and ``plan()``: source intent before source mechanics. (14 decisions)
 - `api.py`: The lake doors behind query(): the Catalog facade, describe, load, scan, export, open_lake (with lake_holdings), read_lake, write_table, load_population, load_reference. (3 decisions)
 - `build.py`: Build stages: normalise into the lake, ingest denominators, ingest the API. (10 decisions)
 - `conditions.py`: Record conditions: a topic that is a CONDITION on a record's typed fields, written on roles (ADR-0193). (4 decisions)
@@ -174,14 +174,14 @@ Generated from the model (commit abdc0b13). Do not edit: change the model.
 - `capabilities.py`: What a client may legitimately do with an artifact, projected from curation. (3 decisions)
 - `careflow.py`: What a care-flow graph says about places: self-sufficiency, catchments, communities, health regions. (2 decisions)
 - `concepts.py`: The concept index: which sources hold a condition's codes, in which role, measured on what they publish.
-- `cubes.py`: The cube: one measure observed over place × period × strata, the one space × time object (docs/plans/cubes.md). (8 decisions)
+- `cubes.py`: The cube: one measure observed over place × period × strata, the one space × time object (docs/plans/cubes.md). (9 decisions)
 - `fields.py`: Context fields: IBGE's municipal statistics as a place × year layer. (8 decisions)
-- `linkage/`: Record linkage: records about the same person across systems (ADR-0107). (24 decisions)
+- `linkage/`: Record linkage: records about the same person across systems (ADR-0107). (25 decisions)
 - `measures.py`: The aggregation algebra: what may be combined, and along which axis. (5 decisions)
 - `modelled.py`: The modelled tier: estimates, typed as estimates, never in place of an official series. (3 decisions)
 - `proximity.py`: Proximity graphs between municipalities, as edge lists (handoff §6; DESIGN §4). (7 decisions)
 - `quality.py`: Where a field's values cannot be taken at face value, measured from the data. (1 decisions)
-- `rates.py`: Crude, directly and indirectly age-standardised rates over the Ministry's denominator.
+- `rates.py`: Crude, directly and indirectly age-standardised rates over the Ministry's denominator. (1 decisions)
 - `suggest.py`: Suggest an aggregate recipe from what the data and the curation already know.
 - `workbook.py`: A built aggregate artifact as a presentable Excel workbook.
 
@@ -199,7 +199,7 @@ Generated from the model (commit abdc0b13). Do not edit: change the model.
 
 ### studies
 
-- `studies/`: Modelled products built on the data: the population account, its tensor, backcast and forecast, the race confusion models, registration completeness and the SUS-dependent population. Nothing below thi (17 decisions)
+- `studies/`: Modelled products built on the data: the population account, its tensor, backcast and forecast, the race confusion models, registration completeness and the SUS-dependent population. Nothing below thi (18 decisions)
 
 ### entry
 
@@ -285,4 +285,4 @@ Generated from the model (commit abdc0b13). Do not edit: change the model.
 - **The semantic build**: semantics/ -> labelpack.py -> persist/
 - **Aggregates and the frontend**: _aggregate.py -> cubes.py -> serve/
 
-Log: 262 decisions; 252 are in force and name a file that exists.
+Log: 263 decisions; 253 are in force and name a file that exists.

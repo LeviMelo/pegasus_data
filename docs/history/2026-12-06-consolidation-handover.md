@@ -86,3 +86,11 @@ The owner gave full control of the package and of the `development` skill and as
   from the syntax tree; `witness:` lines; guards validated; `strict: true`; the ratchet compares line texts; one scan
   for `check` and `ratchet`; `ignore:` by folder name; the edit hook answers only for files the call wrote.
 - **Found by the guard audit and the profile, not yet done:** `STATUS.md` "Next" 2 and 3 and four new open defects.
+
+## Round three, the same day (ADR-0263)
+
+- **Done:** the cluster order (publication first), the chunked DBC inflate, labels as dictionaries on the read path,
+  linkage levels and rates once per distinct value, a category stratum for cubes, reads that say what they could not
+  match. Two Opus agents worked in worktrees on disjoint files and were merged after their diffs and numbers were read.
+- **Left:** `STATUS.md` "Next" 2 and 3 (typed analysis columns from declared types; the guard tests; the `sources/`
+  modules against the intake) and the open defects there.

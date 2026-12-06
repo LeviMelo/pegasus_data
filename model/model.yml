@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: abdc0b13
+commit: 828c7f04
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -1036,6 +1036,9 @@ functions:
 - name: schema_presence
   in: _query_engine/readplan.py
   does: '``signature -> fields`` of these generations'' schema census, one query for all, remembered per catalog state.'
+- name: widest_filed
+  in: _query_engine/readplan.py
+  does: '``FIELD -> the widest any of these generations files it`` (the DBF header''s declared width, from the schema census), for the fields every ge'
 - name: require_known_columns
   in: _query_engine/readplan.py
   does: Raise :class:`MissingColumnError` for a column NO generation of the dataset carries.
@@ -1207,6 +1210,9 @@ functions:
 - name: load_population
   in: api.py
   does: Load a denominator series, refusing a stratification it cannot support and a year it does not hold.
+- name: categories_of
+  in: api.py
+  does: '``code -> category`` for the codes of one field of ``dataset``: each code''s label in ``year`` (`levels`) read whole as ``curation/categories'
 - name: load_reference
   in: api.py
   does: Load a reference code table at the vintage that covers `year`.
@@ -2464,6 +2470,9 @@ functions:
 - name: packed_fingerprint
   in: labelpack.py
   does: 'A digest of every row of one codelist that a read for ``system`` can be answered from, in every validity window: the system''s own rows and t'
+- name: pack_identity
+  in: labelpack.py
+  does: '``(path, size, mtime_ns)`` of the shipped pack, None when this build carries none: what every memo of the pack is keyed on, one ``stat`` a c'
 - name: windows_answering
   in: labelpack.py
   does: Which of the pack's validity windows answer ``span`` for this system, as indices and ``served`` (see :func:`select_windows`); ``None`` for a
@@ -2859,7 +2868,13 @@ functions:
   does: '``(distinct values, the index of each row''s)`` of a column, in Arrow.'
 - name: expand
   in: lookups.py
-  does: '``values`` at ``indices`` for every row (a null index gives a null): a few distinct values taken back to a column of rows, as a ChunkedArray'
+  does: '``values`` at ``indices`` for every row (a null index gives a null): a few distinct values taken back to a column of rows.'
+- name: first_valid
+  in: lookups.py
+  does: 'Row by row, the first of ``columns`` that is not null (``coalesce``), for text columns plain or dictionary-encoded alike, as a `LABEL_TYPE` '
+- name: as_labels
+  in: lookups.py
+  does: 'A text column as a `LABEL_TYPE` column: its distinct values once, each row an index. A column already of the type is returned as it is (its '
 - name: split_cells
   in: lookups.py
   does: 'Each multi-valued cell as its codes, in order, by its variable''s ``token_rule``: split on any of ``delimiter``''s characters, else in ``width'
