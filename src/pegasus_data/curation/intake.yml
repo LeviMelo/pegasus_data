@@ -10,7 +10,10 @@
 #                       or files (Portal de Dados Abertos: files [{url, key?, extension?, year?}] or pattern + years/months, and
 #                       `across: {name: [values]}` for further axes of the pattern, one file per combination (ANS: one per state);
 #                       the axis named `uf` is the state a file is published for: its records land under `uf=<state>` (a value
-#                       naming no state, ANS's XX, under `uf=NA`), so `geography=` reads that state's files only;
+#                       naming no state, ANS's XX, under `uf=NA`), so `geography=` reads that state's files only; an API
+#                       source's `across` places its units the same way. `state_parts` {value: state}, beside `origin`,
+#                       ties an `uf` value that is a part of a state to it (the Census 2010's SP1 and SP2_RM: both under
+#                       `uf=SP`, each its own files); it is not in a unit's fingerprint, so a held unit is moved, not read;
 #                       format csv|parquet, csv {sep, encoding (latin1|utf8|mixed|a codec), member: the CSV of a zip that holds more
 #                       than one, `{year}` allowed, multiline: true when a quoted field holds line breaks, so the records are counted
 #                       by a second parser and not by lines}); `keep: true` keeps the raw file (default: reduced, then deleted).
@@ -3165,6 +3168,8 @@ sources:
     dictionary: Layout_microdados_Amostra.xls (Documentacao.zip), sheet DOMI
     place: {column: CODMUN, type: municipality}
     period: {type: file}
+    # IBGE publishes São Paulo's sample in two files, the capital's metropolitan region (SP2_RM) and the rest (SP1)
+    state_parts: &sp_parts {SP1: SP, SP2_RM: SP}
     origin:
       kind: files
       format: fixed
@@ -3280,6 +3285,7 @@ sources:
     dictionary: Layout_microdados_Amostra.xls (Documentacao.zip), sheet PESS
     place: {column: CODMUN, type: municipality}
     period: {type: file}
+    state_parts: *sp_parts
     origin:
       kind: files
       format: fixed
@@ -3563,6 +3569,7 @@ sources:
     dictionary: Layout_microdados_Amostra.xls (Documentacao.zip), sheet EMIG
     place: {column: CODMUN, type: municipality}
     period: {type: file}
+    state_parts: *sp_parts
     origin:
       kind: files
       format: fixed
@@ -3621,6 +3628,7 @@ sources:
     dictionary: Layout_microdados_Amostra.xls (Documentacao.zip), sheet MORT
     place: {column: CODMUN, type: municipality}
     period: {type: file}
+    state_parts: *sp_parts
     origin:
       kind: files
       format: fixed

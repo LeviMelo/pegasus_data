@@ -530,6 +530,8 @@ def _records_sql(spec: dict[str, Any], columns: list[str], unit: dict[str, Any],
     out.append(f"CAST({month} AS INTEGER) AS _MONTH")
     out.append(f"'{source_path}' AS _SOURCE_PATH")
     out.append(f"'{read_on}' AS _READ_ON")
+    # a record with no year is kept in the partition `persist.lake.UNKNOWN_YEAR`, which every read gives back as a null
+    # year: the 0 is the folder's name, never a value of the column
     out.append(f"CAST(COALESCE({year}, 0) AS INTEGER) AS year")
     return "SELECT " + ", ".join(out) + f" FROM raw{joins}"
 
@@ -560,7 +562,7 @@ def _land(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, Any]
     system, series = str(spec["system"]).upper(), str(spec["series"]).upper()
     family = f"{system}_{series}_{signature[:10]}"
     lake = Lake(settings.lake_dir)
-    target = lake.family_dir(system, family, signature) / f"uf={_place(unit)}"
+    target = lake.family_dir(system, family, signature) / f"uf={_place(unit, spec)}"
     key = _safe(unit["key"])
     # staged beside the working files, never inside a family: readers glob every parquet under a family folder
     staging = Path(settings.work_dir) / "intake" / f"{family}-{key}"
@@ -798,7 +800,7 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
                     continue
                 years = [int(r[0]) for r in conn.execute("SELECT DISTINCT year FROM lake_partitions WHERE family_id=? AND year>0", (fam,))]
                 files_n = conn.execute("SELECT count(*) FROM family_files WHERE family_id=?", (fam,)).fetchone()[0]
-                coverage = json.dumps(sorted({str(r[0]) for r in conn.execute("SELECT DISTINCT uf FROM lake_partitions WHERE family_id=?", (fam,))}))
+                coverage = _geo_coverage(conn, fam)
                 if fam == family:
                     conn.execute("INSERT OR REPLACE INTO families (family_id, system, series, schema_signature, field_count, time_min, "
                                  "time_max, geo_coverage, file_count, stratum_count, schema_source, label, notes) "
@@ -833,19 +835,37 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
 STATE_AXIS = "uf"
 
 
-def _place(unit: dict[str, Any]) -> str:
+def _place(unit: dict[str, Any], spec: dict[str, Any]) -> str:
     """The lake place (``uf=<place>``) of a unit's records: the state its ``across`` state axis names (an abbreviation, or
-    IBGE's two-digit code), ``NA`` for a value of that axis that names no state (ANS's ``XX``, files of no known state; the
-    Census's ``SP1`` and ``SP2_RM``, two parts of São Paulo the declaration does not tie to it), ``BR`` for a unit with no
-    state axis (a national file). A query for a state then reads that state's files only (`coverage._catalog_coverage`),
-    and with no state asked reads them all: no unit of an intake source is a national file beside state files."""
+    IBGE's two-digit code), or the state the source's ``state_parts`` ties a part of a state to (the Census's ``SP1`` and
+    ``SP2_RM``, São Paulo's sample in two files: both land under ``uf=SP``, each unit its own part files); ``NA`` for a
+    value that names no state (ANS's ``XX``, files of no known state); ``BR`` for a unit with no state axis (a national
+    file). A query for a state then reads that state's files only (`coverage._catalog_coverage`), and with no state asked
+    reads them all: no unit of an intake source is a national file beside state files."""
     from .config import UF_ABBREVIATIONS, UF_NUMERIC
 
     axes = unit.get("axes") or {}
     if STATE_AXIS not in axes:
         return "BR"
     value = str(axes[STATE_AXIS]).strip().upper()
+    parts = {str(k).strip().upper(): str(v).strip().upper() for k, v in (spec.get("state_parts") or {}).items()}
+    if value in parts:
+        if parts[value] not in UF_ABBREVIATIONS:
+            raise ValueError(f"state_parts ties {value} to {parts[value]}, which is no state's abbreviation")
+        return parts[value]
     return value if value in UF_ABBREVIATIONS else UF_NUMERIC.get(value, "NA")
+
+
+def _key_axes(spec: dict[str, Any], key: str) -> dict[str, str] | None:
+    """The ``across`` values a unit's key ends with, by axis: every unit is keyed by its period (when dated) and then its
+    axes' values in their declared order, joined by ``-`` (`_units`, `_api_units`). For a unit the declaration no longer
+    enumerates (a span shortened, an API unit, whose axes may come from another source's listing). None when the key
+    holds fewer parts than the source has axes."""
+    across = list(_origin(spec).get("across") or {})
+    values = key.removeprefix("api-").split("-")
+    if not across or len(values) < len(across):
+        return None
+    return dict(zip(across, values[-len(across):], strict=True))
 
 
 def _relocate(settings: Any, source: str, spec: dict[str, Any]) -> dict[str, int]:
@@ -854,24 +874,53 @@ def _relocate(settings: Any, source: str, spec: dict[str, Any]) -> dict[str, int
     ``uf=BR`` until 2026-12-06; one read beside units landed under their state would be dropped by the one-reading rule (a
     national file beside state files is the same records, `coverage.national_or_states`), so `build_source` relocates a
     source's held units before it lands any, and `register_held` does it for a home on request. A unit held in two families
-    is moved in the one written last (`_held_records`). Returns the units and parts moved."""
+    is moved in the one written last (`_held_records`).
+
+    A unit the declaration does not enumerate (an API unit, whose axes may come from another source's listing; a unit
+    whose year a shortened span no longer declares) is placed by the axes its key ends with (`_key_axes`): its parts
+    move, in every family, and the catalog rows that list them follow (`_move_listed`), so no part held under ``uf=BR``
+    keeps a year two readings. A part under ``uf=BR`` whose key gives no place refuses the move, naming the files.
+    Returns the units and parts moved."""
     out = {"units": 0, "parts": 0}
     if STATE_AXIS not in (_origin(spec).get("across") or {}):
         return out                       # no unit of the source is placed in a state: nothing to look for, nothing listed
     system, series = str(spec["system"]).upper(), str(spec["series"]).upper()
     lake_root = Path(settings.lake_dir)
-    placed = {_safe(u["key"]): u for u in _units(spec, None) if _place(u) != "BR"}
-    if not placed:
-        return out
+    declared = {_safe(u["key"]): u for u in _units(spec, None)}
     kind = re.compile(rf"^{re.escape(system)}_{re.escape(series)}_[0-9a-f]{{10}}$")
     held: dict[str, dict[Path, list[Path]]] = {}
     for part in unit_parts(lake_root, f"{_safe(system)}_{_safe(series)}_*", "*"):
         key = part.name.removeprefix("part-").rsplit("-", 1)[0]
-        if kind.match(part.parents[3].name) and key in placed:
+        if kind.match(part.parents[3].name):
             held.setdefault(key, {}).setdefault(part.parents[3], []).append(part)
+    unplaced = [p for key, families in held.items() if key not in declared and _key_axes(spec, key) is None
+                for parts in families.values() for p in parts if p.parents[1].name == "uf=BR"]
+    if unplaced:
+        # beside units under their states, one of these would be read as the national file of its year and the states
+        # dropped (`coverage.national_or_states`): nothing moves or lands until they are placed or gone
+        raise ValueError(
+            f"{source}: {len(unplaced)} part(s) held under uf=BR belong to no declared unit and their key names no "
+            f"{STATE_AXIS} value, so they cannot be placed: {[str(p.relative_to(lake_root)) for p in unplaced[:5]]}. "
+            f"Declare their unit again (its span or axis value) and run `pegasus-data intake-register --source {source}`, "
+            "or remove the files and the catalog's lake_partitions rows that list them")
     for key, families in sorted(held.items()):
-        unit = placed[key]
-        where = f"uf={_place(unit)}"
+        if key not in declared:
+            axes = _key_axes(spec, key)
+            if axes is None:
+                continue                     # a part placed already, under a state or NA: nothing to move
+            place = _place({"axes": axes}, spec)
+            moves = {p: p.parents[2] / f"uf={place}" / p.parent.name / p.name
+                     for parts in families.values() for p in parts if p.parents[1].name != f"uf={place}"}
+            for old, new in moves.items():
+                move_in(old, new)
+                _prune(old.parent, lake_root / system)
+            if moves:
+                _move_listed(settings, moves, place)
+                out["units"] += 1
+                out["parts"] += len(moves)
+            continue
+        unit = declared[key]
+        where = f"uf={_place(unit, spec)}"
         newest = max(families, key=lambda fam: max(p.stat().st_mtime for p in families[fam]))
         parts = sorted(families[newest])
         if all(p.parents[1].name == where for p in parts):
@@ -895,6 +944,37 @@ def _relocate(settings: Any, source: str, spec: dict[str, Any]) -> dict[str, int
     return out
 
 
+def _geo_coverage(conn: Any, family: str) -> str:
+    """A family's ``geo_coverage``: the places its listed partitions are filed under."""
+    return json.dumps(sorted({str(r[0]) for r in conn.execute("SELECT DISTINCT uf FROM lake_partitions WHERE family_id=?", (family,))}))
+
+
+def _move_listed(settings: Any, moves: dict[Path, Path], place: str) -> None:
+    """The catalog rows of part files moved to ``place`` (`_relocate`), rewritten where they stand: each listed
+    partition's place and path, its publications' place (``file_facts.geo_code``), its family's coverage. A part the
+    catalog does not list stays unlisted, as it was."""
+    lake_root = Path(settings.lake_dir)
+
+    def rel(p: Path) -> str:
+        return str(p.relative_to(lake_root)).replace("\\", "/")
+
+    store = CatalogStore(settings.catalog_path)
+    try:
+        with store.write() as conn:
+            families: set[str] = set()
+            for old, new in moves.items():
+                row = conn.execute("SELECT family_id, source_paths FROM lake_partitions WHERE relative_path=?", (rel(old),)).fetchone()
+                if row is None:
+                    continue
+                conn.execute("UPDATE lake_partitions SET uf=?, relative_path=? WHERE relative_path=?", (place, rel(new), rel(old)))
+                conn.executemany("UPDATE file_facts SET geo_code=? WHERE path=?", [(place, p) for p in json.loads(row[1] or "[]")])
+                families.add(str(row[0]))
+            for family in sorted(families):
+                conn.execute("UPDATE families SET geo_coverage=? WHERE family_id=?", (_geo_coverage(conn, family), family))
+    finally:
+        store.close()
+
+
 def register_held(settings: Any, source: str | None = None) -> dict[str, Any]:
     """Catalog rows for every landed unit of the declared file sources, from the unit's own parts in the lake: nothing is
     read from the source and nothing is rewritten. For a catalog that lost them: `pegasus-data families` deleted every
@@ -910,12 +990,16 @@ def register_held(settings: Any, source: str | None = None) -> dict[str, Any]:
     for name, spec in declared_sources().items():
         if (source and name != source) or not spec.get("system"):
             continue
+        try:
+            relocated = _relocate(settings, name, spec)
+        except ValueError as exc:            # parts no declaration places: said, and the other sources go on
+            out[name] = {"refused": str(exc)}
+            continue
         if _origin(spec).get("kind") not in UNIT_KINDS:
             result = _register_held_pieces(settings, name, spec, lake_root)
-            if result["registered"] or result["missing"]:
-                out[name] = result
+            if result["registered"] or result["missing"] or relocated["units"]:
+                out[name] = {**result, "relocated": relocated}
             continue
-        relocated = _relocate(settings, name, spec)
         registered, missing = 0, []
         for unit in _units(spec, None):
             side = _sidecar(name, settings.root, unit["key"])
@@ -1753,8 +1837,9 @@ def _lines(path: Path) -> int:
     return n
 
 
-def _api_units(origin: dict[str, Any]) -> Iterator[tuple[str, str, Any]]:
-    """The units a bulk API read is cut into, lazily: (key, path, reader), the reader returning (rows, unstable, complete).
+def _api_units(origin: dict[str, Any]) -> Iterator[tuple[str, str, Any, dict[str, str]]]:
+    """The units a bulk API read is cut into, lazily: (key, path, reader, axes), the reader returning (rows, unstable,
+    complete), the axes the unit's ``across`` values (empty for a partition or an offset piece), which place it (`_place`).
     With a declared ``partition`` a unit is one value of its first parameter (a state), read to the end by `_complete`
     (always complete; ``unstable`` names the filters that could only be paged), because offset paging of a table that applies
     its limit before de-duplication loses rows (the health-region list returned 4,870 of 5,571 municipalities unfiltered, all
@@ -1773,7 +1858,7 @@ def _api_units(origin: dict[str, Any]) -> Iterator[tuple[str, str, Any]]:
 
             def read_across(fixed: dict[str, str] = fixed) -> tuple[list[dict], list[str], bool]:
                 return _requested(origin, fixed), [], True
-            yield f"api-{'-'.join(fixed.values())}", f"{base}{endpoint.format_map(_Partial(fixed))}", read_across
+            yield f"api-{'-'.join(fixed.values())}", f"{base}{endpoint.format_map(_Partial(fixed))}", read_across, fixed
         return
     if origin.get("partition"):
         level, rest = origin["partition"][0], origin["partition"][1:]
@@ -1781,7 +1866,7 @@ def _api_units(origin: dict[str, Any]) -> Iterator[tuple[str, str, Any]]:
             def read_partition(value: str = value) -> tuple[list[dict], list[str], bool]:
                 unstable: list[str] = []
                 return _complete(origin, endpoint, {level["param"]: value}, rest, unstable), unstable, True
-            yield f"api-{level['param']}={value}", f"{base}{endpoint}?{level['param']}={value}", read_partition
+            yield f"api-{level['param']}={value}", f"{base}{endpoint}?{level['param']}={value}", read_partition, {}
         return
     start = 0
     while True:
@@ -1796,7 +1881,7 @@ def _api_units(origin: dict[str, Any]) -> Iterator[tuple[str, str, Any]]:
                     final = len(page) >= size or next(pages, None) is not None
                     return (_detailed(origin, rows) if origin.get("detail") else rows), [], final
             return (_detailed(origin, rows) if origin.get("detail") else rows), [], False
-        yield f"api-{start:010d}", f"{base}{endpoint}?offset={start}&pages={PIECE_PAGES}", read
+        yield f"api-{start:010d}", f"{base}{endpoint}?offset={start}&pages={PIECE_PAGES}", read, {}
         start += size * PIECE_PAGES
 
 
@@ -1868,8 +1953,10 @@ def _land_api(settings: Any, source: str, spec: dict[str, Any], refresh: bool) -
     static = bool(origin.get("static"))
     # A table without a period of its own (a reference, a current state) stands for the year it was read.
     year = datetime.now(UTC).year if (spec.get("period") or {}).get("type", "file") == "file" else None
-    for key, path, read in _api_units(origin):
-        unit = {"key": key, "year": year, "extension": "json", "size": 0, "path": path}
+    for key, path, read, axes in _api_units(origin):
+        # the unit's `across` values place it as a file unit's do (`_place`); not in its fingerprint, so a unit landed
+        # before is moved (`_relocate`), not read again
+        unit = {"key": key, "year": year, "extension": "json", "size": 0, "path": path, "axes": axes}
         unit["fingerprint"] = _fingerprint(spec, unit)
         side = _sidecar(source, settings.root, key)
         previous = _read_sidecar(side)
@@ -1982,13 +2069,18 @@ def build_source(settings: Any, source: str, names: list[str] | None = None, yea
         raise ValueError(f"{source} is declared on request (too large to land whole): name the years to build")
     fields = [f for f in spec.get("fields") or {} if not names or f in names]
     report: dict[str, Any] = {"units": {}}
+    # The catalog is opened for writing once before any unit lands: on a fresh home the first opening installs the seed,
+    # turns on WAL and migrates, and two units registering at once raced it. One of them failed with "database is
+    # locked" or "attempt to write a readonly database" after its parts had moved in, leaving them unlisted with no
+    # sidecar (2 of 8 and 1 of 8 fresh-home landings of SIOPS-MUNICIPAL 2020 AL+SE, 2026-12-06).
+    CatalogStore(settings.catalog_path).close()
+    # units held under another place than their own (landed before units were placed by state) move first: a unit
+    # landed now under its state beside them under `uf=BR` would leave the year two readings of which one is dropped
+    if (relocated := _relocate(settings, source, spec))["units"]:
+        report["relocated"] = relocated
     if _origin(spec)["kind"] == "api":
         report["units"]["api"] = _land_api(settings, source, spec, refresh)
     else:
-        # units held under another place than their own (landed before units were placed by state) move first: a unit
-        # landed now under its state beside them under `uf=BR` would leave the year two readings of which one is dropped
-        if (relocated := _relocate(settings, source, spec))["units"]:
-            report["relocated"] = relocated
         absent: dict[str, SourceAbsent] = {}
         failed: dict[str, Exception] = {}
         from .concurrency import Pace, adaptive_map
