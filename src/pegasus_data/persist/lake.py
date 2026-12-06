@@ -1373,7 +1373,9 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
     tries: dict[str, int] = {}
     out["peak_workers"] = 0
     started = time.monotonic()
-    pool = ProcessPoolExecutor(max_workers=workers)
+    # a worker ends with its file: one kept for the next file keeps the memory of the last (0.7-0.9 GB each, idle),
+    # which the admission then counts as taken and admits one file at a time (2026-12-06)
+    pool = ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1)
     try:
         while pending or running:
             while pending and len(running) < workers:
@@ -1450,7 +1452,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                 died = sorted({p.exitcode for p in getattr(pool, "_processes", {}).values() if p.exitcode not in (None, 0)})
                 pool.shutdown(wait=True, cancel_futures=True)
                 out["swept_bytes"] = out.get("swept_bytes", 0) + _sweep_spill(root / STAGING_DIR / "duckdb")
-                pool = ProcessPoolExecutor(max_workers=workers)
+                pool = ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1)
                 for rel in reversed(lost):
                     tries[rel] = tries.get(rel, 0) + 1
                     if tries[rel] > 2:

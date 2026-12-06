@@ -74,3 +74,11 @@ enables `faulthandler`, so the next native death says where.
 
 Checked on the home with one family (`--family CNES_IN_d4d7af910d`, 3 workers, a dead process's spill folder planted):
 351 files rewritten, 10.46 MB to 7.61 MB (0.73; the probe said 0.74), 46 MB of debris swept, the planted folder gone.
+
+### The fourth run admitted one file at a time: idle workers kept their memory
+
+Run 4 (commit `67767320`) did 500 files (6.15 GB) in 8,793 s and then stood still: of twelve workers, one or two
+used the processor and the rest sat idle at 0.6-1.3 GB each. A pool worker kept for the next file keeps the memory
+of its last one; the admission read that as memory taken (physical available 5.7 GB against a 6 GiB reserve) and
+admitted a file only when nothing ran. Each worker now ends with its file (`max_tasks_per_child=1`; a fresh worker
+starts in 0.9 s). The run was stopped and relaunched on the fix.
