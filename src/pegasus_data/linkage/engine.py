@@ -91,6 +91,26 @@ class Pass:
     #: (an admission's discharge day and hospital for a death in hospital). Its pairs say nothing of the events only the
     #: link finds, and its share of the recorded events is no sensitivity for them (`followup.quantities`)
     known_only: bool = False
+    #: a date key that pairs within days instead of on the day: (left role, right role, first, last), the right date
+    #: falling from ``first`` to ``last`` days after the left one (a key's third element ``{days: [first, last]}`` in
+    #: links.yml). A pass holds at most one, and none beside its side's follow-up window
+    near: tuple[str, str, int, int] | None = None
+
+
+def _pass(link: str, body: dict[str, Any]) -> Pass:
+    """A pass as links.yml declares it: keys of two roles, one of which may carry ``{days: [first, last]}``."""
+    keys, near = [], None
+    for k in body["keys"]:
+        keys.append((str(k[0]), str(k[1])))
+        if len(k) > 2:
+            extra = k[2] if isinstance(k[2], dict) else {}
+            days = extra.get("days")
+            if (set(extra) != {"days"} or not isinstance(days, list) or len(days) != 2 or int(days[0]) > int(days[1])
+                    or near is not None):
+                raise ValueError(f"links.yml: {link}: pass {body['name']!r}: a key's third element is {{days: [first, "
+                                 f"last]}} (first <= last), on one key of the pass at most; got {k[2]!r}")
+            near = (str(k[0]), str(k[1]), int(days[0]), int(days[1]))
+    return Pass(str(body["name"]), tuple(keys), bool(body.get("known_only")), near)
 
 
 @dataclass(frozen=True, slots=True)
@@ -255,10 +275,7 @@ def load_links() -> dict[str, LinkSpec]:
     data = raw_links()
     out: dict[str, LinkSpec] = {}
     for name, body in (data.get("links") or {}).items():
-        passes = tuple(
-            Pass(str(p["name"]), tuple((str(k[0]), str(k[1])) for k in p["keys"]), bool(p.get("known_only")))
-            for p in body["passes"]
-        )
+        passes = tuple(_pass(name, p) for p in body["passes"])
         control = body["control"]
         validations = tuple(
             Validation(str(v["name"]), v.get("left"), v.get("right"), v.get("tolerance"), v.get("sql"), v.get("among"))
@@ -591,7 +608,7 @@ def _join(keys: tuple[tuple[str, str], ...], moved: dict[tuple[str, str], str], 
 
 def _join_window(keys: tuple[tuple[str, str], ...], day: tuple[str, str], moved: dict[tuple[str, str], str],
                  day_back: str | None, one_each: bool = False, outcome: Outcome | None = None,
-                 side: str = "left") -> str:
+                 side: str = "left", window: tuple[str, str] = ("_w0", "_w1")) -> str:
     """`_join` for a pass that keys a cohort's follow-up day (``day``: the window's day role and the partner's date) on
     the window's ends instead of its days: the same pairs, by the same rules.
 
@@ -603,7 +620,11 @@ def _join_window(keys: tuple[tuple[str, str], ...], day: tuple[str, str], moved:
 
     ``side="right"``: the partner carries the window (an admission's stay holding a birth's date). The left record's date
     (moved, for the control) must fall inside it, and a stay stands only if no other partner with the same keys covers
-    that date."""
+    that date.
+
+    ``window``: the SQL of the window's first and last day over the left record, by default the ends `_prepare` made of
+    the side's ``explode_days``; a pass's date key with a tolerance (`Pass.near`) gives its own, the left date moved by
+    the declared days. A window of one day pairs as the key's equality does."""
     if side == "right":
         return _join_window_right(keys, day, moved, one_each, outcome)
     other = [k for k in keys if k != day]
@@ -626,8 +647,9 @@ def _join_window(keys: tuple[tuple[str, str], ...], day: tuple[str, str], moved:
         each = (" QUALIFY count(*) OVER (PARTITION BY c.l) = 1 AND count(*) OVER (PARTITION BY c.r) = 1"
                 if one_each else "")
     return f"""
-        WITH a AS (SELECT DISTINCT _id, {', '.join(lk)}, _w0, _w1{lx} FROM L WHERE _id NOT IN (SELECT l FROM linked)),
-             ua AS (SELECT * FROM a WHERE {notnull}),
+        WITH a AS (SELECT DISTINCT _id, {', '.join(lk)}, {window[0]} AS _w0, {window[1]} AS _w1{lx} FROM L
+                   WHERE _id NOT IN (SELECT l FROM linked)),
+             ua AS (SELECT * FROM a WHERE {notnull} AND _w0 IS NOT NULL AND _w1 IS NOT NULL),
              b AS (SELECT DISTINCT _id, {', '.join(rk)}, {quote(day[1])} AS _e{lx} FROM R
                    WHERE _id NOT IN (SELECT r FROM linked)),
              ub AS (SELECT * FROM b WHERE {notnull} AND _e IS NOT NULL QUALIFY count(*) OVER (PARTITION BY {kn}, _e) = 1),
@@ -716,9 +738,19 @@ def _run(spec: LinkSpec, tables: list[pa.Table]) -> LinkResult:
     day_back = {key: back for key in control_keys if key[0] == day_role
                 if (back := placebo.rotation_inverse(quote(key[1]), ranges[key], spec.control_shift_days))}
 
-    def pass_sql(keys: tuple[tuple[str, str], ...], control: bool, one: bool) -> str:
+    def pass_sql(p: Pass, control: bool, one: bool) -> str:
+        keys = p.keys
         day = next((k for k in keys if k[0] == day_role), None) if day_role else None
         partner_day = next((k for k in keys if k[1] == right_day), None) if right_day else None
+        if p.near is not None:
+            # a date key with a tolerance: a window of the declared days around the left date, the window pass's rules
+            if day is not None or partner_day is not None or p.near[0] == spec.control_role:
+                raise ValueError(f"{spec.name}: pass {p.name!r}: a key with days cannot join a side's follow-up window "
+                                 "or be the control's role")
+            near = (p.near[0], p.near[1])
+            start = f"CAST({quote(p.near[0])} AS DATE)"
+            return _join_window(keys, near, moved if control else {}, None, one, spec.outcome,
+                                window=(f"{start} + {p.near[2]}", f"{start} + {p.near[3]}"))
         if day is None and partner_day is not None:
             return _join_window(keys, partner_day, moved if control else {}, None, one, spec.outcome, side="right")
         if day is None:
@@ -740,12 +772,12 @@ def _run(spec: LinkSpec, tables: list[pa.Table]) -> LinkResult:
             reports.append(PassReport(p.name, 0, 0, None, False, skipped=why_skipped[p.name]))
             continue
         one = spec.outcome is not None      # a cohort: a person has one event
-        real = con.execute(f"SELECT * FROM ({pass_sql(p.keys, False, one)})").to_arrow_table()
+        real = con.execute(f"SELECT * FROM ({pass_sql(p, False, one)})").to_arrow_table()
         if one:
-            coincidences = con.execute(pass_sql(p.keys, True, one)).to_arrow_table()
+            coincidences = con.execute(pass_sql(p, True, one)).to_arrow_table()
             control = coincidences.num_rows
         else:
-            control = con.execute(f"SELECT count(*) FROM ({pass_sql(p.keys, True, False)})").fetchone()[0]  # type: ignore[index]
+            control = con.execute(f"SELECT count(*) FROM ({pass_sql(p, True, False)})").fetchone()[0]  # type: ignore[index]
         n = real.num_rows
         chance = 100.0 * control / n if n else None
         reach: int | None = None
