@@ -7,3 +7,20 @@ paths:
 ## Invariants and principles that apply here
 
 - **INV-identity-is-logical-id**: A file's identity is its filename-derived logical_id, not its path; moving a file on the server keeps its identity. (guard: tests/test_reconcile.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0006** A family is (system, series, schema signature); format is a representation, and an archive member is: `src/pegasus_data/inventory/families.py`, `src/pegasus_data/inventory/strata.py` (`docs/decisions/ADR-0006-a-family-is-system-series-schema.md`)
+- **ADR-0013** A filename's date convention is inferred per directory, by the dominant pattern: `src/pegasus_data/inventory/naming.py` (`docs/decisions/ADR-0013-the-date-convention-is-inferred-per-directory.md`)
+- **ADR-0017** System identity comes from the filename, not the path; the prefix map is learned, held, and settled : `src/pegasus_data/inventory/systems.py` (`docs/decisions/ADR-0017-identity-comes-from-the-filename-not-the-path.md`)
+- **ADR-0024** Every schema is catalogued by a header census from ranged fetches: `src/pegasus_data/inventory/schemas.py` (`docs/decisions/ADR-0024-schemas-are-catalogued-by-a-header-census.md`)
+- **ADR-0065** A split publication's part is part of its identity; descriptive names may carry a year: `src/pegasus_data/inventory/naming.py` (`docs/decisions/ADR-0065-a-split-publications-part-is-part-of-its-identity.md`)
+- **ADR-0071** A representation is known by its full suffix; a conflict the selector derived itself is re-evaluated: `src/pegasus_data/inventory/naming.py` (`docs/decisions/ADR-0071-a-representation-is-its-full-suffix-and-self-derived-conflicts-do-not-gate.md`)
+- **ADR-0077** Archives are censused, and each table inside a multi-table archive is its own publication: `src/pegasus_data/inventory/naming.py`, `src/pegasus_data/inventory/schemas.py`, `src/pegasus_data/inventory/strata.py` (`docs/decisions/ADR-0077-archives-are-censused-and-their-members-are-publications.md`)
+- **ADR-0078** A republished file is re-censused, and a file that only gained columns is read, not refused: `src/pegasus_data/inventory/schemas.py` (`docs/decisions/ADR-0078-a-republished-file-is-re-censused-and-added-columns-are-read.md`)
+- **ADR-0081** Every file's header is read, and a publication is read once whatever its layout or tree: `src/pegasus_data/inventory/families.py`, `src/pegasus_data/inventory/schemas.py` (`docs/decisions/ADR-0081-every-file-header-is-read-and-a-publication-is-read-once.md`)
+- **ADR-0083** A remote DuckDB database is described by ranged reads; its tables are members: `src/pegasus_data/inventory/schemas.py` (`docs/decisions/ADR-0083-a-remote-duckdb-is-described-by-range.md`)
+- **ADR-0103** SIA's pre-2008 establishment codes are keyed by the file's state, and a multi-table archive's member: `src/pegasus_data/inventory/schemas.py`, `src/pegasus_data/inventory/strata.py` (`docs/decisions/ADR-0103-legacy-sia-establishments-by-state-and-archive-members-measured.md`)
+- **ADR-0209** A partition built from a version the server has replaced covers nothing, and a build records its fil: `src/pegasus_data/inventory/families.py` (`docs/decisions/ADR-0209-a-partition-built-from-a-replaced-version-covers-nothing.md`)
+- **ADR-0216** The compendium is the one map of what pegasus_data holds and can do; search reads it; an open questi: `src/pegasus_data/inventory/systems.py` (`docs/decisions/ADR-0216-the-compendium-is-the-one-map.md`)
+- **ADR-0230** a year published twice is read from the publication that cuts nothing: `src/pegasus_data/inventory/schemas.py` (`docs/decisions/ADR-0230-a-year-published-twice-is-read-from-the-file-that-cuts-nothing.md`)

@@ -1,6 +1,7 @@
 ## ADR-0094: A label can be reached through another column of the row
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0090, ADR-0093.
+**Binds:** `src/pegasus_data/curation/variables/cnes/_shared.yml`, `src/pegasus_data/view.py`, `src/pegasus_data/semantics/curation.py`
 
 **Context.**
 - **The gap.** A maintainer's (mantenedora's) CNPJ is usually not itself an

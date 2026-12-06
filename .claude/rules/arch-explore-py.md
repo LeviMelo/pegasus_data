@@ -7,3 +7,7 @@ paths:
 ## Invariants and principles that apply here
 
 - **INV-fresh-catalog-is-seed**: A fresh catalog is the shipped seed; every door reads the catalog, never a shipped file directly, except the label pack and the geography packs. (guard: tests/test_query_api.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0181** Provenance is a public, read-only call: files from the lake rows, facts from the shipped curation, a: `src/pegasus_data/_explore.py` (`docs/decisions/ADR-0181-provenance-is-a-public-read.md`)

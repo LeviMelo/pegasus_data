@@ -6,6 +6,11 @@ paths:
 
 ## One place does each of these jobs. Call it or extend it; a second place is refused at commit.
 
+- read a number written as text (decimal comma or point, optional sign; '1.234,5', '-', blank are null, never 0): `src/pegasus_data/normalize/types.py`
+- put values into closed-open bands by edges (age in years to five-year or declared bands; -1/ZIG where unknown): `src/pegasus_data/_age.py`
+- read, split or compose a period written as YYYYMM (year, month, ranges, month validity): `src/pegasus_data/normalize/time.py`
+- spell a dataset identifier in its one canonical form (SIM.DO -> SIM-DO): `src/pegasus_data/ontology.py`
+- read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it: `src/pegasus_data/semantics/categories.py`
 - open a DuckDB connection (memory limit, spill directory): `src/pegasus_data/duckdb_session.py`
 - open an archive (zip, RAR, 7z, tar, LHA): `src/pegasus_data/decode/archives.py`, `src/pegasus_data/decode/lha.py`
 - read a spreadsheet (xls, xlsx, ods) as a table: `src/pegasus_data/decode/spreadsheet.py`
@@ -15,13 +20,27 @@ paths:
 - read a curation YAML: `src/pegasus_data/semantics/curation.py`
 - ask the machine how much memory is free (admission, floors): `src/pegasus_data/decode/admission.py`, `src/pegasus_data/duckdb_session.py`
 - put a finished file in place of another (a reader may hold the old one: Windows refuses): `src/pegasus_data/persist/staging.py`
-- read a number written as text (decimal comma or point, optional sign; '1.234,5', '-', blank are null, never 0): `src/pegasus_data/normalize/types.py`
-- put values into closed-open bands by edges (age in years to five-year or declared bands; -1/ZIG where unknown): `src/pegasus_data/_age.py`
-- read, split or compose a period written as YYYYMM (year, month, ranges, month validity): `src/pegasus_data/normalize/time.py`
-- spell a dataset identifier in its one canonical form (SIM.DO -> SIM-DO): `src/pegasus_data/ontology.py`
-- read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it: `src/pegasus_data/semantics/categories.py`
+- read a dataset: query() is the one public door; fetch, load and scan are internal engines (ADR-0073): `src/pegasus_data/_query_engine/executor.py`
+- prepare and finish a read: one ReadRequest settles what a read asks and one finish renders a source's groups, for the lake (api.read_lake) and the published files (retrieve.read_source) (ADR-0222): `src/pegasus_data/_query_engine/request.py`
+- decide which codelist labels a column: semantics.label_bindings.decide, at query time and in compile_bindings (ADR-0061, ADR-0072, ADR-0082; ARCHITECTURE.md section 4): `src/pegasus_data/semantics/label_bindings.py`
+- ship the semantic layer: the seed catalog and the label pack; compendium() is the researcher's map; persist/reference the lake's tables (ADR-0075): `src/pegasus_data/labelpack.py`, `src/pegasus_data/catalog/seed.py`
+- describe what the package holds: compendium() is the one map (_compendium.current); search, info, explore, describe and availability read it or are detail views (ADR-0216): `src/pegasus_data/_compendium.py`
+- decide a file's system: naming.system_from_path is the path's evidence, systems.resolve_system decides and the inventory stores it, Ontology.bind maps it to a dataset (three layers, examined 2026-10-04): `src/pegasus_data/inventory/systems.py`
+- reduce a stock over time (OQ-14): _aggregate does it; the workbook calls it: `src/pegasus_data/_aggregate.py`
+- choose a publication's files: representations.select_publications returns each family's selected rows for states, years and months, one representation each; the build and retrieve._select_files call it (ADR-0190): `src/pegasus_data/representations.py`
+- know what the home holds of a published file: one holding per file, the lake whole or the extract store by predicate (ADR-0236): `src/pegasus_data/persist/held.py`
+- check a curation file's keys: one declared shape per kind of file, checked where the file is parsed (ADR-0223): `src/pegasus_data/semantics/schema.py`
+- keep the home's map current: one file per fingerprint, a 30-minute life for a rebuild started outside the launcher's job, a stale map says so (ADR-0241): `src/pegasus_data/_compendium.py`
+- place a municipality written by name: geography.municipality_name_keys (IBGE's current names, the yearly division's names since 1994, then the source's declared aliases) (ADR-0244): `src/pegasus_data/geography.py`
+- convert a recorded age into years (fractional, from measured unit tables): _age.years_column (ADR-0070): `src/pegasus_data/_age.py`
+- keep a derived file: write it under a temporary name and swap it in (persist.kept.write_atomic, kept, cap_by_recency; ADR-0224): `src/pegasus_data/persist/kept.py`, `src/pegasus_data/persist/staging.py`
+- place a municipality written by code: geography.place_six / place_municipalities (a state of one municipality is that municipality; 7 digits by the first six; legacy_places) (ADR-0249): `src/pegasus_data/geography.py`, `src/pegasus_data/normalize/geo.py`
+- hash a file's bytes (SHA-256 in chunks): acquire.cache.sha256_file (sha256_bytes for bytes in memory): `src/pegasus_data/acquire/cache.py`
+- pad or strip a code to another width (forbidden by PRIN-exact-width: codes match at their exact width; only TabNet's documented rule pads, in semantics/cnv_parser.py and labelpack.py): `src/pegasus_data/semantics/cnv_parser.py`, `src/pegasus_data/labelpack.py`
+- build a path of the data home by hand (forbidden by PRIN-paths-from-the-home: Settings.lake_dir, registry_dir, modelled_dir and the stores' own readers give every path): `src/pegasus_data/config.py`, `src/pegasus_data/locate.py`
+- give a code its label from a hand dict in code ({'1': 'M'}, {'4': 'Parda'}) (forbidden by PRIN-never-guess-a-code: labels come from the codelists through lookups and semantics.categories): `src/pegasus_data/lookups.py`, `src/pegasus_data/semantics/categories.py`
 
 ## What the whole project rests on
 
-- **PRIN-one-home-per-job**: Replace, never build beside: before writing a recurring job (open an archive, read a sheet, HTTP, DuckDB, parse a number, band ages), find its home (scripts/homes.py WORD, arch.py find) and call or extend it. A second implementation is a defect. (guard: scripts/homes.py)
+- **PRIN-one-home-per-job**: Replace, never build beside: before writing a recurring job (open an archive, read a sheet, HTTP, DuckDB, parse a number, band ages, hash a file), find its home (arch.py find, the capabilities below) and call or extend it. A second implementation is a defect. (guard: the capabilities of model/overlay.yml with a detect: arch.py check fails on a match outside home, debts and not_the_job and on a paid debt; arch.py ratchet refuses a new matching line at commit (ADR-0259). A job nobody registered, or a copy the pattern misses, passes)
 - **PRIN-layers**: A module imports at module level only from its own layer or a lower one (scripts/layers.py: base, ingest, meaning, read, derive, describe, studies, entry). An upward need is a function-level import or a helper moved down, never a new module-level import. (guard: scripts/layers.py)

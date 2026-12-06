@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-21 (numbered 0228 when written; renumbered the same day, the number having been taken twice). **Status:** active. **Amends** the one-reading rule of `coverage.national_or_states` (the national
 file always). **Request:** the author, 2026-11-21: open problems are fixed, not left open (OPEN_QUESTIONS #94).
+**Binds:** `src/pegasus_data/_query_engine/coverage.py`, `src/pegasus_data/retrieve.py`, `src/pegasus_data/inventory/schemas.py`
 
 **Context.** SIM and SINASC publish a year as a national file and as 27 state files, the same records. `query()` read
 the national file. The national file is not always the same bytes: its DBF declares a column narrower than the widest

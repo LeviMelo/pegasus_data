@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0047 (one selector
 chooses a representation per publication; a conflict refuses).
+**Binds:** `src/pegasus_data/representations.py`
 
 **Context.** With the seed catalog, planning `query("SIH-RD")` refused with
 `RepresentationConflictError: logical publication 'SIHSUS|RD|AC|1605' has

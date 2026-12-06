@@ -10,9 +10,9 @@ An arrangement's code is its core municipality's code; ``<Null>`` is the table's
 
 from __future__ import annotations
 
-import zipfile
 from pathlib import Path
 
+from ..decode.archives import ArchiveFile
 from ..transport import download
 
 URL = ("https://geoftp.ibge.gov.br/organizacao_do_territorio/divisao_regional/arranjos_populacionais/base_de_dados_2ed/"
@@ -32,11 +32,11 @@ def fetch(cache_dir: str | Path, *, timeout: float = 1800.0) -> Path:
     """The 2nd edition's geodatabase, downloaded once (88 MB zipped) and unpacked beside it."""
     cache = Path(cache_dir)
     zipped = download(URL, cache / Path(URL).name, timeout=timeout)
-    with zipfile.ZipFile(zipped) as archive:
-        name = next(n for n in archive.namelist() if n.lower().endswith(".mdb"))
+    with ArchiveFile(zipped) as archive:
+        name = next(n for n in archive.names() if n.lower().endswith(".mdb"))
         target = cache / Path(name).name
         if not target.is_file():
-            archive.extract(name, cache)
+            archive.extract(name, target)
     return target
 
 

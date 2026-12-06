@@ -31,11 +31,11 @@ import os
 import shutil
 import time
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
-__all__ = ["LakeReadOnlyError", "guard_lake_write", "lake_readonly", "prune_dead_staging", "staged_file", "staged_tree"]
+__all__ = ["LakeReadOnlyError", "guard_lake_write", "lake_readonly", "prune_dead_staging", "publish", "staged_file", "staged_tree"]
 
 #: With this set (``1``), the lake is borrowed read-only: nothing under ``settings.lake_dir`` may be written, renamed
 #: or deleted, and the cube cache moves to ``<work>/cubes`` (`cubes._cached`). An experiment run in a scratch home over
@@ -69,15 +69,26 @@ def guard_lake_write(path: str | Path) -> None:
 _SWAP_PAUSES = (0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2)
 
 
-def _retry_on_permission(action: Callable[[], object]) -> None:
-    """Run ``action`` (a rename or a removal), retrying with backoff while the OS reports the tree in use."""
-    for pause in _SWAP_PAUSES:
+def _retry_on_permission(action: Callable[[], object], pauses: Sequence[float] = _SWAP_PAUSES) -> None:
+    """Run ``action`` (a rename or a removal), retrying after each of ``pauses`` while the OS reports the tree in use;
+    the last attempt's ``PermissionError`` is raised."""
+    for pause in pauses:
         try:
             action()
             return
         except PermissionError:
             time.sleep(pause)
     action()
+
+
+def publish(staged: str | Path, target: str | Path, *, pauses: Sequence[float] = ()) -> None:
+    """Put the finished file ``staged`` in place of ``target`` in one atomic rename (``os.replace``).
+
+    On Windows the rename fails with ``PermissionError`` while a reader holds ``target`` open (ADR-0241): ``pauses`` are
+    the seconds to wait before each new attempt, none by default; the last attempt's error is the caller's to handle
+    (a content-addressed store treats it as "the same bytes are already there"). The caller wrote ``staged`` beside
+    ``target`` and owns its removal on failure."""
+    _retry_on_permission(lambda: os.replace(staged, target), pauses)
 
 
 def _remove_tree(path: Path) -> None:
@@ -118,7 +129,7 @@ def staged_file(target: Path, *, require_nonempty: bool = True) -> Iterator[Path
         yield staged
         if require_nonempty and (not staged.exists() or staged.stat().st_size == 0):
             raise OSError(f"staged artifact {staged} is empty after write")
-        os.replace(staged, target)
+        publish(staged, target)
     finally:
         # A failed write must not leave debris behind; the old artifact is
         # still there and still valid.

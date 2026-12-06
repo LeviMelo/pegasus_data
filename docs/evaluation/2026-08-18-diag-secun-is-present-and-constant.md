@@ -1,5 +1,7 @@
 ## 2026-08-18 — DIAG_SECUN in the 113-column generation is present, not absent
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §2 on 2026-09-28; text unchanged.*
 
 ### `DIAG_SECUN` in the 113-column generation is present, not absent — and that is worse

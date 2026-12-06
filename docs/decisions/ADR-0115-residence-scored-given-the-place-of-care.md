@@ -1,6 +1,7 @@
 ## ADR-0115: Residence is scored given the place of care
 
 **Date:** 2026-09-30. **Status:** active. **Part of:** ADR-0111; answers the residence part of OQ-63.
+**Binds:** `src/pegasus_data/linkage/levels.py`, `src/pegasus_data/curation/links.yml`
 
 **Context.**
 - **Residence scored alone.** The probabilistic engine scored residence

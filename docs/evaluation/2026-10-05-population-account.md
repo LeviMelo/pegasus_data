@@ -1,5 +1,7 @@
 # Population account: a 2010–2022 hold-out against the PES-corrected census, and calibrated intervals
 
+**Regime (commit).** Recorded in commit 52cefe4b (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Question.** Does a cohort-component account of every municipality (`population_account.py`), fitted on 2000→2010 only, predict the 2022 population better than the vital-registration projection alone, and are its 10–90% intervals honest?
 
 **Scenario.** `holdout.py` (train on the raw 2000 and 2010 censuses with SIM/SINASC 2000–2010, forecast 2010→2022 from the raw 2010 census with SIM/SINASC 2010–2022 and no 2022 information) and `score2.py`; artifacts `data/probes/population_account/` (`score_shared.log`, `score_rec.log`, `calib_out.log`). Regime: 2026-10-05, core data home, 5,559 entities (municipalities; five composites of a post-2010 creation and its parents), 100 draws, persistence of the estimated deviations (0, 0.7, 0.45, 0.3) fixed from SIDRA table 200 (1991→2000 against 2000→2010) before scoring.

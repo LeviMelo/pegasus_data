@@ -6,6 +6,12 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-never-guess-a-code**: Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded. (checked by nothing: read it)
-- **PRIN-keep-the-raw-value**: Writing a label never discards the raw value: the code stays beside its label ('Masculino (1)', '9 (?)' when undecoded) and a parsed column keeps its _raw text. Do not overwrite a code column with its label or drop _raw. (checked by nothing: read it)
+- **PRIN-never-guess-a-code**: Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded. (guard: capabilities read-a-sex-from-its-label and give-a-code-its-label-by-hand: arch.py ratchet refuses a new line reading a sex from a label's letter or writing a hand code-to-label dict outside their homes; it guards new lines only (today's copies are their debts))
+- **PRIN-keep-the-raw-value**: Writing a label never discards the raw value: the code stays beside its label ('Masculino (1)', '9 (?)' when undecoded) and a parsed column keeps its _raw text. Do not overwrite a code column with its label or drop _raw. (guard: tests/test_api.py)
 - **PRIN-identifiers-pass-through**: Personal identifiers (CNS, CPF, names, CNPJ) pass through unmodified and stay flagged as identifiers: never hash, trim or normalise the stored column, and never put one inside a label. (checked by nothing: read it)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0084** How a result reads is one declarative step, applied last; the default reads "Masculino (1)" under "S: `src/pegasus_data/presentation.py` (`docs/decisions/ADR-0084-presentation-is-one-declarative-step.md`)
+- **ADR-0088** A code that means something only with another column is keyed by both; labels shed the codes embedde: `src/pegasus_data/presentation.py` (`docs/decisions/ADR-0088-a-code-that-needs-another-column-is-keyed-by-both.md`)
+- **ADR-0097** Rendering does its work once per distinct thing; a field's own codes come before a label reached thr: `src/pegasus_data/presentation.py` (`docs/decisions/ADR-0097-render-work-is-done-once-per-distinct-thing.md`)

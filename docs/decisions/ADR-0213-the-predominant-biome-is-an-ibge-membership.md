@@ -1,6 +1,9 @@
 # ADR-0213: The predominant biome is an IBGE membership of the geography pack
 
-2026-11-06. Status: active. Extends ADR-0211 (IBGE's arrangements join the geography pack).
+**Status:** active        **Date:** 2026-11-06
+**Binds:** `src/pegasus_data/sources/ibge_biomas.py`, `src/pegasus_data/geography.py`, `src/pegasus_data/curation/geography.yml`
+
+Extends ADR-0211 (IBGE's arrangements join the geography pack).
 
 ## Context
 

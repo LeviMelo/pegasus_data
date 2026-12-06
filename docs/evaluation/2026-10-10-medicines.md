@@ -1,5 +1,7 @@
 # Medicines under a condition's codes: SIA APAC AM and BNAFAR (2026-10-10)
 
+**Regime (commit).** Recorded in commit 2bb77c6c (2026-10-10); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Regime: branch `medicines`, data root `pegasus_core_data`, `concepts.dispensed` / `stock_by_state` / `sources/bnafar.py`.
 Scripts: none kept (`concepts` and `sources/bnafar` are the code); artifacts are the caches `registries/concepts/authorisations_SIASUS-AM_2025.parquet`
 and `registries/bnafar/` (981 KB: CATMAT PDMs and items, 297 probed product codes, 101 stock slices).

@@ -1,6 +1,7 @@
 ## ADR-0111: Probabilistic linkage learns each field's error channel from leave-one-field-out anchors and sets its threshold by measured false matches
 
 **Date:** 2026-09-30. **Status:** active. **Part of:** ADR-0107 (plan phase A4).
+**Binds:** `src/pegasus_data/linkage/probabilistic.py`, `src/pegasus_data/linkage/model.py`
 
 **Context.**
 - **Exact keys miss typos.** The deterministic engine (ADR-0110) accepts a

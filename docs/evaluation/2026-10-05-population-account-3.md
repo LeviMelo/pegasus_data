@@ -1,5 +1,7 @@
 # population-account-3: municipalities, single ages and race — what was measured and what is calibrated
 
+**Regime (commit).** Recorded in commit bdfd7001 (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Scenario.** `data/probes/population_account/v4/` (gitignored): `split_cal.py`, `split_cal2.py`, `births_slope.py` (the split), `race_hold.py` (race hold-outs), `build.py`, `verify_v3.py`. Regime: branch pegasus-core-fixes, core data home 2026-10-05, SIDRA 9606/2093/793, events directory 2000-2023.
 
 **Why 15 municipalities were missing.** Santarém+Mojuí, Laguna+Pescaria Brava, Içara+Balneário Rincão, Bento Gonçalves+Farroupilha+Cotiporã+Pinto Bandeira and the Mato Grosso do Sul group of six were composite entities: a municipality created after 2010 has no 2010 base, so `build_places` joined it to its parents and the label became `a+b+c`. 58 municipalities created 2001-2009 were comparable-area rows before 2010. Both are now split.

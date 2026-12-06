@@ -1,5 +1,7 @@
 # 2026-10-04: national cause-of-death aggregation, and the first population sources (handoff §4, §7.1)
 
+**Regime (commit).** Recorded in commit b8099818 (2026-10-04); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** Branch `linkage`; linkage home for SIM; repo home for ANS and INEP; national SIM 2010–2023 from the mirror. Probe: `data/probes/aggregate/sim_2010_2023.py` and its `.json`/`.log` (three runs).
 
 **§4 acceptance.** Recipe `sim_do_municipality_year_cause`: death events by municipality of residence × year × 18 age bands × sex × CAUSABAS, rolled up to ICD-10 category at query time.

@@ -3,6 +3,7 @@
 **Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0107; executes
 docs/plans/linkage-theory.md §2.2 ("event relations") and §3.2 (the padded
 partner period). Extends ADR-0111, ADR-0120.
+**Binds:** `src/pegasus_data/linkage/levels.py`, `src/pegasus_data/linkage/engine.py`, `src/pegasus_data/curation/links.yml`
 
 **Context.**
 - **Impossible pairs were measured but not used.** EVALUATION 2026-10-02

@@ -1,6 +1,7 @@
 ## ADR-0139: a modelled tier, typed and versioned, never in place of an official series
 
 **Date:** 2026-10-04. **Status:** active. **Request:** PegaSUS handoff §7 and DESIGN §2.
+**Binds:** `src/pegasus_data/modelled.py`
 
 **Context.** PegaSUS needs estimates any epidemiologist would want as data. Examples:
 - the population by municipality, age, sex and race between censuses;

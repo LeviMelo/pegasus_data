@@ -1,6 +1,7 @@
 ## ADR-0013: A filename's date convention is inferred per directory, by the dominant pattern
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/inventory/naming.py`
 
 **Context.** `SIHSUS/200801_/Dados` holds 22,807 files. All but two are
 monthly (`RDAC1901.dbc`, `CHBR1901.dbc`); two are annual ZIP bundles

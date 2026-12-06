@@ -1,6 +1,7 @@
 ## ADR-0058: Age is decoded per system and banded in aggregates, reading only the "years" and "100+" units
 
 **Date:** 2026-08-30. **Status:** active. **Amends:** ADR-0020.
+**Binds:** `src/pegasus_data/_age.py`
 
 **Context.** The design's canonical aggregate shape, municipality × month ×
 {sex, age band}, had never been built because no raw column holds an age in

@@ -1,6 +1,8 @@
 # ADR-0154: a number declares whether it is a measurement
 
 **Date:** 2026-10-07. **Status:** accepted.
+**Binds:** `src/pegasus_data/semantics/column_roles.py`, `scripts/propose_missing.py`
+**Rests on:** PRIN-sentinels-per-field
 
 **Context.** A column of kind `number` is either a quantity, whose sums and logs mean something (length of stay, value,
 birth weight, prenatal visits), or a code written in digits (an age packed with its unit, a clock time, a year, an

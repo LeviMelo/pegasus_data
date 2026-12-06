@@ -1,6 +1,8 @@
 ## ADR-0100: One establishment registry with typed identifiers; the CNES ↔ CNPJ crosswalk and the name enrichment read it
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0086, ADR-0093, ADR-0094. **Corrects:** ADR-0093.
+**Binds:** `src/pegasus_data/registry.py`, `src/pegasus_data/crosswalk.py`, `src/pegasus_data/curation/variables/siasus/pa.yml`
+**Rests on:** PRIN-identifiers-pass-through, PRIN-record-source-conflicts
 
 **Context.** CNES and CNPJ are what link one dataset to another: an
 admission's hospital, an APAC's executing unit, a legal entity's

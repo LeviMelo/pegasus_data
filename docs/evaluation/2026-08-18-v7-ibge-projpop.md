@@ -1,5 +1,7 @@
 ## 2026-08-18 — V7: IBGE/projpop is UF-level projections, 2000-2070
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §1 V7 on 2026-09-28; text unchanged.*
 
 ### V7 — `IBGE/projpop` · **resolved**

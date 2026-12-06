@@ -1,6 +1,10 @@
 # ADR-0201: A care-flow edge carries the state of a role-named quantity, and the recipes say how it adds
 
-2026-10-24. Status: active. Extends ADR-0144 (care flows) with the sum of a quantity beside the count.
+**Status:** active        **Date:** 2026-10-24
+**Binds:** `src/pegasus_data/careflow.py`, `src/pegasus_data/measures.py`, `src/pegasus_data/conditions.py`
+**Rests on:** PRIN-aggregates-are-sums
+
+Extends ADR-0144 (care flows) with the sum of a quantity beside the count.
 
 ## Context
 

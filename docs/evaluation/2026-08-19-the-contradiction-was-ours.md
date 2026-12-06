@@ -1,5 +1,7 @@
 ## 2026-08-19 — 311,844 codelist contradictions, all manufactured
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3e on 2026-09-28; text unchanged.*
 
 ## 3e. The contradiction was ours (2026-08-19)

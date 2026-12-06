@@ -1,6 +1,8 @@
 # ADR-0197: an age stratum is a column in years or the lower edge of its band, and a sex may be implied by the exam
 
 **Date:** 2026-10-19. **Status:** accepted. **Request:** the engine places and standardises events through `stratum` roles; `gateway._strata` raised "no age stratum" for all 15 SISCAN datasets.
+**Binds:** `src/pegasus_data/_age.py`, `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/curation/variables/siscan/_shared.yml`, `src/pegasus_data/curation/datasets/siscan.yml`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.** The engine reads the age stratum as a number of years (`TRY_CAST` of the column) and the sex by the labels of the codes present. Five SISCAN datasets hold the age only as a band code (SISMAMA's `CO_FX_ETAR` in CM, HM, MM; `CO_FAIXA_ETARIA_PACIENTE` in CITO_MAMA; `CO_FAIXA_ETARIA` in HISTO_COLO), two hold the age in years under the name of a bracket, and SISCOLO's cervical files (CC, HC) have no sex column.
 

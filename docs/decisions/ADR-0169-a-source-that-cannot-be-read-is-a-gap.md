@@ -1,6 +1,8 @@
 # ADR-0169: a source that exists and cannot be read is a recorded gap, never an absence and never a mismatch
 
 **Date:** 2026-10-14. **Status:** accepted. **Origin:** the ingest review of 2026-10-14 (findings 1, 2, 3, 27).
+**Binds:** `src/pegasus_data/decode/service.py`, `src/pegasus_data/decode/base.py`, `src/pegasus_data/build.py`
+**Rests on:** PRIN-missing-is-not-zero
 
 **Context.** Three consumers read "this source produced no table" three ways. `fetch()` called an archive member it could
 not read an *absent member* ("not published", not a gap), so twelve months with one corrupt returned eleven and

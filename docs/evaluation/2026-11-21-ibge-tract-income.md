@@ -1,5 +1,7 @@
 # Census 2022 income by tract, a declaration per topic, and the weighting areas (2026-11-21)
 
+**Regime (commit).** Recorded in commit 4e7f7ead (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **What.** (1) `ibge_tracts.aggregates` in `published_tables.yml` now names, per topic, its folder (relative to the Census root), zip, dictionary
 (file, sheet, the column of each field), the theme in it and the value type (`integer` count or `decimal` float64); the code assumes no folder, dictionary or
 int32. The five existing topics rebuilt with the same rows (458,772 each), the same sum of every column and the same non-null cell count as the files

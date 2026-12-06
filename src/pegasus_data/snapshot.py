@@ -270,7 +270,6 @@ def _mirror_matches(
     equal what the DATASUS server answered; otherwise the mirror holds another
     state and the file waits for a run that can see it.
     """
-    import httpx
 
     from .discovery.https_client import HttpsClient
 
@@ -279,13 +278,11 @@ def _mirror_matches(
         for name, path, size, modified in queue:
             part = report.series[name]
             try:
-                url = mirror.url(path) or ""
-                head = mirror._client.head(url)
-                head.raise_for_status()
-                length = int(head.headers.get("content-length", -1))
-                stamp = head.headers.get("x-amz-meta-mtime")
+                headers = mirror.head(path)
+                length = int(headers.get("content-length", -1))
+                stamp = headers.get("x-amz-meta-mtime")
                 theirs = datetime.fromtimestamp(int(stamp), UTC).isoformat() if stamp else None
-            except (httpx.HTTPError, ValueError) as exc:
+            except (ConnectionError, ValueError) as exc:
                 part.failed += 1
                 report.errors.append((path, f"mirror HEAD: {exc}"))
                 continue
@@ -320,7 +317,7 @@ def snapshot(
     """
     import time
 
-    import psutil
+    from .decode.admission import available_memory
 
     started = time.monotonic()
     resolved = settings or load_settings(root=Path(root) if root else None)
@@ -393,7 +390,7 @@ def snapshot(
 
         need = sum(int(size or 0) for _n, _p, size, _m in queue)
         if queue and not dry_run:
-            available = psutil.virtual_memory().available
+            available = available_memory()
             if available < MIN_AVAILABLE_RAM:
                 raise SnapshotRefused(
                     f"{available / 2**30:.1f} GiB of RAM available, {MIN_AVAILABLE_RAM / 2**30:.0f} GiB needed")

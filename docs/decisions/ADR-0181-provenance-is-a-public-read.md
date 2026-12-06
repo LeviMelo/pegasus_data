@@ -1,6 +1,7 @@
 ## ADR-0181: Provenance is a public, read-only call: files from the lake rows, facts from the shipped curation, a series described with its numbers
 
 **Date:** 2026-10-14. **Status:** active.
+**Binds:** `src/pegasus_data/_explore.py`, `src/pegasus_data/_info.py`, `src/pegasus_data/sources/ibge.py`, `src/pegasus_data/curation/populations.yml`
 
 **Context.**
 - A paper written from an Alagoas study folder (SIM-DO and SIH-RD, 2014-2023) could not say which files it was read from,

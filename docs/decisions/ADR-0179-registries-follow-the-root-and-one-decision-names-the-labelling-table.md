@@ -1,6 +1,8 @@
 ## ADR-0179: Registries follow the root in use, one decision names the labelling table, and the SIDRA registry folds with `textenc.fold`
 
 **Date:** 2026-10-14. **Status:** active. **Amends:** ADR-0176 (where a registry is read), ADR-0082 (one ladder of evidence), ADR-0173 (what stays a plan input).
+**Binds:** `src/pegasus_data/config.py`, `src/pegasus_data/registry.py`, `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/sidra/registry.py`
+**Rests on:** PRIN-paths-from-the-home
 
 **Context.**
 - **A registry was read from the default home (OQ 81).** `registry._cache_dir` and the cache stamp of `lookups._reference_version`

@@ -1,5 +1,7 @@
 ## 2026-08-30 — The CNES stock that measured the wrong columns
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3y on 2026-09-28; text unchanged.*
 
 ## 3y. The stock that was never a stock of the right thing (2026-08-30)

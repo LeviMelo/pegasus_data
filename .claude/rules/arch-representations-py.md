@@ -6,5 +6,18 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-record-source-conflicts**: When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update. (checked by nothing: read it)
-- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (checked by nothing: read it)
+- **PRIN-record-source-conflicts**: When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update. (guard: tests/test_semantics.py)
+- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (guard: tests/test_guards.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0047** One global selector chooses a representation per logical publication; a conflict refuses: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0047-one-selector-chooses-a-representation-per-publication.md`)
+- **ADR-0068** The newest edition of a publication wins; only undated editions refuse: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0068-the-newest-edition-of-a-publication-wins.md`)
+- **ADR-0071** A representation is known by its full suffix; a conflict the selector derived itself is re-evaluated: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0071-a-representation-is-its-full-suffix-and-self-derived-conflicts-do-not-gate.md`)
+- **ADR-0081** Every file's header is read, and a publication is read once whatever its layout or tree: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0081-every-file-header-is-read-and-a-publication-is-read-once.md`)
+- **ADR-0133** Of equivalent representations, the one already cached or smallest on the wire is read: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0133-a-representation-is-chosen-by-bytes-on-the-wire.md`)
+- **ADR-0135** The native file is read before an open-data export of the same publication: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0135-native-files-before-open-data-exports.md`)
+- **ADR-0190** a publication whose chosen representation has other columns is read from its next one, never dropped: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0190-a-publication-whose-chosen-representation-has-other-columns-is-read-from-its-next.md`)
+- **ADR-0207** A DBC is never an export, a lake read names its files, and a residence is a municipality or null: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0207-a-dbc-is-never-an-export-a-lake-read-names-its-files-and-a-residence-is-a-municipality-or-null.md`)
+- **ADR-0212** Only a signature read from the file contradicts another representation: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0212-only-a-measured-signature-contradicts-a-representation.md`)
+- **ADR-0256** A publication's editions are read apart, never collapsed as formats: `src/pegasus_data/representations.py` (`docs/decisions/ADR-0256-editions-are-read-apart.md`)

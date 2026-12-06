@@ -1,6 +1,7 @@
 ## ADR-0023: Classification revisions are bound together and resolved per row; presence in a bound table outranks shape
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/icd.py`
 
 **Context.** Measured on 2026-08-19 (`docs/history/FINDINGS.md` §3d, §3f):
 

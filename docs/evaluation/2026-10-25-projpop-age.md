@@ -1,5 +1,7 @@
 # IBGE/projpop: the age was null in every row (2026-10-25)
 
+**Regime (commit).** Recorded in commit 52291388f0e5 (2026-10-25); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Reported by nees-gt-ms: `load_population(series="projpop")` returned `age` None for all rows.
 
 **Cause.** The files code `IDADE` as `A` + first age + last age, two digits each (`A0000`, `A0101` … `A8989`, `A9090`).

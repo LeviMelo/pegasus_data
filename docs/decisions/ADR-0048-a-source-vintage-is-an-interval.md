@@ -1,6 +1,7 @@
 ## ADR-0048: A source vintage is an interval, and an unknown vintage resolves to null, not to "current"
 
 **Date:** 2026-08-23. **Status:** active.
+**Binds:** `src/pegasus_data/_vintage.py`
 
 **Context.** The hardening review found three variants of one false-precision
 bug (`docs/history/FINDINGS.md` §3p, first; `docs/history/REVIEW.md`, remaining

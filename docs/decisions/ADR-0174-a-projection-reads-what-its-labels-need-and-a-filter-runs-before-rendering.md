@@ -1,6 +1,8 @@
 # ADR-0174: a projection reads what its labels need, a row filter runs before rendering, a lake from a superseded edition is incomplete
 
 **Date:** 2026-10-14. **Status:** accepted. **Amends:** ADR-0164 (undated records), ADR-0172 (year 0), ADR-0090 and ADR-0094 (the rule moved).
+**Binds:** `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/view.py`, `src/pegasus_data/_query_engine/request.py`, `src/pegasus_data/_aggregate.py`
+**Rests on:** PRIN-period-geography-select-publications
 
 **Context.** The query review's second round found one projection rule written twice and kept right only on the fetch path.
 `select=` on the lake dropped the columns a label is made from (a composite key's parts, ADR-0088; the sibling or establishment a

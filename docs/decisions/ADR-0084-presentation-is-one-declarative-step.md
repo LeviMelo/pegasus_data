@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0063 (raw code kept,
 label as companion), ADR-0073.
+**Binds:** `src/pegasus_data/presentation.py`
+**Rests on:** PRIN-keep-the-raw-value, PRIN-never-guess-a-code
 
 **Context.**
 - **The user's aim.** To de-obfuscate DATASUS data: a header should read

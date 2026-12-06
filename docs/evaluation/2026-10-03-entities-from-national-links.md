@@ -1,5 +1,7 @@
 # Entities from the national links: 2.39 million links merged into persons, 78 conflicts
 
+**Regime (commit).** Recorded in commit e6552f02 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

@@ -1,6 +1,7 @@
 ## ADR-0025: Community transcriptions are parsed, never executed, and rank below every primary source
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/sources/community.py`, `src/pegasus_data/semantics/dictionary.py`
 
 **Context.** CNES had 163 categorical columns, a thin record layout, and value
 codings that live almost entirely off the FTP tree

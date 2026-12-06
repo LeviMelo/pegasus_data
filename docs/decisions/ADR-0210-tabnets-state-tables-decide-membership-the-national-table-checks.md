@@ -1,6 +1,9 @@
 # ADR-0210: TabNet's state territorial tables decide membership, and the national table checks them
 
-2026-10-25. Status: active. Amends ADR-0126 (health classifications from TabNet's current tables).
+**Status:** active        **Date:** 2026-10-25
+**Amends:** ADR-0126 (health classifications from TabNet's current tables).
+**Binds:** `src/pegasus_data/curation/geography.yml`, `src/pegasus_data/geography.py`
+**Rests on:** PRIN-record-source-conflicts
 
 ## Context
 

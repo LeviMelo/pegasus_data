@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-03. **Status:** active. Replaces the `MUNIC_RES`
 relations to `CIRBRN` and `CAPITAL` in `joins.yml`.
+**Binds:** `src/pegasus_data/curation/geography.yml`, `src/pegasus_data/_query_engine/semantics.py`, `src/pegasus_data/geography.py`
+**Rests on:** PRIN-record-source-conflicts
 
 **Context.**
 - **Two mechanisms, one job.** A municipality roll-up in `query()` existed

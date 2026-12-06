@@ -1,6 +1,8 @@
 ## ADR-0137: every column has a declared role, and every dataset declares the events its rows become
 
 **Date:** 2026-10-04. **Status:** active. **Request:** PegaSUS handoff §2–§3 (DESIGN §3.2–3.3).
+**Binds:** `src/pegasus_data/semantics/column_roles.py`, `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/curation/datasets/declared.yml`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.**
 - **A record is not always the event.** An SIH AIH is a billing document, and a SINAN row is a notification.

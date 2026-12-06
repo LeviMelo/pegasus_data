@@ -1,5 +1,7 @@
 # Age-standardised rates (direct, over POPSVS)
 
+**Regime (commit).** Recorded in commit 935c3538 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:** `rates.age_standardised_rates`, run on SIM-DO SE 2022 (14,791

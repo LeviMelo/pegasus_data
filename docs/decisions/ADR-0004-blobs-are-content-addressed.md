@@ -1,6 +1,8 @@
 ## ADR-0004: Fetched files are stored content-addressed by SHA-256
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/acquire/cache.py`, `src/pegasus_data/verify.py`
+**Rests on:** INV-blobs-content-addressed
 
 **Context.** The tree is about 207,000 files, and one representative file per
 stratum already totals 183 GiB (`docs/history/FINDINGS.md` §3g). Bytes on the

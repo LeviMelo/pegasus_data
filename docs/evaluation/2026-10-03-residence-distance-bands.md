@@ -1,5 +1,7 @@
 # Residence compared by distance between population centres
 
+**Regime (commit).** Recorded in commit e20e8d14 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

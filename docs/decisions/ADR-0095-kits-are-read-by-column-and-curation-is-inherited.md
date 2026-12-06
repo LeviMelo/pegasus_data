@@ -1,6 +1,8 @@
 ## ADR-0095: A `.CNV` is read by its columns; a republishing system inherits curation; the age unit is keyed with the age
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0088.
+**Binds:** `src/pegasus_data/semantics/cnv_parser.py`, `src/pegasus_data/semantics/dictionary.py`, `src/pegasus_data/labelpack.py`, `src/pegasus_data/curation/ontology.yml`
+**Rests on:** PRIN-codelist-keyed-by-system
 
 **Context.** A live query of the open-data APAC for fistula creation
 (`DADOS_ABERTOS-APAC_ACF`, 2023, 36,817 rows) found four defects.

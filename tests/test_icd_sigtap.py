@@ -59,9 +59,11 @@ class TestTokenRuleInference:
         assert set(rule["delimiter"]) == {"/", "*"}
 
     def test_a_multi_delimiter_rule_splits_on_any_of_them(self):
-        from pegasus_data.view import _tokenize
+        import pyarrow as pa
 
-        assert _tokenize("T07/X366*Y96", {"delimiter": "/*"}) == ["T07", "X366", "Y96"]
+        from pegasus_data.lookups import split_cells
+
+        assert split_cells(pa.array(["T07/X366*Y96"]), {"delimiter": "/*"}).to_pylist()[0] == ["T07", "X366", "Y96"]
 
     def test_fixed_width_packing_without_a_delimiter(self):
         values = ["A419E119", "J189A419", "E119J189", "A419"]

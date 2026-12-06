@@ -1,6 +1,8 @@
 # ADR-0175: an explicit root carries its places
 
 **Date:** 2026-10-14. **Status:** accepted.
+**Binds:** `src/pegasus_data/locate.py`
+**Rests on:** PRIN-paths-from-the-home
 
 **Context.** A review of the intake and CLI layer on 2026-10-14 (finding 17) found that `load_settings(root=X)` named the data home and
 nothing else: `blobs`, `lake`, `work` and `catalog` still came from `PEGASUS_BLOBS_DIR`, `PEGASUS_LAKE_DIR`, `PEGASUS_WORK_DIR`,

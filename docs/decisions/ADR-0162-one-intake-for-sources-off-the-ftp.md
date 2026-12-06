@@ -1,6 +1,8 @@
 # ADR-0162: one declared intake for the sources that are not on the FTP
 
 **Date:** 2026-10-10. **Status:** accepted.
+**Binds:** `src/pegasus_data/intake.py`, `src/pegasus_data/curation/intake.yml`, `src/pegasus_data/sources/bnafar.py`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.** The author asked that pegasus_data integrate what the DEMAS API exposes: through DEMAS where it serves the
 original's full breadth, otherwise through the original (the Portal de Dados Abertos' bulk files) with DEMAS as fallback.

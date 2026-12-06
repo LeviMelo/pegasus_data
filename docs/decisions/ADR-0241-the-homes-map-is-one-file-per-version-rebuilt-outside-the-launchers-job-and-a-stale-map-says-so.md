@@ -3,6 +3,7 @@
 **Date:** 2026-11-28. **Status:** active. **Amends** ADR-0216 (the compendium is the one map; `search` and `info` read it).
 **Request:** the author, after a study session searched for data that had been landed hours before and was told
 "nothing matches" (abnc2027_neuro `papers/TRIAL_t06b.md`, W9).
+**Binds:** `src/pegasus_data/_compendium.py`, `src/pegasus_data/persist/kept.py`
 
 **Context.** On 2026-11-27 three sources were landed (`senatran_fleet`, `ibge_death_pairing`, `ibge_death_coverage`).
 `pegasus-data search frota`, `fleet`, `sub-registro` and `pareamento` found none of them; the home's manual dated from

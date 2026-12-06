@@ -31,12 +31,13 @@ from __future__ import annotations
 
 import io
 import re
-import zipfile
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
 from ..config import UF_ABBREVIATIONS, load_settings
+from ..decode.archives import ArchiveFile
+from ..decode.spreadsheet import sheets
 from ..duckdb_session import connect as duck_connect
 from ..semantics.curation import declared
 
@@ -66,12 +67,16 @@ def _directory(root: str | Path | None, name: str) -> Path:
     return load_settings(root=root).registry_dir(name)
 
 
-def _sheet(documentation: Path, pattern: str, **options: Any) -> Any:
+def _sheet(documentation: Path, pattern: str, sheet_name: Any = 0) -> Any:
+    """One sheet of a workbook in the documentation zip as a frame of the cells as the sheet types them (a code list tells a
+    text cell, ``0110``, from a number that lost its zero, ``299``), an empty cell NaN."""
+    import numpy as np
     import pandas as pd
 
-    with zipfile.ZipFile(documentation) as z:
-        name = next(n for n in z.namelist() if re.search(pattern, n, re.I))
-        return pd.read_excel(io.BytesIO(z.read(name)), header=None, engine="xlrd", **options)
+    with ArchiveFile(documentation) as z, z.open(next(n for n in z.names() if re.search(pattern, n, re.I))) as member:
+        cells = sheets(io.BytesIO(member.read()), sheet_name, typed=True)[sheet_name]
+    frame = pd.DataFrame(cells, dtype=object)
+    return frame.where(frame.notna(), np.nan).infer_objects()
 
 
 #: The sample's record files and the layout sheet each is written by (Layout_microdados_Amostra.xls)

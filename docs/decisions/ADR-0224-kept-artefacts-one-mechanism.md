@@ -1,6 +1,8 @@
 ## ADR-0224: a kept artefact is written whole, and replaces its older versions only once it exists
 
 **Date:** 2026-11-21. **Status:** active. **Request:** the architecture review of 2026-11-21.
+**Binds:** `src/pegasus_data/persist/kept.py`, `src/pegasus_data/persist/staging.py`, `src/pegasus_data/cubes.py`
+**Rests on:** INV-lake-writes-staged, PRIN-one-home-per-job
 
 **Context.** Derived files (cubes, role tables, concept caches, link runs, intake sidecars, reference stamps, SIDRA
 parts, the source adapters' tables) were each written by their module's own temp-and-rename, about twenty copies.

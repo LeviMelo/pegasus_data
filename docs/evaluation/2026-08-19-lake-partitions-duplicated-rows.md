@@ -1,5 +1,7 @@
 ## 2026-08-19 — lake_partitions duplicated rows rather than zeroing them
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3d on 2026-09-28; text unchanged.*
 
 ## 3d. Measured results that changed the design (2026-08-19)

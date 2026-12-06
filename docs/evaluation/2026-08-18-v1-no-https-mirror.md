@@ -1,5 +1,7 @@
 ## 2026-08-18 — V1: there is no HTTPS mirror, and none is needed
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §1 V1 on 2026-09-28; text unchanged.*
 
 ### V1 — HTTPS mirror · **resolved: no mirror, and none needed**

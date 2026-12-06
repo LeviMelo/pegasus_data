@@ -1,6 +1,7 @@
 ## ADR-0066: Progress is measured by live scenarios; no new unit tests
 
 **Date:** 2026-09-28. **Status:** active.
+**Binds:** `scripts/live.py`
 
 **Context.**
 - The suite had 1,861 passing tests on 2026-09-28. The primary interface

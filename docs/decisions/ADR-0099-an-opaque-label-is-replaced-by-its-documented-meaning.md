@@ -1,6 +1,7 @@
 ## ADR-0099: A label that restates a code, or drops its unit, is replaced by the documented meaning
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0085, ADR-0087.
+**Binds:** `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/curation/variables/sinasc/_shared.yml`
 
 **Context.**
 - **The measure.** After the rebuild, `pegasus-data meaning` (catalog after

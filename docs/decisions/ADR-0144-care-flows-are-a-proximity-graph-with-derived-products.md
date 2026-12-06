@@ -1,6 +1,8 @@
 ## ADR-0144: Care flows are a proximity graph kind; their products are derived on request
 
 **Date:** 2026-10-05. **Status:** active. **Request:** PegaSUS phase 2 (health regions from where people actually seek care).
+**Binds:** `src/pegasus_data/proximity.py`, `src/pegasus_data/careflow.py`
+**Rests on:** PRIN-period-geography-select-publications
 
 **Context.**
 - `proximity.py` already holds the municipality graphs as `(from, to, weight, kind, vintage)` edge lists, and a first `care_flows` that counted residence -> place of care, but by period, with 6-digit codes and no share.

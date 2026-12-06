@@ -1,6 +1,8 @@
 ## ADR-0250: Colour or race is one category across systems, read from the label
 
 **Date:** 2026-11-28. **Status:** active. **Request:** nees-gt-ms's architecture evaluation §6 item 1.
+**Binds:** `src/pegasus_data/curation/categories.yml`, `src/pegasus_data/semantics/categories.py`, `src/pegasus_data/view.py`
+**Rests on:** PRIN-never-guess-a-code, PRIN-keep-the-raw-value
 
 **Context.** SIH and SIA code parda 03 and amarela 04; SIM, SINASC, SINAN and SIVEP code amarela 3 and parda 4 (their
 codelists, DATA_SOURCES §1.9). Sex had one canonical reading (`curation/categories.yml`, `canonical_sex`); race had

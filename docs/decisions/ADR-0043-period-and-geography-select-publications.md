@@ -1,6 +1,8 @@
 ## ADR-0043: `query()` and `plan()` express publication-coordinate intent; period and geography never filter record variables
 
 **Date:** 2026-08-23. **Status:** active.
+**Binds:** `src/pegasus_data/_query_engine/planner.py`, `src/pegasus_data/_query_engine/model.py`
+**Rests on:** PRIN-period-geography-select-publications
 
 **Context.** The next-architecture brief
 (`docs/history/PEGASUS_NEXT_ARCHITECTURE_BRIEF.md` §1) asked for a runtime

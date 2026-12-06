@@ -1,5 +1,7 @@
 ## 2026-09-28 — The first live runs on a fresh home: the primary interface returned codes without meaning
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Question.** Does pegasus_data work for a person who installs it and follows
 the README? It had never been run that way: every earlier check used the
 repository's own 3.5 GB data home, which a command run inside the repository

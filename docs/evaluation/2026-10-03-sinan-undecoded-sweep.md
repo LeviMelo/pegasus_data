@@ -1,5 +1,7 @@
 # SINAN undecoded sweep: every form, 2023, fresh home
 
+**Regime (commit).** Recorded in commit fd7ea427 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 **Script:** `scripts/sweep_undecoded.py`, with `PEGASUS_SWEEP_SLICES` listing every SINAN form for 2023 (LER 2019, ESPO 2022).
 **Data home:** fresh, `~/pegasus_live/home`; the FTP data channel was down, so files came from the mirror.

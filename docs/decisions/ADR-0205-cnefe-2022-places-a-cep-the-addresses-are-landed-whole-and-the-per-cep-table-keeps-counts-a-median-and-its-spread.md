@@ -1,6 +1,10 @@
 # ADR-0205: CNEFE 2022 places a CEP: the addresses are landed whole, and the per-CEP table keeps counts, a median and its spread
 
-2026-10-24. Status: active. Builds on ADR-0188 (the one transport) and ADR-0172 (a unit is replaced, never added to).
+**Status:** active        **Date:** 2026-10-24
+**Binds:** `src/pegasus_data/sources/ibge_cnefe.py`
+**Rests on:** PRIN-exact-width, PRIN-aggregates-are-sums
+
+Builds on ADR-0188 (the one transport) and ADR-0172 (a unit is replaced, never added to).
 
 ## Context
 

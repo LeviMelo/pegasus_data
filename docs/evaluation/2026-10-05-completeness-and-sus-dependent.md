@@ -1,5 +1,7 @@
 # Completeness of SIM and SINASC by UF, and the population without private coverage
 
+**Regime (commit).** Recorded in commit 90f577ba (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Scenario.** `data/probes/completeness/`: `build_comp.py`, `ro.py`, `val.py`, `val2.py`, `ggb1.py` (completeness); `build_sus.py`, `chk_sus.py` (private coverage); logs beside them. Regime: 2026-10-05, branch pegasus-core-fixes, core data home, `population-account-1`, ANS December 2021 and 2022 (PDA-024). Products: ADR-0146.
 
 ## Population without private coverage (`sus-dependent-1`, 378,012 rows, 2021–2022)

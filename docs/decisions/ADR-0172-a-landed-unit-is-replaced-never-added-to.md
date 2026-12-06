@@ -1,6 +1,7 @@
 # ADR-0172: a landed unit is replaced, never added to; an unfinished API unit is read again; an absent source is a gap, not an outage
 
 **Date:** 2026-10-14. **Status:** accepted.
+**Binds:** `src/pegasus_data/intake.py`
 
 **Context.** A review of `intake.py` and `sources/` on 2026-10-14 (findings 8-11, 22, 23) found landings that could count a unit's
 records twice, register records they had not checked, or cache a gap. A unit re-landed under another schema signature (a column

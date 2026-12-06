@@ -3,6 +3,7 @@
 **Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0107. Resolves
 OQ-65. Supersedes the identity `_blob_sha256:_row` of ADR-0107 for linkage;
 that pair stays as provenance.
+**Binds:** `src/pegasus_data/normalize/engine.py`, `src/pegasus_data/linkage/identity.py`
 
 **Context.**
 - **OQ-65.** A record's identity was `_blob_sha256:_row`, its position in the

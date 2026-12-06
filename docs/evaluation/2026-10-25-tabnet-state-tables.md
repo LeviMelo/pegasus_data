@@ -1,5 +1,7 @@
 # TabNet's state territorial tables against the national ones (2026-10-25)
 
+**Regime (commit).** Recorded in commit 2056bf49 (2026-10-25); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Check.** `geography._tabnet_rows` (ADR-0210) reading TabNet's 27 `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud.cnv`
 beside the national `br_macsaud.cnv` and `br_regsaud.cnv`; the geography pack rebuilt into scratch and compared row by
 row with the shipped one before replacing it. Branch `macsaud` from a7dd7d0, `pegasus_core_data` (TabNet cache),

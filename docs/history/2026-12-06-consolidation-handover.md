@@ -1,0 +1,75 @@
+# Consolidation hand-over, 2026-12-06
+
+The consolidation under the `development` skill, on `master` after 66b6c2fb, unpushed. Coordinated by one session;
+done by three sessions and four agents on Opus, each on its own files.
+
+## What changed
+
+- **Decisions.** All 261 records carry a status word; every record in force but one has `**Binds:**` (ADR-0140, a
+  licence decision no file carries out), 122 have `**Rests on:**`; 20 records carry a dated amendment for a file that is
+  gone. No record changed status: none was found wholly replaced. New: ADR-0259 (jobs live in the model; each principle
+  names its guard), ADR-0260 (the model is the map of the code), ADR-0261 (the copies moved, four answers changed).
+- **Documents.** `STATUS.md` 70.8 KB to 9.4 KB; `ARCHITECTURE.md` 665 to 138 lines (the shape, the data model, the
+  label ladder; the rest is the model and `HOW_IT_WORKS.md`); `OPEN_QUESTIONS.md` 59 KB to 25 KB; `CLAUDE.md` section 6
+  now points to the model's principles; `scripts/homes.py` removed (ADR-0259); `.claude/defect_sweep_2026-11-22.md`
+  resolved into `STATUS.md` "Open defects" and deleted; 173 evaluations stamped with their recording commit.
+- **Code.** 51 copies of a job moved to their homes (ADR-0261). Debts: 55 at 66b6c2fb, 16 now, 14 of them under
+  capabilities registered today.
+- **Model.** 35 capabilities (23 with a pattern), `checks:` K-docs, K-layers, K-guards run by `arch.py check` at every
+  commit. "Stated and enforced by nothing": 23 capabilities, 2 invariants, 15 principles at 66b6c2fb; 12, 1, 1 now.
+
+## Verified, and how
+
+- Each moved copy against the old code on the same real inputs: `docs/evaluation/2026-12-06-consolidation.md`.
+- `arch.py check .`: 0 failures. `devgraph.py check .`: 0 findings. `scripts/check_docs.py`: consistent.
+- `pytest -q -m "not network"`: 1,673 passed, 30 skipped, 1 failed:
+  `tests/test_query_api.py::test_primary_query_reports_structural_absence_in_report_and_arrow_metadata`
+  (`KeyError: Field "DIAG_SECUN" does not exist in schema`). It fails the same way on 66b6c2fb in a clean worktree, so
+  it is not of this work; not fixed, since whether the absent column should come back null-filled is a decision of
+  meaning (PRIN-missing-column-raises).
+- `ruff check src scripts tests`: 20 findings, all in files this work did not touch or on lines as at 66b6c2fb
+  (`persist/cluster.py`, `rates.py:360`, seven test files).
+
+## What remains, with its reason
+
+- **Debts (16).** `intake.figure` (TabNet's "-" is a true zero); derived-file writers in `acquire/cache.py`,
+  `catalog/seed.py`, `modelled.py`, `sources/sigtap.py` (race or handle-release logic of their own); place a
+  municipality (5), pad a code (4), missing as zero (`rates.py`), hash (`sources/ibge_cnefe.py`): paying them changes
+  which codes or values are accepted, a decision of meaning each.
+- **Unchecked.** `PRIN-identifiers-pass-through` (nothing tests that an identifier passes unmodified);
+  `INV-catalog-only-memory` (only the reference warehouse is rebuilt in a test); 12 finished unifications no line
+  pattern can watch. `normalize/engine.py` can emit `<name>_label` columns: whether that breaks "never written into the
+  lake" was not settled.
+- **Jobs without a home yet:** a JSON file read by hand (14 modules), Parquet row counts and column names, a period
+  composed as `year * 100`, a class by cuts (`size_class`, `_class_of`), a sheet as a typed frame.
+- **Evaluations.** `devgraph.py stale` calls 129 stale: they measured code since changed, which is what a dated
+  measurement is. Not re-measured.
+- **Plans.** `docs/plans/` was not pruned: `principles-audit-2`, `editions` and `legacy-audit-2026-11-21` are finished,
+  but the overlay's principle sources and several decisions cite them.
+- `DATA_SOURCES.md` sections 14 to 22 still weave landing notes into the facts.
+
+## The hooks and rules files in live sessions
+
+- **Rules on opening a file: yes.** Reading `src/pegasus_data/_age.py` with the Read tool loaded
+  `.claude/rules/arch-project.md`. Sessions that read through the shell got none.
+- **Edit hook: yes, with noise.** After a write it delivered the decisions that bind or mention the file. It answered
+  a copy once ("`scripts/check_docs.py` line 85, 87 does 'read a curation YAML'"), correctly. But it fires on any shell
+  command and reports other sessions' working-tree changes as the command's: three sessions received decisions and a
+  blocking error for files they never touched.
+- **Commit guard: yes.** `git commit --dry-run --no-verify` was denied before it ran ("This repository's commit
+  checks may not be skipped").
+- **Side sessions cannot write under the repository's `.claude/`** (the app's own rule), so their reports went to the
+  shared notes folder.
+
+## Gaps in the skill's tools (not edited; the fix proposed)
+
+- `devgraph.py` reads jobs from `scripts/homes.py` only and hard-codes the check scripts: read the model's
+  capabilities and `checks:`.
+- `devgraph.py check` judges a removed file by the 160 characters around each mention and ignores digit-only commit
+  hashes and paths ending in `.parquet`/`.gz`: let a header amendment naming the path clear every mention; accept any
+  hash git resolves.
+- `devgraph.py check` prints six items per group: add `--all`.
+- `arch.py rules` lists unchecked capabilities as "refused at commit"; `enforced_by` free text is never checked.
+- `arch.py extract` still reads `homes.py` and sections of `ARCHITECTURE.md`.
+- The gate accepts only an amendment inside the old decision's file, not a new decision that amends it.
+- The edit hook should look only at files the tool call wrote.

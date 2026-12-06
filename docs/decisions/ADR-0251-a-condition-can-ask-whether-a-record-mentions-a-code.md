@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** nees-gt-ms's architecture evaluation §6 item 4 ("some code of
 E10-E14 in any line").
+**Binds:** `src/pegasus_data/conditions.py`, `src/pegasus_data/semantics/column_roles.py`
+**Amends:** ADR-0193 (two columns of one role in a year no longer raise for `mentions`: the role's group is read).
 
 **Context.** `condition` (ADR-0193) matched a category exactly, on the one column of a role in a year; two columns of a
 role in one year raised. SIH-RD files ten secondary diagnoses (DIAG_SECUN, DIAGSEC1-9), SIM-DO five certificate lines

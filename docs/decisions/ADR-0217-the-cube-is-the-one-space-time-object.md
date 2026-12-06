@@ -1,7 +1,10 @@
 # ADR-0217: The cube is the one space × time object; a SIDRA table is a cube without a declaration
 
-2026-11-09. Status: active. Plan: `docs/plans/cubes.md`. Begins the unification of fields (ADR-0127, ADR-0142, ADR-0162),
-aggregates (ADR-0050 and after) and the SIDRA fact store (ADR-0141).
+**Status:** active        **Date:** 2026-11-09
+**Binds:** `src/pegasus_data/cubes.py`, `src/pegasus_data/fields.py`
+**Rests on:** PRIN-missing-is-not-zero
+
+Plan: `docs/plans/cubes.md`. Begins the unification of fields (ADR-0127, ADR-0142, ADR-0162), aggregates (ADR-0050 and after) and the SIDRA fact store (ADR-0141).
 
 ## Context
 

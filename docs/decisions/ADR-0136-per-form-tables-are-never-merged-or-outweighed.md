@@ -1,6 +1,8 @@
 ## ADR-0136: Per-form tables are never merged by the bridge, cached as curated, or outweighed by measurement
 
 **Date:** 2026-10-03. **Status:** active. **Amends:** ADR-0080, ADR-0082.
+**Binds:** `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/semantics/relations.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.** A fresh-home sweep of every SINAN form for 2023 (evaluation 2026-10-03 SINAN form dictionaries) left AIDA `CRITERIO` undecoded on all 41,493 rows. Three defects stacked:
 - **The bridge merged alternatives.** `relations_for` exposes each curated `variable_docs.codelist` as a reviewed `label_of`, and for a `per_form` field that column holds the alternatives joined. So rung 4 served `CONFDESC,CONFDESCA,…` as one artifact for CLASSI_FIN, CRITERIO and EVOLUCAO of every form that reached it. Merging is the ADR-0080 defect; it showed as "undecoded" only because the joined name resolves to no table.

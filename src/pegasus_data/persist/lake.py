@@ -31,7 +31,7 @@ from .._bounded import Bounded
 from .._lazy import LazyModule
 from ..catalog.store import CatalogStore, utcnow
 from ..duckdb_session import connect as duck_connect
-from .staging import _remove_tree, _retry_on_permission, staged_file, staged_tree
+from .staging import _remove_tree, _retry_on_permission, publish, staged_file, staged_tree
 
 if TYPE_CHECKING:
     import pyarrow.dataset as ds
@@ -990,7 +990,6 @@ def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool
     closed encoding (ADR-0238); a file already closed is current either way, never written back to the open one.
     ``order``: a closed file's rows sorted so (its family's order, `persist.cluster`, ADR-0239), stamped in the file."""
     import json
-    import os
 
     from ..normalize.engine import key_fields, record_key_sql
     from ..raw_text import META_KEY, choose, compacted_sql, quote
@@ -1080,17 +1079,11 @@ def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool
         # A reader holding the file open (another session's analysis) makes Windows refuse the rename: the rewrite of
         # 2026-11-22 stopped on its 13,040th file. Tried again for half a minute, then left as it was and counted; the
         # next run takes it.
-        import time
-
-        for attempt in range(15):
-            try:
-                os.replace(temporary, path)
-                break
-            except PermissionError:
-                if attempt == 14:
-                    temporary.unlink(missing_ok=True)
-                    return {"state": "locked", "before": before}
-                time.sleep(2)
+        try:
+            publish(temporary, path, pauses=(2,) * 14)
+        except PermissionError:
+            temporary.unlink(missing_ok=True)
+            return {"state": "locked", "before": before}
         return {"state": "rewritten", "before": before, "after": path.stat().st_size}
     finally:
         con.close()
@@ -1259,6 +1252,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
 
     import psutil
 
+    from ..decode.admission import available_memory
     from .kept import CLOSED_ROW_GROUP_ROWS, ROW_GROUP_ROWS
 
     root = Path(lake_dir)
@@ -1277,7 +1271,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
         workers = max(1, (psutil.cpu_count(logical=False) or 4) - 2)
     out["workers"] = workers
     # a family probe holds DuckDB's 1 GB and a probe table: as many at once as the free memory allows at 2.5 GiB each
-    probing = max(1, min(workers, int((psutil.virtual_memory().available - REENCODE_RESERVE_BYTES) // (2.5 * 2**30))))
+    probing = max(1, min(workers, int((available_memory() - REENCODE_RESERVE_BYTES) // (2.5 * 2**30))))
     choices = {} if dry_run else _family_orders(root, [r for r in listed if str(r["relative_path"]) in closing], probing)
     out["ordered_families"] = sum(1 for c in choices.values() if c.get("order"))
 
@@ -1291,7 +1285,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
     import time
     from concurrent.futures.process import BrokenProcessPool
 
-    budget = psutil.virtual_memory().available - REENCODE_RESERVE_BYTES
+    budget = available_memory() - REENCODE_RESERVE_BYTES
     by_rel = {str(r["relative_path"]): r for r in listed}
     pending = list(listed)
     running: dict[Any, tuple[str, int]] = {}
@@ -1305,7 +1299,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                 r = pending[0]
                 n = need(r)
                 held = sum(b for _, b in running.values())
-                free = psutil.virtual_memory().available - REENCODE_RESERVE_BYTES
+                free = available_memory() - REENCODE_RESERVE_BYTES
                 # memory the rest of the machine gives back widens the budget (half of what the workers hold is
                 # counted as not yet taken, since a worker reaches its row group's size only as it fills it)
                 budget = max(budget, free + held // 2)

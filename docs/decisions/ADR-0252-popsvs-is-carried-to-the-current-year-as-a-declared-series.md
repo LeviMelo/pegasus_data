@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** nees-gt-ms's architecture evaluation §6 item 3; its ADR-0071 is
 the method, computed until now in its own pipeline.
+**Binds:** `src/pegasus_data/population_extension.py`, `src/pegasus_data/curation/populations.yml`
 
 **Context.** POPSVS ends at 2025; SIH and SINAN hold 2026. POPSVS is calibrated on IBGE's projection (projpop, Revisão
 2024): its municipal sums by state, sex and age are the projection's. The modelled `population_account` is another

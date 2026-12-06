@@ -1,5 +1,7 @@
 # Geography from TabNet and IPEA; context fields from IBGE
 
+**Regime (commit).** Recorded in commit 446fdefc (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

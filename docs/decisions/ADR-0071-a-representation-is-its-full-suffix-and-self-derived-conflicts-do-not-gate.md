@@ -1,6 +1,7 @@
 ## ADR-0071: A representation is known by its full suffix; a conflict the selector derived itself is re-evaluated, not stored as a gate
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0047, ADR-0068.
+**Binds:** `src/pegasus_data/representations.py`, `src/pegasus_data/inventory/naming.py`
 
 **Context.** `fetch("SINAN-TUBE", years=2022)` refused with
 `RepresentationConflictError` (evaluation 2026-09-28, age units).

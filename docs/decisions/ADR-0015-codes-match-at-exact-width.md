@@ -1,6 +1,8 @@
 ## ADR-0015: Codes match at exact width; a mixed-width table is split by width, never padded
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/persist/reference.py`, `src/pegasus_data/labelpack.py`
+**Rests on:** PRIN-exact-width
 
 **Context.** Measured on 2026-08-18 and 2026-08-19:
 

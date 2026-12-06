@@ -1,6 +1,8 @@
 ## ADR-0054: `capabilities()` is a derived projection, `serve/` is transport, and microdata is off by default
 
 **Date:** 2026-08-29. **Status:** active.
+**Binds:** `src/pegasus_data/capabilities.py`, `src/pegasus_data/serve/_routes.py`
+**Rests on:** PRIN-aggregates-are-sums, PRIN-identifiers-pass-through
 
 **Context.** The sibling repository `pegasus_view` generates its whole interface
 from one descriptor, on the rule that if the backend does not declare it, the

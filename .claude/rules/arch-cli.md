@@ -6,4 +6,11 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (checked by nothing: read it)
+- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: capability build-a-path-in-the-home (/ 'lake', / 'registries', / 'modelled' outside config.py and locate.py): arch.py check and ratchet refuse it; none today. Globbing another store's layout has no pattern)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0073** `query()` is the one public door to data; one dataset identifier; one CLI verb: `src/pegasus_data/cli/read.py` (`docs/decisions/ADR-0073-query-is-the-one-data-door.md`)
+- **ADR-0176** A read never downloads: a registry is built by `pegasus-data registries build`, and a read without i: `src/pegasus_data/cli/setup.py` (`docs/decisions/ADR-0176-a-read-never-downloads-a-registry.md`)
+- **ADR-0188** one transport for every non-FTP byte, S2iD/INEP/ANS as declared sources, population series as data: `src/pegasus_data/cli/_common.py` (`docs/decisions/ADR-0188-one-transport-declared-sources-and-series-as-data.md`)
+- **ADR-0238** A closed partition takes zstd 19 in 1M-row groups, with the dictionary chosen per column: `src/pegasus_data/cli/pipeline.py` (`docs/decisions/ADR-0238-a-closed-partition-takes-zstd-19-in-1m-row-groups-with-the-dictionary-chosen-per-column.md`)

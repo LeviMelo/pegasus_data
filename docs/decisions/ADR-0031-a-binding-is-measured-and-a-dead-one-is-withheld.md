@@ -1,6 +1,7 @@
 ## ADR-0031: A binding is measured against observed values; one that decodes nothing is withheld
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/bindings.py`, `src/pegasus_data/verify.py`
 
 **Context.** `.DEF` claims generously that a codelist explains a column. It
 cannot tell a tabulation axis from a code system, so a date gets bound to a

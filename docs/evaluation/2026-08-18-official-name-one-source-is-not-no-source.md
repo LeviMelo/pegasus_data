@@ -1,5 +1,7 @@
 ## 2026-08-18 — official_name: one source is not "no source"
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3b on 2026-09-28; text unchanged.*
 
 ### `official_name`: one source is not "no source"

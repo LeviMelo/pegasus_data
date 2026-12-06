@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-21. **Status:** active. **Extends** ADR-0143 (infants) and ADR-0149 (women through their births as
 mothers; its "not decided": men, other ages). **Request:** the author's review of the race bridge, 2026-11-21.
+**Binds:** `src/pegasus_data/studies/modelled_race.py`, `src/pegasus_data/curation/links.yml`, `src/pegasus_data/linkage/roles.py`, `src/pegasus_data/curation/products.yml`
+**Rests on:** PRIN-place-municipality-by-the-rule
 
 **Context.** The infant link needs the birth weight or the mother's age, which a certificate carries only in the first
 year; the women's link sees mothers aged 15-49. Nothing measured boys, girls after infancy, or men. A death at any age

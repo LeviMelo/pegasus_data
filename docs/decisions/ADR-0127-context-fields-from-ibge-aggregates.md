@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0050 (aggregates),
 ADR-0055 (denominators).
+**Binds:** `src/pegasus_data/curation/fields.yml`, `src/pegasus_data/fields.py`
+**Rests on:** PRIN-aggregates-are-sums, PRIN-missing-is-not-zero
 
 **Context.**
 - **No context fields.** The PegaSUS lineage's quantities were flows

@@ -1,6 +1,7 @@
 ## ADR-0033: Systems and datasets are declared in `curation/ontology.yml`; the crawl is evidence bound to the declaration
 
 **Date:** 2026-08-21. **Status:** active.
+**Binds:** `src/pegasus_data/curation/ontology.yml`, `src/pegasus_data/ontology.py`
 
 **Context.** Strata and families derive from what the crawl saw, which is the
 right basis for inventory and the wrong one for identity

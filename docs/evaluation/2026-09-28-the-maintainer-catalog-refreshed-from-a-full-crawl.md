@@ -1,5 +1,7 @@
 ## 2026-09-28 — The maintainer catalog refreshed from a full crawl: listing is cheap, and 5% of the tree had no family
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Question.** How current and complete is the maintainer catalog that the
 shipped snapshot is built from, and what does it cost to bring it up to date?
 

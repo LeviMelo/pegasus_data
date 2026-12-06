@@ -1,5 +1,7 @@
 ## 2026-09-28 — The frontend's API after the redesign, and one served number checked against the microdata
 
+**Regime (commit).** Recorded in commit 59e8de3c (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Question.** After ADR-0061 to ADR-0073, does `serve/` still answer what
 `../pegasus_view` asks? And is a number it serves the number the microdata
 gives?

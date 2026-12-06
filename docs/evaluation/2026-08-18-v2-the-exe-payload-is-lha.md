@@ -1,5 +1,7 @@
 ## 2026-08-18 — V2: the self-extracting .exe payload is LHA, with seven DBF members
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §1 V2 on 2026-09-28; text unchanged.*
 
 ### V2 — self-extracting `.exe` payload · **resolved, and it is not what was predicted**

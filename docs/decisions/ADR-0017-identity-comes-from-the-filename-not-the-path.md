@@ -1,6 +1,8 @@
 ## ADR-0017: System identity comes from the filename, not the path; the prefix map is learned, held, and settled by a person
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/inventory/systems.py`, `src/pegasus_data/discovery/reconcile.py`
+**Rests on:** INV-identity-is-logical-id, PRIN-record-source-conflicts
 
 **Context.** `stratum_id` and `family_id` are hashes of `(system, series, …)`.
 If the system came from the directory, a directory rename would re-derive every

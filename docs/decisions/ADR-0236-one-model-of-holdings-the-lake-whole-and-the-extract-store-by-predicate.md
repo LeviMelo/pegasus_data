@@ -4,6 +4,7 @@
 and ADR-0234 (a partition's sources are the lake's holdings). **Request:** the author, 2026-11-24: the overlap of the
 SIH-SP extracts with the full lake exposes defects of the lake's management of itself; extracts are absorbed and
 managed, agglutinating as new filters arrive, and dropped only when the file is taken whole. Resolves OQ 108.
+**Binds:** `src/pegasus_data/persist/held.py`, `src/pegasus_data/extract.py`, `src/pegasus_data/retrieve.py`, `src/pegasus_data/_query_engine/coverage.py`
 
 **Context.** The home held DATASUS records two ways with no shared model of coverage.
 - **Lake partitions** hold whole publications. The catalog knows each partition's sources and their digests

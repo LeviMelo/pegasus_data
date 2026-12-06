@@ -1,6 +1,9 @@
 ## ADR-0107: Record linkage is a query, finds candidates by intrinsic properties, weighs evidence in bits learned from the data, and reports its own error
 
 **Date:** 2026-09-30. **Status:** active. **Plan:** `docs/plans/linkage.md`.
+**Binds:** `src/pegasus_data/linkage/engine.py`, `src/pegasus_data/curation/links.yml`, `src/pegasus_data/linkage/roles.py`
+**Rests on:** PRIN-data-facts-are-declared
+**Amended 2026-12-06:** `src/pegasus_data/curation/roles.yml` was removed by ADR-0219 (commit c46185ba); columns, their `compare:` and each file's `setting:` are now declared once in the roles files under `src/pegasus_data/curation/roles/`.
 
 **Context.**
 - **The ladder.** pegasus_data connects values to meanings (labels), values to
@@ -68,7 +71,7 @@
    independence. Before running, feasibility is computed: bits available
    after errors against bits needed to single out a record.
 4. **Meaning is declared; numbers are learned.**
-   - Declared, in `curation/roles.yml`: which column states which property of
+   - Declared, in `curation/roles.yml` [2026-12-06: removed by ADR-0219; now `curation/roles/*.yml`]: which column states which property of
      which entity (roles), and which facts are impossible.
    - Learned and measured: error channels, frequency weights, travel flows,
      blocking keys and thresholds.

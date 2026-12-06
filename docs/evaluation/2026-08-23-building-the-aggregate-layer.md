@@ -1,5 +1,7 @@
 ## 2026-08-23 — Building the aggregate layer
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3o (second) on 2026-09-28; text unchanged.*
 
 ## 3o. Building the aggregate layer (2026-08-23)

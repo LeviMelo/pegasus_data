@@ -3,6 +3,9 @@
 **Date:** 2026-11-28. **Status:** active. Supersedes the `municipality_name_aliases` of f30096aa. **Request:** the
 author's review of f30096aa ("the name aliases is a particularly concerning point"; abnc2027_neuro
 `papers/TRIAL_t06b.md`, W8).
+**Amended 2026-12-06:** `papers/TRIAL_t06b.md` was never tracked in this repository: it is a file of the abnc2027_neuro project.
+**Binds:** `src/pegasus_data/geography.py`, `src/pegasus_data/sources/ibge_dtb.py`, `src/pegasus_data/curation/intake.yml`, `src/pegasus_data/resources/municipality_names.parquet`
+**Rests on:** PRIN-place-municipality-by-the-rule
 
 **Context.** A source that names a municipality instead of coding it (SENATRAN's fleet, SNGPC's sales) was placed by
 IBGE's current names only (`municipalities.parquet`, from the Localidades API, which knows today). f30096aa added

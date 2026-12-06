@@ -3,10 +3,12 @@
 # Read through `semantics.categories`. A new spelling is added here when a codelist is found that writes it, with the
 # codelist named; "Masculino"/"Feminino" are every DATASUS sex codelist (SEXO of SIH, SIM, SINASC, SINAN, SIA), M/F is ANS
 # (TP_SEXO) and SINASC 2014 (DATASUS writes the codes themselves); "Mas"/"Fem" is the truncated codelist SEXOC of the
-# label pack (SINASC, codes M and F). Found by listing every label of the codelists that hold "Masculino" and of SEXOC.
+# label pack (SINASC, codes M and F); "Male"/"Female" is the label pack's SEXO_ENG (codes 1 and 2), which `rates` read by
+# the English prefixes before it read through here (2026-12-06). Found by listing every label of the codelists that hold
+# "Masculino" and of SEXOC.
 sex:
-  M: [masculino, m, mas]
-  F: [feminino, f, fem]
+  M: [masculino, m, mas, male]
+  F: [feminino, f, fem, female]
 # IBGE's five colours or races. Read from the label, never the code: SIH-RD (RACA_COR) and SIA (AP_RACACOR,
 # PA_RACACOR) code parda 03 and amarela 04, SIM, SINASC, SINAN and SIVEP (RACACOR, RACACORMAE, CS_RACA) amarela 3 and
 # parda 4 (their codelists, 2026-11-28). RESP's RACACOR labels 2 "Negra". SINAN's "Ign/Branco" (0, 9), SIH's "Sem

@@ -1,5 +1,7 @@
 ## 2026-08-19 — SP_ATOPROF and SP_PROCREA are not 8-digit
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3d on 2026-09-28; text unchanged.*
 
 ### `SP_ATOPROF` and `SP_PROCREA` are not 8-digit

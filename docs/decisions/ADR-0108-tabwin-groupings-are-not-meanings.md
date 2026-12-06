@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-30. **Status:** active (first instance; the general rule is
 measured under the linkage plan, workstream B).
+**Binds:** `src/pegasus_data/curation/variables/sihsus/_shared.yml`, `src/pegasus_data/curation/variables/sinasc/_shared.yml`, `scripts/catchall_audit.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.**
 - **`.CNV` files are tabulation masks.** TabWin's `.CNV` exists to group

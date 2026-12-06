@@ -1,6 +1,8 @@
 # ADR-0199: a stratum a dataset does not file is read through a declared key from the dataset that does
 
 **Date:** 2026-10-24. **Status:** accepted. **Request:** PegaSUS counts a dataset's events by residence, sex and age, read from `stratum` roles; `gateway._strata('SIHSUS-SP', 'procedure')` raised "no age stratum", so no study could read SIH-SP.
+**Binds:** `src/pegasus_data/semantics/through.py`, `src/pegasus_data/semantics/column_roles.py`, `src/pegasus_data/curation/joins.yml`
+**Rests on:** PRIN-exact-width, PRIN-period-geography-select-publications
 
 **Context.** SIH-SP files the procedure lines of an admission with the patient's municipality (`SP_M_PAC`) and no sex or age. They are on the admission, SIH-RD (`SEXO`; `IDADE_anos`, made from `IDADE` and `COD_IDADE`), and the two share the AIH (`SP_NAIH` = `N_AIH`, `curation/joins.yml`). RD is nearly one row per AIH, and every repeat is a long-stay part (IDENT 5) of the same admission: Acre 2023, 20 AIHs and 53 extra rows (0.09%); SP 2023-01, 56 of 210,161 AIHs. A join of the two by rows multiplies SP's lines by RD's repeats, and a count over it looks like a count of procedures.
 

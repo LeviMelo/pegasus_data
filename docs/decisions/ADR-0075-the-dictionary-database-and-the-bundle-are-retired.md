@@ -3,6 +3,7 @@
 **Date:** 2026-09-28. **Status:** active. **Supersedes:** ADR-0027 (the
 semantic layer packs into an offline bundle), ADR-0028 (the dictionary is one
 SQLite database). **Amends:** ADR-0069.
+**Binds:** `src/pegasus_data/_compendium.py`
 
 **Context.** Five mechanisms exported the semantic layer (ARCHITECTURE §5):
 - `labelpack` ships the label pack;

@@ -25,15 +25,14 @@ from __future__ import annotations
 
 import copy
 import functools
-import io
 import json
-import zipfile
 from pathlib import Path
 from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from .decode.archives import Archive
 from .persist.kept import write_parquet_atomic
 from .semantics.epoch import curated
 from .textenc import fold
@@ -193,10 +192,10 @@ def condition_codes(root: str | Path | None = None, refresh: bool = False, downl
     return table
 
 
-def _archive(export: Any) -> zipfile.ZipFile:
+def _archive(export: Any) -> Archive:
     from .sources.sigtap import fetch_export
 
-    return zipfile.ZipFile(io.BytesIO(fetch_export(export)))
+    return Archive(fetch_export(export), path=export.filename)
 
 
 def procedure_names(root: str | Path | None = None, refresh: bool = False) -> dict[str, str]:

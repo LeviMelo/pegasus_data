@@ -1,5 +1,7 @@
 ## 2026-08-18 — V8: the Ministry's own denominator stays open
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §1 V8 on 2026-09-28; text unchanged.*
 
 ### V8 — the Ministry's own denominator · **open, with the comparison made cheap**

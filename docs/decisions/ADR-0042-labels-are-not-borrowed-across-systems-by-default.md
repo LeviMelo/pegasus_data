@@ -1,6 +1,8 @@
 ## ADR-0042: Labels are not borrowed across systems by default, and a historical fallback is recorded, not narrated
 
 **Date:** 2026-08-23. **Status:** active.
+**Binds:** `src/pegasus_data/labelpack.py`, `src/pegasus_data/persist/decisions.py`
+**Rests on:** PRIN-codelist-keyed-by-system
 
 **Context.** Labelling involves substitutions that are defensible one at a time
 and misleading in aggregate if nobody is told: a code labelled from another

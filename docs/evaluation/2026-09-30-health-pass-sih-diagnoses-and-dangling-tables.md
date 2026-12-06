@@ -1,5 +1,7 @@
 # Health pass: 1990s SIH diagnoses, warnings about out-of-period tables, and code lists that exist nowhere
 
+**Regime (commit).** Recorded in commit c364a6b6 (2026-09-30); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-09-30. **Regime:** branch `linkage`, fresh home `~/pegasus_fresh`,
 live FTP. Plan workstream C.
 

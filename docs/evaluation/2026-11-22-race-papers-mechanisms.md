@@ -1,5 +1,7 @@
 # Race papers: who classifies, two censuses, and labelling at death (2026-11-22)
 
+**Regime (commit).** Recorded in commit c18eaea7 (2026-11-22); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Scripts:
 - `papers/race_at_death/analysis/{mechanism,mechanism2,panel,panel_long,family,violence,indicators2}.py`;
 - `physician.R`;

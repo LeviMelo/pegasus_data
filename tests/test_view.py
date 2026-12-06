@@ -19,11 +19,19 @@ from pegasus_data.view import (
     PROFILES,
     LabelUnavailable,
     RenderProfile,
-    _tokenize,
     column_kind,
     render_table,
     resolve_profile,
 )
+
+
+def _tokenize(value, rule):
+    """One cell through the one tokenizer (`lookups.split_cells`, ADR-0253 removed `view._tokenize`)."""
+    import pyarrow as pa
+
+    from pegasus_data.lookups import split_cells
+
+    return split_cells(pa.array([value]), rule).to_pylist()[0]
 
 
 @pytest.fixture

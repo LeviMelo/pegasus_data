@@ -24,6 +24,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from ..catalog.store import CatalogStore
+from ..persist.staging import publish
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -78,7 +79,7 @@ class BlobStore:
             try:
                 with os.fdopen(fd, "wb") as fh:
                     fh.write(data)
-                os.replace(tmp, target)
+                publish(tmp, target)
             except (PermissionError, FileExistsError):
                 # Two fetchers raced to store identical bytes. Windows refuses the
                 # rename when the destination is open; since the store is content
@@ -183,7 +184,7 @@ class BlobStore:
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             try:
-                os.replace(staged, target)
+                publish(staged, target)
             except (PermissionError, FileExistsError):
                 # Another worker stored identical bytes first. Content
                 # addressing means its file and ours are the same file.

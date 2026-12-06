@@ -1,5 +1,7 @@
 # Impossible pairs in the national links: mostly recording errors, not false links
 
+**Regime (commit).** Recorded in commit 278f56f1 (2026-10-02); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-02.
 
 **Regime:**

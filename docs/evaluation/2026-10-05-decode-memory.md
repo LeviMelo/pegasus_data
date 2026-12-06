@@ -1,5 +1,7 @@
 # Decode memory, machine-wide admission, and the label-pack build
 
+**Regime (commit).** Recorded in commit 1a1f5559 (2026-10-04); the entry does not state the commit it measured, so this is the code as of its recording.
+
 2026-10-05, branch pegasus-core-fixes, shared `pegasus_core_data` home. Machine: 31.6 GB RAM, paging at 99%
 with ten `pegasus_data.decode._worker` processes at 4-9 GB private each.
 

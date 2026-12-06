@@ -1,6 +1,7 @@
 ## ADR-0012: The codelist that labels a field is chosen by observed coverage
 
 **Date:** 2026-08-18. **Status:** active. **Amended by:** ADR-0041.
+**Binds:** `src/pegasus_data/semantics/coverage.py`, `src/pegasus_data/semantics/label_bindings.py`
 
 **Context.** TabNet binds several codelists to one field on purpose.
 `DIAG_PRINC` binds to the full CID table and to `CID10CAP` (chapters),

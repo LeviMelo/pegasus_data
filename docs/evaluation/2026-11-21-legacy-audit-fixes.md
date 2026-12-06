@@ -1,5 +1,7 @@
 # Legacy case-specific logic replaced (audit of 2026-11-21)
 
+**Regime (commit).** Recorded in commit b3f3bd4f (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Why.** The read-only audit of `src/pegasus_data` (`docs/plans/legacy-audit-2026-11-21.md`, 35 findings) found
 knowledge about named datasets held in code: path spellings, name tables stated twice, CNES branches in a generic
 layer. Each unit below replaces one such mechanism by a declaration (curation YAML) or a derivation (the catalog), and

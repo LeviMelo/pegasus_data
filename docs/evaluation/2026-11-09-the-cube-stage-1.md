@@ -1,5 +1,7 @@
 # The cube, stage 1: SIDRA tables and series as cubes (2026-11-09)
 
+**Regime (commit).** Recorded in commit eed4dd5c (2026-11-09); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **What was measured.** Whether the 26 context fields built from SIDRA (5 table slices, 21 stitched series) come out of
 `cube()` exactly as they were stored, and whether an undeclared table is served. Real home `pegasus_core_data`, master
 after bd867e4, ADR-0217. Scripts: the session's `cmp_sidra.py`, which compares stored fields with `cube()` by

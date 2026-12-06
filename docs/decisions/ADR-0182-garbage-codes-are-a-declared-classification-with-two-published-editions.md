@@ -1,6 +1,8 @@
 ## ADR-0182: Garbage codes are a declared classification: two published editions, levels 1-4, read by sort position
 
 **Date:** 2026-10-14. **Status:** active. **Fulfils:** ADR-0140 item 4 (an openly licensed list is shipped after its licence is checked).
+**Binds:** `src/pegasus_data/curation/garbage_codes.yml`, `src/pegasus_data/semantics/code_structures.py`
+**Rests on:** PRIN-record-source-conflicts
 
 **Context.**
 - An Alagoas study could not tell a real rise in AMI mortality from a recording change: AMI was 76.4 % of ischaemic heart disease deaths in

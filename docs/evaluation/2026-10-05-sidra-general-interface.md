@@ -1,5 +1,7 @@
 ## 2026-10-05: the general SIDRA interface (ADR-0142)
 
+**Regime (commit).** Recorded in commit 4b872f3d (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Scenario.** `pegasus-data sidra scan | series | curated | fetch`, `pegasus-data fields` and `population`
 through `pegasus_data.sidra`. **Artifacts.** `data/probes/sidra/2026-10-05-survey.json` (the catalog survey);
 the registry, the kept responses and the facts are in the data home (`registries/sidra/`, `lake/sidra/`).

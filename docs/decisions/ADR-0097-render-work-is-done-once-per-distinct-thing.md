@@ -1,6 +1,7 @@
 ## ADR-0097: Rendering does its work once per distinct thing; a field's own codes come before a label reached through another column
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0084, ADR-0094.
+**Binds:** `src/pegasus_data/lookups.py`, `src/pegasus_data/presentation.py`, `src/pegasus_data/semantics/curation.py`
 
 **Context.** Measured with cProfile on the live home
 (`query("SIASUS-ACF", period=...)`, AC–TO, 2,839 rows a month, 36,817 a year).

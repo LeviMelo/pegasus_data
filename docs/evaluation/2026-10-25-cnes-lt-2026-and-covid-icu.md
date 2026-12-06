@@ -1,5 +1,7 @@
 # CNES-LT 2026, the COVID-19 ICU codes and continuation AIHs (2026-10-25)
 
+**Regime (commit).** Recorded in commit bb32ed86 (2026-10-25); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Check.** Three gaps from the nees-gt-ms beds audit (its ADR-0057, P-041), on `pegasus_core_data`, branch `cnes-lt` from
 586b696, 2026-10-25. What was counted and why: whether a month TabNet publishes is readable here (a study's "latest
 month" must not be silently older); whether ICU beds are counted whole (a missing code is an undercount nobody sees);

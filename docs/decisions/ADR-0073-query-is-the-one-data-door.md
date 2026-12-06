@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0026 (`fetch()` as
 the one-call door), ADR-0043 (`query()` and publication coordinates).
+**Binds:** `src/pegasus_data/api.py`, `src/pegasus_data/__init__.py`, `src/pegasus_data/ontology.py`, `src/pegasus_data/cli/read.py`
 
 **Context.**
 - **Five public functions returned data.** `query` (which wraps `fetch`),

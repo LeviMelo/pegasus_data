@@ -3,6 +3,9 @@
 # ADR-0188: one transport for every non-FTP byte, S2iD/INEP/ANS as declared sources, population series as data
 
 **Date:** 2026-10-14. **Status:** accepted. Builds on ADR-0162, ADR-0172, ADR-0175; the structure section of the intake review of 2026-10-14.
+**Binds:** `src/pegasus_data/transport.py`, `src/pegasus_data/curation/intake.yml`, `src/pegasus_data/curation/populations.yml`, `src/pegasus_data/sources/ibge.py`, `src/pegasus_data/cli/_common.py`
+**Rests on:** PRIN-one-home-per-job, PRIN-data-facts-are-declared
+**Amended 2026-12-06:** `cli.py` was split into the package `src/pegasus_data/cli/` (b94c08aa); `cli._writer` is now in `src/pegasus_data/cli/_common.py`.
 
 **Context.** Three transports remained beside `intake`: `sources.download` (urllib), `intake.get_json` (httpx) and one private urllib client each in
 SIDRA, BR-DWGD and TabNet, with four retry rules, two User-Agents and no common politeness. They disagreed in ways that broke reads: the httpx

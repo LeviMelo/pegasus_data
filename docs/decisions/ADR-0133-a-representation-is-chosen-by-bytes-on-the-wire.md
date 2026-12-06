@@ -2,6 +2,7 @@
 
 **Date:** 2026-10-03. **Status:** active. Amends ADR-0047 (its decode-cost
 preference).
+**Binds:** `src/pegasus_data/representations.py`, `src/pegasus_data/acquire/fetcher.py`
 
 **Context.**
 - **What ADR-0047 chose.** Among equivalent physical forms of one

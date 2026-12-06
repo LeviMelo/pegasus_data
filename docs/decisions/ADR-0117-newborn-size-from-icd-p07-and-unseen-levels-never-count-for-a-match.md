@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-30. **Status:** active. **Part of:** ADR-0111; answers part
 of OQ-62.
+**Binds:** `src/pegasus_data/linkage/levels.py`, `src/pegasus_data/linkage/model.py`, `src/pegasus_data/curation/links.yml`
 
 **Context.**
 - **The newborn key is shared.** SIH admits a newborn with its birth date,

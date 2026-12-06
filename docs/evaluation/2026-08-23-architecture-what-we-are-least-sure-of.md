@@ -1,5 +1,7 @@
 ## 2026-08-23 — What we are least sure of (ARCH §22)
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/pegasus_data_ARCHITECTURE.md §22 on 2026-09-28; text unchanged.*
 
 ## 22. What we are least sure of

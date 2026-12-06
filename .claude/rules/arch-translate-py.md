@@ -7,3 +7,7 @@ paths:
 ## Invariants and principles that apply here
 
 - **INV-fresh-catalog-is-seed**: A fresh catalog is the shipped seed; every door reads the catalog, never a shipped file directly, except the label pack and the geography packs. (guard: tests/test_query_api.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0009** Never guess a code's meaning; an unmapped code is undecoded, visibly: `src/pegasus_data/_translate.py` (`docs/decisions/ADR-0009-never-guess-a-code-undecoded-is-visible.md`)

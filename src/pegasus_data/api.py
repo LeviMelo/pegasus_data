@@ -41,6 +41,7 @@ from .conditions import CONDITION
 from .config import UF_NUMERIC, UF_TO_NUMERIC, Settings, load_settings
 from .lookups import _single_lookup
 from .normalize.engine import MissingColumnError
+from .normalize.time import year_of
 from .persist.duck import DuckLake
 from .persist.lake import Lake, LakePartition
 from .persist.reference import is_hierarchical, read_reference_table
@@ -807,7 +808,7 @@ def _read_generations(
             # month or a year's competence (YYYY00, annual enclosures) stay for that filter to decide.
             first, last = competence
             col = pc.field("_competencia")
-            annual = [y * 100 for y in range(first // 100 - 1, last // 100 + 1)] + [0]
+            annual = [y * 100 for y in range(year_of(first) - 1, year_of(last) + 1)] + [0]
             months = col.is_null() | ((col >= first) & (col <= last)) | col.isin(annual)
             scan = months if scan is None else (scan & months)
         if condition is not None:

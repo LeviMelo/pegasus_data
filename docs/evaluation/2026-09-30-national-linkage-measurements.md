@@ -1,5 +1,7 @@
 # National linkage measurements: bits of identity, error channels, travel flows, SIH/CIHA coverage, join grains
 
+**Regime (commit).** Recorded in commit 4cab9c3d (2026-09-30); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-09-30. **Regime:** branch `linkage`, home `~/pegasus_linkage`
 (national) and `~/pegasus_fresh` (joins), live FTP. Plan phase A2 (and A1's
 OQ-20). Script: `scripts/linkage_study.py` (`bits`, `channels`, `flows`,

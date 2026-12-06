@@ -1,6 +1,8 @@
 ## ADR-0257: Every column of the map names its source, and an undocumented one says so
 
 **Date:** 2026-12-03. **Status:** active. **Evaluation:** `docs/evaluation/2026-12-03-metadata-gaps.md`.
+**Binds:** `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/semantics/intake_declarations.py`, `src/pegasus_data/_compendium.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.** The map (`compendium-2fd1bd18ed5d8ad1.sqlite`, 2026-11-29) held 1,032 of its 6,799 variables with no
 `source` at all: every one was a column a source's files carry beyond what its declaration lists (INEP 456, MGDI 454,

@@ -1,6 +1,7 @@
 ## ADR-0080: A code belongs to its form; per-form alternatives are chosen per family, never merged
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0072 (compiled bindings), ADR-0079 (inline code tables).
+**Binds:** `scripts/harvest_codes.py`, `src/pegasus_data/curation/codes/sinan.yml`, `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/semantics/label_bindings.py`
 
 **Context.**
 - **A wrong label in production.** SINAN meningitis 2023 rendered

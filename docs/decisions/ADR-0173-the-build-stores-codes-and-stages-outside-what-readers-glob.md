@@ -1,6 +1,8 @@
 # ADR-0173: the build stores codes, not labels; a partition is staged where no reader's glob reaches
 
 **Date:** 2026-10-14. **Status:** accepted. **Origin:** the ingest review of 2026-10-14 (findings 7, 9, 10, 20), second round.
+**Binds:** `src/pegasus_data/build.py`, `src/pegasus_data/persist/lake.py`, `src/pegasus_data/persist/staging.py`
+**Rests on:** PRIN-labels-at-read-time
 
 **Context.** ADR-0014 joins labels at read time, by validity window, and never freezes them into the lake; `Builder.build`
 and `pegasus-data build` still defaulted to `emit_labels=True`. A partition was staged as a hidden sibling

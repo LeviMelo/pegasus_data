@@ -1,7 +1,8 @@
 # ADR-0209: A partition built from a version the server has replaced covers nothing, and a build records its files' layout
 
-2026-10-25. Status: active. Amends the coverage test of the query planner (`coverage._source_identities`, ADR-0185) and
-the build (ADR-0172).
+**Status:** active        **Date:** 2026-10-25
+**Amends:** the coverage test of the query planner (`coverage._source_identities`, ADR-0185) and the build (ADR-0172).
+**Binds:** `src/pegasus_data/_query_engine/coverage.py`, `src/pegasus_data/build.py`, `src/pegasus_data/inventory/families.py`
 
 ## Context
 

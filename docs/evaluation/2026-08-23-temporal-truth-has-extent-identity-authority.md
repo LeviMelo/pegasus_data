@@ -1,5 +1,7 @@
 ## 2026-08-23 — Temporal truth has extent, identity and authority
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3p (first) on 2026-09-28; text unchanged.*
 
 ## 3p. Temporal truth has extent, identity and authority (2026-08-23)

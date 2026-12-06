@@ -3,6 +3,9 @@
 **Date:** 2026-10-05. **Status:** active. **Part of:** ADR-0127 (context fields), ADR-0055 (denominators).
 **Replaces:** `sources/census.py`'s SIDRA client and `fields.py`'s own URL builder. **Request:** the author's
 SIDRA specification and compendium (`docs/history`, `PegaSUS/config/registries/sidra`).
+**Binds:** `src/pegasus_data/sidra/client.py`, `src/pegasus_data/sidra/planner.py`, `src/pegasus_data/sidra/store.py`, `src/pegasus_data/curation/sidra/compendium.yml`
+**Rests on:** PRIN-missing-is-not-zero, PRIN-labels-at-read-time
+**Amended 2026-12-06:** `src/pegasus_data/sources/census.py` was removed (commit 52e8d861); its SIDRA job is now in `src/pegasus_data/sidra/population.py`. `miniPegaSUS/sidra_core.py` is a file of miniPegaSUS, not of this repository.
 
 **Context.**
 - **Two narrow clients, each with its own URL building, retries and symbol reading.** `sources/census.py` knew
@@ -11,7 +14,7 @@ SIDRA specification and compendium (`docs/history`, `PegaSUS/config/registries/s
 - **The author's earlier attempts** (read 2026-10-05) discovered tables well and fetched values badly:
   - an R engine scraped `desctabapi.aspx` for table numbers 1 to 10,000, which breaks with the page layout and
     returns no values;
-  - `miniPegaSUS/sidra_core.py` (2,115 lines) and `PegaSUS/sidra/` (4,500 lines) planned and parsed, but took a
+  - `miniPegaSUS/sidra_core.py` [2026-12-06: a file of miniPegaSUS, which was never part of this repository] (2,115 lines) and `PegaSUS/sidra/` (4,500 lines) planned and parsed, but took a
     hand-picked table list as truth, found the limits late (a 200-locality cap added after HTTP 599) and set a
     ceiling of 49,900 values by estimate;
   - none stored the answers as one set of observations with their provenance.

@@ -39,6 +39,7 @@ import pyarrow as pa
 from ._request import _ontology
 from .catalog.store import CatalogStore
 from .config import Settings, load_settings
+from .normalize.time import month_of
 from .ontology import DatasetAxes, Ontology
 
 __all__ = ["explore", "Exploration", "lake_coverage", "publications"]
@@ -770,7 +771,7 @@ def publications(
                            or (fetch["remote_modified"] is not None and of_file.get("modified") != fetch["remote_modified"]))
             rows.append({
                 "dataset": dataset, "path": path, "uf": geo, "year": int(year) if year else None,
-                "competence": int(month) if month and int(month) % 100 else None,
+                "competence": int(month) if month and month_of(month) else None,
                 "listed": path in listed, "listed_size": of_file.get("size"), "listed_modified": of_file.get("modified"),
                 "listed_at": of_file.get("last_seen"), "in_lake": cell is not None, "lake_note": note,
                 "blob_sha256": sha, "rows_decoded": cell["rows"] if cell else None,

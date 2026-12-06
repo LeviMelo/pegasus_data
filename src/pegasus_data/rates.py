@@ -188,24 +188,23 @@ def age_standardised_rates(
     return pa.table(out)
 
 
-_MALE, _FEMALE = ("masculino", "homem", "male"), ("feminino", "mulher", "female")
-
-
 def _sex_of(records: pa.Table, sex: str, sex_codes: dict | None) -> list[str | None]:
     """Each record's sex as POPSVS writes it ("1" male, "2" female), None where unknown. Codes differ by source (SIH
     writes female 3, SIM 2, role tables F), so they are mapped from ``sex_codes`` or from the labels a
-    ``present="analysis"`` query carries (``<sex>_label``), never assumed."""
+    ``present="analysis"`` query carries (``<sex>_label``, read whole as curation/categories.yml spells a sex,
+    `semantics.categories.canonical_sex`), never assumed."""
     raw = [None if v is None else str(v) for v in records.column(sex).to_pylist()]
     if sex_codes is None:
         label = f"{sex}_label"
         if label not in records.column_names:
             raise ValueError(f"sex codes differ by source: pass sex_codes (e.g. SIH {{'1': '1', '3': '2'}}) or records "
                              f"read with present='analysis', which carry {label!r}")
+        from .semantics.categories import canonical_sex
+
         sex_codes = {}
-        for code, lab in zip(raw, records.column(label).to_pylist(), strict=True):
-            low = str(lab or "").strip().lower()
+        for code, category in zip(raw, canonical_sex(records.column(label)).to_pylist(), strict=True):
             if code is not None and code not in sex_codes:
-                sex_codes[code] = "1" if low.startswith(_MALE) else "2" if low.startswith(_FEMALE) else None
+                sex_codes[code] = {"M": "1", "F": "2"}.get(category)
     bad = {v for v in sex_codes.values() if v not in ("1", "2", None)}
     if bad:
         raise ValueError(f"sex_codes map to '1' (male), '2' (female) or None, not {sorted(bad)}")

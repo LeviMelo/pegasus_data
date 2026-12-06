@@ -1,6 +1,9 @@
 # ADR-0211: Mobility between municipalities is a set of graphs built in the data home, read by `proximity_graph`
 
-2026-10-25. Status: active. Extends ADR-0203 (the shipped proximity graphs) and the care-flow format.
+**Status:** active        **Date:** 2026-10-25
+**Binds:** `src/pegasus_data/sources/census_commuting.py`, `src/pegasus_data/sources/ibge_links.py`, `src/pegasus_data/sources/anac_air.py`, `src/pegasus_data/sources/ibge_arranjos.py`, `src/pegasus_data/proximity.py`, `src/pegasus_data/geography.py`
+
+Extends ADR-0203 (the shipped proximity graphs) and the care-flow format.
 
 ## Context
 

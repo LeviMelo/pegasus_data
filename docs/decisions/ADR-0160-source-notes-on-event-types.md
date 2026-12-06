@@ -1,6 +1,7 @@
 # ADR-0160: a source's own definitions and caveats are declared on its event types
 
 **Date:** 2026-10-10. **Status:** accepted.
+**Binds:** `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/curation/datasets/sinan_agravos.yml`
 
 **Context.** A source states how it defines an event, from when its data are valid, when a year is final and what it
 knows to be wrong. The Ministry's Nota Técnica 133/2022 does so for SINAN's gestational and congenital toxoplasmosis

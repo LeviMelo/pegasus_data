@@ -1,5 +1,7 @@
 # Race bridge: a confusion matrix between SIM and the declaration at birth, and what it does to infant mortality by race
 
+**Regime (commit).** Recorded in commit fcc14444 (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** 2026-10-05, branch pegasus-core-fixes, home `pegasus_core_data`. Module `src/pegasus_data/modelled_race.py`, product `race_confusion_infant` v `race-confusion-infant-1` (`lake/modelled/`, 3,024 rows plus `draws.npz`). Scratch scripts and artifacts: `pegasus_project/data/agent_race/` (`val1.py`, `rates2.py`, `ship.py`, `val1_*.json`, `rates2_*.csv`). First measurement (cross-tabs): `pegasus_project/docs/evaluation/2026-10-04-race-bridge-infant.md`.
 
 **Data.** 52,063 linked SIM × SINASC infant deaths (2021: 26,008 of 31,688 deaths; 2022: 26,055 of 32,081). Link rate by recorded race: 81% for all but SIM-Indígena, 65%; by age, 89% under 28 days and 66% after. Pairs are therefore weighted by 1 / P(linked | state, age band, recorded race), which moves the Indígena row (stays Indígena 82.5% → 85.2%).

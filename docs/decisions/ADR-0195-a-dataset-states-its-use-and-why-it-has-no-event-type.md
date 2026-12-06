@@ -1,6 +1,8 @@
 # ADR-0195: a dataset states what it is for, and why it has no event type
 
 **Date:** 2026-10-19. **Status:** accepted. **Origin:** the desktop application lists every catalog dataset and must say what PegaSUS can do with each; 88 of the ontology's 170 datasets have no event type, and nothing said whether that was by design or by omission.
+**Binds:** `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/_info.py`, `src/pegasus_data/curation/intake.yml`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.** `count_events` counts a dataset's rows as events only where `event_types:` declares them. A dataset without one is silent about why: SIM-DOEXT, DOINF and DOMAT are subsets of SIM-DO (counting them as events too counts the deaths twice), CNES is a register of facilities, SISAGUA a monthly measurement of water, IBGE a denominator, and SINASC-DNR a set of births nobody has declared yet. A reader could not tell the first kinds from the last.
 

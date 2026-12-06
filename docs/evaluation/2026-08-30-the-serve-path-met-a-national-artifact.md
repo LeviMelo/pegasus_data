@@ -1,5 +1,7 @@
 ## 2026-08-30 — The serve path met its first national artifact
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3t on 2026-09-28; text unchanged.*
 
 ## 3t. The serve path met its first national artifact (2026-08-30)

@@ -1,6 +1,8 @@
 ## ADR-0034: Column availability has three states: present, absent, unknown
 
 **Date:** 2026-08-21. **Status:** active.
+**Binds:** `src/pegasus_data/_availability.py`
+**Rests on:** PRIN-missing-is-not-zero
 
 **Context.** `SIH.RD` has 20 schema generations across 34 years, and its
 secondary-diagnosis columns `DIAGSEC1`–`DIAGSEC9` do not appear before 2014. A

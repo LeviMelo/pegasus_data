@@ -1,5 +1,7 @@
 # Disasters field from S2iD (one row per municipal event, 1991–2025)
 
+**Regime (commit).** Recorded in commit 73dbb5b6 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:** `pegasus-data fields --name disasters --root pegasus_data_home`.

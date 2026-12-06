@@ -3,6 +3,8 @@
 **Date:** 2026-11-09. **Status:** active. **Extends** ADR-0217 (the cube reads a dataset's place and time bindings) and
 ADR-0219 (a column is declared once). **Request:** the population account's build failed on 1991 (SIM-DOR bound to
 SIM's CODMUNRES and DTOBITO, columns its files do not have), and stage 5 of docs/plans/cubes.md (axes from the roles).
+**Binds:** `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/cubes.py`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.** `semantic_axes` named columns: `residence: {fields: [CODMUNRES]}`, declared once per system and inherited by
 every dataset of it. A dataset of another layout inherited columns it does not have. A scan of every roles file found

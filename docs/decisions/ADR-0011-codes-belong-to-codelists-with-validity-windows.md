@@ -1,6 +1,7 @@
 ## ADR-0011: Codes are stored per codelist, bound to fields, and carry a validity window
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/dictionary.py`, `src/pegasus_data/semantics/def_parser.py`, `src/pegasus_data/catalog/schema.sql`
 
 **Context.** Measured on 2026-08-18 (`docs/history/FINDINGS.md` §3):
 

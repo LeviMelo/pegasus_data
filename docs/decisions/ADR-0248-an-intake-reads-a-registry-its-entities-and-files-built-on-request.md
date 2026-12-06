@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** the user, 2026-11-28: land the Ministry's indicator registry (MGDI),
 SIOPS's REST API, SICONFI's DCA annex I-E and the FNS's transfers "through one general declaration (no per-indicator code)".
+**Binds:** `src/pegasus_data/intake.py`, `src/pegasus_data/semantics/intake_declarations.py`, `src/pegasus_data/curation/intake.yml`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.** Four publishers serve their tables in shapes the intake could not declare. The MGDI lists 969 indicators at
 one endpoint and answers each one's ficha at another, and serves one CSV per indicator code (55 header layouts, rows

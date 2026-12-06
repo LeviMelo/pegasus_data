@@ -1,6 +1,8 @@
 # ADR-0193: a record condition is written on roles, has three values, and is tested before anything is rendered
 
 **Date:** 2026-10-15. **Status:** accepted. **Origin:** PegaSUS's topics were code sets (ICD-10, SINAN agravos), and many standard ones are a condition on a record's typed fields: low birth weight (SINASC `PESO` under 2,500 g), preterm birth, caesarean delivery, adolescent mothers, infant and neonatal deaths (SIM `IDADE` under one year, under 28 days), deaths at home, admissions of the elderly. `rows=` filters by code prefix and cannot say them.
+**Binds:** `src/pegasus_data/conditions.py`, `src/pegasus_data/view.py`, `src/pegasus_data/_age.py`
+**Rests on:** PRIN-exact-width, PRIN-sentinels-per-field
 
 **Context.** The same property is another column in another layout (gestation is `GESTACAO`, a band, before 2010 and `SEMAGESTAC`, weeks, from then; two columns carry the baby's race in 2012-2013), so a condition written on column names is wrong across years. A weight is a number only where it is a measurement: `PESO` files `0000` and `9999` for "not recorded" and `9000`-`9998` that no one weighed; "under 2,500" read from the text counts 0 g. The age of a death is not a column: SIM packs a unit into `IDADE` (`201` is one day, `301` one month) and the query derives `IDADE_anos` once (ADR-0070).
 

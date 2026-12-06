@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-03. **Status:** active. **Amends:** the `code_tables` clause of OQ-24 (2026-10-04: "kit lookup
 tables, kept whole"). **Evaluation:** `docs/evaluation/2026-12-03-catalog-size-and-the-portable-map.md`.
+**Binds:** `src/pegasus_data/semantics/tabkit.py`, `src/pegasus_data/_compendium.py`, `src/pegasus_data/_manual.py`
 
 **Context.**
 - The home's catalog weighed 4.57 GB on 2026-12-03, against 540 MB in the copy kept before a `curate` of 2026-11-23.

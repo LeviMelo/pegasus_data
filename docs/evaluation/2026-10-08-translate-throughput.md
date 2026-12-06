@@ -1,5 +1,7 @@
 # `translate` throughput: 22 s a call to 0.1 s
 
+**Regime (commit).** Recorded in commit d2739f6a (2026-10-08); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date and regime.** 2026-10-08; pegasus-core-fixes; the repo's own data home, whose `lake/reference` is materialised. Measured on SINAN columns of three codes each, with cProfile, while a proposal run was writing role files beside it.
 
 **What was counted, and why.** The wall time of one `pegasus_data.translate()` call. `scripts/propose_missing.py` makes one call per column, so a SINAN form of 50 columns over three years cost 5–20 minutes; every labelled read pays the same checks.

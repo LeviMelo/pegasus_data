@@ -1,5 +1,7 @@
 # Newborn admissions linked with ICD-10 P07 evidence (ADR-0117)
 
+**Regime (commit).** Recorded in commit 32d4b69e (2026-09-30); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-09-30.
 
 **Regime:**

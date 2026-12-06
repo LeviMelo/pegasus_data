@@ -1,6 +1,8 @@
 ## ADR-0010: Normalization is typed per field; sentinels are per field; the raw value survives its label
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/normalize/engine.py`, `src/pegasus_data/semantics/ledger.py`, `src/pegasus_data/profile/detectors.py`
+**Rests on:** PRIN-sentinels-per-field, PRIN-keep-the-raw-value
 
 **Context.** `9` is the missing-value code in some DATASUS columns and a valid
 category in others (`docs/history/pegasus_data_ARCHITECTURE.md` §7.1).

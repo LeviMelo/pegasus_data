@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from dataclasses import asdict, dataclass
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
+from .acquire.cache import sha256_file
 from .config import Settings, load_settings
 
 RESOURCE_SCHEMA_VERSION = 2
@@ -82,7 +82,7 @@ class ResourceManager:
                     bundled=path == bundled_path,
                     available=path.is_file(),
                     bytes=path.stat().st_size if path.is_file() else 0,
-                    sha256=_digest(path) if path.is_file() else None,
+                    sha256=sha256_file(path) if path.is_file() else None,
                 )
             )
         for name in sorted(set(local_resources()) - set(declared)):
@@ -132,7 +132,7 @@ class ResourceManager:
                 path == bundled_path,
                 path.is_file(),
                 path.stat().st_size if path.is_file() else 0,
-                _digest(path) if path.is_file() else None,
+                sha256_file(path) if path.is_file() else None,
             )
         if wanted in local_resources():
             return self._local_record(wanted)
@@ -144,7 +144,7 @@ class ResourceManager:
         return ResourceRecord(
             name, str(path), "D", False, path.is_file(),
             path.stat().st_size if path.is_file() else 0,
-            _digest(path) if path.is_file() else None,
+            sha256_file(path) if path.is_file() else None,
         )
 
     def _validate(
@@ -163,8 +163,10 @@ class ResourceManager:
                     f"{record.name} resource has no compatible pegasus_resource_schema={schema}"
                 )
             if period is not None and local.get("years"):
+                from .normalize.time import year_of
+
                 start, end = period
-                requested = set(range(start // 100, end // 100 + 1))
+                requested = set(range(year_of(start), year_of(end) + 1))
                 covered = {
                     int(value)
                     for value in metadata.get(b"pegasus_covered_years", b"").decode().split(",")
@@ -249,7 +251,7 @@ class ResourceManager:
             }
         )
         local_manifest.setdefault("resources", {})[wanted] = {
-            "file": path.name, "bytes": bytes_out, "sha256": _digest(path), "content_version": utcnow(),
+            "file": path.name, "bytes": bytes_out, "sha256": sha256_file(path), "content_version": utcnow(),
         }
         local_manifest_path.write_text(json.dumps(local_manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         return {"resource": wanted, "rows": rows, "bytes": bytes_out}
@@ -266,14 +268,6 @@ def resource_declarations() -> dict[str, dict[str, Any]]:
 def local_resources() -> dict[str, dict[str, Any]]:
     """The resources a person compiles into the home (``local:``), by name."""
     return {name: dict(body["local"]) for name, body in resource_declarations().items() if body.get("local")}
-
-
-def _digest(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _resource_period(value: object) -> tuple[int, int] | None:

@@ -1,6 +1,7 @@
 ## ADR-0002: The listing method is chosen per directory and recorded; a listing that cannot be read is an error, not an empty directory
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/discovery/listing.py`, `src/pegasus_data/discovery/crawler.py`
 
 **Context.** The prior scan of DATASUS reported 124,810 files and success. A
 correct crawl finds 207,251 (`docs/history/FINDINGS.md` §0, §3c). Two

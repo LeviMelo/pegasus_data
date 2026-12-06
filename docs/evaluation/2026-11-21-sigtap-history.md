@@ -1,5 +1,7 @@
 # SIGTAP across all monthly exports: when a procedure exists and what it paid (2026-11-21)
 
+**Regime (commit).** Recorded in commit ec1b5e04 (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** Branch `sigtap-history`, data home `pegasus_core_data`, `pegasus-data sigtap --history` (`sources/sigtap.build_history`), all 227
 exports 200801 to 202611 read on 2026-11-21 (0.34 GiB, kept nowhere). Artifacts: `registries/sigtap/procedure_history.parquet` (25,985 rows)
 and `procedure_windows.parquet` (5,785 rows).

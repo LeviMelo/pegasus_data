@@ -1,6 +1,7 @@
 ## ADR-0235: one source of private-plan links for the population without private coverage, ANS's quarterly municipal base
 
 **Date:** 2026-11-22. **Status:** active. **Amends** the product's source (PDA-024 December files, 2021-2025). **Request:** the coordinating session.
+**Binds:** `src/pegasus_data/studies/sus_dependent.py`, `src/pegasus_data/curation/intake.yml`
 
 **Context.** `population_without_private_coverage` subtracted PDA-024's December links and so began in 2021. ANS's TabNet base `tb_bb` (DBC, quarterly, 2000-2026) holds the same count by municipality, sex and age band.
 

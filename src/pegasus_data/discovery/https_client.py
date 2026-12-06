@@ -23,12 +23,14 @@ serve the crawl the moment a mirror answers.
 
 from __future__ import annotations
 
-import hashlib
 import socket
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx
+
+from ..transport import SourceAbsent, download, request
 
 #: Hosts worth trying, in order. The first is the FTP host itself; the others are
 #: the public web faces DATASUS runs, which historically have *not* exposed
@@ -77,6 +79,17 @@ class MirrorVerdict:
         return f"no HTTPS mirror reachable ({reasons})"
 
 
+def _never(status: int) -> bool:
+    """No status is retried here: a mirror that does not serve a path is a finding, and the caller has its own fallback."""
+    return False
+
+
+def _ask(url: str, method: str, timeout: float) -> httpx.Response:
+    """One request through the package's transport (`transport.request`), never retried; a status of 400 or more raises
+    `SourceAbsent`, a failed connection ``ConnectionError``."""
+    return request(url, method=method, retries=0, timeout=timeout, retry_on=_never)
+
+
 def _tcp_open(host: str, port: int, timeout: float = 8.0) -> bool:
     try:
         with socket.create_connection((host, port), timeout=timeout):
@@ -99,39 +112,39 @@ def probe_https_mirror(
     FTP; when supplied, the probe compares payloads byte-for-byte, which is the
     verification procedure the brief specifies.
     """
+    from ..acquire.cache import sha256_bytes
+
     probes: list[MirrorProbe] = []
     for host in hosts:
         if not _tcp_open(host, 443):
             probes.append(MirrorProbe(host=host, reachable=False, error="tcp 443 unreachable"))
             continue
         try:
-            with httpx.Client(timeout=timeout, follow_redirects=True) as client:
-                ok_host = False
-                for path in sample_paths[:20]:
-                    url = f"https://{host}{path}"
-                    head = client.head(url)
-                    if head.status_code >= 400:
-                        probes.append(
-                            MirrorProbe(host=host, reachable=True, status=head.status_code, error="not served")
-                        )
-                        break
-                    body = client.get(url)
-                    digest = hashlib.sha256(body.content).hexdigest()
-                    expected = (ftp_hashes or {}).get(path)
-                    probes.append(
-                        MirrorProbe(
-                            host=host,
-                            reachable=True,
-                            status=body.status_code,
-                            content_length=int(head.headers.get("content-length", 0)) or None,
-                            last_modified=head.headers.get("last-modified"),
-                            sha256=digest,
-                            matches_ftp=None if expected is None else (digest == expected),
-                        )
+            ok_host = False
+            for path in sample_paths[:20]:
+                url = f"https://{host}{path}"
+                try:
+                    head = _ask(url, "HEAD", timeout)
+                except SourceAbsent as absent:
+                    probes.append(MirrorProbe(host=host, reachable=True, status=absent.status, error="not served"))
+                    break
+                body = _ask(url, "GET", timeout)
+                digest = sha256_bytes(body.content)
+                expected = (ftp_hashes or {}).get(path)
+                probes.append(
+                    MirrorProbe(
+                        host=host,
+                        reachable=True,
+                        status=body.status_code,
+                        content_length=int(head.headers.get("content-length", 0)) or None,
+                        last_modified=head.headers.get("last-modified"),
+                        sha256=digest,
+                        matches_ftp=None if expected is None else (digest == expected),
                     )
-                    ok_host = True
-                if ok_host:
-                    return MirrorVerdict(available=True, host=host, probes=probes)
+                )
+                ok_host = True
+            if ok_host:
+                return MirrorVerdict(available=True, host=host, probes=probes)
         except Exception as exc:
             probes.append(MirrorProbe(host=host, reachable=True, error=f"{type(exc).__name__}: {exc}"))
     return MirrorVerdict(available=False, probes=probes)
@@ -142,22 +155,19 @@ class HttpsClient:
 
     Kept deliberately thin and interface-compatible with the parts of
     :class:`~pegasus_data.discovery.ftp_client.FtpClient` the fetcher uses, so
-    swapping transports is a one-line change if a mirror appears.
+    swapping transports is a one-line change if a mirror appears. Every request goes through the package's one HTTP
+    transport (`transport.request`, `transport.download`), never retried here: a failure is the caller's fallback.
     """
 
     def __init__(self, host: str, *, timeout: float = 60.0, strip_prefix: str = "") -> None:
         self.host = host
+        self.timeout = timeout
         #: The part of a DATASUS path the mirror leaves out (an S3 copy of
         #: ``/dissemin/publicos`` keeps only what is below it).
         self.strip_prefix = strip_prefix
-        self._client = httpx.Client(
-            timeout=timeout,
-            follow_redirects=True,
-            limits=httpx.Limits(max_keepalive_connections=16, max_connections=32),
-        )
 
     def close(self) -> None:
-        self._client.close()
+        """Nothing to release: the transport's one client serves the process."""
 
     def __enter__(self) -> HttpsClient:
         return self
@@ -173,16 +183,17 @@ class HttpsClient:
             path = path[len(self.strip_prefix):]
         return f"https://{self.host}/{path.lstrip('/')}"
 
+    def head(self, path: str) -> Mapping[str, str]:
+        """The headers the mirror answers for ``path``; a status of 400 or more raises `transport.SourceAbsent`."""
+        return _ask(self.url(path) or "", "HEAD", self.timeout).headers
+
     def stat(self, path: str) -> tuple[int | None, str | None]:
-        r = self._client.head(self.url(path) or "")
-        r.raise_for_status()
-        length = r.headers.get("content-length")
-        return (int(length) if length else None), r.headers.get("last-modified")
+        headers = self.head(path)
+        length = headers.get("content-length")
+        return (int(length) if length else None), headers.get("last-modified")
 
     def retrieve(self, path: str) -> bytes:
-        r = self._client.get(self.url(path) or "")
-        r.raise_for_status()
-        return r.content
+        return _ask(self.url(path) or "", "GET", self.timeout).content
 
     def retrieve_to_file(self, path: str, dest: Path, *, expected_size: int | None = None) -> tuple[int, str]:
         """Stream ``path`` to ``dest``, hashing as it lands; returns (size, sha256).
@@ -193,20 +204,16 @@ class HttpsClient:
         url = self.url(path)
         if url is None:
             raise FileNotFoundError(f"{path} is outside what https://{self.host} mirrors")
-        digest = hashlib.sha256()
-        size = 0
-        dest.parent.mkdir(parents=True, exist_ok=True)
+        from ..acquire.cache import sha256_file
+
+        dest.unlink(missing_ok=True)          # what an FTP attempt left there is not this transfer
         try:
-            with self._client.stream("GET", url) as r, open(dest, "wb") as out:
-                r.raise_for_status()
-                for chunk in r.iter_bytes(1 << 16):
-                    out.write(chunk)
-                    digest.update(chunk)
-                    size += len(chunk)
+            download(url, dest, timeout=self.timeout, attempts=1, keep_partial=False)
         except BaseException:
             dest.unlink(missing_ok=True)
             raise
+        size = dest.stat().st_size
         if expected_size is not None and size != expected_size:
             dest.unlink(missing_ok=True)
             raise ValueError(f"{url}: {size} bytes, the DATASUS listing says {expected_size}")
-        return size, digest.hexdigest()
+        return size, sha256_file(dest)

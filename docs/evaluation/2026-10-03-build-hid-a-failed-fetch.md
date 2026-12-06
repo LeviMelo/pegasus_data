@@ -1,5 +1,7 @@
 # `build` reported a failed download as an empty success
 
+**Regime (commit).** Recorded in commit 6521156c (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

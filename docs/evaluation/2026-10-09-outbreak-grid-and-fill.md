@@ -1,5 +1,7 @@
 # SINAN-SDTA's ill counted by sex and band; SIM-DO's spans against their fill
 
+**Regime (commit).** Recorded in commit e31b292c (2026-10-09); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date and regime.** 2026-10-09; pegasus-core-fixes; the repository's own data home; national reads through the lake.
 Scripts: `data/probes/p3_outbreaks/grid_totals.py` and `scripts/audit_role_years.py`, plus one `field_fill` call (SIM-DO,
 2012–2023).

@@ -6,6 +6,22 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (checked by nothing: read it)
-- **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule. Do not write '9999 means open end', a DATE_SENTINELS set or a blanket '9'/'99' = unknown in code. (checked by nothing: read it)
+- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: capability treat-a-missing-value-as-zero (Python fill_null(0)/fillna(0)/nan_to_num: arch.py ratchet refuses a new line outside its debts; new lines only; SQL COALESCE(x, 0) is not matched, its 19 hits are counts and sort keys) and tests/test_measures.py (an empty mean is undefined, a row where no column parses stays null), run by check K-guards)
+- **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule. Do not write '9999 means open end', a DATE_SENTINELS set or a blanket '9'/'99' = unknown in code. (guard: tests/test_normalize.py)
 - **INV-decode-killable**: Every decode runs where it can be killed (a worker process); a timeout ends the work and the pool recovers. (guard: tests/test_decode_isolation.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0005** Readers dispatch by content probe, not by suffix: `src/pegasus_data/decode/lha.py`, `src/pegasus_data/decode/registry.py` (`docs/decisions/ADR-0005-readers-dispatch-by-content-probe.md`)
+- **ADR-0022** No stage may hang silently: `src/pegasus_data/decode/isolation.py` (`docs/decisions/ADR-0022-no-stage-may-hang-silently.md`)
+- **ADR-0039** Decoding runs in a pool of persistent, killable worker processes: `src/pegasus_data/decode/_worker.py`, `src/pegasus_data/decode/isolation.py` (`docs/decisions/ADR-0039-decoding-runs-in-killable-worker-processes.md`)
+- **ADR-0059** The DBC decompressor is first-party: a PKWare DCL "explode" in C and in Python: `src/pegasus_data/decode/_native/__init__.py` (`docs/decisions/ADR-0059-the-dbc-decompressor-is-first-party.md`)
+- **ADR-0074** The native DBC engine builds into a per-user cache, never the package; wheels should ship it compile: `src/pegasus_data/decode/_native/__init__.py` (`docs/decisions/ADR-0074-the-native-engine-builds-into-a-user-cache.md`)
+- **ADR-0077** Archives are censused, and each table inside a multi-table archive is its own publication: `src/pegasus_data/decode/header.py` (`docs/decisions/ADR-0077-archives-are-censused-and-their-members-are-publications.md`)
+- **ADR-0083** A remote DuckDB database is described by ranged reads; its tables are members: `src/pegasus_data/decode/duckdb_remote.py` (`docs/decisions/ADR-0083-a-remote-duckdb-is-described-by-range.md`)
+- **ADR-0169** a source that exists and cannot be read is a recorded gap, never an absence and never a mismatch: `src/pegasus_data/decode/base.py`, `src/pegasus_data/decode/service.py` (`docs/decisions/ADR-0169-a-source-that-cannot-be-read-is-a-gap.md`)
+- **ADR-0170** ingest reads the least, infers no type, and keeps its scratch where `work` says: `src/pegasus_data/decode/dbf.py`, `src/pegasus_data/decode/service.py` (`docs/decisions/ADR-0170-ingest-reads-the-least-and-infers-nothing.md`)
+- **ADR-0242** An archive on disk is opened in one place: `src/pegasus_data/decode/archives.py` (`docs/decisions/ADR-0242-an-archive-on-disk-is-opened-in-one-place.md`)
+- **ADR-0243** A spreadsheet is read as text cells by one reader: `src/pegasus_data/decode/spreadsheet.py` (`docs/decisions/ADR-0243-a-spreadsheet-is-read-as-text-cells-by-one-reader.md`)
+- **ADR-0254** A unit's failure is that unit's: the run goes on, and a body of the wrong format is asked again: `src/pegasus_data/decode/spreadsheet.py` (`docs/decisions/ADR-0254-a-units-failure-is-that-units.md`)
+- **ADR-0261** Fifty-one copies of a job moved to their homes, and the four answers that changed: `src/pegasus_data/decode/admission.py`, `src/pegasus_data/decode/archives.py`, `src/pegasus_data/decode/spreadsheet.py` (`docs/decisions/ADR-0261-fifty-one-copies-moved-to-their-homes-and-the-four-answers-that-changed.md`)

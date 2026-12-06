@@ -3,6 +3,9 @@
 **Date:** 2026-11-28. **Status:** active. **Request:** the author, 2026-11-27, after the machine was taken down
 twice in one evening: "take over these OOM issues and whatever code is related and solve it"; the audit's row C15
 (abnc2027_neuro `papers/REVIEW_compute_audit.md`): "make the cap the library's own default connection factory".
+**Binds:** `src/pegasus_data/duckdb_session.py`, `src/pegasus_data/config.py`, `model/overlay.yml`
+**Rests on:** PRIN-one-home-per-job
+**Amended 2026-12-06 (ADR-0259):** `scripts/homes.py` was removed; its job went to `model/overlay.yml` (the capabilities, checked by `arch.py check` and `arch.py ratchet` at every commit).
 
 **Context.** DuckDB's defaults suit a machine it has to itself: a connection takes up to 80% of the RAM before it
 spills, and an in-memory one spills into `.tmp` under the folder the process started in. The package called

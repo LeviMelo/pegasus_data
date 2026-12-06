@@ -8,14 +8,13 @@ grouped by where they first matter: the tree, meaning, retrieval, aggregates.
 
 ## Vocabulary: one word, one meaning
 
-Three words had drifted to several meanings (2026-11-09, defect 10 of the principles audit). Here
-each keeps one; the other senses use the words in the right-hand column.
+Each of these words keeps one meaning; the other senses use the words in the right-hand column.
 
 | word | means only | the other senses are called |
 |---|---|---|
 | **field** | a context field: a named place x year quantity read by `load_field` | a record's variable: **column**; a file's ordered list: **column list** (schema signature); a cube's quantity: **measure** |
 | **role** | a column's role: the `<entity>.<property>` it states (`compare:` in a roles file) | what a codelist is: **codelist kind** (`role:` in the codelists file); a measure's additivity: **kind**; a dataset's part in a link: **side**; a catalog file's class (`role = 'data'`): **file class** |
-| **edition** | a channel a publisher issues a dataset through under its own content rule (`curation/editions.yml`; SINAN's DBC tree and its Dados Abertos exports; ADR-0256) | a file DATASUS republished at the same path or in another folder of one tree (SIH-RD 2014-2016, ADR-0068): **revision**; a classification's version (garbage codes): **edition of the classification** |
+| **edition** | a channel a publisher issues a dataset through (below) | a file DATASUS republished at the same path or in another folder of one tree (SIH-RD 2014-2016, ADR-0068): **revision**; a classification's version (garbage codes): **edition of the classification** |
 | **source** | a data source: a system or publisher (DATASUS, IBGE, SIDRA; `sources/`) | the file a record came from: **blob** or **file**; where a claim was read: **origin** (provenance string); one side of a link: **side**; the upstream of a cube: **dataset** |
 
 Public names are not renamed (`load_field`, `roles()`); code that still says "field" of a record means
@@ -115,7 +114,7 @@ keeping one "best" member and discarding six datasets.
 
 **Header census.** Reading every stratum's schema from the first few KB of a
 file (the DBF header, stored uncompressed ahead of a `.dbc` payload) by a
-ranged fetch. 19.23 MB instead of 183 GiB of decodes. A census stratum is
+ranged fetch: 19.23 MB of reads instead of decoding the tree. A census stratum is
 marked `'header'`, never `'ok'`. *Prevents:* a sampled schema catalogue, and
 "we know the columns" being read as "we know what is in them" (ADR-0024).
 
@@ -126,7 +125,7 @@ file (ADR-0004).
 **Catalog.** The SQLite database (`_catalog/catalog.sqlite`) holding
 everything discovered, decided or left open: files, strata, families,
 dictionary, bindings, curation, open questions, build outcomes. The
-maintainer's full catalog was about 15 GB; it is Tier C and does not ship.
+maintainer's catalog is Tier C and does not ship; the home's keeps a kit's reference tables only (ADR-0258).
 *Prevents:* re-deriving upstream facts downstream. A catalog whose tables
 disagree with the shipped schema is refused, not migrated.
 
@@ -206,8 +205,7 @@ a municipality column losing its joinable code, or a contradictory table being
 applied to a column curation marked unbound.
 
 **Label pack.** `resources/labels.parquet`, the semantic layer compiled small
-enough to ship: 3,654,320 versioned label runs across 2,238 codelists, about
-30 MB. Registries are held back by declared role. *Prevents:* a fresh install
+enough to ship: about 4.2 million versioned label runs, about 29 MB. Registries are held back by declared role. *Prevents:* a fresh install
 returning data with no meaning attached, as `fetch("SIM-DO")` once did
 (ADR-0037).
 
@@ -268,11 +266,12 @@ postcode. It passes through unmodified and is flagged. *Prevents:* a library
 hiding the evidence that the Ministry publishes identifiable data
 (ADR-0032).
 
-**Semantic axes.** The curated statement of which column in a dataset carries
-the geography and the time, and what role each plays (`residence`,
-`occurrence`, `facility`, …). Axes inherit within a system; grain does not.
-*Prevents:* an aggregate keyed on the hospital's municipality presented as the
-patients' (ADR-0053).
+**Semantic axes.** The curated bindings of a dataset's place and time
+(`residence`, `occurrence`, `facility`, …). A binding names roles, and each
+dataset resolves them through its own roles file, so SIM's residence is
+`CODMUNRES` in SIM-DO and `MUNIRES` in SIM-DOR (ADR-0221). *Prevents:* an
+aggregate keyed on the hospital's municipality presented as the patients'
+(ADR-0053), and a dataset inheriting a column its files do not have.
 
 ## Retrieval and packaging
 
@@ -288,10 +287,6 @@ carry, null-filled and listed in the query report and Arrow metadata.
 *Prevents:* a union across generations hiding which years could not have held
 the value.
 
-**Bundle.** A packed copy of the semantic layer (`pegasus-data pack`) for use
-without a crawl, restored additively and by column name. *Prevents:*
-translation depending on the FTP server being up.
-
 **Resource tiers.** A: shipped code, curation and bootstrap resources. B:
 compiled runtime semantics (label pack, crosswalk, bindings, query
 capabilities). C: maintainer build state, never shipped. D: user-local state
@@ -304,7 +299,7 @@ swapping it in by rename, keeping the old one aside for rollback, one
 reader-visible unit (a partition directory) at a time. *Prevents:* an
 interrupted rebuild leaving nothing where the data was (ADR-0038).
 
-## Aggregates and the frontend
+## Aggregates and cubes
 
 **Grain.** What one row of a dataset is: an admission, a death, an
 establishment-month. *Prevents:* `COUNT(*)` meaning establishments where it
@@ -360,7 +355,7 @@ DATASUS) that defines it. *Prevents:* a roll-up through one system's
 regionalisation reported against another's TabNet totals (ADR-0049,
 ADR-0052).
 
-**Capabilities.** The descriptor `capabilities()` projects for the frontend:
+**Capabilities.** The descriptor `capabilities()` projects for callers (`serve/`, `workbook`, the map):
 datasets, dimensions and their levels, measures as components and a formula,
 roll-up targets, spatial coverage, denominator compatibility. It decides
 nothing; every fact comes from its owning module. *Prevents:* a UI control
@@ -377,10 +372,6 @@ period, strata, value, status, unit, source) and served by `cube()`; named by wh
 comes from (`sidra:5938/37`, `records:SRAG-NOTIF/notification`), never curated by hand
 (ADR-0217). *Prevents:* a hand-copied slice of a table beside the table, and a sum the
 source does not allow.
-
-**Field (context field).** A named place × year quantity served by `load_field`; being
-folded into cubes, of which the SIDRA and series fields are already views. Not to be
-confused with a record's column (`field_name` in the catalog).
 
 **`serve/`.** The HTTP transport over the library, first written for the now-deprecated `../pegasus_view`,
 which no longer shapes it (`/health`, `/datasets`, `/datasets/{a}/capabilities`, `/population`,

@@ -1,6 +1,7 @@
 ## ADR-0056: A date column's layout is measured from its values, not declared per system
 
 **Date:** 2026-08-29. **Status:** active.
+**Binds:** `src/pegasus_data/normalize/time.py`
 
 **Context.** `build_aggregate("sim_do_municipality_month", years=[2022])`
 produced 62,040 cells from 75,707 rows, with periods named `0101` to `3112`

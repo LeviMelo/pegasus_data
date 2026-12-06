@@ -1,6 +1,8 @@
 ## ADR-0021: A codelist is keyed by its system, and a codelist that maps one code to two labels is refused
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/persist/reference.py`, `src/pegasus_data/verify.py`
+**Rests on:** PRIN-codelist-keyed-by-system
 
 **Context.** Sweeping every bound codelist for self-contradiction on
 2026-08-19 found 311,844 `(code, window)` pairs across 264 codelists that

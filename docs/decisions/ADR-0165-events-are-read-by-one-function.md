@@ -1,6 +1,7 @@
 # ADR-0165: events are read by one function; a declared duplicate flag must be read; a classifier says what it recodes
 
 **Date:** 2026-10-14. **Status:** accepted. Amends ADR-0159.
+**Binds:** `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/proximity.py`
 
 **Context.** The review of the semantics layer (2026-10-14) found three ways an event count could be quietly wrong.
 - `events_of` skipped the source's duplicate flag (SINAN's `NDUPLIC_N` 2, "do not count") when its column was not in

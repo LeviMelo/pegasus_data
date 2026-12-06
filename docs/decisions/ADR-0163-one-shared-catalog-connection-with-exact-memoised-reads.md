@@ -1,6 +1,7 @@
 # ADR-0163: one shared read-only catalog connection per process, reads remembered until `data_version` moves
 
 **Date:** 2026-10-14. **Status:** accepted.
+**Binds:** `src/pegasus_data/catalog/store.py`
 
 **Context.** A query opened four or five fresh connections to the catalog (planner, executor, `Catalog`, the presentation,
 the dimensions), each with a cold page cache, so nothing it worked out about the catalog could outlive the call. That was

@@ -1,5 +1,7 @@
 # Rendering past 2 GB of text (2026-10-24)
 
+**Regime (commit).** Recorded in commit a6afc0f4 (2026-10-24); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Why.** `query('SNGPC-IND', period=2014, select=['TP_RECEITUARIO'], max_download=0)` crashed in rendering. Arrow's
 `string` addresses 2 GiB of characters per array. The renderer flattened every chunked column (`combine_chunks`) and made
 a label for every row with one `take`. SNGPC-IND 2014 is 58,625,324 rows read as 465 chunks; its labels are 2.3 GB of

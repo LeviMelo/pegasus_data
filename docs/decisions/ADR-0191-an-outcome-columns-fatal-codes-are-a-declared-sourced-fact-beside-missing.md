@@ -1,6 +1,8 @@
 # ADR-0191: an outcome column's fatal codes are a declared, sourced fact beside `missing`
 
 **Date:** 2026-10-14. **Status:** accepted. **Origin:** PegaSUS computes case fatality (in-hospital mortality from SIH, "letalidade" from SINAN) and had only the Portuguese label of an outcome code to read it from.
+**Binds:** `src/pegasus_data/semantics/column_roles.py`, `src/pegasus_data/curation/roles/SINAN-DENG.yml`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.** Which code of an outcome column means death is not one number. SINAN's `EVOLUCAO` is `2` (death by the notified disease) and `3` (death from another cause) in 30 forms (dengue, chikungunya, Zika, leptospirosis, Aids, meningitis ...), `3` and `4` in six (diphtheria, schistosomiasis, exogenous intoxication, both leishmaniases, poliomyelitis) and in tuberculosis' `SITUA_ENCE`, `5` and `6` in two (the biological-exposure accident, the severe work accident), `6` and `7` in seven (cancer and the work-related diseases); a yes/no flag (SIH `MORTE`, APAC `AP_OBITO`) is `1`. A consumer that matches "óbito pelo agravo" at run time depends on spellings that differ by form and year (`Óbito por LV`, `óbito por TNN`), and one that hard-codes `2` is wrong for 16 of the 46 forms. The case fatality counts the deaths of the notified disease only, and a code "Óbito em investigação" (dengue, chikungunya, violence) or a fetal loss (congenital syphilis' `aborto`, `natimorto`) is no death of that case.
 

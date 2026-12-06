@@ -1,6 +1,8 @@
 ## ADR-0134: TabWin tree `.CNV` files are read as trees, their ranges expand against the canonical ICD-10, and the official concept lists are dimensions
 
 **Date:** 2026-10-03. **Status:** active. Addresses OQ-28.
+**Binds:** `src/pegasus_data/semantics/cnv_parser.py`, `src/pegasus_data/curation/joins.yml`
+**Rests on:** PRIN-codelist-keyed-by-system
 
 **Context.**
 - **The lists.** The Ministry's own concept lists ship in its TabWin kits as

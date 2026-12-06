@@ -1,6 +1,8 @@
 ## ADR-0138: proximity graphs are edge lists, care flows are counted events, and aggregates count declared events and roll classifiers up their trees
 
 **Date:** 2026-10-04. **Status:** active. **Request:** PegaSUS handoff §4 and §6 (DESIGN §3.5, §4).
+**Binds:** `src/pegasus_data/proximity.py`, `src/pegasus_data/_aggregate.py`, `src/pegasus_data/measures.py`
+**Rests on:** PRIN-aggregates-are-sums
 
 **Decision.**
 1. **Proximity is a family of edge lists** `(from, to, weight, kind, vintage)` over 7-digit municipality codes, served by `proximity.py`:

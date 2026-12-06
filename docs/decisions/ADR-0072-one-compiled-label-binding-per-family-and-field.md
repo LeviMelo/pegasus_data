@@ -4,6 +4,7 @@
 declared decoder link, and refusal above a cap). **Amends:** ADR-0012
 (chosen by observed coverage), ADR-0031 (bindings measured and dead ones
 withheld), ADR-0061 (one labelling policy).
+**Binds:** `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/catalog/schema.sql`
 
 **Context.** A `.DEF` binds a column to every tabulation axis that mentions
 it:

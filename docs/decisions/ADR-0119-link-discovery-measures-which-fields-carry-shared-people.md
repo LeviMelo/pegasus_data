@@ -2,6 +2,7 @@
 
 **Date:** 2026-10-02. **Status:** active. **Part of:** ADR-0107; extends
 ADR-0110, ADR-0111.
+**Binds:** `src/pegasus_data/linkage/discover.py`, `scripts/link_discovery.py`
 
 **Context.**
 - **A link spec asserts meaning.** It names which event two datasets share

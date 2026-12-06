@@ -185,7 +185,8 @@ def _validator(headers: httpx.Headers) -> str | None:
     return etag if etag and not etag.startswith("W/") else headers.get("Last-Modified")
 
 
-def download(url: str, destination: str | Path, *, timeout: float = 1800.0, attempts: int = 6, interval: float = INTERVAL) -> Path:
+def download(url: str, destination: str | Path, *, timeout: float = 1800.0, attempts: int = 6, interval: float = INTERVAL,
+             keep_partial: bool = True) -> Path:
     """A URL streamed to ``destination`` (a file never held in memory), resumed from the bytes already on disk (HTTP Range,
     guarded by ``If-Range`` with the validator saved beside the partial file) when the connection drops, which government
     servers do at random; an existing ``destination`` is kept.
@@ -196,6 +197,8 @@ def download(url: str, destination: str | Path, *, timeout: float = 1800.0, atte
     A 416 is "already complete" only when the server's ``Content-Range: bytes */N`` says N is what is held; otherwise the
     partial file is discarded. A partial file with no validator that is older than `RESUME_WINDOW` is discarded, never
     spliced onto what the server serves now. The partial file is ``<destination>.part`` (its validator ``.part.json``).
+    ``keep_partial=False`` neither resumes a partial file an earlier call left nor keeps one when this call fails: a caller
+    that stages its own file (the fetcher's mirror fallback, `discovery.https_client`) leaves no debris behind.
     """
     destination = Path(destination)
     if destination.is_file():
@@ -214,69 +217,76 @@ def download(url: str, destination: str | Path, *, timeout: float = 1800.0, atte
         meta.unlink(missing_ok=True)
         return destination
 
-    last: Exception | None = None
-    for attempt in range(attempts):
-        have = part.stat().st_size if part.is_file() else 0
-        held: str | None = None
-        if have:
+    if not keep_partial:
+        discard()                       # nothing to resume: a caller's own staging starts whole
+    try:
+        last: Exception | None = None
+        for attempt in range(attempts):
+            have = part.stat().st_size if part.is_file() else 0
+            held: str | None = None
+            if have:
+                try:
+                    held = json.loads(meta.read_text(encoding="utf8")).get("validator") if meta.is_file() else None
+                except (OSError, ValueError):
+                    held = None
+                if held is None and time.time() - part.stat().st_mtime > RESUME_WINDOW:
+                    discard()
+                    have = 0
+            headers = {"Accept-Encoding": "identity"}
+            if have:
+                headers["Range"] = f"bytes={have}-"
+                if held:
+                    headers["If-Range"] = held
+            answer: httpx.Response | None = None
+            _wait(url, interval)
             try:
-                held = json.loads(meta.read_text(encoding="utf8")).get("validator") if meta.is_file() else None
-            except (OSError, ValueError):
-                held = None
-            if held is None and time.time() - part.stat().st_mtime > RESUME_WINDOW:
+                with client.stream("GET", url, headers=headers, timeout=timeout) as response:
+                    answer = response
+                    status = response.status_code
+                    if status == 416 and have:
+                        total = re.fullmatch(r"bytes \*/(\d+)", response.headers.get("Content-Range") or "")
+                        if total and int(total.group(1)) == have:
+                            return finish()         # the range starts at the end and the length matches: the file was complete
+                        discard()                   # a replacement of another length (or no length stated): start again
+                        last = ConnectionError(f"HTTP 416 for {have} bytes held")
+                        continue
+                    if status >= 400:
+                        response.read()
+                        if not retryable(status):
+                            raise SourceAbsent(url, status, body=response.text[:200])
+                        last = ConnectionError(f"HTTP {status}")
+                    else:
+                        validator = _validator(response.headers)
+                        if have and status == 206:
+                            start = re.match(r"bytes (\d+)-", response.headers.get("Content-Range") or "")
+                            if (start and int(start.group(1)) != have) or (held and validator and validator != held):
+                                raise _Restart      # a server that ignores If-Range served another version's tail
+                        elif have:
+                            have = 0                # the range was ignored or the validator changed: the whole body follows
+                        if not have:
+                            meta.unlink(missing_ok=True)
+                            if validator:
+                                meta.write_text(json.dumps({"validator": validator}), encoding="utf8")
+                        length = response.headers.get("Content-Length")
+                        expected = int(length) + have if length else None
+                        with part.open("ab" if have else "wb") as out:
+                            for chunk in response.iter_raw():
+                                out.write(chunk)
+                        if expected is not None and part.stat().st_size < expected:
+                            raise _Short(f"{part.stat().st_size} of {expected} bytes")
+                        return finish()
+            except _Restart:
                 discard()
-                have = 0
-        headers = {"Accept-Encoding": "identity"}
-        if have:
-            headers["Range"] = f"bytes={have}-"
-            if held:
-                headers["If-Range"] = held
-        answer: httpx.Response | None = None
-        _wait(url, interval)
-        try:
-            with client.stream("GET", url, headers=headers, timeout=timeout) as response:
-                answer = response
-                status = response.status_code
-                if status == 416 and have:
-                    total = re.fullmatch(r"bytes \*/(\d+)", response.headers.get("Content-Range") or "")
-                    if total and int(total.group(1)) == have:
-                        return finish()         # the range starts at the end and the length matches: the file was complete
-                    discard()                   # a replacement of another length (or no length stated): start again
-                    last = ConnectionError(f"HTTP 416 for {have} bytes held")
-                    continue
-                if status >= 400:
-                    response.read()
-                    if not retryable(status):
-                        raise SourceAbsent(url, status, body=response.text[:200])
-                    last = ConnectionError(f"HTTP {status}")
-                else:
-                    validator = _validator(response.headers)
-                    if have and status == 206:
-                        start = re.match(r"bytes (\d+)-", response.headers.get("Content-Range") or "")
-                        if (start and int(start.group(1)) != have) or (held and validator and validator != held):
-                            raise _Restart      # a server that ignores If-Range served another version's tail
-                    elif have:
-                        have = 0                # the range was ignored or the validator changed: the whole body follows
-                    if not have:
-                        meta.unlink(missing_ok=True)
-                        if validator:
-                            meta.write_text(json.dumps({"validator": validator}), encoding="utf8")
-                    length = response.headers.get("Content-Length")
-                    expected = int(length) + have if length else None
-                    with part.open("ab" if have else "wb") as out:
-                        for chunk in response.iter_raw():
-                            out.write(chunk)
-                    if expected is not None and part.stat().st_size < expected:
-                        raise _Short(f"{part.stat().st_size} of {expected} bytes")
-                    return finish()
-        except _Restart:
+                last = ConnectionError(f"{url}: the partial file belongs to another version; restarted")
+                continue
+            except (httpx.TransportError, _Short) as exc:    # resets and truncations
+                if isinstance(exc, httpx.TransportError) and _certificate_failure(exc):
+                    raise ConnectionError(f"{url}: the server's certificate does not verify: {exc}") from exc
+                last = exc
+            if attempt < attempts - 1:
+                time.sleep(_backoff(attempt, answer))
+        raise ConnectionError(f"{url}: {attempts} attempts failed ({part.stat().st_size if part.is_file() else 0} bytes received); last: {last}") from last
+    except BaseException:
+        if not keep_partial:
             discard()
-            last = ConnectionError(f"{url}: the partial file belongs to another version; restarted")
-            continue
-        except (httpx.TransportError, _Short) as exc:    # resets and truncations
-            if isinstance(exc, httpx.TransportError) and _certificate_failure(exc):
-                raise ConnectionError(f"{url}: the server's certificate does not verify: {exc}") from exc
-            last = exc
-        if attempt < attempts - 1:
-            time.sleep(_backoff(attempt, answer))
-    raise ConnectionError(f"{url}: {attempts} attempts failed ({part.stat().st_size if part.is_file() else 0} bytes received); last: {last}") from last
+        raise

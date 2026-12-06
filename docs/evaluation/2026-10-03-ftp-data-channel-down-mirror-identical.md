@@ -1,5 +1,7 @@
 # The FTP data channel stopped answering; the mirror is byte-identical
 
+**Regime (commit).** Recorded in commit db067738 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

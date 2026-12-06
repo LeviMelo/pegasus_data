@@ -1,6 +1,8 @@
 # ADR-0185: the planner emits the lake read and `load` executes it; reference lookups are keyed by validity window
 
 **Date:** 2026-10-14. **Status:** active. **Amends:** ADR-0163 and ADR-0164 (where the files and the families of a read are decided).
+**Binds:** `src/pegasus_data/_query_engine/readplan.py`, `src/pegasus_data/_query_engine/coverage.py`, `src/pegasus_data/persist/reference.py`, `src/pegasus_data/lookups.py`
+**Rests on:** PRIN-one-home-per-job, PRIN-labels-at-read-time
 
 **Context.** One question, "which lake files does this read open?", was answered in three places that could disagree:
 `plan()` (the coverage decided which years the lake holds and which of their publications to read, then threw the files

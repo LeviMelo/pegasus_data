@@ -1,6 +1,8 @@
 ## ADR-0152: A superseded kit carries its era, so same-named codelists of two eras do not collide
 
 **Date:** 2026-10-05. **Status:** active. **Amends:** ADR-0037 (windowed label pack), ADR-0095 (kits are read by column).
+**Binds:** `src/pegasus_data/semantics/dictionary.py`, `src/pegasus_data/semantics/tabkit.py`
+**Rests on:** PRIN-labels-at-read-time
 
 **Context.** The SIM CID9 and CID10 TabNet kits, and SINASC's `ANT`/`1994_1995` and `NOV`/`1996_` kits, hold same-named `.CNV` files whose codes differ (CIRCOBITO/TIPOVIOL: 1 homicide vs 1 accident; LOCOCOR: 2 street vs 2 other health establishment; RACACOR 1 Amarela vs Branca). `kit_validity` read a window only from a `YYYYMM-YYYYMM` filename, and these kits carry their era in the directory, so both kits wrote the dictionary key `(system, codelist, code, valid_from NULL)`; the later ingest replaced the earlier at equal authority and the pack served the 1979-95 codes for every year. Measured: EVALUATION 2026-10-05 (sim-code-eras).
 

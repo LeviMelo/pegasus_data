@@ -61,6 +61,7 @@ from typing import Any, Literal
 from .catalog.store import CatalogStore as _Store
 from .config import Settings, curation_root, load_settings
 from .ontology import Ontology
+from .persist.staging import publish
 from .semantics.epoch import curation_epoch
 
 CodesOption = Literal["none", "internal", "bound", "all"] | bool
@@ -578,7 +579,7 @@ def compendium(
         if not installed:
             # Closed first: Windows refuses to unlink a file still open.
             staged.unlink(missing_ok=True)
-    os.replace(staged, target)
+    publish(staged, target)
 
     report.megabytes = round(target.stat().st_size / 2**20, 2)
     return report

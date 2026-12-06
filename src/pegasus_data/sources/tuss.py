@@ -20,10 +20,12 @@ from __future__ import annotations
 import csv
 import io
 import re
-import zipfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
+
+from ..decode.archives import ArchiveFile
+from ..decode.spreadsheet import sheets
 
 TERMS_URL = "https://dadosabertos.ans.gov.br/FTP/PDA/terminologia_unificada_saude_suplementar_TUSS-049/pda-049-tuss.zip"
 MAPPING_URL = ("https://www.gov.br/ans/pt-br/arquivos/assuntos/prestadores/padrao-para-troca-de-informacao-de-saude-suplementar-tiss/"
@@ -44,15 +46,16 @@ def _month(date: str) -> str | None:
     return date[:4] + date[5:7] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date or "") else None
 
 
-def read_terms(archive: zipfile.ZipFile) -> list[dict[str, Any]]:
+def read_terms(archive: ArchiveFile) -> list[dict[str, Any]]:
     """The terms of the tables read, one row per code: ``code`` (the table's two digits and the term's code, the key a TISS
     item's pair makes), ``table``, ``term``, ``name``, ``valid_from`` and ``valid_to`` (YYYYMM of its validity,
     ``valid_to`` null while it holds), ``implemented`` (the month ANS made it mandatory)."""
     rows: list[dict[str, Any]] = []
     for table, stem in TABLES.items():
-        member = next(n for n in archive.namelist() if stem in n)
-        reader = csv.DictReader(io.TextIOWrapper(io.BytesIO(archive.read(member)), encoding="utf-8-sig"), delimiter=";")
-        for r in reader:
+        member = next(n for n in archive.names() if stem in n)
+        with archive.open(member) as handle:
+            terms = list(csv.DictReader(io.TextIOWrapper(handle, encoding="utf-8-sig"), delimiter=";"))
+        for r in terms:
             name = r.get("NM_TERMO") or r.get("DS_TERMO_DETALHADO") or ""
             first = _month(r["DT_INICIO_VIGENCIA"])
             if not (r["CD_TERMO"].strip() and name.strip() and first):
@@ -66,14 +69,12 @@ def read_mapping(workbook: bytes) -> list[dict[str, Any]]:
     """The mapping sheet's rows as ``tuss_code``, ``tuss_term``, ``sigtap_code`` (10 digits; null when the TUSS term has none),
     ``sigtap_name``, ``mapping`` (``mapped``, ``not_in_sigtap`` or ``not_yet_mapped``: the sheet's own status, or none), ``equivalence``
     (1-5, null when unrated or doubtful), ``doubtful`` and ``validated_ms`` (the Ministry of Health validated the pair)."""
-    import pandas as pd
-
-    sheet = pd.read_excel(io.BytesIO(workbook), sheet_name="Mapeamento ativos", dtype=str)
-    if sheet.shape[1] != 7:
-        raise ValueError(f"the TUSS x SIGTAP mapping sheet has {sheet.shape[1]} columns, not the 7 it had; the layout drifted")
-    sheet.columns = ["tuss_code", "tuss_term", "sigtap_code", "sigtap_name", "status", "grade", "validated"]
+    names = ["tuss_code", "tuss_term", "sigtap_code", "sigtap_name", "status", "grade", "validated"]
+    header, *body = sheets(io.BytesIO(workbook), "Mapeamento ativos", typed=True)["Mapeamento ativos"]
+    if len(header) != len(names):
+        raise ValueError(f"the TUSS x SIGTAP mapping sheet has {len(header)} columns, not the 7 it had; the layout drifted")
     rows = []
-    for r in sheet.to_dict("records"):
+    for r in (dict(zip(names, (None if v is None else str(v) for v in row), strict=True)) for row in body):
         status = {"Mapeado": "mapped", "Não existe na Sigtap": "not_in_sigtap"}.get(r["status"], "not_yet_mapped")
         if isinstance(r["status"], str) and status == "not_yet_mapped":
             raise ValueError(f"unknown mapping status {r['status']!r}")
@@ -123,11 +124,12 @@ def build(settings: Any, *, ship: bool = False) -> dict[str, Any]:
     raw = folder / "raw"
     terms_zip = download(TERMS_URL, raw / "pda-049-tuss.zip")
     mapping_zip = download(MAPPING_URL, raw / "padraotiss_mapeamento_tuss_sigtap.zip")
-    with zipfile.ZipFile(terms_zip) as archive:
+    with ArchiveFile(terms_zip) as archive:
         terms = read_terms(archive)
-    with zipfile.ZipFile(mapping_zip) as archive:
-        member = next(n for n in archive.namelist() if n.lower().endswith(".xlsx"))
-        mapping = read_mapping(archive.read(member))
+    with ArchiveFile(mapping_zip) as archive:
+        member = next(n for n in archive.names() if n.lower().endswith(".xlsx"))
+        with archive.open(member) as handle:
+            mapping = read_mapping(handle.read())
     known = {r["term"] for r in terms if r["table"] == "22"}
     mapped = {r["tuss_code"] for r in mapping}
     # ANS lists each code once, as its current version: a term revised in 2024-06 starts then, though the code was used from its

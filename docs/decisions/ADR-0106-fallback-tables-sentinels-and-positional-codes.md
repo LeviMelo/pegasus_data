@@ -1,6 +1,8 @@
 ## ADR-0106: Measured sentinels and single codes, national tables behind the system's own, and positional CNV codes
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0093, ADR-0105.
+**Binds:** `src/pegasus_data/semantics/cnv_parser.py`, `src/pegasus_data/labelpack.py`, `src/pegasus_data/curation/variables/siasus/ps.yml`, `src/pegasus_data/curation/variables/sinasc/_shared.yml`
+**Rests on:** PRIN-sentinels-per-field, PRIN-record-source-conflicts
 
 **Context.** The sweep after ADR-0105 (`scripts/sweep_undecoded.py`, new home)
 left 32 columns with undecoded values. Several had an answer in the data or in

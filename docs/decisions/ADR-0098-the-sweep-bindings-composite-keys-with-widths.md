@@ -1,6 +1,8 @@
 ## ADR-0098: What a live sweep of sixteen datasets bound: composite keys carry the record's widths, path tables name their levels, and twins share tables
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0088, ADR-0094, ADR-0096.
+**Binds:** `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/lookups.py`, `src/pegasus_data/curation/variables/siasus/_shared.yml`
+**Rests on:** PRIN-exact-width
 
 **Context.**
 - **The sweep.** `scripts/sweep_undecoded.py` ran one small slice each of

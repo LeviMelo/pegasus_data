@@ -6,4 +6,13 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (checked by nothing: read it)
+- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: capability build-a-path-in-the-home (/ 'lake', / 'registries', / 'modelled' outside config.py and locate.py): arch.py check and ratchet refuse it; none today. Globbing another store's layout has no pattern)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0138** proximity graphs are edge lists, care flows are counted events, and aggregates count declared events: `src/pegasus_data/proximity.py` (`docs/decisions/ADR-0138-proximity-graphs-and-event-aggregation.md`)
+- **ADR-0144** Care flows are a proximity graph kind; their products are derived on request: `src/pegasus_data/proximity.py` (`docs/decisions/ADR-0144-care-flows-are-a-proximity-graph-with-derived-products.md`)
+- **ADR-0165** events are read by one function; a declared duplicate flag must be read; a classifier says what it r: `src/pegasus_data/proximity.py` (`docs/decisions/ADR-0165-events-are-read-by-one-function.md`)
+- **ADR-0166** a place is `where` or a `mark`, defined once; care flows are derived from the roles: `src/pegasus_data/proximity.py` (`docs/decisions/ADR-0166-a-place-is-where-or-a-mark-and-care-flows-are-derived-from-roles.md`)
+- **ADR-0203** IBGE's Grade Estatística 2022 is where people are, and every population weight is read from it: `src/pegasus_data/proximity.py` (`docs/decisions/ADR-0203-the-grade-estatistica-is-where-people-are.md`)
+- **ADR-0211** Mobility between municipalities is a set of graphs built in the data home, read by `proximity_graph`: `src/pegasus_data/proximity.py` (`docs/decisions/ADR-0211-mobility-layers-are-graphs-built-in-the-data-home.md`)

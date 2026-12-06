@@ -1,8 +1,10 @@
 # How pegasus_data works
 
-What runs today, in the order the work moves. `ARCHITECTURE.md` maps the
-modules, `DECISIONS.md` indexes why each piece is as it is, and `STATUS.md`
-says what is being changed. Written 2026-09-28.
+What runs today, in the order the work moves. The map of the modules is
+`model/ARCHITECTURE.generated.md` (ADR-0260), `ARCHITECTURE.md` keeps the data
+model and how a label is chosen, `DECISIONS.md` indexes why each piece is as it
+is, and `STATUS.md` says what is being changed. Written 2026-09-28; the runtime
+paths of the old `ARCHITECTURE.md` section 2 merged in 2026-12-06.
 
 ---
 
@@ -48,13 +50,28 @@ There are two halves.
 - **Ontology.** Each family is bound to a declared dataset
   (`curation/ontology.yml`), so `SIH.RD` finds its files wherever DATASUS
   put them.
+- **Editions.** A file's edition comes from its path and system
+  (`semantics/editions.py`, `curation/editions.yml`, ADR-0256); strata and
+  families are keyed by it. A catalog derived before editions is re-derived
+  for a system the first time another edition of it is read
+  (`retrieve.prepare_edition`).
+- **A fresh install does not crawl.** Its catalog starts as a copy of the
+  shipped seed (`catalog/seed.py`, ADR-0067); `fetch()` runs a targeted crawl
+  of one system's directory only when the catalog has never seen it
+  (`retrieve._discover`).
 
 ## 2. Meaning: harvest, curation, bindings
 
 - **Harvest** (`semantics/`). Codelists come from the TabNet kits (`.CNV`
   code tables and `.DEF` tabulation definitions), SIGTAP, lookup DBFs, the
   DEMAS API, layout PDFs and, lowest, community transcriptions. They are
-  merged by an authority ladder and keyed by system and validity window.
+  merged by an authority ladder and keyed by system and validity window
+  (`semantics/dictionary.py`: TAB kits, then SIGTAP, lookup DBFs and the DEMAS
+  API, then layout PDFs, then community transcriptions; curation is the manual
+  authority above them). `semantics/ledger.py` holds per-field aggregation
+  rules, `semantics/relations.py` typed relations (`label_of`, `rollup_to`,
+  `attribute_of`) and the adjudication queue, `semantics/gaps.py` what is not
+  known.
 - **Curation** (`curation/variables/**`). 4,534 columns, each with its
   official and English name, description, code system, evidence rung and
   source. A curated codelist decides without measurement.
@@ -91,14 +108,31 @@ There are two halves.
    - download into the content-addressed blob cache;
    - decode in killable worker processes; normalise the types;
    - union the generations, with columns absent from a generation null
-     structurally.
+     structurally (a column no generation has raises `MissingColumnError`);
+   - re-apply curation when the shipped YAML changed since the catalog was
+     built (`_ensure_reference_tables`).
+
+   The lake's years are read from the catalog's list of the lake
+   (`lake_partitions`, ADR-0164) through one read-only catalog connection per
+   process (ADR-0163): `plan()` emits the exact files of one reading of each
+   year (the national file or the states', never both), and `load()` and
+   `scan()` start from `plan_lake_read` (`_query_engine/readplan.py`).
+   Reference lookups are keyed by the validity window a month falls in
+   (`persist.reference.reference_vintage`, ADR-0185).
 4. **Render** (`view.py`), per (family, year):
    - find each coded column's codelist (curation, else the family's binding,
      else a one-time weighing), read it at that year's vintage, and join it on
      the exact code;
    - add `<column>_label` beside the raw code;
    - add the curated derived columns (`IDADE_anos`).
-5. **Report.** A `QueryReport` says what was planned, read, skipped,
+5. **Dimensions, enrichments, columns through a key**
+   (`_query_engine/semantics.py`). Code roll-ups (`CAUSABAS.chapter`) go
+   through `joins.yml` relations to label-pack codelists; municipality
+   roll-ups through the membership pack for the columns `geography.yml` lists
+   (ADR-0130); a column another dataset files on the same record (SIH-SP's
+   `SEXO` from SIH-RD through the AIH) is attached by `semantics/through.py`,
+   one source row per key, never joined (ADR-0199).
+6. **Report.** A `QueryReport` says what was planned, read, skipped,
    superseded and left unlabelled, and why. Warnings to the user are
    summarised into one.
 
@@ -111,6 +145,10 @@ There are two halves.
   (`curation/aggregates/*.yml`) is built once into a base cuboid of mergeable
   states (count, sum, mean as sum and count …) by municipality and period.
   `aggregate()` rolls it up through health regions, states and the country.
+  `_aggregate.build_aggregate` asks the records cubes for the accumulator
+  states (`measures.py`: COUNT, SUM, MEAN, MOMENTS, LOGMOMENTS, MIN, MAX as
+  monoids) and writes the artifact's manifest; `capabilities.py` says what a
+  client may do with it; `suggest.py` proposes recipes.
 - **Cubes** (`cubes.py`, ADR-0217). One measure over place × period × strata, in
   one long shape, by one door `cube()`: any SIDRA table (`sidra:<table>/<variable>`,
   undeclared), a stitched census series, or the events of any record dataset
@@ -150,3 +188,26 @@ There are two halves.
 - **Live checks.** `scripts/live.py` runs the documented uses against the
   real server on a fresh data home, and each run that changes something
   becomes an entry in `EVALUATION.md`.
+
+## 6. The public surface, by question
+
+`__init__.py` exports its names lazily (`_EXPORTS`); the engines (`retrieve.fetch`, `api.load`, `api.scan`) are
+internal (ADR-0073). `scripts/check_docs.py` fails when a public name is in neither this table, `README.md`, nor
+the model with a docstring.
+
+| Question | Names |
+|---|---|
+| give me data | `query`, `plan`, `translate`; `QuerySpec`, `QueryPlan`, `QueryReport`, `Period`, `Geography`, `RenderReport`; errors `DatasetUnknown`, `NothingPublished` (`PublishedEmpty`: read, published with no records), `DownloadBudgetExceeded` (ADR-0076), `FilterHasNoAxis`, `MissingColumnError`, `LabelUnavailable`, `TranslationImpossible`; warnings `TimeResolutionWarning`, `StructuralSchemaWarning`, `SemanticFallbackWarning`, `CrosswalkAmbiguityWarning`, `PartialSourceWarning` (ADR-0095) |
+| attach more to it | `enrichment`, `memberships`; `EnrichmentRequest`, `MembershipSet`, `Membership` |
+| what is this | `info`, `explore`, `describe`, `availability`, `field_available`, `field_coverage`, `field_fill`, `search`, `compendium`, `holdings`, `context_candidates`, `gaps`, `questions`, `DataDictionary`, `Ontology`; `Info`, `Exploration`, `FieldDescription`, `Availability`, `FieldWindow`, `CompendiumReport`, `Gaps`, `OpenQuestions` |
+| what each column states, what a row counts as | `roles`, `event_types`, `count_events` (ADR-0155 to ADR-0157, ADR-0193) |
+| how places relate | `proximity_graph`, `municipality_areas`, `regic_cities`, `care_flows`, `care_flow_profile`, `care_flow_catchments`, `care_flow_communities`, `compare_flow_regions` (ADR-0144) |
+| how much two fields share | `field_overlap` |
+| how codes are organised | `code_structures`, `code_structure`, `code_bridge`, `code_attributes` |
+| aggregate it | `aggregate`, `build_aggregate`; `AggregateSpec`, `AggregateReport` |
+| place × time | `cube` (docs/plans/cubes.md) |
+| reference data | `load_population`, `load_reference`, `load_field`, `field_rate`, `grade_cells`, `census_tracts`, `tract_population`, `tract_aggregates`, `tract_dictionary`, `tract_weighting_area`, `weighting_area_table`, `cep_points`, `record_places`, `climate_daily`, `climate_weekly`, `procedure_history`, `procedure_window`, `tuss_terms`, `tuss_sigtap`, `read_modelled` |
+| places | `municipality_point`, `distance_km` |
+| rates | `age_standardised_rates`, `indirect_standardised` |
+| how far to trust it | `race_reliability` |
+| the local store | `resource_manager`, `Settings`, `load_settings`, `build_lake`; `ResourceManager`, `ResourceStatus` |

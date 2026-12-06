@@ -1,6 +1,7 @@
 ## ADR-0141: Snapshots keep the versions DATASUS overwrites
 
 **Date:** 2026-10-05. **Status:** active. **Request:** PegaSUS ADR-0004 (surveillance needs revision histories); evidence in PegaSUS `docs/evaluation/2026-10-05-surveillance-lags.md`.
+**Binds:** `src/pegasus_data/snapshot.py`, `src/pegasus_data/curation/snapshots.yml`
 
 **Context.**
 - DATASUS rewrites preliminary and current-year files under the same name: SIA rises 26% at its first rewrite, SIM preliminary 2025 fell 4%, a DENG final was re-issued with 47% of its rows removed.

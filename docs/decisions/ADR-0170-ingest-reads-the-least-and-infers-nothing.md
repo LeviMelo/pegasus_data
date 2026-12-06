@@ -1,6 +1,7 @@
 # ADR-0170: ingest reads the least, infers no type, and keeps its scratch where `work` says
 
 **Date:** 2026-10-14. **Status:** accepted. **Origin:** the ingest review of 2026-10-14 (findings 4, 5, 16, 19, 22, 25).
+**Binds:** `src/pegasus_data/decode/service.py`, `src/pegasus_data/decode/dbf.py`, `src/pegasus_data/locate.py`
 
 **Context.** Four faults had one root: a layer produced a fact and the next layer re-derived or overwrote it.
 `profile` fetched and fully inflated each stratum's file to read the header the census already held (57.5 GB of

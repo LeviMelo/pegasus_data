@@ -1,7 +1,9 @@
 # ADR-0204: Daily climate is read from CPTEC's MERGE and SAMeT, by population and by area, and kept by vintage
 
-2026-10-24. Status: active. Complements ADR-0178 (BR-DWGD stays the source of the yearly climate fields); examines the two
-products ADR-0178 did not.
+**Status:** active        **Date:** 2026-10-24
+**Binds:** `src/pegasus_data/sources/cptec.py`
+
+Complements ADR-0178 (BR-DWGD stays the source of the yearly climate fields); examines the two products ADR-0178 did not.
 
 ## Context
 

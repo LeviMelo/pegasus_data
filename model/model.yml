@@ -1,7 +1,10 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-package: src/pegasus_data
-commit: cfcf32bc
+commit: 66b6c2fb
+parts:
+- name: pegasus_data
+  root: src/pegasus_data
+ignore: []
 layers:
   from: scripts/layers.py
   order:
@@ -114,586 +117,402 @@ components:
   __init__.py:
     does: 'pegasus_data: Brazil''s DATASUS public health data, with its meaning attached.'
     files: 1
+    lang: python
     layer: entry
   _age.py:
     does: 'Age, decoded into one number: years, fractional (ADR-0070).'
     files: 1
+    lang: python
     layer: meaning
   _aggregate.py:
     does: '`aggregate()` — persistent, composable, geography × time analytical cells.'
     files: 1
+    lang: python
     layer: derive
   _availability.py:
     does: When a column existed — as distinct from when it was filled in.
     files: 1
+    lang: python
     layer: read
   _bounded.py:
     does: A process cache that holds at most ``maxsize`` entries, the least recently used evicted first.
     files: 1
+    lang: python
     layer: base
   _compendium.py:
     does: '``compendium()`` — a portable map of DATASUS, as one SQLite file.'
     files: 1
+    lang: python
     layer: describe
   _dictionary.py:
     does: 'The dictionary for a fetched table: what each column is, in English.'
     files: 1
+    lang: python
     layer: read
   _explore.py:
     does: What is on DATASUS — answered without downloading anything.
     files: 1
+    lang: python
     layer: read
   _geometry.py:
     does: Geometry repair shared by the readers of the municipal mesh (`proximity`, `sources.ibge_grade`).
     files: 1
+    lang: python
     layer: base
   _holdings.py:
     does: What the data home holds against what describes it, variable by variable (docs/plans/recon.md, gap 2).
     files: 1
+    lang: python
     layer: describe
   _info.py:
     does: '``info()`` — metadata on any node of the ontology.'
     files: 1
+    lang: python
     layer: describe
   _lazy.py:
     does: A module imported on its first use, for heavy imports a command may never need.
     files: 1
+    lang: python
     layer: base
   _manual.py:
     does: 'The manual: the home''s map written as plain text files an agent greps and reads (docs/plans/agent-interface.md).'
     files: 1
+    lang: python
     layer: describe
   _query_engine/:
     does: '``query()`` and ``plan()``: source intent before source mechanics.'
     files: 9
+    lang: python
     layer: read
   _request.py:
     does: What a request asks for, checked before any byte is fetched.
     files: 1
+    lang: python
     layer: meaning
   _resources.py:
     does: Versioned runtime resources and optional local registry state.
     files: 1
+    lang: python
     layer: meaning
   _search.py:
     does: '``search()``: find anything pegasus_data holds or can do, by what it means.'
     files: 1
+    lang: python
     layer: describe
   _translate.py:
     does: Decode DATASUS data you already have.
     files: 1
+    lang: python
     layer: describe
   _unknowns.py:
     does: '`gaps()` and `questions()` — what the module cannot tell you.'
     files: 1
+    lang: python
     layer: describe
   _vintage.py:
     does: Source-vintage intervals without invented temporal precision.
     files: 1
+    lang: python
     layer: base
   acquire/:
     does: Layer package.
     files: 3
+    lang: python
     layer: ingest
   adopt.py:
     does: 'Adopt another data home into this one: one machine, one home.'
     files: 1
+    lang: python
     layer: describe
   api.py:
     does: The public surface (§9).
     files: 1
+    lang: python
     layer: read
   build.py:
     does: 'Build stages: normalise into the lake, ingest denominators, ingest the API.'
     files: 1
+    lang: python
     layer: read
   capabilities.py:
     does: What a client may legitimately do with an artifact, projected from curation.
     files: 1
+    lang: python
     layer: derive
   careflow.py:
     does: 'What a care-flow graph says about places: self-sufficiency, catchments, communities, health regions.'
     files: 1
+    lang: python
     layer: derive
   catalog/:
     does: Layer package.
     files: 3
+    lang: python
     layer: ingest
   cli/:
     does: The ``pegasus-data`` command line. `RUNBOOK.md` is its manual.
     files: 8
+    lang: python
     layer: entry
   concepts.py:
     does: 'The concept index: which sources hold a condition''s codes, in which role, measured on what they publish.'
     files: 1
+    lang: python
     layer: derive
   concurrency.py:
     does: 'How many transfers run at once: found by the throughput they give, not fixed.'
     files: 1
+    lang: python
     layer: ingest
   conditions.py:
     does: 'Record conditions: a topic that is a CONDITION on a record''s typed fields, written on roles (ADR-0193).'
     files: 1
+    lang: python
     layer: read
   config.py:
     does: 'Runtime configuration: where things live, how hard we push the server.'
     files: 1
+    lang: python
     layer: base
   crosswalk.py:
     does: Typed, temporal and cardinality-safe identifier crosswalks.
     files: 1
+    lang: python
     layer: read
   cubes.py:
     does: 'The cube: one measure observed over place × period × strata, the one space × time object (docs/plans/cubes.md).'
     files: 1
+    lang: python
     layer: derive
   decode/:
     does: Layer package.
     files: 17
+    lang: python
     layer: ingest
   discovery/:
     does: Layer package.
     files: 6
+    lang: python
     layer: ingest
   duckdb_session.py:
     does: The one place a DuckDB connection is opened (ADR-0245).
     files: 1
+    lang: python
     layer: base
   extract.py:
     does: 'Filtered extracts: the records of a dataset whose code columns hold declared codes, read file by file, kept in the dataset''s one extract store
       (ADR-0236).'
     files: 1
+    lang: python
     layer: read
   fields.py:
     does: 'Context fields: IBGE''s municipal statistics as a place × year layer.'
     files: 1
+    lang: python
     layer: derive
   formats.py:
     does: What a file suffix means, declared once.
     files: 1
+    lang: python
     layer: base
   geography.py:
     does: 'Supramunicipal geography: which region a municipality belongs to.'
     files: 1
+    lang: python
     layer: meaning
   identifiers.py:
     does: 'Identifiers of legal entities and persons: what they are, and keeping them out of labels.'
     files: 1
+    lang: python
     layer: base
   intake.py:
     does: 'Intake of the sources that are not on the DATASUS FTP: one mechanism, declared (ADR-0162).'
     files: 1
+    lang: python
     layer: read
   inventory/:
     does: Layer package.
     files: 7
+    lang: python
     layer: ingest
   labelpack.py:
     does: The label layer, distilled small enough to ship.
     files: 1
+    lang: python
     layer: meaning
   linkage/:
     does: 'Record linkage: records about the same person across systems (ADR-0107).'
     files: 15
+    lang: python
     layer: derive
   locate.py:
     does: Where the data goes, and who decided.
     files: 1
+    lang: python
     layer: base
   lookups.py:
     does: 'Code -> label lookups: the reference tables a rendered column is decoded with.'
     files: 1
+    lang: python
     layer: meaning
   measures.py:
     does: 'The aggregation algebra: what may be combined, and along which axis.'
     files: 1
+    lang: python
     layer: derive
   modelled.py:
     does: 'The modelled tier: estimates, typed as estimates, never in place of an official series.'
     files: 1
+    lang: python
     layer: derive
   normalize/:
     does: Layer package.
     files: 5
+    lang: python
     layer: meaning
   ontology.py:
     does: 'The data ontology: what the systems and datasets ARE, and how the crawl binds to them.'
     files: 1
+    lang: python
     layer: meaning
   persist/:
     does: Layer package.
     files: 10
+    lang: python
     layer: ingest
   pipeline.py:
     does: 'Stage orchestration: each stage is independently runnable, resumable, idempotent.'
     files: 1
+    lang: python
     layer: read
   population_extension.py:
     does: 'A population series carried past its last published year by another series'' growth, as ``curation/populations.yml`` declares it (``builder:
       extended``, ``extends:``; ADR-0252).'
     files: 1
+    lang: python
     layer: read
   presentation.py:
     does: 'How a result is shown: one declarative step, applied last (ADR-0084).'
     files: 1
+    lang: python
     layer: read
   profile/:
     does: Layer package.
     files: 5
+    lang: python
     layer: ingest
   progress.py:
     does: 'No stage may hang silently: a per-item deadline and a heartbeat (§A).'
     files: 1
+    lang: python
     layer: ingest
   providers.py:
     does: What the query planner says of the resources a route requires (``curation/joins.yml`` ``requires:``).
     files: 1
+    lang: python
     layer: read
   proximity.py:
     does: Proximity graphs between municipalities, as edge lists (handoff §6; DESIGN §4).
     files: 1
+    lang: python
     layer: derive
   quality.py:
     does: Where a field's values cannot be taken at face value, measured from the data.
     files: 1
+    lang: python
     layer: derive
   rates.py:
     does: Crude, directly and indirectly age-standardised rates over the Ministry's denominator.
     files: 1
+    lang: python
     layer: derive
   raw_text.py:
     does: 'The value as filed, kept where it says more than the typed value: a render learned per column and per landing.'
     files: 1
+    lang: python
     layer: ingest
   registry.py:
     does: Registries (establishments, units, teams) from DATASUS's own current kit (ADR-0086).
     files: 1
+    lang: python
     layer: meaning
   render_groups.py:
     does: One vintage-scoped rendering operation, shared by every public reader.
     files: 1
+    lang: python
     layer: read
   representations.py:
     does: Choose one physical representation for each logical publication of one edition.
     files: 1
+    lang: python
     layer: read
   retrieve.py:
     does: One call, DATASUS to a table you can read.
     files: 1
+    lang: python
     layer: read
   semantics/:
     does: Layer package.
     files: 26
+    lang: python
     layer: meaning
   serve/:
     does: HTTP transport over the existing library. No analysis lives here.
     files: 10
+    lang: python
     layer: entry
   sidra/:
     does: 'The general SIDRA interface: IBGE''s aggregates as a registry, a request planner and a long fact store.'
     files: 12
+    lang: python
     layer: meaning
   snapshot.py:
     does: 'Snapshots: the versions of files DATASUS rewrites in place (ADR-0141).'
     files: 1
+    lang: python
     layer: read
   sources/:
     does: External sources beside DATASUS (IBGE, INMET, S2iD, ANS, INEP, TabNet, ...). Their bytes come through `pegasus_data.transport`.
     files: 26
+    lang: python
     layer: meaning
   studies/:
     does: 'Modelled products built on the data: the population account, its tensor, backcast and forecast, the race confusion models, registration completeness
       and the SUS-dependent population. Nothing below thi'
     files: 9
+    lang: python
     layer: studies
   suggest.py:
     does: Suggest an aggregate recipe from what the data and the curation already know.
     files: 1
+    lang: python
     layer: derive
   textenc.py:
     does: Codepage detection for a 35-year-old, multi-vintage archive.
     files: 1
+    lang: python
     layer: base
   transport.py:
     does: The one transport for every byte that is not on the DATASUS FTP tree (ADR-0188).
     files: 1
+    lang: python
     layer: base
   verify.py:
     does: The §12 regression assertions, as runnable checks.
     files: 1
+    lang: python
     layer: describe
   view.py:
     does: 'Rendering: turning stored codes into something a person can read (§5).'
     files: 1
+    lang: python
     layer: read
   workbook.py:
     does: A built aggregate artifact as a presentable Excel workbook.
     files: 1
+    lang: python
     layer: derive
-capabilities:
-  open-a-duckdb-connection-memory-limit-spill:
-    job: open a DuckDB connection (memory limit, spill directory)
-    home:
-    - duckdb_session.py
-    detect: duckdb\.connect\(|memory_limit
-    debts: []
-    from: scripts/homes.py
-  open-an-archive-zip-rar-7z-tar:
-    job: open an archive (zip, RAR, 7z, tar, LHA)
-    home:
-    - decode/archives.py
-    - decode/lha.py
-    detect: zipfile\.ZipFile\(|tarfile\.open\(|\bpy7zr\b|\brarfile\b
-    debts:
-    - _holdings.py
-    - concepts.py
-    - geography.py
-    - inventory/schemas.py
-    - pipeline.py
-    - sources/anac_air.py
-    - sources/census_codes.py
-    - sources/census_commuting.py
-    - sources/ibge_arranjos.py
-    - sources/ibge_cnefe.py
-    - sources/ibge_tracts.py
-    - sources/sigtap.py
-    - sources/tuss.py
-    from: scripts/homes.py
-  read-a-spreadsheet-xls-xlsx-ods-as:
-    job: read a spreadsheet (xls, xlsx, ods) as a table
-    home:
-    - decode/spreadsheet.py
-    detect: read_excel\(|\bxlrd\.|openpyxl\.load_workbook
-    debts:
-    - decode/text_.py
-    - proximity.py
-    - sources/anac_air.py
-    - sources/census_commuting.py
-    - sources/ibge_links.py
-    - sources/ibge_tracts.py
-    - sources/tuss.py
-    from: scripts/homes.py
-  make-an-http-request-retries-pacing-resume:
-    job: make an HTTP request (retries, pacing, resume, the browser agent)
-    home:
-    - transport.py
-    detect: \bhttpx\.(get|post|stream|Client)\(|urllib\.request\.urlopen\(|\brequests\.(get|post)\(
-    debts:
-    - discovery/https_client.py
-    from: scripts/homes.py
-  open-an-ftp-connection:
-    job: open an FTP connection
-    home:
-    - discovery/ftp_client.py
-    detect: ftplib\.FTP\(
-    debts: []
-    from: scripts/homes.py
-  fold-a-name-for-comparison-accents-case:
-    job: fold a name for comparison (accents, case, hyphens)
-    home:
-    - textenc.py
-    detect: unicodedata\.normalize\(
-    debts:
-    - labelpack.py
-    from: scripts/homes.py
-  read-a-curation-yaml:
-    job: read a curation YAML
-    home:
-    - semantics/curation.py
-    detect: \byaml\.(safe_)?load\(
-    debts: []
-    from: scripts/homes.py
-  ask-the-machine-how-much-memory-is:
-    job: ask the machine how much memory is free (admission, floors)
-    home:
-    - decode/admission.py
-    - duckdb_session.py
-    detect: psutil\.virtual_memory\(
-    debts:
-    - concurrency.py
-    - intake.py
-    - persist/lake.py
-    - sidra/session.py
-    - snapshot.py
-    from: scripts/homes.py
-  put-a-finished-file-in-place-of:
-    job: 'put a finished file in place of another (a reader may hold the old one: Windows refuses)'
-    home:
-    - persist/staging.py
-    detect: os\.replace\(
-    debts:
-    - _compendium.py
-    - acquire/cache.py
-    - catalog/seed.py
-    - decode/_native/__init__.py
-    - persist/lake.py
-    from: scripts/homes.py
-  read-a-dataset:
-    job: read a dataset
-    state: '**done** (ADR-0073): `query` is the one door; the engines are internal; one identifier resolver'
-    unchecked: true
-    because:
-    - '0073'
-    from: ARCHITECTURE.md
-  prepare-and-finish-a-read:
-    job: prepare and finish a read
-    state: '**done** (2026-11-21): one `ReadRequest` and one `finish` (`_query_engine/request.py`); the sources are `api.read_lake` and `retrieve.read_source`,
-      and `load`/`fetch` are those in the public form'
-    unchecked: true
-    because: []
-    from: ARCHITECTURE.md
-  decide-a-column-s-codelist:
-    job: decide a column's codelist
-    state: '**done** (ADR-0061, ADR-0072): curation, then one stored binding per family and field'
-    unchecked: true
-    because:
-    - '0061'
-    - '0072'
-    from: ARCHITECTURE.md
-  bootstrap-a-fresh-catalog:
-    job: bootstrap a fresh catalog
-    state: '**done** (ADR-0067): `Catalog.__init__` installs the seed'
-    unchecked: true
-    because:
-    - '0067'
-    from: ARCHITECTURE.md
-  export-the-semantic-layer:
-    job: export the semantic layer
-    state: '**done** (ADR-0075): the seed and label pack ship; `compendium()` is the researcher''s map; `persist/reference` the lake''s tables'
-    unchecked: true
-    because:
-    - '0075'
-    from: ARCHITECTURE.md
-  describe-a-thing:
-    job: describe a thing
-    state: '**done** (ADR-0216): `compendium` is the one map (`_compendium.current`, the home''s copy); `search` reads its index, `info` its counts and
-      its overview; `explore` (files and sizes), `describe` (a column''s codes) and `ava'
-    unchecked: true
-    because:
-    - '0216'
-    from: ARCHITECTURE.md
-  decide-a-file-s-system:
-    job: decide a file's system
-    state: '**examined** (2026-10-04): not duplicates but three layers. `naming.system_from_path` is the path''s evidence; `systems.resolve_system` decides
-      (a trustworthy learned prefix wins, the path otherwise) and the inventory sto'
-    unchecked: true
-    because: []
-    from: ARCHITECTURE.md
-  convert-an-age:
-    job: convert an age
-    state: '**done** (ADR-0070): `_age.years_column` only, fractional years from measured units'
-    unchecked: true
-    because:
-    - '0070'
-    from: ARCHITECTURE.md
-  query-capabilities:
-    job: query capabilities
-    state: '**done** (2026-10-04): `capabilities.py` is what a client may do with an aggregate; `_query_engine/coverage.py` (and `publication_coverage.json`)
-      is what DATASUS publishes'
-    unchecked: true
-    because: []
-    from: ARCHITECTURE.md
-  a-catalog:
-    job: a `Catalog`
-    state: '**done** (2026-10-04): `Catalog` is the public door; the SQLite store is `catalog/store.CatalogStore`'
-    unchecked: true
-    because: []
-    from: ARCHITECTURE.md
-  re-export-the-query-engine:
-    job: re-export the query engine
-    state: '**done** (ADR-0073): `_query_engine/` only'
-    unchecked: true
-    because:
-    - '0073'
-    from: ARCHITECTURE.md
-  stock-time-reducers:
-    job: stock time reducers
-    state: '**done** (2026-10-04): `_aggregate` reduces a stock over time (OQ-14); the workbook (`workbook.py`, `pegasus-data workbook`) calls it'
-    unchecked: true
-    because: []
-    from: ARCHITECTURE.md
-  choose-a-publication-s-files:
-    job: choose a publication's files
-    state: '**done** (2026-11-21): `representations.select_publications` returns each family''s selected rows; the build and `_select_files` call it (they
-      keep their own national-year rule: the build after the choice and per family, '
-    unchecked: true
-    because:
-    - 0190
-    from: ARCHITECTURE.md
-  know-what-the-home-holds-of-a:
-    job: know what the home holds of a file
-    state: '**done** (ADR-0236): one holding per file (`persist/held.py`): the lake whole, or the extract store by predicate; one read path, one coverage
-      (`lake_coverage(...)["held"]`)'
-    unchecked: true
-    because:
-    - '0236'
-    from: ARCHITECTURE.md
-  write-a-derived-file:
-    job: write a derived file
-    state: '**done** (ADR-0224): `persist/kept.py` (`write_atomic`, `kept`, `cap_by_recency`)'
-    unchecked: true
-    because:
-    - '0224'
-    from: ARCHITECTURE.md
-  check-a-declaration-s-keys:
-    job: check a declaration's keys
-    state: '**done** (ADR-0223): one declared shape per kind of file (`semantics/schema.py`), checked where the file is parsed'
-    unchecked: true
-    because:
-    - '0223'
-    from: ARCHITECTURE.md
-  spell-a-dataset-id-read-a-curation:
-    job: spell a dataset id; read a curation YAML; reach a server
-    state: '**done** (2026-11-09): `ontology.dataset_key`; `semantics.curation.read_yaml(missing_ok=)`; `transport.get_text` and `discovery.ftp_client.FtpClient`'
-    unchecked: true
-    because: []
-    from: ARCHITECTURE.md
-  keep-the-home-s-map-current:
-    job: keep the home's map current
-    state: '**done** (ADR-0241): one file per fingerprint, a 30-minute life for a rebuild, started outside the launcher''s job; a stale map says so in `search`
-      and the overview'
-    unchecked: true
-    because:
-    - '0241'
-    from: ARCHITECTURE.md
-  open-an-archive:
-    job: open an archive
-    state: '**done** (ADR-0242): `decode.archives.ArchiveFile` for an archive on disk read member by member; `Archive` for bytes with every member'
-    unchecked: true
-    because:
-    - '0242'
-    from: ARCHITECTURE.md
-  open-a-duckdb-connection:
-    job: open a DuckDB connection
-    state: '**done** (ADR-0245): `duckdb_session.connect`, a memory limit and the home''s spill directory for every connection'
-    unchecked: true
-    because:
-    - '0245'
-    from: ARCHITECTURE.md
-  read-a-spreadsheet:
-    job: read a spreadsheet
-    state: '**partly done** (ADR-0243): `decode/spreadsheet.py` is the reader of a sheet as text cells; the intake, `sources.ibge_dtb` and the probe script
-      call it. **Open**: the four source modules, each moved with its source re-la'
-    unchecked: true
-    because:
-    - '0243'
-    from: ARCHITECTURE.md
-  place-a-municipality-written-by-code:
-    job: place a municipality written by code
-    state: '**done** (ADR-0249): `geography.place_six` (a state of one municipality is that municipality; 7 digits by the first six; `legacy_places`) for
-      every `place: municipality` derived column, the linkage roles, rates, fields a'
-    unchecked: true
-    because:
-    - 0249
-    from: ARCHITECTURE.md
-  place-a-municipality-written-by-name:
-    job: place a municipality written by name
-    state: '**done** (ADR-0244): `geography.municipality_name_keys`: IBGE''s current names, the names its yearly division wrote since 1994 (`municipality_names.parquet`,
-      `sources/ibge_dtb.py`), then the source''s own `place.aliases` a'
-    unchecked: true
-    because:
-    - '0244'
-    from: ARCHITECTURE.md
+capabilities: {}
 contracts:
   AggregateReport: {}
   AggregateSpec: {}
@@ -731,61 +550,38 @@ contracts:
   ResourceStatus: {}
   SemanticFallbackWarning: {}
   Settings: {}
-  Sidra:
-    consumers:
-      abnc2027_neuro: 1
+  Sidra: {}
   StructuralSchemaWarning: {}
   TimeResolutionWarning: {}
   TranslationImpossible: {}
   age_standardised_rates: {}
   aggregate: {}
-  availability:
-    consumers:
-      pegasus_project: 1
+  availability: {}
   build_aggregate: {}
   build_entities: {}
-  build_extract:
-    consumers:
-      pegasus_project: 1
-  build_lake:
-    consumers:
-      pegasus_project: 1
+  build_extract: {}
+  build_lake: {}
   can_record: {}
-  captures:
-    consumers:
-      pegasus_project: 2
+  captures: {}
   care_flow_catchments: {}
-  care_flow_communities:
-    consumers:
-      abnc2027_neuro: 1
+  care_flow_communities: {}
   care_flow_profile: {}
   care_flows: {}
   census_tracts: {}
   cep_points: {}
-  climate_daily:
-    consumers:
-      nees-gt-ms: 1
+  climate_daily: {}
   climate_weekly: {}
-  code_attributes:
-    consumers:
-      pegasus_project: 1
+  code_attributes: {}
   code_bridge: {}
   code_structure: {}
   code_structures: {}
   compare_flow_regions: {}
   compendium: {}
-  concept_index:
-    consumers:
-      pegasus_project: 1
-  condition_codes:
-    consumers:
-      pegasus_project: 1
+  concept_index: {}
+  condition_codes: {}
   condition_report: {}
   context_candidates: {}
-  count_events:
-    consumers:
-      pegasus_project: 2
-      nees-gt-ms: 2
+  count_events: {}
   cube: {}
   dataset_facts: {}
   dataset_id: {}
@@ -796,16 +592,10 @@ contracts:
   enrichment: {}
   event_types: {}
   explore: {}
-  extract_table:
-    consumers:
-      pegasus_project: 1
-  field_available:
-    consumers:
-      abnc2027_neuro: 1
+  extract_table: {}
+  field_available: {}
   field_coverage: {}
-  field_fill:
-    consumers:
-      abnc2027_neuro: 2
+  field_fill: {}
   field_overlap: {}
   field_rate: {}
   gaps: {}
@@ -815,173 +605,57 @@ contracts:
   grids: {}
   holdings: {}
   indirect_standardised: {}
-  info:
-    consumers:
-      nees-gt-ms: 1
+  info: {}
   label_matches: {}
-  lake_coverage:
-    consumers:
-      nees-gt-ms: 1
-  levels:
-    consumers:
-      nees-gt-ms: 2
-      abnc2027_neuro: 1
-  link:
-    consumers:
-      pegasus_project: 1
+  lake_coverage: {}
+  levels: {}
+  link: {}
   link_draws: {}
   linked_deaths: {}
   linked_outcomes: {}
-  load_field:
-    consumers:
-      pegasus_project: 3
-      abnc2027_neuro: 1
-  load_population:
-    consumers:
-      pegasus_project: 1
-      nees-gt-ms: 1
-  load_reference:
-    consumers:
-      abnc2027_neuro: 1
+  load_field: {}
+  load_population: {}
+  load_reference: {}
   load_settings: {}
-  memberships:
-    consumers:
-      pegasus_project: 1
-      abnc2027_neuro: 1
-  mesh:
-    consumers:
-      nees-gt-ms: 2
-      abnc2027_neuro: 1
+  memberships: {}
+  mesh: {}
   municipality_areas: {}
   municipality_point: {}
   person_pairs: {}
   plan: {}
-  price_index:
-    consumers:
-      nees-gt-ms: 1
+  price_index: {}
   procedure_compatibility: {}
-  procedure_history:
-    consumers:
-      nees-gt-ms: 1
+  procedure_history: {}
   procedure_instruments: {}
   procedure_window: {}
-  proximity_graph:
-    consumers:
-      pegasus_project: 1
+  proximity_graph: {}
   publications: {}
-  query:
-    consumers:
-      pegasus_project: 10
-      nees-gt-ms: 15
-      abnc2027_neuro: 17
+  query: {}
   questions: {}
   race_reliability: {}
   read_modelled: {}
-  record_places:
-    consumers:
-      abnc2027_neuro: 2
+  record_places: {}
   regic_cities: {}
   resource_manager: {}
   role_table: {}
-  roles:
-    consumers:
-      pegasus_project: 1
+  roles: {}
   search: {}
   stock_by_state: {}
   tract_aggregates: {}
   tract_dictionary: {}
   tract_population: {}
   tract_weighting_area: {}
-  translate:
-    consumers:
-      pegasus_project: 2
-  treatments:
-    consumers:
-      pegasus_project: 1
+  translate: {}
+  treatments: {}
   tuss_sigtap: {}
   tuss_terms: {}
   weighting_area_table: {}
-reached_but_not_exported:
-  geography:
-    pegasus_project: 4
-    nees-gt-ms: 4
-    abnc2027_neuro: 10
-  modelled:
-    pegasus_project: 4
-    abnc2027_neuro: 3
-  linkage:
-    pegasus_project: 32
-    abnc2027_neuro: 25
-  semantics:
-    pegasus_project: 12
-    nees-gt-ms: 1
-  locate:
-    pegasus_project: 1
-  _request:
-    pegasus_project: 7
-  extract:
-    pegasus_project: 3
-    abnc2027_neuro: 4
-  fields:
-    pegasus_project: 4
-    abnc2027_neuro: 2
-  _query_engine:
-    pegasus_project: 1
-  decode:
-    pegasus_project: 2
-  sources:
-    pegasus_project: 1
-  resources:
-    pegasus_project: 2
-  retrieve:
-    pegasus_project: 1
-  conditions:
-    nees-gt-ms: 1
-  normalize:
-    nees-gt-ms: 1
-  snapshot:
-    nees-gt-ms: 1
-  rates:
-    abnc2027_neuro: 7
-  api:
-    abnc2027_neuro: 23
-  proximity:
-    abnc2027_neuro: 4
-  sidra:
-    abnc2027_neuro: 2
-  config:
-    abnc2027_neuro: 5
-  procedure_window as pd_window:
-    abnc2027_neuro: 1
-invariants:
-- text: The catalog is the only memory; everything else is derived and rebuildable.
-  unchecked: true
-  because: []
-- text: A file's identity is its filename-derived `logical_id`, not its path.
-  unchecked: true
-  because: []
-- text: Blobs are content-addressed and immutable; a changed file is a new blob.
-  unchecked: true
-  because: []
-- text: Every decode runs where it can be killed; a timeout ends the work.
-  unchecked: true
-  because: []
-- text: Writes to the lake are staged and published atomically.
-  unchecked: true
-  because: []
-- text: '`resources/` is a snapshot of a maintainer''s catalog; nothing at runtime writes into the package directory (ADR-0074).'
-  unchecked: true
-  because:
-  - '0074'
-- text: A fresh catalog is the seed (ADR-0067); every door reads the catalog, never a shipped file directly, except the label pack and the geography packs.
-  unchecked: true
-  because:
-  - '0067'
+reached_but_not_exported: {}
+invariants: []
 concepts:
   field: 'a context field: a named place x year quantity read by `load_field`'
   role: 'a column''s role: the `<entity>.<property>` it states (`compare:` in a roles file)'
-  edition: a channel a publisher issues a dataset through under its own content rule (`curation/editions.yml`; SINAN's DBC tree and its Dados Abertos exports;
-    ADR-0256)
+  edition: a channel a publisher issues a dataset through (below)
   source: 'a data source: a system or publisher (DATASUS, IBGE, SIDRA; `sources/`)'
   DATASUS: The Ministry of Health's IT department, which publishes the administrative records of Brazil's public health system as files on `ftp.datasus.gov.br`.
     It publishes no index and no machine-readable sche
@@ -1015,8 +689,8 @@ concepts:
     tree (`datasus`, the default) and its Dados Abertos exports'
   Archive member: 'One file inside a container: an APAC `.exe` holds seven DBF members, seven datasets. Members are first-class rows. *Prevents:* keeping
     one "best" member and discarding six datasets.'
-  Header census: Reading every stratum's schema from the first few KB of a file (the DBF header, stored uncompressed ahead of a `.dbc` payload) by a ranged
-    fetch. 19.23 MB instead of 183 GiB of decodes. A census strat
+  Header census: 'Reading every stratum''s schema from the first few KB of a file (the DBF header, stored uncompressed ahead of a `.dbc` payload) by a ranged
+    fetch: 19.23 MB of reads instead of decoding the tree. A cens'
   Blob: A fetched file, stored in `blobs/` under the SHA-256 of its content. *Prevents:* downloading the same bytes twice when DATASUS moves or mirrors
     a file (ADR-0004).
   Catalog: 'The SQLite database (`_catalog/catalog.sqlite`) holding everything discovered, decided or left open: files, strata, families, dictionary, bindings,
@@ -1045,8 +719,8 @@ concepts:
     and decoder, join keys, geography roles, aggregate recipes. It'
   Code system (`code_system`): 'A per-variable rendering rule: `internal` (the label replaces the code), `external` (code and label, because the code is
     a join key such as a municipality or ICD code), `none` (as typed). *Prevents:* '
-  Label pack: '`resources/labels.parquet`, the semantic layer compiled small enough to ship: 3,654,320 versioned label runs across 2,238 codelists, about
-    30 MB. Registries are held back by declared role. *Prevents:*'
+  Label pack: '`resources/labels.parquet`, the semantic layer compiled small enough to ship: about 4.2 million versioned label runs, about 29 MB. Registries
+    are held back by declared role. *Prevents:* a fresh instal'
   Codelist kind: '(Declared as `role:` in the codelists file.) What kind of thing a codelist is, declared in `curation/codelists.yml`: `enumeration`, `classification`,
     `geography`, `registry` (held back), `crosswalk`. '
   Undecoded: A code with no mapping, left as the raw code and reported as a named, countable gap (`categorical_undecoded`). *Prevents:* a plausible guess,
@@ -1067,12 +741,10 @@ concepts:
     by. *Prevents:* counting professional acts while bel
   Personal identifier: A column holding a CPF, CNS, name, birth date or postcode. It passes through unmodified and is flagged. *Prevents:* a library hiding
     the evidence that the Ministry publishes identifiable data (ADR-003
-  Semantic axes: The curated statement of which column in a dataset carries the geography and the time, and what role each plays (`residence`, `occurrence`,
-    `facility`, …). Axes inherit within a system; grain does not
+  Semantic axes: The curated bindings of a dataset's place and time (`residence`, `occurrence`, `facility`, …). A binding names roles, and each dataset
+    resolves them through its own roles file, so SIM's residence is `
   Structural absence: 'A selected column that a schema generation does not carry, null-filled and listed in the query report and Arrow metadata. *Prevents:*
     a union across generations hiding which years could not have held '
-  Bundle: A packed copy of the semantic layer (`pegasus-data pack`) for use without a crawl, restored additively and by column name. *Prevents:* translation
-    depending on the FTP server being up.
   Resource tiers: 'A: shipped code, curation and bootstrap resources. B: compiled runtime semantics (label pack, crosswalk, bindings, query capabilities).
     C: maintainer build state, never shipped. D: user-local state (b'
   Staging: 'Writing a replacement beside its target under a unique token and swapping it in by rename, keeping the old one aside for rollback, one reader-visible
@@ -1095,14 +767,12 @@ concepts:
   Support mask: Which cells could have been observed at all, from column availability and the build's scope. *Prevents:* "not observed" rendered as zero.
   Membership: 'Which supramunicipal unit a municipality belongs to, compiled per classification, publishing system and window, with the authority (IBGE
     or DATASUS) that defines it. *Prevents:* a roll-up through one '
-  Capabilities: 'The descriptor `capabilities()` projects for the frontend: datasets, dimensions and their levels, measures as components and a formula,
-    roll-up targets, spatial coverage, denominator compatibility. It'
+  Capabilities: 'The descriptor `capabilities()` projects for callers (`serve/`, `workbook`, the map): datasets, dimensions and their levels, measures as
+    components and a formula, roll-up targets, spatial coverage, de'
   Denominator compatibility: 'Whether a population denominator is valid for a geography role: yes for `residence`, `patient`, `area`; no for facility or
     occurrence roles. *Prevents:* a small town with a regional hospital shown at '
   Cube: One measure observed over place × period × strata, in one long shape (place, period, strata, value, status, unit, source) and served by `cube()`;
     named by where it comes from (`sidra:5938/37`, `record
-  Field (context field): A named place × year quantity served by `load_field`; being folded into cubes, of which the SIDRA and series fields are already
-    views. Not to be confused with a record's column (`field_name` in the ca
   '`serve/`': The HTTP transport over the library, first written for the now-deprecated `../pegasus_view`, which no longer shapes it (`/health`, `/datasets`,
     `/datasets/{a}/capabilities`, `/population`, `/geo/membe
   Record identity: '`(_blob_sha256, _row)`: the content hash of the source file and the record''s ordinal in it, counted before any filtering. Survives
@@ -1121,19 +791,7 @@ concepts:
   Bits of identity: 'The entropy of a key: how many yes/no questions it answers. Singling out one of N records takes log2(N) bits; a key short of that leaves
     collisions. *Prevents:* building a linkage that cannot be uniqu'
 objects: {}
-flows:
-  2-1-crawl-and-inventory-maintainer-or:
-    name: 2.1 Crawl and inventory (maintainer, or on demand)
-    unchecked: true
-  2-2-a-read-query-fetch:
-    name: '2.2 A read: `query()` → `fetch()`'
-    unchecked: true
-  2-3-the-semantic-build-maintainer:
-    name: 2.3 The semantic build (maintainer)
-    unchecked: true
-  2-4-aggregates-and-the-frontend:
-    name: 2.4 Aggregates and the frontend
-    unchecked: true
+flows: {}
 functions:
 - name: AgeDimension
   in: _age.py
@@ -2125,6 +1783,12 @@ functions:
 - name: main
   in: decode/_worker.py
   does: ''
+- name: available_memory
+  in: decode/admission.py
+  does: 'Bytes of physical memory the OS can give now (psutil''s ``available``): the one question every floor asks.'
+- name: total_memory
+  in: decode/admission.py
+  does: Bytes of physical memory the machine has.
 - name: slot_count
   in: decode/admission.py
   does: ''
@@ -2325,7 +1989,7 @@ functions:
   does: 'A Parquet file, or its bytes: read from memory, a member needs no staged copy (a staged file the open reader still held could not be removed'
 - name: read_xlsx
   in: decode/text_.py
-  does: ''
+  does: 'The workbook''s first sheet as a table of text: its first row the column names, each cell as the sheet types it (`spreadsheet.sheets`, ``type'
 - name: MassDisappearance
   in: discovery/crawler.py
   does: A crawl reported so much of the catalog gone that it is probably wrong.
@@ -3352,6 +3016,12 @@ functions:
 - name: year_bounds
   in: normalize/time.py
   does: '``(AAAA01, AAAA12)``: the competências a year spans.'
+- name: period_bounds
+  in: normalize/time.py
+  does: 'The first and last competência a catalog period covers: an ``AAAAMM`` month is itself, an ``AAAA00`` year alone runs from its January to its'
+- name: month_sql
+  in: normalize/time.py
+  does: 'The month of an ``AAAAMM`` integer column as SQL (SQLite and DuckDB alike): 0 for an ``AAAA00`` year alone.'
 - name: month_label
   in: normalize/time.py
   does: '``202203`` -> ``2022-03``; a text that is not six digits is returned as it is (``2022`` stays ``2022``).'
@@ -3388,6 +3058,12 @@ functions:
 - name: to_number
   in: normalize/types.py
   does: 'THE numeric reader: a column of text or numbers as float64, null wherever the cell is not a number.'
+- name: number
+  in: normalize/types.py
+  does: 'One value read as `to_number` reads a column (``"0,2"`` is 0.2): None where it is not a number.'
+- name: number_sql
+  in: normalize/types.py
+  does: Reading a number written as text, as DuckDB SQL over ``expr`` (a declaration read at landing, `intake`).
 - name: cast_numeric
   in: normalize/types.py
   does: Parse a numeric text column at face value; a value that does not parse is null (``_raw`` keeps the text).
@@ -3616,6 +3292,18 @@ functions:
 - name: flag_unlabelled_codelists
   in: persist/reference.py
   does: Report codelists whose labels are overwhelmingly empty.
+- name: LakeReadOnlyError
+  in: persist/staging.py
+  does: A write, rename or delete under the lake while ``PEGASUS_LAKE_READONLY`` is set.
+- name: lake_readonly
+  in: persist/staging.py
+  does: ''
+- name: guard_lake_write
+  in: persist/staging.py
+  does: Raise `LakeReadOnlyError` when the lake is read-only and ``path`` is under it. A no-op when the flag is unset.
+- name: publish
+  in: persist/staging.py
+  does: Put the finished file ``staged`` in place of ``target`` in one atomic rename (``os.replace``).
 - name: staged_file
   in: persist/staging.py
   does: Yield a path to write; on clean exit it atomically becomes ``target``.
@@ -4098,7 +3786,7 @@ functions:
   does: '``code -> (from, to)`` (``AAAAMM``, '''' open) of the codes of an inline codelist that decode only in some years; empty for a list whose codes'
 - name: dataset_entries
   in: semantics/curation.py
-  does: 'The ``datasets:`` of a curation file as ``(key, body)``, each body carrying the file''s ``shared: unit_of_analysis`` unless it states its own'
+  does: 'The ``datasets:`` of a curation file as ``(key, body)``, each body carrying the file''s ``shared: unit_of_analysis`` and ``shared: known_bias'
 - name: parse_datasets_file
   in: semantics/curation.py
   does: ''
@@ -4426,6 +4114,12 @@ functions:
 - name: curation_docs
   in: semantics/intake_declarations.py
   does: 'The documentation the declarations carry, as ``variables:`` and ``datasets:`` files of the curation loader: a column''s ``description`` is it'
+- name: pattern_docs
+  in: semantics/intake_declarations.py
+  does: 'Per system, the documentation of the columns a declaration describes by pattern (`column_patterns`: the RIPSA files'' "NUMERADOR - ..." heade'
+- name: pattern_doc
+  in: semantics/intake_declarations.py
+  does: The doc `pattern_docs` gives one column of a system, or None when no pattern matches it.
 - name: strata
   in: semantics/intake_declarations.py
   does: 'The extra keys of a field as (column, name in the field): ``by: [COL]`` names the key as the column in lower case, ``by: [{COL: name}]`` as '
@@ -5372,6 +5066,9 @@ functions:
 - name: national
   in: studies/population_account.py
   does: '``(sd, drift)``: the log sd common to every cell (how complete the base census was) and the drift of the national total per year of horizon '
+- name: size_class
+  in: studies/population_account.py
+  does: 'The class of each size by ``cuts``: 0 below the first cut, ``len(cuts)`` at or above the last.'
 - name: lag_series
   in: studies/population_account.py
   does: SIDRA table 200 (census population by sex × five-year group) for 1991, 2000 and 2010, summed over the 1991-2010 comparable areas (IPEA's AMC

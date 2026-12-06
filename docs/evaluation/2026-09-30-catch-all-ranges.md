@@ -1,5 +1,7 @@
 # Catch-all ranges: which observed codes a TabWin residual range was decoding
 
+**Regime (commit).** Recorded in commit 31111bd5 (2026-09-30); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-09-30. **Regime:** branch `linkage`, fresh home `~/pegasus_fresh`,
 the 16+ slices of `scripts/sweep_undecoded.py`. Script: `scripts/catchall_audit.py`.
 Artifact: `data/probes/catchall_audit.json`.

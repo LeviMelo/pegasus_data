@@ -1,8 +1,10 @@
 ## ADR-0110: The deterministic linkage engine: specs as data, 1:1 passes over what is left, a negative control per pass, verdicts fixed in advance
 
 **Date:** 2026-09-30. **Status:** active. **Part of:** ADR-0107 (plan phase A3/A4).
+**Binds:** `src/pegasus_data/linkage/engine.py`, `src/pegasus_data/curation/links.yml`
+**Amended 2026-12-06:** `notebooks/linkage.py` was never a file of this repository (it is omnisus's, github.com/raphaelfh/omnisus); the method now lives in `src/pegasus_data/linkage/engine.py`.
 
-**Context.** The method is omnisus's (`notebooks/linkage.py`, EVALUATION
+**Context.** The method is omnisus's (`notebooks/linkage.py` [2026-12-06: a file of omnisus, which was never part of this repository], EVALUATION
 2026-09-30); what changes is where it lives. A notebook re-derives it per
 study; pegasus_data needs it as a capability over its own query path, roles
 and record identity, so that any link is declared, re-runnable at any scope,

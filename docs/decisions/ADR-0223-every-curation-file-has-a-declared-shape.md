@@ -1,6 +1,7 @@
 ## ADR-0223: every curation file has a declared shape, checked when it is parsed
 
 **Date:** 2026-11-21. **Status:** active. **Request:** the architecture review of 2026-11-21.
+**Binds:** `src/pegasus_data/semantics/schema.py`, `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/semantics/column_roles.py`
 
 **Context.** `curation/` (338 YAML files, about 241,000 lines) is read as raw mappings: about 1,500 `.get("key")`
 calls, no schema. Only `column_roles` refused an unknown key. Elsewhere a misspelt key was ignored and a default

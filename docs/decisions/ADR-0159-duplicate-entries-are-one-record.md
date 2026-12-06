@@ -1,6 +1,7 @@
 # ADR-0159: rows equal on every fact but entry metadata are one record
 
 **Date:** 2026-10-09. **Status:** accepted.
+**Binds:** `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/curation/datasets/sinan_agravos.yml`
 
 **Context.** SDTA's largest outbreak lead in PegaSUS, Maranhão 2023 (ratio 56 over 217 municipalities), was not a wave.
 - **What the rows are.** One notifying unit (CNES 9005064, municipality 210340) filed 32 rows in March 2023, every one

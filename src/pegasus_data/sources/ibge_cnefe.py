@@ -47,7 +47,6 @@ import json
 import shutil
 import time
 import warnings
-import zipfile
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -55,6 +54,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from ..config import UF_NUMERIC, Settings, load_settings
+from ..decode.archives import ArchiveFile
 from ..duckdb_session import connect as duck_connect
 from ..persist.kept import write_atomic, write_json_atomic
 from ..semantics.curation import declared
@@ -222,11 +222,11 @@ def _convert(archive: Path, staged: Path) -> dict[str, Any]:
     types = {name: kinds[kind] for name, kind in COLUMNS}
     file_types = {**types, **{old: types[new] for old, new in HEADER_ALIASES.items()}}
     schema = pa.schema([(name, types[name]) for name, _ in COLUMNS])
-    with zipfile.ZipFile(archive) as zipped:
-        members = [m for m in zipped.infolist() if not m.is_dir()]
-        if len(members) != 1 or not members[0].filename.lower().endswith(".csv"):
-            raise ValueError(f"{archive.name}: one CSV expected, found {[m.filename for m in members]}")
-        member = members[0]
+    with ArchiveFile(archive) as zipped:
+        members = zipped.names()
+        if len(members) != 1 or not members[0].lower().endswith(".csv"):
+            raise ValueError(f"{archive.name}: one CSV expected, found {members}")
+        member, listed = members[0], zipped.size(members[0])
         with zipped.open(member) as raw:
             counted = _Counted(raw)
             reader = pacsv.open_csv(
@@ -265,9 +265,9 @@ def _convert(archive: Path, staged: Path) -> dict[str, Any]:
     lines = counted.newlines + (0 if counted.last == b"\n" else 1) - 1      # the header is a line, not a record
     if rows != lines:
         raise ValueError(f"{archive.name}: {rows} records written from {lines} lines")
-    if counted.bytes != member.file_size:
-        raise ValueError(f"{archive.name}: {counted.bytes} bytes read of the {member.file_size} the zip lists")
-    return {"member": member.filename, "csv_bytes": counted.bytes, "csv_lines": lines, "rows": rows, "nulls": nulls,
+    if counted.bytes != listed:
+        raise ValueError(f"{archive.name}: {counted.bytes} bytes read of the {listed} the zip lists")
+    return {"member": member, "csv_bytes": counted.bytes, "csv_lines": lines, "rows": rows, "nulls": nulls,
             "cep_not_8_digits": malformed}
 
 
@@ -454,8 +454,8 @@ def _aggregate_table(settings: Settings) -> pa.Table:
     import pyarrow.csv as pacsv
 
     archive = fetch_references(settings)[AGGREGATE[0]]
-    with zipfile.ZipFile(archive) as zipped:
-        (member,) = [m for m in zipped.infolist() if m.filename.lower().endswith(".csv")]
+    with ArchiveFile(archive) as zipped:
+        (member,) = [m for m in zipped.names() if m.lower().endswith(".csv")]
         with zipped.open(member) as raw:
             header = raw.readline().decode("utf-8").strip().split(";")
         types = {name: (pa.string() if name == "CEP" else pa.int64()) for name in header}

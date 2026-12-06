@@ -1,5 +1,7 @@
 # Municipality points: seat and population centre instead of polygon centroids
 
+**Regime (commit).** Recorded in commit c8433009 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:** `geography.build_municipality_points`, run by `pegasus-data

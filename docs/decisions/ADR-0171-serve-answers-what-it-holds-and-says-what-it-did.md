@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-14. **Status:** accepted. **Contract:** `../pegasus_view` reads `/health`, `/datasets`, `/capabilities`,
 `/population`, `/geo/membership`, `/records` and `/artifacts`; no field was renamed or retyped, fields were added and values corrected.
+**Binds:** `src/pegasus_data/serve/_filters.py`, `src/pegasus_data/serve/_records.py`, `src/pegasus_data/serve/_membership.py`, `src/pegasus_data/serve/_population.py`
+**Rests on:** PRIN-place-municipality-by-the-rule, PRIN-record-source-conflicts
 
 **Context.** A review of `serve/` on 2026-10-14 found answers that looked legitimate and were not: `/geo/membership` picked the
 alphabetically first system for 347 contested municipalities and accepted `system=NOPE`; `/population` mixed 6- and 7-digit

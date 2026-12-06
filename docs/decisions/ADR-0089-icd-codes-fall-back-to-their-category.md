@@ -1,6 +1,8 @@
 ## ADR-0089: An ICD-10 code the classification does not list is labelled by its category, and says so
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0087.
+**Binds:** `src/pegasus_data/lookups.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.**
 - After ADR-0087, SIM cause-of-death lines showed codes CID-10 does not list

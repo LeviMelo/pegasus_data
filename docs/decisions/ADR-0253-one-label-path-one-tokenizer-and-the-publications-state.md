@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** nees-gt-ms's declared extractor
 (`docs/avaliacao/2026-11-28-extracao-declarada.md` there), five defects.
+**Binds:** `src/pegasus_data/api.py`, `src/pegasus_data/lookups.py`, `src/pegasus_data/conditions.py`, `src/pegasus_data/_query_engine/readplan.py`
+**Rests on:** PRIN-one-home-per-job
 
 **Context.** Two functions answered "the label of a code in a dataset and year": `api.levels` resolved the dataset's
 families; `semantics.categories.code_labels` passed `"SIM.DO"` as a family id, which no family has, and labelled what

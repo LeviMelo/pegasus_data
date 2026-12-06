@@ -1,6 +1,8 @@
 ## ADR-0129: The system-neutral current health region is TabNet's table; per-system tables keep their own claims
 
 **Date:** 2026-10-03. **Status:** active. Resolves OQ-10.
+**Binds:** `src/pegasus_data/curation/geography.yml`, `scripts/health_region_conflicts.py`
+**Rests on:** PRIN-record-source-conflicts
 
 **Context.**
 - **OQ-10.** The membership pack's `health_region` comes from each

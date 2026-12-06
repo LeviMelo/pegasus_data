@@ -1,6 +1,9 @@
 ## ADR-0037: A windowed label pack ships in `resources/`, and codelist roles are declared, not inferred
 
 **Date:** 2026-08-22. **Status:** active.
+**Binds:** `src/pegasus_data/labelpack.py`, `src/pegasus_data/curation/codelists.yml`
+**Rests on:** PRIN-codelist-keyed-by-system
+**Amended 2026-12-06:** `resources/bindings.parquet` was removed by ADR-0067 (commit `6e4e3d44`); the compiled bindings now ship inside `src/pegasus_data/resources/catalog_seed.sqlite.gz` (ADR-0072).
 
 **Context.** `fetch("SIM-DO", uf="AC", years=2022)` on a clean machine
 returned 4,159 rows and labelled nothing. The labels lived only in a 14 GB

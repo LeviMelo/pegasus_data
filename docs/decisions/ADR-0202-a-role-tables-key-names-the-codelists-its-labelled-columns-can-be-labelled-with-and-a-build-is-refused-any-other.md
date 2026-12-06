@@ -2,6 +2,7 @@
 
 **Date:** 2026-10-24. **Status:** accepted. Builds on ADR-0167 (a run is served while its fingerprint is current) and
 ADR-0186 (the key reads content).
+**Binds:** `src/pegasus_data/linkage/roles.py`, `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/persist/reference.py`, `src/pegasus_data/labelpack.py`
 
 **Context.** A record's identity is a hash of its normalised fields, so a change to what a role table holds makes every stored id
 match nothing: the fingerprint of a link run is the keys of the role tables it read. Those keys hashed the content of four

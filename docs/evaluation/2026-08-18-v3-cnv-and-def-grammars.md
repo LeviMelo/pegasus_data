@@ -1,5 +1,7 @@
 ## 2026-08-18 — V3: the .CNV and .DEF grammars
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §1 V3 on 2026-09-28; text unchanged.*
 
 ### V3 — `.CNV` and `.DEF` grammars · **resolved**

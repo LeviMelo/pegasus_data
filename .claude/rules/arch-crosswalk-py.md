@@ -6,6 +6,11 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule. Do not write '9999 means open end', a DATE_SENTINELS set or a blanket '9'/'99' = unknown in code. (checked by nothing: read it)
+- **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule. Do not write '9999 means open end', a DATE_SENTINELS set or a blanket '9'/'99' = unknown in code. (guard: tests/test_normalize.py)
 - **PRIN-identifiers-pass-through**: Personal identifiers (CNS, CPF, names, CNPJ) pass through unmodified and stay flagged as identifiers: never hash, trim or normalise the stored column, and never put one inside a label. (checked by nothing: read it)
-- **PRIN-data-facts-are-declared**: Facts about the data live in curation YAML, not code: no column names, code meanings ('1' means SUS), system branches (== 'SIM'), dataset lists, thresholds or published tables in Python. Declare them (roles, fields.yml, codelists.yml, products.yml, quality.yml) and read them. (checked by nothing: read it)
+- **PRIN-data-facts-are-declared**: Facts about the data live in curation YAML, not code: no column names, code meanings ('1' means SUS), system branches (== 'SIM'), dataset lists, thresholds or published tables in Python. Declare them (roles, fields.yml, codelists.yml, products.yml, quality.yml) and read them. (guard: capability branch-on-a-system-name (== 'SIM', in ('SIHSUS', ...)): arch.py ratchet refuses a new line; new lines only, none today. Column names, dataset lists and thresholds in code have no pattern and stay unguarded)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0045** CNES↔CNPJ is a temporal crosswalk requested as an enrichment, not a label: `src/pegasus_data/crosswalk.py` (`docs/decisions/ADR-0045-cnes-cnpj-is-a-temporal-crosswalk-not-a-label.md`)
+- **ADR-0100** One establishment registry with typed identifiers; the CNES ↔ CNPJ crosswalk and the name enrichment: `src/pegasus_data/crosswalk.py` (`docs/decisions/ADR-0100-one-establishment-registry-typed-identifiers-and-the-crosswalk-reads-it.md`)

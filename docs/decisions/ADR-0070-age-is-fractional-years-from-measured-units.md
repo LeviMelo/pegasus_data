@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-28. **Status:** active. **Supersedes:** ADR-0064 (age in
 completed years). **Amends:** ADR-0058 (age banded in aggregates).
+**Binds:** `src/pegasus_data/_age.py`
+**Rests on:** PRIN-keep-the-raw-value
 
 **Context.**
 - ADR-0064 derived `IDADE_anos` in completed years: 18 months became 1, and

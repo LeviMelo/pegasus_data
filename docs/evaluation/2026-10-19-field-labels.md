@@ -1,5 +1,7 @@
 # Short names for the 108 declared context fields (2026-10-19)
 
+**Regime (commit).** Recorded in commit 57b8a783 (2026-10-19); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Check.** PegaSUS's window lists the fields a study can relate its rates to and could show only an identifier or the
 `what` sentence. Every field of `declared_fields()` (69 in `curation/fields.yml`, 39 from the sources of
 `curation/intake.yml`, seven of them the `<name>_assessed` populations) now has a `label`: sentence case, 2 to 7 words

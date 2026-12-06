@@ -1,6 +1,7 @@
 ## ADR-0148: population-account-2 carries the closing census's residual between censuses and projects by the previous decade's migration
 
 **Date:** 2026-10-05. **Status:** active. **Supersedes** ADR-0145 items 1, 2, 5 and 6 (product, method, intervals, extrapolation); its coverage rule (item 3) and PES-scored validation principle (item 4) stand. **Request:** PegaSUS P8 and a denominator for SIM 2023.
+**Binds:** `src/pegasus_data/studies/population_account.py`
 
 **Context.** `population-account-1` (Gibbs-sampled hierarchical migration) had no skill on 2000→2010 (0.077 against 0.076 vital-only, 80% coverage 0.69), no row after 2022, and band intervals nobody had calibrated. A five-regressor regression of the census's departure from the vital account on the previous decade's cohort net migration beats vital-only on both periods and its intervals transfer between them (docs/evaluation/2026-10-05-population-account-v2.md).
 

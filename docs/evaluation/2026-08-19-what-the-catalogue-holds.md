@@ -1,5 +1,7 @@
 ## 2026-08-19 — What the catalogue holds after the census
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3i on 2026-09-28; text unchanged.*
 
 ## 3i. What the catalogue holds now (2026-08-19)

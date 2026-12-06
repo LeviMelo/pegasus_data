@@ -1,6 +1,7 @@
 # ADR-0157: an event's row may be a group, not a person
 
 **Date:** 2026-10-09. **Status:** accepted. Extends ADR-0156.
+**Binds:** `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/curation/datasets/sinan_agravos.yml`
 
 **Context.** SINAN-SDTA's row is one foodborne outbreak, and its ill come in clusters. Counted as people by sex and
 band (ADR-0156), they fit in PegaSUS with φ 0.066: a place-year's variance is about 15 μ², so no departure is seen

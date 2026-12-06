@@ -61,6 +61,7 @@ from .decode.archives import ArchiveFile
 from .decode.spreadsheet import read_table
 from .duckdb_session import connect as duck_connect
 from .normalize.time import month_of, year_of
+from .normalize.types import number_sql
 from .persist.kept import write_json_atomic, write_parquet_atomic
 from .persist.lake import SLICE, Lake, unit_parts
 from .semantics.intake_declarations import (
@@ -314,11 +315,9 @@ def _slot_share_gb() -> float:
     """The most one landing's connection is given: a decode slot's share of the machine (`decode.admission`: total RAM
     over the slots), not a fixed 2 GB: SRAG's ~190 columns of text ran out of memory re-landing a year under 2 GB (the
     parquet writer's buffers do not spill, 2026-10-24)."""
-    import psutil
+    from .decode.admission import slot_count, total_memory
 
-    from .decode.admission import slot_count
-
-    return float(max(2, psutil.virtual_memory().total // slot_count() // 2**30))
+    return float(max(2, total_memory() // slot_count() // 2**30))
 
 
 #: A landing's memory by what it reads, where that is known before it starts (ADR-0247). Measured 2026-11-28 on SNGPC:
@@ -417,7 +416,7 @@ def _typed(expr: str, decl: dict[str, Any]) -> str | None:
             # the digits as filed, the point put where the layout says; `__RAW` keeps the digits
             d = int(decl["implied_decimals"])
             return f"try_cast(left({expr}, length({expr}) - {d}) || '.' || right({expr}, {d}) AS DOUBLE)"
-        return f"try_cast(replace({expr}, ',', '.') AS DOUBLE)" if decl.get("decimal") == "," else f"try_cast({expr} AS DOUBLE)"
+        return number_sql(expr, decimal=str(decl.get("decimal") or "."))
     if kind in ("integer", "year"):
         return f"CAST(try_cast({expr} AS DOUBLE) AS BIGINT)"
     if kind == "int_code":
@@ -427,8 +426,7 @@ def _typed(expr: str, decl: dict[str, Any]) -> str | None:
     if kind == "result":
         # a measurement as filed: a number only where it is one unambiguously (digits, a decimal comma); "1.544,00" and
         # the like (a dot of no fixed meaning) stay unparsed, never guessed; the flag says what the text is (`_flag`)
-        return (f"CASE WHEN regexp_matches({expr}, '^-?[0-9]+(,[0-9]+)?$') "
-                f"THEN CAST(replace({expr}, ',', '.') AS DOUBLE) END")
+        return number_sql(expr, decimal=",", strict=True)
     return None
 
 
@@ -527,7 +525,7 @@ def _records_sql(spec: dict[str, Any], columns: list[str], unit: dict[str, Any],
         if period.get("grain") == "month" and unit.get("month"):
             # a monthly publication whose rows carry no date (SENATRAN's fleet by municipality): the month is the file's,
             # read from its name where it is listed (`_listed_units`), never from the sheet's tab (December 2015's is "JUL_2015")
-            month = str(int(unit["month"]) % 100)
+            month = str(month_of(unit["month"]))
     out.append(f"CAST({month} AS INTEGER) AS _MONTH")
     out.append(f"'{source_path}' AS _SOURCE_PATH")
     out.append(f"'{read_on}' AS _READ_ON")
@@ -952,8 +950,8 @@ def _units(spec: dict[str, Any], years: list[int] | None) -> list[dict[str, Any]
                 spelled = {a: _axis_spelling(origin, a, v) for a, v in axes.items()}
                 out.append({"key": "-".join([*([str(period)] if dated else []), *axes.values()]),
                             "url": origin["pattern"].format(year=year, period=period,
-                                                            month=f"{period % 100:02d}" if period else "",
-                                                            month_pt="" if origin.get("years") or not dated else MONTHS_PT[period % 100 - 1],
+                                                            month=f"{month_of(period):02d}" if period and month_of(period) else "",
+                                                            month_pt="" if origin.get("years") or not dated else MONTHS_PT[month_of(period) - 1],
                                                             **spelled), "year": year,
                             "month": None if origin.get("years") or not dated else period, "axes": axes})
     for unit in out:

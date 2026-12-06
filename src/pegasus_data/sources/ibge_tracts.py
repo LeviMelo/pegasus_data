@@ -76,13 +76,13 @@ def _directory(root: str | Path | None) -> Path:
 
 def _csv(zip_path: Path, encoding: str) -> Any:
     """The one CSV of an IBGE zip as strings (a pyarrow table), every value kept as written."""
-    import zipfile
-
     import pyarrow as pa
     import pyarrow.csv as pacsv
 
-    with zipfile.ZipFile(zip_path) as archive:
-        member = next(n for n in archive.namelist() if n.lower().endswith(".csv"))
+    from ..decode.archives import ArchiveFile
+
+    with ArchiveFile(zip_path) as archive:
+        member = next(n for n in archive.names() if n.lower().endswith(".csv"))
         with archive.open(member) as handle:
             table = pacsv.read_csv(handle, read_options=pacsv.ReadOptions(encoding=encoding),
                                    parse_options=pacsv.ParseOptions(delimiter=";"),
@@ -118,6 +118,20 @@ def _decimal(column: Any) -> tuple[Any, Any, Any]:
     return pc.cast(pc.if_else(numeric, column, pa.scalar(None, pa.string())), pa.float64()), suppressed, applicable
 
 
+def _decimal_comma(column: Any, name: str) -> Any:
+    """A basic-file decimal column written with a decimal comma (``0,0923``) as float64; a null stays null, and any other
+    value that is not a number raises."""
+    import pyarrow.compute as pc
+
+    from ..normalize.types import to_number
+
+    value = to_number(column)
+    odd = pc.and_(pc.is_valid(column), pc.is_null(value))
+    if pc.any(odd).as_py():
+        raise ValueError(f"unexpected values in the IBGE decimal {name}: {pc.unique(pc.filter(column, odd)).to_pylist()[:5]}")
+    return value
+
+
 def build(root: str | Path | None = None) -> dict[str, Any]:
     """Download the basic and demography files (once) and write the two tables. Returns the tracts, the residents in
     each file, the suppressed cells and the check of the tracts' sums against IBGE's municipal file."""
@@ -135,15 +149,15 @@ def build(root: str | Path | None = None) -> dict[str, Any]:
     for name in IDENTITY[1:]:          # "." is IBGE's "not applicable" (a tract in no urban nucleus, a lagoon's municipality)
         column = basic.column(name)
         columns[name.lower()] = pc.if_else(pc.equal(column, "."), pa.scalar(None, pa.string()), column)
-    columns["area_km2"] = pc.cast(pc.replace_substring(basic.column("AREA_KM2"), ",", "."), pa.float64())
+    columns["area_km2"] = _decimal_comma(basic.column("AREA_KM2"), "AREA_KM2")
     suppressed_basic = 0
     for name in COUNTS:
         value, suppressed = _count(basic.column(name))
         columns[name] = value
         suppressed_basic += int(pc.sum(suppressed).as_py() or 0)
     for name in DECIMALS:          # "0,0923": a decimal comma; "." is null
-        column = pc.replace_substring(basic.column(name), ",", ".")
-        columns[name] = pc.cast(pc.if_else(pc.equal(column, "."), pa.scalar(None, pa.string()), column), pa.float64())
+        column = basic.column(name)
+        columns[name] = _decimal_comma(pc.if_else(pc.equal(column, "."), pa.scalar(None, pa.string()), column), name)
     identity = pa.table(columns)
     # a tract code begins with its municipality's; the two lagoons (4300001, 4300002: no municipality) have none
     if pc.any(pc.fill_null(pc.not_equal(identity.column("municipality7"), identity.column("cd_mun")), False)).as_py():
@@ -177,9 +191,9 @@ def build(root: str | Path | None = None) -> dict[str, Any]:
 def _dictionary(root: str | Path | None) -> Any:
     """IBGE's dictionaries of the tract aggregates (each declared xlsx, downloaded once) as one table: variable, topic, theme, unit, label.
     The basic theme's variables come from the shared dictionary's basic sheet; a dictionary with no unit column leaves ``unit`` null."""
-    import openpyxl
     import pyarrow as pa
 
+    from ..decode.spreadsheet import sheets
     from ..transport import download
 
     directory = _directory(root)
@@ -188,8 +202,8 @@ def _dictionary(root: str | Path | None) -> Any:
     def sheet(dictionary: str, name: str) -> list[Any]:
         if dictionary not in books:
             file = DICTIONARIES[dictionary]["file"]
-            books[dictionary] = openpyxl.load_workbook(download(ROOT + file, directory / Path(file).name, timeout=600), read_only=True)
-        return list(books[dictionary][name].iter_rows(values_only=True))[1:]
+            books[dictionary] = sheets(download(ROOT + file, directory / Path(file).name, timeout=600), None, typed=True)
+        return books[dictionary][name][1:]
 
     def text(value: Any) -> str:
         return str(value).replace("\xa0", " ").strip()
@@ -212,13 +226,12 @@ def build_aggregates(root: str | Path | None = None) -> dict[str, Any]:
     """Read each declared topic (``AGGREGATES``) in batches into ``tract_aggregates_<topic>_2022.parquet`` (tract, municipality7 and
     one column per variable, int32 or float64 as declared, an ``X`` (or a decimal topic's ``.``) null) and write the dictionary. The
     header must be the dictionary's variables, in order. Returns per topic the tracts, variables, cells, suppressed and not applicable cells."""
-    import zipfile
-
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.csv as pacsv
     import pyarrow.parquet as pq
 
+    from ..decode.archives import ArchiveFile
     from ..persist.kept import write_atomic, write_parquet_atomic
     from ..transport import download
 
@@ -238,7 +251,7 @@ def build_aggregates(root: str | Path | None = None) -> dict[str, Any]:
         expected = [v for v, t in zip(dictionary.column("variable").to_pylist(), dictionary.column("topic").to_pylist(), strict=True)
                     if t == topic]
         counts = {"tracts": 0, "cells": 0, "suppressed": 0, "not_applicable": 0}
-        with zipfile.ZipFile(archive_path) as archive, archive.open(next(n for n in archive.namelist() if n.lower().endswith(".csv"))) as handle:
+        with ArchiveFile(archive_path) as archive, archive.open(next(n for n in archive.names() if n.lower().endswith(".csv"))) as handle:
             first = handle.readline().decode("utf8").strip().split(";")
             tract_name, header = first[0].strip('"'), [c.strip('"') for c in first[1:]]
             if header != expected:
@@ -278,14 +291,15 @@ def build_weighting_areas(root: str | Path | None = None) -> dict[str, Any]:
     area, area_name and a float64 column ``C01`` ... per IBGE column, a ``-`` or empty cell null), add each column's label (its header, a group
     and its column joined by `` - ``) to the tract dictionary under the topic ``<table>``, and write ``tract_weighting_area_2022.parquet``
     (each tract's weighting area, from IBGE's composition list). Returns the areas and columns per table and the tracts placed."""
-    import zipfile
+    import io
     from urllib.parse import quote
 
-    import openpyxl
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
 
+    from ..decode.archives import ArchiveFile
+    from ..decode.spreadsheet import sheets
     from ..transport import download
 
     directory = _directory(root)
@@ -294,8 +308,8 @@ def build_weighting_areas(root: str | Path | None = None) -> dict[str, Any]:
     report: dict[str, Any] = {}
     labels: list[dict[str, Any]] = []
     for topic, declaration in declared_tables.items():
-        with zipfile.ZipFile(archive_path) as archive, archive.open(declaration["member"]) as handle:
-            rows = list(openpyxl.load_workbook(handle, read_only=True).worksheets[0].iter_rows(values_only=True))
+        with ArchiveFile(archive_path) as archive, archive.open(declaration["member"]) as handle:
+            rows = sheets(io.BytesIO(handle.read()), 0, typed=True)[0]
         depth, start = declaration["header_rows"], 2 + declaration["header_rows"]
         head, data = rows[2:start], [r for r in rows[start:] if r[0] is not None and r[0] != "Brasil"]
         columns, group = [], None
@@ -321,8 +335,7 @@ def build_weighting_areas(root: str | Path | None = None) -> dict[str, Any]:
     kept = current.filter(pc.invert(pc.is_in(current.column("topic"), pa.array(list(declared_tables)))))
     write_parquet_atomic(pa.concat_tables([kept, pa.Table.from_pylist(labels, schema=kept.schema)]), path, compression="zstd")
     composition = download(ROOT + quote(WEIGHTING_AREAS["composition"]), directory / Path(WEIGHTING_AREAS["composition"]).name, timeout=3600)
-    sheet = openpyxl.load_workbook(composition, read_only=True).worksheets[0]
-    placed = [(str(r[0]), str(r[1]), str(r[2])) for r in list(sheet.iter_rows(values_only=True))[1:] if r[0]]
+    placed = [(str(r[0]), str(r[1]), str(r[2])) for r in sheets(composition, 0, typed=True)[0][1:] if r[0]]
     write_parquet_atomic(pa.table({"tract": [p[0] for p in placed], "municipality7": [p[1] for p in placed], "area": [p[2] for p in placed]}),
                          directory / "tract_weighting_area_2022.parquet", compression="zstd")
     report["tracts_placed"] = len(placed)
@@ -433,16 +446,15 @@ def described_columns(root: str | Path | None = None) -> set[str]:
     every sheet of the dictionaries held here (the demography theme and the household, literacy, race, parentage and death themes of
     the tracts' CSVs), and the columns ``curation/published_tables.yml`` (`registry_columns.ibge_tracts`) lists from the mesh
     dictionary and the built tables' own keys. Reads the held workbooks only: nothing is downloaded."""
-    import openpyxl
+    from ..decode.spreadsheet import sheets
 
     names = {str(k).upper() for k in declared("published_tables.yml", "registry_columns", "ibge_tracts")["columns"]}
     directory = _directory(root)
     for book in {Path(d["file"]).name for d in DICTIONARIES.values()}:
         if not (directory / book).is_file():
             continue
-        workbook = openpyxl.load_workbook(directory / book, read_only=True)
-        for sheet in workbook:
-            rows = sheet.iter_rows(values_only=True)
+        for cells in sheets(directory / book, None, typed=True).values():
+            rows = iter(cells)
             header = next(rows, None) or ()
             where = [i for i, h in enumerate(header) if str(h or "").strip().lower() in ("variável", "variavel")]
             if where:

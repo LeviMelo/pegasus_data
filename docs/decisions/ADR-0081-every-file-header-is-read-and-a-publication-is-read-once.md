@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0020 (header census
 per stratum), ADR-0068 and ADR-0071 (representations), ADR-0078.
+**Binds:** `src/pegasus_data/inventory/schemas.py`, `src/pegasus_data/inventory/families.py`, `src/pegasus_data/representations.py`
 
 **Context.**
 - **The failure.** The live sweep refused SINASC DNR 1995: "1 of 2 selected

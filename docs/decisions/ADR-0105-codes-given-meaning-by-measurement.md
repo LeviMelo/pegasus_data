@@ -1,6 +1,8 @@
 ## ADR-0105: Undocumented codes are given a meaning when the data proves it, inline codes keep their fallback, and TabWin's order marks leave labels
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0079, ADR-0102.
+**Binds:** `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/identifiers.py`, `src/pegasus_data/curation/variables/siasus/pa.yml`, `src/pegasus_data/curation/variables/sihsus/_shared.yml`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.**
 - **Codes no document defines.** After ADR-0099/0103 the sweep's undecoded

@@ -1,6 +1,8 @@
 # ADR-0178: the climate fields are read from BR-DWGD's municipal series, not from stations
 
 **Date:** 2026-10-14. **Status:** accepted. Refines ADR-0177 (same fields, same form; the source changes).
+**Binds:** `src/pegasus_data/sources/brdwgd.py`, `src/pegasus_data/curation/fields.yml`, `src/pegasus_data/cubes.py`, `scripts/climate_validation.py`
+**Rests on:** PRIN-aggregates-are-sums
 
 **Context.** ADR-0177 read the six climate fields from INMET's stations. A station gives the climate of its own site: in any
 year at most 397 of the 5,570 municipalities (7%) had a station with 11 complete months of temperature (2010; 341 in 2023),

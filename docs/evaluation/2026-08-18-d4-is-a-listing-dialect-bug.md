@@ -1,5 +1,7 @@
 ## 2026-08-18 — D4's root cause is a listing-dialect bug, not a protocol limitation
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §2 on 2026-09-28; text unchanged.*
 
 ### D4's root cause is a listing-dialect bug, not a protocol limitation

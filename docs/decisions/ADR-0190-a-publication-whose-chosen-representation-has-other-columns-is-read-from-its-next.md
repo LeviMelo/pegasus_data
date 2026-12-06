@@ -1,6 +1,7 @@
 # ADR-0190: a publication whose chosen representation has other columns is read from its next one, never dropped
 
 **Date:** 2026-10-14. **Status:** accepted. **Amends:** ADR-0135 (what counts as an export), ADR-0133 (the choice is re-made after a refusal). **Origin:** `build_lake("SINAN-ZIKA", [2016])` returned `files_mismatched 1, partitions 0`, and a PegaSUS study of 2014-2019 wrote one partition of five.
+**Binds:** `src/pegasus_data/representations.py`, `src/pegasus_data/build.py`, `src/pegasus_data/retrieve.py`
 
 **Superseded in part by ADR-0256 (2026-11-29):** SINAN's Dados Abertos exports are another edition, read by name and never a candidate beside the DBC; what this record says of them as an alternative representation no longer holds.
 

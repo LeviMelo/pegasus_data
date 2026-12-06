@@ -1,5 +1,7 @@
 # The deterministic baseline reproduces omnisus's RR 2022 linkage to the pair
 
+**Regime (commit).** Recorded in commit 7ed3d306 (2026-09-30); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-09-30. **Regime:** branch `linkage` (after ADR-0110), fresh home
 `~/pegasus_fresh`, live FTP. Plan phase A3.
 

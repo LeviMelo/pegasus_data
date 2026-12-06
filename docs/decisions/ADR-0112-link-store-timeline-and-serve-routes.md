@@ -1,6 +1,7 @@
 ## ADR-0112: Link results persist in the lake; a pregnancy is served as a timeline of linked events, behind the microdata switch
 
 **Date:** 2026-09-30. **Status:** active. **Part of:** ADR-0107 (plan phases A5, A6).
+**Binds:** `src/pegasus_data/linkage/store.py`, `src/pegasus_data/linkage/timeline.py`, `src/pegasus_data/serve/_routes.py`
 
 **Context.**
 - **Recomputing a link is minutes** (national SIH deaths → SIM: 6 minutes

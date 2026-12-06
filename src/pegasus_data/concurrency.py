@@ -48,9 +48,7 @@ def adaptive_map(fn: Callable[[T], R], items: Iterable[T], *, measure: Callable[
     bytes a result moved. Every window of as many completions as tasks in flight, the window's rate is compared with the
     last: a rise of more than `STEP` adds a task (up to ``cap``), a fall of more than `STEP` removes one (down to 1).
     ``measure`` is any work a result stands for: bytes downloaded, or 1 for a task of a kind whose sizes are alike."""
-    import psutil
-
-    from .decode.admission import free_floor_bytes
+    from .decode.admission import available_memory, free_floor_bytes
 
     pace = pace if pace is not None else Pace()
     limit = max(1, start)
@@ -85,7 +83,7 @@ def adaptive_map(fn: Callable[[T], R], items: Iterable[T], *, measure: Callable[
             if window_done >= limit:
                 elapsed = max(time.monotonic() - window_start, 1e-6)
                 rate = window_bytes / elapsed
-                short_of_memory = psutil.virtual_memory().available < free_floor_bytes()
+                short_of_memory = available_memory() < free_floor_bytes()
                 rising = last_rate is None or rate > last_rate * (1 + STEP)
                 falling = last_rate is not None and rate < last_rate * (1 - STEP)
                 if rising and not short_of_memory:
@@ -120,11 +118,9 @@ class MemoryBudget:
         self._room = threading.Condition()
 
     def _measure(self) -> None:
-        import psutil
+        from .decode.admission import available_memory, free_floor_bytes
 
-        from .decode.admission import free_floor_bytes
-
-        self.total = max(self.largest, (psutil.virtual_memory().available - free_floor_bytes()) / 2**30)
+        self.total = max(self.largest, (available_memory() - free_floor_bytes()) / 2**30)
 
     @contextmanager
     def hold(self, gb: float) -> Iterator[float]:

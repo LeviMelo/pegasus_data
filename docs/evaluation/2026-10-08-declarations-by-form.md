@@ -1,5 +1,7 @@
 # Missing codes declared by the record's own form, across SINAN
 
+**Regime (commit).** Recorded in commit dc57285e (2026-10-08); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date and regime.** 2026-10-08; pegasus-core-fixes; `scripts/propose_missing.py SINAN-<series> 2019-2021` on the repo's own data home. Logs:
 - `data/probes/p1/`: the first rule, morning;
 - `data/probes/p1b/`: the refined rule;

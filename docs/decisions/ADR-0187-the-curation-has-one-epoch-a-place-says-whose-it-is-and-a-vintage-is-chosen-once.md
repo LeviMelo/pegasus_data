@@ -1,7 +1,9 @@
 # ADR-0187: the curation has one epoch, a place says whose it is, a vintage is chosen once
 
-**Date:** 2026-10-14. **Status:** accepted. Amends ADR-0166 (it declined the attribute added here) and ADR-0165 (the one
-reader also serves records).
+**Date:** 2026-10-14. **Status:** accepted.
+**Amends:** ADR-0166 (it declined the attribute added here) and ADR-0165 (the one reader also serves records).
+**Binds:** `src/pegasus_data/semantics/epoch.py`, `src/pegasus_data/semantics/column_roles.py`, `src/pegasus_data/persist/reference.py`, `src/pegasus_data/semantics/event_types.py`
+**Rests on:** PRIN-one-home-per-job
 
 **Context.** The semantics review's structural section named conventions kept in several places that had drifted. The fix round
 had done three (one authority ranking, `describe` and the ledger deciding the labelling table with the renderer, the curation

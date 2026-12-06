@@ -24,8 +24,10 @@ from typing import Any, cast
 
 import numpy as np
 
+from .._age import bands
 from ..duckdb_session import connect as duck_connect
 from .population_account import (
+    BAND_EDGES,
     BAND_LABELS,
     BANDS,
     LEVELS,
@@ -39,6 +41,7 @@ from .population_account import (
     load_census,
     migration_schedule,
     schedule_rates,
+    size_class,
     to_bands,
     widen_to_nominal,
 )
@@ -150,7 +153,7 @@ def calibrate_split(places: Places, mi: dict[str, np.ndarray], seed: int = 1) ->
         e["k00"].append(_logit(mi["t00"][j] / (mi["t00"][j] + mi["t00"][i])) - s22)
         size.append(p10[j])
     arr = {k: np.array(v) for k, v in e.items()}
-    cls = np.digitize(np.array(size), MEMBER_CUTS)
+    cls = size_class(np.array(size), MEMBER_CUTS)
     par = []
     for c in range(len(MEMBER_CUTS) + 1):
         m = cls == c
@@ -169,7 +172,7 @@ def split_sigma(cal: dict, member_pop: np.ndarray, dist: np.ndarray | float, *, 
     """Logit-share sd of members with anchor populations ``member_pop`` at ``dist`` years from their nearest count:
     σ² = k·dist (+ σ₀², the noise of a count that is not the census itself). Beyond the 12 years the calibration reaches,
     the random-walk term simply continues."""
-    c = np.digitize(member_pop, MEMBER_CUTS)
+    c = size_class(member_pop, MEMBER_CUTS)
     s0, k = cal["params"][c, 0], cal["params"][c, 1]
     return np.sqrt(k * dist + np.where(census_year, 0.0, s0))
 
@@ -450,7 +453,13 @@ def calibrate_race(ctx: dict) -> dict:
 
     def run(z, lo, hi):
         cnt = N10[..., None] * softmax(z)
-        sh = lambda x: x[:, :, lo:hi].reshape(x.shape[0], 2, (hi - lo) // 5, 5, 5).sum(3)      # noqa: E731
+        starts = np.arange(lo, hi, 5)                         # the five-year bands of ages lo..hi-1
+        band = bands(np.arange(lo, hi), starts)
+
+        def sh(x):
+            out = np.zeros((*x.shape[:2], len(starts), *x.shape[3:]))
+            np.add.at(out, (slice(None), slice(None), band), x[:, :, lo:hi])
+            return out
         po, pp = sh(R[2010]), sh(cnt)
         nb = po.sum(-1)
         so, sp = po / np.maximum(nb[..., None], 1), pp / np.maximum(pp.sum(-1, keepdims=True), 1e-9)
@@ -472,7 +481,7 @@ def calibrate_race(ctx: dict) -> dict:
 
 BASIS = ("census", "intercensal", "backcast", "forecast")
 RACE_LEVELS = ("total", *RACES)
-BANDS101 = np.minimum(np.arange(AGES) // 5, 16)
+BANDS101 = bands(np.arange(AGES), BAND_EDGES)
 
 
 def account_arrays(inp, cal, fc: dict) -> dict:

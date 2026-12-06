@@ -3,6 +3,7 @@
 **Date:** 2026-11-22. **Status:** active. **Amends** ADR-0141 (versions kept as blobs, `as_of` read from them),
 ADR-0208 (a download no partition holds stays) and ADR-0209 (a republished month needs its whole partition rebuilt).
 Plan `docs/plans/raw-downloads.md` (R1, R2, R5; R3 by `prune --keep-versions`).
+**Binds:** `src/pegasus_data/persist/versions.py`, `src/pegasus_data/build.py`, `src/pegasus_data/acquire/cache.py`
 
 **Context.**
 - DATASUS rewrites preliminary and current-year files under the same path (ADR-0141), so a refetch reproduces the

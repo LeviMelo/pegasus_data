@@ -38,6 +38,8 @@ from typing import TYPE_CHECKING, Any
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from .normalize.time import month_of, year_of
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .catalog.store import CatalogStore
     from .view import RenderMode, RenderReport
@@ -103,11 +105,11 @@ def split_by_year_column(
         competences = sorted(
             int(value)
             for value in pc.unique(competence_column).to_pylist()
-            if value not in (None, 0) and int(value) % 100
+            if value not in (None, 0) and month_of(value)
         )
         if competences:
             chunks, remaining = _partition(table, "_competencia", competences)
-            out: list[Group] = [(chunk, family_id, competencia // 100, competencia)
+            out: list[Group] = [(chunk, family_id, year_of(competencia), competencia)
                                 for competencia, chunk in chunks]
             # Annual/unknown rows coexist with monthly ones in some families;
             # keep them and apply the year-level rule rather than dropping them.

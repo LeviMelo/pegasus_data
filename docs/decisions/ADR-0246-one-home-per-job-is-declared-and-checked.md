@@ -2,6 +2,9 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** the author, 2026-11-28: every session "forgets architecture,
 implements parallel and redundant implementations"; abnc2027_neuro `papers/TRIAL_t06b.md`, W10.
+**Binds:** `model/overlay.yml`
+**Amended 2026-12-06 (ADR-0259):** `scripts/homes.py` was removed; its job went to `model/overlay.yml` (the capabilities, checked by `arch.py check` and `arch.py ratchet` at every commit).
+**Rests on:** PRIN-one-home-per-job
 
 **Context.** "Replace, never build beside" (CLAUDE.md §4) was a sentence and a table (ARCHITECTURE §5) that a
 session had to remember to read. It failed by forgetting: f30096aa added a fifth archive reader, a sixth spreadsheet

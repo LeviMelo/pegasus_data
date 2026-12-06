@@ -1,5 +1,7 @@
 # Climate field from INMET stations (station-month, placed by location)
 
+**Regime (commit).** Recorded in commit 0fb4726d (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:** `pegasus-data fields --name climate --root pegasus_data_home`.

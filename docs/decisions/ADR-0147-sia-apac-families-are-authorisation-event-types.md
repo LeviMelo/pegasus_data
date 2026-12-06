@@ -1,6 +1,7 @@
 ## ADR-0147: SIA APAC families are event types of kind `authorisation`, counted on the first row of each APAC
 
 **Date:** 2026-10-05. **Status:** active. **Request:** PegaSUS ARCHITECTURE §12 phase 3 ("APAC families").
+**Binds:** `src/pegasus_data/curation/datasets/declared.yml`, `src/pegasus_data/curation/roles/SIASUS-AQ.yml`
 
 **Context.** The APAC files (chemotherapy AQ, radiotherapy AR, nephrology AN, dialysis ATD, ...) repeat one `AP_*` block, one row per APAC and competence month, and carry a pseudonymous patient number. PegaSUS reads event types and column roles through pegasus_data (`event_types`, `roles`, `count_events`).
 

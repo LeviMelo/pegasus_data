@@ -28,15 +28,14 @@ single file.
 from __future__ import annotations
 
 import ftplib
-import io
 import re
-import zipfile
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from ..catalog.store import CatalogStore
+from ..decode.archives import Archive
 from ..discovery.ftp_client import FtpClient, ListingUnavailable
 from ..normalize.time import add_months
 from ..semantics.dictionary import DictionaryEntry, persist_entries
@@ -150,7 +149,7 @@ def fetch_export(export: SigtapExport, *, timeout: int = 120, attempts: int = 4)
         raise SigtapUnavailable(f"{export.filename}: {attempts} attempts failed; last: {type(exc).__name__}: {exc}") from exc
 
 
-def read_table(archive: zipfile.ZipFile, table: str) -> Iterator[dict[str, str]]:
+def read_table(archive: Archive, table: str) -> Iterator[dict[str, str]]:
     """Yield one dict per row, positions taken from the table's own layout file."""
     try:
         layout_text = archive.read(f"{table}_layout.txt").decode("latin-1")
@@ -170,7 +169,7 @@ def entries_from_export(
     data: bytes, export: SigtapExport, *, valid_to: str | None = None
 ) -> list[DictionaryEntry]:
     """Turn one monthly export into dictionary entries, stamped with its vintage."""
-    archive = zipfile.ZipFile(io.BytesIO(data))
+    archive = Archive(data, path=export.filename)
     entries: list[DictionaryEntry] = []
     for table, (code_column, label_column) in WANTED.items():
         for row in read_table(archive, table):
@@ -289,7 +288,7 @@ def _number(raw: str, column: str, code: str, competencia: str) -> int | None:
     return int(raw)
 
 
-def _procedures_of(archive: zipfile.ZipFile, competencia: str) -> tuple[dict[str, tuple], str]:
+def _procedures_of(archive: Archive, competencia: str) -> tuple[dict[str, tuple], str]:
     """One export's procedures as ``{code: attribute tuple}`` (money in reais), plus its layout's column signature."""
     grupo = {r["CO_GRUPO"]: r["NO_GRUPO"] for r in read_table(archive, "tb_grupo")}
     sub_grupo = {r["CO_GRUPO"] + r["CO_SUB_GRUPO"]: r["NO_SUB_GRUPO"] for r in read_table(archive, "tb_sub_grupo")}
@@ -391,7 +390,7 @@ def build_history(settings: Any = None, *, timeout: int = 120, progress: Any = N
             if cached is not None:
                 cached.parent.mkdir(parents=True, exist_ok=True)
                 cached.write_bytes(data)
-        procedures, signature = _procedures_of(zipfile.ZipFile(io.BytesIO(data)), export.competencia)
+        procedures, signature = _procedures_of(Archive(data, path=export.filename), export.competencia)
         layouts.setdefault(signature, []).append(export.competencia)
         contiguous = previous is not None and str(add_months(previous, 1)) == export.competencia
         for code in [c for c in open_runs if c not in procedures or not contiguous]:

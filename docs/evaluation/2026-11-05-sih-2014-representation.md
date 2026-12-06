@@ -1,5 +1,7 @@
 # SIH-RD 2014 refused as a representation conflict (2026-11-05)
 
+**Regime (commit).** Recorded in commit b3d913ea (2026-11-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Found by** the toxoplasmosis study (`../toxoplasmose_brasil`): every 2014 month of SIH-RD raised
 `RepresentationConflictError` (e.g. `SIHSUS|RD|AL|201401`).
 

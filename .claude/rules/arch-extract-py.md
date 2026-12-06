@@ -6,4 +6,8 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (checked by nothing: read it)
+- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: capability build-a-path-in-the-home (/ 'lake', / 'registries', / 'modelled' outside config.py and locate.py): arch.py check and ratchet refuse it; none today. Globbing another store's layout has no pattern)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0236** One model of what the home holds: a file whole in the lake, or by predicate in its dataset's extract: `src/pegasus_data/extract.py` (`docs/decisions/ADR-0236-one-model-of-holdings-the-lake-whole-and-the-extract-store-by-predicate.md`)

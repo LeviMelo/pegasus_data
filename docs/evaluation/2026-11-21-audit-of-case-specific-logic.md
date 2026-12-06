@@ -1,5 +1,7 @@
 # Audit of the case-specific logic written on 2026-11-21 (same day)
 
+**Regime (commit).** Recorded in commit d7d912dd (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Why.** The author's rule: methods general, systematic and exhaustive; a hand-fixed choice is a debt to learn from the
 data. Every change of the day was re-read for logic that names one dataset, recognises a case by its spelling, or
 fixes a number by hand.

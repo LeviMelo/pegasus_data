@@ -53,9 +53,13 @@ def is_workbook(data: bytes) -> bool:
     return data.startswith(_WORKBOOK_MAGIC)
 
 
-def sheets(source: str | Path | Any, sheet: Any = None) -> dict[Any, list[list[str | None]]]:
+def sheets(source: str | Path | Any, sheet: Any = None, *, typed: bool = False) -> dict[Any, list[list[Any]]]:
     """Every sheet of a workbook (or the one named, by name or index) as rows of text cells. ``source`` is a path or an
-    open binary file; ``.xls``, ``.xlsx`` and ``.ods`` are read by the engine pandas picks for each."""
+    open binary file; ``.xls``, ``.xlsx`` and ``.ods`` are read by the engine pandas picks for each.
+
+    ``typed`` gives each cell as the engine read it instead (a string as written, spaces kept; an int for a whole
+    number; a float, a datetime, a bool), an empty cell None: for a caller to whom the cell's type is a fact, as when a
+    code list tells a text cell ``0110`` from a number that lost its zero."""
     import io
 
     import pandas as pd
@@ -71,8 +75,14 @@ def sheets(source: str | Path | Any, sheet: Any = None) -> dict[Any, list[list[s
     quiet = {"engine_kwargs": {"logfile": io.StringIO()}} if magic == _WORKBOOK_MAGIC[1] else {}
     grids = pd.read_excel(source, sheet_name=sheet, header=None, dtype=object, **quiet)
     grids = grids if isinstance(grids, dict) else {sheet: grids}
-    return {name: [[cell_text(v) for v in row] for row in grid.itertuples(index=False, name=None)]
+    cell = _typed_cell if typed else cell_text
+    return {name: [[cell(v) for v in row] for row in grid.itertuples(index=False, name=None)]
             for name, grid in grids.items()}
+
+
+def _typed_cell(value: Any) -> Any:
+    """A cell as the engine read it, an empty cell (NaN) as None."""
+    return None if value is None or (isinstance(value, float) and math.isnan(value)) else value
 
 
 def read_table(source: str | Path | Any, *, header: str = ".", sheet: Any = None, names: list[str] | None = None,

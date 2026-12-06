@@ -1,6 +1,7 @@
 ## ADR-0003: There is no HTTPS mirror; FTP is the transport
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/discovery/ftp_client.py`
 
 **Context.** The brief wanted an HTTPS mirror of the tree to restore
 `Content-Length` and `Last-Modified` and so remove defect D4. Measured on

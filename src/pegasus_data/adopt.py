@@ -23,7 +23,6 @@ afterwards. A fetch newer than this home's listing is judged against that listin
 
 from __future__ import annotations
 
-import hashlib
 import os
 import shutil
 import sqlite3
@@ -32,6 +31,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .acquire.cache import sha256_file
 from .config import Settings, load_settings
 
 __all__ = ["AdoptPlan", "adopt"]
@@ -64,14 +64,6 @@ class AdoptPlan:
                 "derived, left to recompute (GB)": {k: round(v / 1e9, 3) for k, v in self.derived.items()},
                 "applied": self.applied,
                 "removed (GB)": None if self.removed_bytes is None else round(self.removed_bytes / 1e9, 2)}
-
-
-def _digest(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        while block := fh.read(1 << 22):
-            h.update(block)
-    return h.hexdigest()
 
 
 def _files(base: Path) -> dict[str, int]:
@@ -138,7 +130,7 @@ def adopt(settings: Settings, other: str | Path, *, apply: bool = False, remove:
                 plan.blobs_held += 1
                 held.add(sha)
             elif src.is_file():
-                if apply and _digest(src) != sha:  # the digest is read when the bytes are about to move
+                if apply and sha256_file(src) != sha:  # the digest is read when the bytes are about to move
                     plan.blobs_corrupt.append(sha)
                     continue
                 plan.blobs.append(sha)

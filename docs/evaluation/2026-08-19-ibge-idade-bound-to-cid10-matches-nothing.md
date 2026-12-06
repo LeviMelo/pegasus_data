@@ -1,5 +1,7 @@
 ## 2026-08-19 — IBGE.IDADE is bound to CID10 and matches nothing
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3d on 2026-09-28; text unchanged.*
 
 ### `IBGE.IDADE` is bound to CID10 and matches nothing

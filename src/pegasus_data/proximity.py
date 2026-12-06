@@ -165,9 +165,9 @@ def build_regic(out_dir: str | Path, *, links: str | Path, cities: str | Path, a
     merged = pd.concat([existing, regic[["from", "to", "weight", "kind", "vintage"]]], ignore_index=True)
     pq.write_table(pa.Table.from_pandas(merged, preserve_index=False).replace_schema_metadata(None), out / PROXIMITY_PACK_NAME, compression="zstd")
 
-    city = pd.read_excel(cities, sheet_name=0)[["COD_CIDADE", "NOME_CIDADE", "VAR09", "VAR10"]]
+    city = _first_sheet(cities, ["COD_CIDADE", "NOME_CIDADE", "VAR09", "VAR10"])
     city.columns = ["city", "city_name", "level", "level_name"]
-    members = pd.read_excel(arrangements, sheet_name=0)[["Codmun", "Código do AP"]]
+    members = _first_sheet(arrangements, ["Codmun", "Código do AP"])
     members.columns = ["municipality7", "city"]
     alone = city[~city["city"].isin(members["city"])][["city"]].assign(municipality7=lambda d: d["city"])
     nodes = pd.concat([members, alone[["municipality7", "city"]]]).merge(city, on="city", how="left")
@@ -175,6 +175,17 @@ def build_regic(out_dir: str | Path, *, links: str | Path, cities: str | Path, a
     pq.write_table(pa.Table.from_pandas(nodes, preserve_index=False).replace_schema_metadata(None), out / REGIC_PACK_NAME, compression="zstd")
     return {"regic_edges": {k: int(v) for k, v in regic["kind"].value_counts().items()},
             "municipalities_placed": len(nodes), "cities": len(city)}
+
+
+def _first_sheet(path: str | Path, columns: list[str]) -> Any:
+    """``columns`` of a workbook's first sheet as a DataFrame, its first row the header, each cell as the sheet types it
+    (`decode.spreadsheet.sheets`)."""
+    import pandas as pd
+
+    from .decode.spreadsheet import sheets
+
+    grid = next(iter(sheets(path, 0, typed=True).values()))
+    return pd.DataFrame(grid[1:], columns=grid[0])[columns].infer_objects()
 
 
 def regic_cities() -> pa.Table:

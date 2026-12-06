@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** the author's review of f30096aa (abnc2027_neuro
 `papers/TRIAL_t06b.md`, W7): "replace, never build beside" (CLAUDE.md §4).
+**Binds:** `src/pegasus_data/decode/spreadsheet.py`, `src/pegasus_data/intake.py`, `src/pegasus_data/sources/ibge_dtb.py`, `scripts/ibge_dtb_vintages.py`
+**Rests on:** PRIN-one-home-per-job
 
 **Context.** Six places read a spreadsheet, each with its own idea of where the header is and what a cell is:
 `intake._excel_to_parquet` (pandas, the header found by a regex), `sources/anac_air.py`, `sources/census_commuting.py`,

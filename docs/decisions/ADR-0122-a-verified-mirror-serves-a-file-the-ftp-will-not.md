@@ -2,6 +2,7 @@
 
 **Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0003 (the FTP is
 the source). The user directed the mirror's use (2026-10-03).
+**Binds:** `src/pegasus_data/acquire/fetcher.py`
 
 **Context.**
 - **The data channel stopped answering.** From 2026-10-03 on, at the

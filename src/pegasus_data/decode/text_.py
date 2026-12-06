@@ -287,34 +287,24 @@ def read_parquet(
 
 
 def read_xlsx(path: str | Path, *, member: str = "", row_limit: int | None = None) -> DecodedTable:
+    """The workbook's first sheet as a table of text: its first row the column names, each cell as the sheet types it
+    (`spreadsheet.sheets`, ``typed``)."""
+    from .spreadsheet import sheets
+
     try:
-        import openpyxl
+        grid = next(iter(sheets(path, 0, typed=True).values()))
     except ImportError as exc:
-        raise UnsupportedContainer("openpyxl is required to read .xls/.xlsx files") from exc
-    try:
-        wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
+        raise UnsupportedContainer(f"a spreadsheet reader is missing for {path}: {exc}") from exc
     except Exception as exc:
         raise DecodeError(f"xlsx open failed for {path}: {exc}") from exc
-    try:
-        ws = wb.active
-        if ws is None:
-            raise DecodeError(f"workbook has no active sheet: {path}")
-        rows_iter = ws.iter_rows(values_only=True)
-        try:
-            header = next(rows_iter)
-        except StopIteration as exc:
-            raise DecodeError(f"empty worksheet: {path}") from exc
-        names = [
-            (str(v).strip().upper() if v is not None and str(v).strip() else f"COL_{i + 1}")
-            for i, v in enumerate(header)
-        ]
-        data_rows: list[tuple[object, ...]] = []
-        for i, values in enumerate(rows_iter):
-            if row_limit is not None and i >= row_limit:
-                break
-            data_rows.append(values)
-    finally:
-        wb.close()
+    if not grid:
+        raise DecodeError(f"empty worksheet: {path}")
+    header = grid[0]
+    names = [
+        (str(v).strip().upper() if v is not None and str(v).strip() else f"COL_{i + 1}")
+        for i, v in enumerate(header)
+    ]
+    data_rows = grid[1:] if row_limit is None else grid[1:1 + row_limit]
     columns = {
         name: pa.array(
             [_stringify(row[i]) if i < len(row) else None for row in data_rows], type=pa.string()

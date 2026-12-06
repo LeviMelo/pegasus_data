@@ -1,6 +1,8 @@
 ## ADR-0009: Never guess a code's meaning; an unmapped code is undecoded, visibly
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/ledger.py`, `src/pegasus_data/semantics/gaps.py`, `src/pegasus_data/_unknowns.py`, `src/pegasus_data/_translate.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.** The project's stated problem P4 is honesty: every claim carries a
 source and a confidence, and "a guess with no provenance is worse than a gap,

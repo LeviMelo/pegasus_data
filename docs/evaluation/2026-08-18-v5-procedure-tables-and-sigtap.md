@@ -1,5 +1,7 @@
 ## 2026-08-18 — V5: procedure tables are in the kits; SIGTAP attributes are not
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §1 V5 on 2026-09-28; text unchanged.*
 
 ### V5 — procedure table / SIGTAP · **resolved: in the kits, with a caveat**

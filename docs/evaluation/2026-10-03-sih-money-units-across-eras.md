@@ -1,5 +1,7 @@
 # SIH money is in one unit across every era (Acre, 1992–2023)
 
+**Regime (commit).** Recorded in commit ff1e104e (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

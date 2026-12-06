@@ -1,6 +1,7 @@
 ## ADR-0024: Every schema is catalogued by a header census from ranged fetches
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/inventory/schemas.py`, `src/pegasus_data/discovery/ftp_client.py`
 
 **Context.** The brief asked for several samples per stratum to fix defect D2
 (schema conclusions drawn from one file). Decoding one file per stratum costs

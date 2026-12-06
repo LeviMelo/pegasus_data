@@ -6,6 +6,11 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-never-guess-a-code**: Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded. (checked by nothing: read it)
-- **PRIN-exact-width**: Codes match at their exact width. Never zfill, rjust, lstrip('0') or slice a code to make a join or lookup succeed; a code of another width is refused and counted. Only TabNet's documented rule (semantics/cnv_parser.py, labelpack.py) pads. (checked by nothing: read it)
-- **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule. Do not write '9999 means open end', a DATE_SENTINELS set or a blanket '9'/'99' = unknown in code. (checked by nothing: read it) (in `profile/detectors.py`)
+- **PRIN-never-guess-a-code**: Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded. (guard: capabilities read-a-sex-from-its-label and give-a-code-its-label-by-hand: arch.py ratchet refuses a new line reading a sex from a label's letter or writing a hand code-to-label dict outside their homes; it guards new lines only (today's copies are their debts))
+- **PRIN-exact-width**: Codes match at their exact width. Never zfill, rjust, lstrip('0') or slice a code to make a join or lookup succeed; a code of another width is refused and counted. Only TabNet's documented rule (semantics/cnv_parser.py, labelpack.py) pads. (guard: capability pad-a-code-to-a-width (zfill, rjust, lstrip('0'), lpad outside semantics/cnv_parser.py and labelpack.py): arch.py ratchet refuses a new line; new lines only. Slicing a municipality code is the place capability's)
+- **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule. Do not write '9999 means open end', a DATE_SENTINELS set or a blanket '9'/'99' = unknown in code. (guard: tests/test_normalize.py) (in `profile/detectors.py`)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0010** Normalization is typed per field; sentinels are per field; the raw value survives its label: `src/pegasus_data/profile/detectors.py` (`docs/decisions/ADR-0010-sentinels-are-per-field-and-the-raw-value-is-kept.md`)
+- **ADR-0032** Personal identifiers pass through unmodified, and stay flagged: `src/pegasus_data/profile/detectors.py` (`docs/decisions/ADR-0032-personal-identifiers-pass-through-unmodified.md`)

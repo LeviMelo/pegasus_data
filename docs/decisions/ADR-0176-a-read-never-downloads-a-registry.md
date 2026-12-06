@@ -1,6 +1,8 @@
 ## ADR-0176: A read never downloads: a registry is built by `pegasus-data registries build`, and a read without it says so
 
 **Date:** 2026-10-14. **Status:** active. **Amends:** ADR-0086 (registries "fetched on first use"), ADR-0100.
+**Binds:** `src/pegasus_data/registry.py`, `src/pegasus_data/cli/setup.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.**
 - **A read fetched.** `load()` of SIH-RD with every column reached `registry.lookup` -> `registry.build` ->

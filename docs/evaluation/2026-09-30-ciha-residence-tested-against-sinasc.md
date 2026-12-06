@@ -1,5 +1,7 @@
 # CIHA's residence field tested against SINASC
 
+**Regime (commit).** Recorded in commit 4d4c36c8 (2026-09-30); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-09-30.
 
 **Regime:**

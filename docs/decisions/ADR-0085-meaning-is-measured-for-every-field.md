@@ -1,6 +1,8 @@
 ## ADR-0085: Meaning is measured for every field of every family, against a total standard
 
 **Date:** 2026-09-29. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/coverage.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.**
 - **The standard (user, 2026-09-29).** Every variable is described and every

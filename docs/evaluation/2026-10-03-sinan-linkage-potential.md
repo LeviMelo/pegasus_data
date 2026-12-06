@@ -1,5 +1,7 @@
 # SINAN linkage potential: what the schemas offer, and what was measured
 
+**Regime (commit).** Recorded in commit c5d0b6a6 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

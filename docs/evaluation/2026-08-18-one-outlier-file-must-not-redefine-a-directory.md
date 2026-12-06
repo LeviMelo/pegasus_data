@@ -1,5 +1,7 @@
 ## 2026-08-18 — One outlier file must not redefine a directory
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3 on 2026-09-28; text unchanged.*
 
 ### One outlier file must not redefine a directory

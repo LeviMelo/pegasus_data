@@ -3,6 +3,7 @@
 **Date:** 2026-11-25. **Status:** active. **Amends** the last-match rule of `semantics/cnv_parser.py` and ADR-0088
 (composite keys). **Request:** the author, 2026-11-25: decoding is a core part of pegasus_data and cannot be left
 incomplete (ABNc discussion of CNES).
+**Binds:** `src/pegasus_data/semantics/cnv_parser.py`, `src/pegasus_data/curation/variables/cnes/eq.yml`, `src/pegasus_data/curation/variables/cnes/lt.yml`
 
 **Context.** Measured on CNES, AL, 2026-11-25.
 - `NIV_HIER.CNV` writes levels 01-08 one per line and closes with `NH não informado → ,00-99`. Read last-match-wins,

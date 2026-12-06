@@ -1,6 +1,7 @@
 ## ADR-0149: the adult race bridge is a women-only confusion matrix, measured through mothers; the infant matrix is not transported to adults
 
 **Date:** 2026-10-05. **Status:** active. **Request:** ADR-0143 point 6 (adults are an explicit assumption), the plan in docs/evaluation/2026-10-05-race-bridge-model.md.
+**Binds:** `src/pegasus_data/studies/modelled_race.py`
 
 **Context.** Adult deaths have no birth record. A woman who died aged 15-49 may have given birth since 2012, and SINASC then holds her own declared race (`RACACORMAE`) with her birth date and residence (docs/evaluation/2026-10-05-race-bridge-adult.md).
 

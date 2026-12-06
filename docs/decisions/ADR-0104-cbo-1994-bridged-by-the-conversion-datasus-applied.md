@@ -1,6 +1,9 @@
 ## ADR-0104: CBO 1994 is bridged to CBO 2002 by the conversion DATASUS applied, measured, and all bridges are one resource
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0101.
+**Binds:** `scripts/build_bridges.py`, `src/pegasus_data/view.py`, `src/pegasus_data/curation/variables/cnes/pf.yml`
+**Rests on:** PRIN-never-guess-a-code
+**Amended 2026-12-06:** `src/pegasus_data/resources/sigtap_bridge.parquet` was removed by this record's commit bef82403; its job is now in `src/pegasus_data/resources/bridges.parquet`.
 
 **Context.**
 - **CNES changed occupation classification in August 2007.** Its professional

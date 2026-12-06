@@ -1,6 +1,7 @@
 ## ADR-0055: Denominator compatibility is a rule over geography roles, not a table over datasets
 
 **Date:** 2026-08-29. **Status:** active.
+**Binds:** `src/pegasus_data/capabilities.py`
 
 **Context.** Population is counted where people live. Counting admissions at
 the hospital's municipality and dividing by that municipality's population

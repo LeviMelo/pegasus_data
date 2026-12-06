@@ -1,6 +1,7 @@
 ## ADR-0077: Archives are censused, and each table inside a multi-table archive is its own publication
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0071 (representations), the census (ADR-0020's header-only schema read).
+**Binds:** `src/pegasus_data/inventory/schemas.py`, `src/pegasus_data/inventory/strata.py`, `src/pegasus_data/inventory/naming.py`, `src/pegasus_data/decode/header.py`
 
 **Context.** After the full crawl, the census read headers from `.dbc`, `.dbf`
 and `.csv` only. That left 1,694 data files with no known schema, so they

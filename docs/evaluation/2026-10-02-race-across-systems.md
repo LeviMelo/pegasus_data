@@ -1,5 +1,7 @@
 # Race for the same person across systems (linked pairs, national 2022)
 
+**Regime (commit).** Recorded in commit 4d0b2772 (2026-10-02); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-02.
 
 **Regime:**

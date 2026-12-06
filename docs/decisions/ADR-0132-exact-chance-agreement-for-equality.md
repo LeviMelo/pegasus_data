@@ -2,6 +2,7 @@
 
 **Date:** 2026-10-03. **Status:** active. Amends ADR-0111 (u estimation);
 executes linkage theory §11's exact alternative.
+**Binds:** `src/pegasus_data/linkage/probabilistic.py`
 
 **Context.**
 - **How u was estimated.** u came from 10 million pairs drawn by hashed

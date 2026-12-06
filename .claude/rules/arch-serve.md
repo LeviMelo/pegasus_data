@@ -6,6 +6,12 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-place-municipality-by-the-rule**: Place a municipality code only with geography.place_six / place_municipalities (DF regions, 7 digits, legacy codes), and a name only with geography.municipality_name_keys. Never code[:6], startswith('53'), a computed check digit or a hand alias list. (checked by nothing: read it)
-- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (checked by nothing: read it)
-- **PRIN-aggregates-are-sums**: A stored aggregate holds mergeable sums and counts (accumulator state), never a finished mean, rate or share; ratios are computed at read time from the stored sums and counts. (checked by nothing: read it)
+- **PRIN-place-municipality-by-the-rule**: Place a municipality code only with geography.place_six / place_municipalities (DF regions, 7 digits, legacy codes), and a name only with geography.municipality_name_keys. Never code[:6], startswith('53'), a computed check digit or a hand alias list. (guard: capability place-a-municipality-written-by-code (a code cut to [:6], startswith('53')): arch.py check and ratchet refuse it outside geography.py and normalize/geo.py; new lines only, today's copies are its debts. A name placed by a hand alias list has no pattern (place-a-municipality-written-by-name is unchecked))
+- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (guard: tests/test_guards.py)
+- **PRIN-aggregates-are-sums**: A stored aggregate holds mergeable sums and counts (accumulator state), never a finished mean, rate or share; ratios are computed at read time from the stored sums and counts. (guard: tests/test_measures.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0054** `capabilities()` is a derived projection, `serve/` is transport, and microdata is off by default: `src/pegasus_data/serve/_routes.py` (`docs/decisions/ADR-0054-capabilities-is-a-projection-and-serve-is-transport.md`)
+- **ADR-0112** Link results persist in the lake; a pregnancy is served as a timeline of linked events, behind the m: `src/pegasus_data/serve/_routes.py` (`docs/decisions/ADR-0112-link-store-timeline-and-serve-routes.md`)
+- **ADR-0171** the HTTP layer answers from what is stored, refuses what matches nothing, and says what the engine d: `src/pegasus_data/serve/_filters.py`, `src/pegasus_data/serve/_membership.py`, `src/pegasus_data/serve/_population.py`, `src/pegasus_data/serve/_records.py` (`docs/decisions/ADR-0171-serve-answers-what-it-holds-and-says-what-it-did.md`)

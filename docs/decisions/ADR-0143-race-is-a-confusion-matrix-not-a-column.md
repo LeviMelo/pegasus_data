@@ -1,6 +1,7 @@
 ## ADR-0143: race across systems is a modelled confusion matrix, anchored on the declaration at birth
 
 **Date:** 2026-10-05. **Status:** active. **Request:** PegaSUS ARCHITECTURE §4.1 (groups with race), ADR-0139 (modelled tier).
+**Binds:** `src/pegasus_data/studies/modelled_race.py`
 
 **Context.** The same infant's race differs between SINASC and SIM: 63% agreement over 52,063 linked pairs; SIM records toward the regional majority; SIM Preta is 36% of SINASC Preta. A rate by race with its numerator from SIM and its denominator from SINASC or the Census is biased, in a direction that depends on the region (docs/evaluation/2026-10-05-race-bridge-model.md).
 

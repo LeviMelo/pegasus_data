@@ -1,6 +1,9 @@
 ## ADR-0101: A change of classification is bridged by the official map, and only where the map is one-to-one
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0092.
+**Binds:** `src/pegasus_data/view.py`, `scripts/build_bridges.py`, `src/pegasus_data/curation/codelists.yml`
+**Rests on:** PRIN-never-guess-a-code, PRIN-keep-the-raw-value
+**Amended 2026-12-06:** `src/pegasus_data/resources/sigtap_bridge.parquet` was removed by ADR-0104 (commit bef82403); its job is now in `src/pegasus_data/resources/bridges.parquet`, built by `scripts/build_bridges.py`.
 
 **Context.**
 - **The 2008 break.** In 2008 SIH and SIA moved from their own procedure

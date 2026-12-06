@@ -1,5 +1,7 @@
 # How precisely a record's CEP places a person, and `record_places` (2026-11-21)
 
+**Regime (commit).** Recorded in commit d7ddd579 (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** `master` after 6979092; home `pegasus_core_data`; CNEFE 2022 per-CEP table (`cep_points`); SIH-RD
 admissions 2023-2024 with a neurosurgical procedure (0403...) or a TBI diagnosis (S06), the ABNc study's
 `probes/p07_cep_precision.py`.

@@ -682,13 +682,9 @@ def _resource_digest_at(path: str, size: int, mtime_ns: int) -> str:
     """The content hash of a file the package ships (size and time only key the in-process memo). Content, not time:
     a checkout, a clone or an install rewrites modification times, and a second worktree on the same data root found
     none of the first's role tables or stored runs current and, building its own, deleted them (2026-10-14)."""
-    import hashlib
+    from ..acquire.cache import sha256_file
 
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()[:16]
+    return sha256_file(Path(path))[:16]
 
 
 def resource_digest(name: str) -> str:

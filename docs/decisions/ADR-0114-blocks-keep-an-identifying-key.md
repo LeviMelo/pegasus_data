@@ -1,6 +1,7 @@
 ## ADR-0114: Every candidate block keeps an identifying key; typo-variant blocks exist and are used only where they add links
 
 **Date:** 2026-09-30. **Status:** active. **Part of:** ADR-0107 (principle 2), ADR-0111.
+**Binds:** `src/pegasus_data/curation/links.yml`, `src/pegasus_data/linkage/probabilistic.py`
 
 **Context.**
 - **Geography-only blocks exploded.** ADR-0107 finds candidates by intrinsic

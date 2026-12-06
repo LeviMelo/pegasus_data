@@ -1,6 +1,7 @@
 ## ADR-0103: SIA's pre-2008 establishment codes are keyed by the file's state, and a multi-table archive's members are measured, not assumed
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0077, ADR-0088, ADR-0098.
+**Binds:** `src/pegasus_data/retrieve.py`, `src/pegasus_data/inventory/schemas.py`, `src/pegasus_data/inventory/strata.py`, `src/pegasus_data/persist/reference.py`
 
 **Context.**
 - **The legacy fields were bound to nothing.** SIA's 2001–2007 APAC archives

@@ -1,5 +1,7 @@
 # SIA's remaining APAC families, and SIH-SP, typed (2026-10-10)
 
+**Regime (commit).** Recorded in commit 1cb581cf (2026-10-10); the entry does not state the commit it measured, so this is the code as of its recording.
+
 `data/probes/apac/measure6.py` reads one year of each family's raw records. Then `count_events` reads the declared
 event through the API. The count that matters is the APACs counted once, because a row is an APAC-month. Regime:
 branch `pegasus-core-fixes`, repo data home.

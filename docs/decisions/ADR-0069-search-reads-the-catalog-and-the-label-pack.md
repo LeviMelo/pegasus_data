@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0028 (the
 dictionary is one SQLite database).
+**Binds:** `src/pegasus_data/_search.py`
 
 **Context.** `search()` answered from `docs/dictionary.sqlite`, a 557 MB
 database written by `pegasus-data dictionary` from a maintainer catalog.

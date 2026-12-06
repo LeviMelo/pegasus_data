@@ -44,7 +44,6 @@ import csv
 import io
 import json
 import typing
-import zipfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -53,8 +52,11 @@ import pyarrow as pa
 
 from .. import transport
 from ..config import load_settings
+from ..decode.archives import ArchiveFile
+from ..decode.spreadsheet import sheets
 from ..duckdb_session import connect as duck_connect
 from ..geography import municipalities, place_points
+from ..normalize.types import to_number
 from ..persist.kept import write_json_atomic, write_parquet_atomic
 from ..proximity import proximity_graph
 from ..textenc import fold
@@ -81,17 +83,20 @@ def _uf_sigla_by_name() -> dict[str, str]:
     return {fold(m["uf_name"]): m["uf_sigla"] for m in municipalities().values()}
 
 
-def _register(path: Path, ufs: dict[str, str]) -> dict[str, dict[str, str]]:
+def _register(path: Path, ufs: dict[str, str]) -> dict[str, dict[str, Any]]:
     """``ICAO -> {municipality, uf, lat, lon}`` of one ANAC aerodrome register (cp1252, a dated first line, ';'; the public
     register writes the UF in full, the private one as a sigla; decimal coordinates with a point or a comma)."""
     lines = path.read_bytes().decode("cp1252", errors="replace").splitlines()[1:]
-    found: dict[str, dict[str, str]] = {}
+    found: dict[str, dict[str, Any]] = {}
     for row in csv.DictReader(lines, delimiter=";"):
         code = row["Código OACI"].strip().upper()
         if code:
             found[code] = {"municipality": row["Município"].strip(), "uf": ufs.get(fold(row["UF"]), row["UF"].strip().upper()),
-                           "lat": row["LATGEOPOINT"].replace(",", "."), "lon": row["LONGEOPOINT"].replace(",", "."),
-                           "from": path.name}
+                           "lat": row["LATGEOPOINT"], "lon": row["LONGEOPOINT"], "from": path.name}
+    for axis in ("lat", "lon"):
+        degrees = to_number(pa.array([entry[axis] for entry in found.values()], pa.string()), bare_fraction=True).to_pylist()
+        for entry, value in zip(found.values(), degrees, strict=True):
+            entry[axis] = value
     return found
 
 
@@ -148,22 +153,19 @@ def _changed(url: str, path: Path) -> bool:
 
 def _anuario(folder: Path) -> dict[str, dict[int, int]]:
     """Domestic paid passengers per year, from each Anuário edition's own table: `edition -> {year: passengers}`."""
-    import openpyxl
 
-    def sheet(name: str, member: str, title: str) -> list[list[Any]]:
-        with zipfile.ZipFile(folder / name) as z:
-            data = z.read(next(n for n in z.namelist() if n.lower().endswith(".xlsx")))
-        ws = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)[member]
-        ws.reset_dimensions()   # these workbooks declare dimension A1, which a read-only pass would honour
-        rows = [[c for c in r if c is not None] for r in ws.iter_rows(values_only=True) if any(c is not None for c in r)]
-        assert any(title in str(c).lower() for r in rows[:4] for c in r), (name, member, rows[:2])
+    def sheet(name: str, member: str, title: str) -> list[list[str]]:
+        with ArchiveFile(folder / name) as z, z.open(next(n for n in z.names() if n.lower().endswith(".xlsx"))) as handle:
+            cells = sheets(io.BytesIO(handle.read()), member)[member]
+        rows = [[c for c in r if c is not None] for r in cells if any(c is not None for c in r)]
+        assert any(title in c.lower() for r in rows[:4] for c in r), (name, member, rows[:2])
         return rows
 
     out: dict[str, dict[int, int]] = {}
     rows = sheet("anuario_2019.zip", "Fig 3.1", "passageiros pagos")        # Ano, Doméstica, Internacional, Total
-    out["Anuário 2019"] = {int(r[0]): int(r[1]) for r in rows if isinstance(r[0], int) and len(r) >= 4 and isinstance(r[1], int)}
+    out["Anuário 2019"] = {int(r[0]): int(r[1]) for r in rows if r[0].isdigit() and len(r) >= 4 and r[1].isdigit()}
     rows = sheet("anuario_2022.zip", "Fig 3.7", "passageiros pagos - mercado doméstico")   # ano, natureza, passageiros pagos
-    out["Anuário 2022"] = {int(r[0]): int(r[2]) for r in rows if isinstance(r[0], int) and len(r) == 3}
+    out["Anuário 2022"] = {int(r[0]): int(r[2]) for r in rows if r[0].isdigit() and len(r) == 3}
     return out
 
 

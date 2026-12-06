@@ -1,6 +1,7 @@
 ## ADR-0088: A code that means something only with another column is keyed by both; labels shed the codes embedded in them
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0084, ADR-0087.
+**Binds:** `src/pegasus_data/view.py`, `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/presentation.py`
 
 **Context.**
 - **The user's complaint.** CNES decodes "point to another undecipherable

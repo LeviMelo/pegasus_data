@@ -1,5 +1,7 @@
 # CNES supply fields, 2008-2023 (2026-10-05)
 
+**Regime (commit).** Recorded in commit 0e4b2c58 (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **What.** The 35 `cnes_*` fields (ADR-0150) built by `build_fields`: `sources/cnes.py`, `fields._build_cnes`, the December file of each year, 27 states, 2,160 state files, 1,829 s on the core data home (mirror download; aggregates cached in `registries/CNES/agg`). Report: `pegasus_project/data/handoffs/cnes_build_report.json`. Regime: branch pegasus-core-fixes, `C:/Users/Galaxy/pegasus_core_data`.
 
 **Counted and why.** National sums per year against known magnitudes, six places against each other, and the rows that did not land. **0 unallocated codes in every field and year** (the DF region codes are mapped to 530010 for 2008-2017). Municipalities with no establishment in the ST register (`no_cnes_record`): 7 in 2008, 6 in 2009-2012, 2 in 2013, 1 in 2014-2015, 4 in 2016, 1-2 afterwards, 1 in 2023.

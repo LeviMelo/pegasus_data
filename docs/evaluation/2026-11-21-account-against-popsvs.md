@@ -1,5 +1,7 @@
 # 2026-11-21: why the population account differs from POPSVS, term by term
 
+**Regime (commit).** Recorded in commit 6d3cb6af (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Question (author).** The account misses POPSVS a little. POPSVS's method is on record (the Ministry's note, read in
 full 2026-10-14; `curation/populations.yml`); no account of *how* the two diverge had been written.
 

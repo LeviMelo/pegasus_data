@@ -1,7 +1,9 @@
 ## ADR-0087: A standard classification is one canonical table for every system, and a label must say what the code means
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** the rule that a codelist
-is keyed by its system (CLAUDE.md §6), ADR-0079, ADR-0080, ADR-0085.
+is keyed by its system (CLAUDE.md §6, ADR-0021), ADR-0079, ADR-0080, ADR-0085.
+**Binds:** `src/pegasus_data/persist/reference.py`, `scripts/build_icd10.py`, `src/pegasus_data/semantics/pdf_harvest.py`
+**Rests on:** PRIN-codelist-keyed-by-system
 
 **Context.**
 - **What the user saw.** "Decoding" that pointed to another undecipherable

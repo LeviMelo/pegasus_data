@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-21. **Status:** active. **Extends** ADR-0073 (`query` is the one door; `load` and `fetch` are
 engines). **Request:** the architecture review of 2026-11-21 (author: assess the architecture; then "it's yours now").
+**Binds:** `src/pegasus_data/_query_engine/request.py`, `src/pegasus_data/api.py`, `src/pegasus_data/retrieve.py`, `scripts/read_equivalence.py`
+**Rests on:** PRIN-one-home-per-job
 
 **Context.** `query()` called `load()` for the lake's years and `fetch()` for the fetched ones. Each of the two
 normalised the row filter, prepared the condition, derived which columns a projection must bring and which to drop

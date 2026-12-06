@@ -1,6 +1,8 @@
 ## ADR-0096: A code built from levels is named by its deepest listed level when the table does not list it
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0089, ADR-0092.
+**Binds:** `src/pegasus_data/lookups.py`, `src/pegasus_data/curation/codelists.yml`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.**
 - **How `VINCULAC` is coded.** CNES `VINCULAC` (professionals) codes the

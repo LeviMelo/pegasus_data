@@ -3,6 +3,7 @@
 **Date:** 2026-11-26. **Status:** active. **Amends** ADR-0232 (one encoding, zstd 9). **Request:** the author,
 2026-11-26: the disk is nearly full; every gigabyte matters; the strongest compression should be the default form,
 not a second tier (docs/plans/storage.md).
+**Binds:** `src/pegasus_data/persist/lake.py`, `src/pegasus_data/persist/kept.py`, `src/pegasus_data/cli/pipeline.py`
 
 **Context.** Measured on real partitions, AL (docs/plans/storage.md, "One form, at the archive's size").
 - zstd 9 in 262,144-row groups with the dictionary on every column leaves 10-18% on the table. The dictionary loses on

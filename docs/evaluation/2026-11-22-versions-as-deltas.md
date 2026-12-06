@@ -1,5 +1,7 @@
 # Versions as deltas (2026-11-22)
 
+**Regime (commit).** Recorded in commit c4b9483c (2026-11-22); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Scenario `scratch/run_all.sh` and `scratch/r1.py` (not in the repository; log `data/probes/live/2026-11-22-versions-as-deltas.log`),
 on a scratch home: the real catalog copied, no lake, the real kept downloads of RDAC25*, DENGBR26.dbc and CHIKBR26.dbc.
 DATASUS's republications were replayed by setting each path's listing and latest fetch to a version. Branch

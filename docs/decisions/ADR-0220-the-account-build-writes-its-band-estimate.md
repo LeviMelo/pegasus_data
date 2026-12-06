@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-09. **Status:** active. **Amends** ADR-0151 ("Not decided": `fields.py` and `sus_dependent.py` pinned to
 `population-account-2`). **Request:** R1 (STATUS: every modelled product is rebuilt from the repository).
+**Binds:** `src/pegasus_data/studies/population_tensor.py`
 
 **Context.** The single-age account (ADR-0151) carries an interval per cell. Summed into a five-year band, the point
 estimate adds and the interval does not: quantiles are not additive and the cells' errors are correlated (they come

@@ -1,5 +1,7 @@
 # Race bridge for adults: women who died aged 15-49, linked to their births as mothers
 
+**Regime (commit).** Recorded in commit 4f904aef (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** 2026-10-05, branch pegasus-core-fixes, home `pegasus_core_data`, commit of this entry. Link spec `sim_women_deaths_to_sinasc_mothers` (`curation/links.yml`), model `modelled_race.py` (population `WOMEN`), product `race_confusion_women` v `race-confusion-women-1`. Scratch scripts and artifacts: `pegasus_project/data/agent_race_adult/` (`adult_link.py`, `women_strata.py`, `women_report.py`, `women_val.py`, `women_ship.py`, `link_YEAR.*`, `val_women_3.json`).
 
 **Link.** SIM-DO deaths of women aged 15-49, 2015-2022 (63,482 to 96,266 a year), against the mothers of SINASC births from 2012 (the first year with the mother's race, `RACACORMAE`) to the death year, one record per mother (birth date, residence; the latest birth stands for her). Key: mother's birth date and residence, one pass; the deterministic engine, run one year at a time. A probabilistic block was not written: its error channels are learned from pairs unique on the *other* fields, and two fields leave none.

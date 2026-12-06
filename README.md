@@ -45,7 +45,7 @@ From a clone: `pip install -e ".[all,dev]"`.
 
 The wheel carries a **seed catalog** of the whole tree: every file with its
 system, series, state, date and schema family, and every curated column
-description. It also carries the **label pack** (3.65M code ranges). So a fresh
+description. It also carries the **label pack** (4.2M code ranges). So a fresh
 install answers `info()`, `explore()` and `search()` offline, and its first
 `query()` downloads only the files it reads.
 
@@ -60,13 +60,14 @@ with `PEGASUS_DATA_HOME`.
 ### What exists
 
 **Start here, whether you are a person or an agent:** `pegasus-data info` (or `print(info())`) prints everything this
-install holds and can do, in about 370 lines: every dataset with its columns, years on the server and rows held, every
+install holds and can do: every dataset with its columns, years on the server and rows held, every
 context field (climate, GDP, CNES supply, water, schooling…), every record link and aggregate, and the functions and
 commands by area, each with the call that gets it. Read it whole before concluding something is missing; then
 `search` for the column, role, SIDRA table or code.
 
 ```python
-from pegasus_data import info, explore, search
+from pegasus_data import (info, levels, query, count_events, explore, lake_coverage, publications, dataset_facts,
+                          dataset_id, garbage_codes, price_index, search, cube, holdings)
 
 info()                    # everything held and doable (the map's overview)
 info("SIH.RD")            # one dataset: what one row is, coverage, schema generations, gotchas
@@ -378,18 +379,12 @@ nor one of the column's declared missing codes (SIM's `CB_PRE` exists from
 
 Some forms spread one variable over columns, each column a cell of its axes (CNES-ST's attendance type × payer, AP##CV##). `grids(dataset)` lists them and `grid_table(dataset, name, period=..., geography=..., keep=[...])` reads one long, one row per record and cell.
 
-**One codelist per column per schema generation.** A column is bound to every
-TabNet table that mentions it (31 for SIH's `CNES`, 294 for PNI's `MUNIC`).
-Which one actually labels it is decided once:
-- curation first;
-- otherwise measured against real files, with per-state slices of national
-  tables set aside;
-- a table that only rolls codes up (a municipality to its health region) is
-  never a label.
-
-Codelists are keyed by system and by validity window, so a 1995 admission
-decodes against the 1995 table. When no table decodes a column, the code stays
-raw and the report says why. A guess would be worse than a gap.
+**One codelist per column per schema generation,** keyed by system and validity
+window, so a 1995 admission decodes against the 1995 table. Curation decides
+first, then a measurement on real files; a roll-up table is never a label
+(`ARCHITECTURE.md` says how the choice is made). When no table decodes a
+column, the code stays raw and the report says why. A guess would be worse than
+a gap.
 
 **Joins are declared, with their grain.** `SIH.RD` is one row per admission
 (`N_AIH`) and `SIH.SP` many, so joining them and counting rows counts
@@ -414,7 +409,7 @@ ftp.datasus.gov.br ─► crawl (the whole tree in ~30 s) ─► catalog: files,
                                 └─► optionally, a partitioned Parquet lake
 ```
 
-`HOW_IT_WORKS.md` walks through it, and `ARCHITECTURE.md` maps the code.
+`HOW_IT_WORKS.md` walks through it; `model/ARCHITECTURE.generated.md` maps the code.
 
 ---
 
@@ -425,9 +420,10 @@ The project's record follows one model (ADR-0001):
 - **[`STATUS.md`](STATUS.md)**: what is true now, and what is being worked on.
 - **[`CLAUDE.md`](CLAUDE.md)**: how to work on this repository, and the rules
   that are not stylistic.
-- **[`HOW_IT_WORKS.md`](HOW_IT_WORKS.md)** and
-  **[`ARCHITECTURE.md`](ARCHITECTURE.md)**: the system in prose, and the map
-  of the code.
+- **[`HOW_IT_WORKS.md`](HOW_IT_WORKS.md)**: the system in prose.
+- **[`ARCHITECTURE.md`](ARCHITECTURE.md)**: the data model and how a label is
+  chosen; the module map, the jobs and their homes are generated from the
+  model in `model/ARCHITECTURE.generated.md`.
 - **[`DECISIONS.md`](DECISIONS.md)**: every decision, with its evidence and
   what would reverse it.
 - **[`EVALUATION.md`](EVALUATION.md)**: every measurement and live run,

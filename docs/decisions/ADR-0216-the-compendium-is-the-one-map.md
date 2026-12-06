@@ -1,6 +1,8 @@
 # ADR-0216: The compendium is the one map of what pegasus_data holds and can do; search reads it; an open question is one a person must answer
 
-2026-11-08. Status: active. Amends ADR-0075 (the compendium as the researcher's map); advances ARCHITECTURE §5 "describe a thing".
+**Status:** active        **Date:** 2026-11-08
+**Amends:** ADR-0075 (the compendium as the researcher's map); advances ARCHITECTURE §5 "describe a thing".
+**Binds:** `src/pegasus_data/_compendium.py`, `src/pegasus_data/_search.py`, `src/pegasus_data/curation/products.yml`, `src/pegasus_data/inventory/systems.py`
 
 ## Context
 

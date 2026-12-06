@@ -1,6 +1,8 @@
 ## ADR-0032: Personal identifiers pass through unmodified, and stay flagged
 
 **Date:** 2026-08-20. **Status:** active.
+**Binds:** `src/pegasus_data/identifiers.py`, `src/pegasus_data/profile/detectors.py`
+**Rests on:** PRIN-identifiers-pass-through
 
 **Context.** The recovered APAC `.exe` files (ADR-0005) carry columns named as
 CPFs and CNSs beside names, postcodes and serology. A first draft on

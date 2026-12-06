@@ -23,6 +23,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .decode.archives import ArchiveFile
+from .decode.base import UnsupportedContainer
+
 #: lake folders that pegasus_data builds from described inputs (not holdings of their own)
 BUILT = frozenset({"versions", "aggregates", "extracts", "roles", "cubes", "links", "fields", "modelled", "population",
                    "sidra", "climate_daily", "cnefe_2022", "cnefe_2022_cep"})
@@ -123,7 +126,7 @@ def _file_variables(path: Path, notes: list[str], layouts: dict[str, dict[str, A
     return set()                                 # a document or sidecar: holds no variables of its own
 
 
-def _layout_variables(zf: zipfile.ZipFile, member: str, layouts: dict[str, dict[str, Any]]) -> set[str] | None:
+def _layout_variables(zf: ArchiveFile, member: str, layouts: dict[str, dict[str, Any]]) -> set[str] | None:
     """The variables of a fixed-width member a documented layout describes: the layout whose file stem the member's name carries,
     when the record is as wide as the layout's last position (a line break aside). None when no layout fits."""
     for stem, layout in layouts.items():
@@ -138,14 +141,14 @@ def _zip_variables(path: Path, notes: list[str], layouts: dict[str, dict[str, An
     out: set[str] = set()
     opaque = False
     try:
-        zf = zipfile.ZipFile(path)
-    except zipfile.BadZipFile:
+        zf = ArchiveFile(path)
+    except (zipfile.BadZipFile, UnsupportedContainer):
         notes.append(f"{path.name}: not a readable archive")
         return None
     with zf:
-        for member in zf.namelist():
+        for member in zf.names():
             low = member.lower()
-            if member.endswith("/") or "~$" in member or not low.endswith(_DATA):
+            if "~$" in member or not low.endswith(_DATA):
                 continue
             with zf.open(member) as fh:
                 first = fh.read(65536)

@@ -6,5 +6,16 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-labels-at-read-time**: Labels are joined at read time by the code's validity window, never written into the lake's Parquet and never taken from today's table for an old year. Do not add label columns in build, intake or normalisation. (checked by nothing: read it)
+- **PRIN-labels-at-read-time**: Labels are joined at read time by the code's validity window, never written into the lake's Parquet and never taken from today's table for an old year. Do not add label columns in build, intake or normalisation. (guard: tests/test_api.py)
 - **INV-lake-writes-staged**: Writes to the lake are staged beside the target and published atomically; a failed write leaves the old version whole and no debris. (guard: tests/test_staging.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0016** Derived state is replaced, never accumulated; a catalog that disagrees with its schema is refused: `src/pegasus_data/build.py` (`docs/decisions/ADR-0016-derived-state-is-replaced-never-accumulated.md`)
+- **ADR-0078** A republished file is re-censused, and a file that only gained columns is read, not refused: `src/pegasus_data/build.py` (`docs/decisions/ADR-0078-a-republished-file-is-re-censused-and-added-columns-are-read.md`)
+- **ADR-0169** a source that exists and cannot be read is a recorded gap, never an absence and never a mismatch: `src/pegasus_data/build.py` (`docs/decisions/ADR-0169-a-source-that-cannot-be-read-is-a-gap.md`)
+- **ADR-0173** the build stores codes, not labels; a partition is staged where no reader's glob reaches: `src/pegasus_data/build.py` (`docs/decisions/ADR-0173-the-build-stores-codes-and-stages-outside-what-readers-glob.md`)
+- **ADR-0190** a publication whose chosen representation has other columns is read from its next one, never dropped: `src/pegasus_data/build.py` (`docs/decisions/ADR-0190-a-publication-whose-chosen-representation-has-other-columns-is-read-from-its-next.md`)
+- **ADR-0208** A home keeps the Parquet, not the download, and no folder outside the one home holds pegasus data: `src/pegasus_data/build.py` (`docs/decisions/ADR-0208-a-home-keeps-the-parquet-not-the-download-and-no-folder-outside-the-one-home-holds-pegasus-data.md`)
+- **ADR-0209** A partition built from a version the server has replaced covers nothing, and a build records its fil: `src/pegasus_data/build.py` (`docs/decisions/ADR-0209-a-partition-built-from-a-replaced-version-covers-nothing.md`)
+- **ADR-0234** A version is a delta against its successor, and the lake is the only stored form of a publication: `src/pegasus_data/build.py` (`docs/decisions/ADR-0234-a-version-is-a-delta-against-its-successor-and-the-lake-is-the-only-stored-form.md`)

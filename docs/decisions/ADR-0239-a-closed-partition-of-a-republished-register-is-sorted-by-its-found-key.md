@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-26. **Status:** active. **Amends** ADR-0238. **Request:** the author, 2026-11-26: store CNES
 compactly, by a general, mechanical procedure over the current architecture rather than beside it.
+**Binds:** `src/pegasus_data/persist/cluster.py`, `src/pegasus_data/persist/lake.py`
 
 **Context.**
 - CNES republishes its whole register every month, so a year's partition holds about twelve copies of each record,

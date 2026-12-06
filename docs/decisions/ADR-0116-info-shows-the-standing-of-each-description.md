@@ -1,6 +1,7 @@
 ## ADR-0116: `info()` shows where each variable's description comes from
 
 **Date:** 2026-09-30. **Status:** active.
+**Binds:** `src/pegasus_data/_info.py`
 
 **Context.**
 - **Descriptions by rung** (`curation/variables`, 2026-09-30):

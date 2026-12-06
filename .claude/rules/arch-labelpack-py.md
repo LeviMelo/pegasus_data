@@ -6,9 +6,19 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-labels-at-read-time**: Labels are joined at read time by the code's validity window, never written into the lake's Parquet and never taken from today's table for an old year. Do not add label columns in build, intake or normalisation. (checked by nothing: read it)
-- **PRIN-exact-width**: Codes match at their exact width. Never zfill, rjust, lstrip('0') or slice a code to make a join or lookup succeed; a code of another width is refused and counted. Only TabNet's documented rule (semantics/cnv_parser.py, labelpack.py) pads. (checked by nothing: read it)
-- **PRIN-codelist-keyed-by-system**: A system's own codelist is keyed by its system and not borrowed by another system; a standard classification (ICD-10, SIGTAP, CBO) is one canonical table for all. Do not copy a standard into a system's codelist or reuse one system's table for another. (checked by nothing: read it)
-- **PRIN-record-source-conflicts**: When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update. (checked by nothing: read it)
+- **PRIN-labels-at-read-time**: Labels are joined at read time by the code's validity window, never written into the lake's Parquet and never taken from today's table for an old year. Do not add label columns in build, intake or normalisation. (guard: tests/test_api.py)
+- **PRIN-exact-width**: Codes match at their exact width. Never zfill, rjust, lstrip('0') or slice a code to make a join or lookup succeed; a code of another width is refused and counted. Only TabNet's documented rule (semantics/cnv_parser.py, labelpack.py) pads. (guard: capability pad-a-code-to-a-width (zfill, rjust, lstrip('0'), lpad outside semantics/cnv_parser.py and labelpack.py): arch.py ratchet refuses a new line; new lines only. Slicing a municipality code is the place capability's)
+- **PRIN-codelist-keyed-by-system**: A system's own codelist is keyed by its system and not borrowed by another system; a standard classification (ICD-10, SIGTAP, CBO) is one canonical table for all. Do not copy a standard into a system's codelist or reuse one system's table for another. (guard: tests/test_view.py)
+- **PRIN-record-source-conflicts**: When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update. (guard: tests/test_semantics.py)
 - **PRIN-identifiers-pass-through**: Personal identifiers (CNS, CPF, names, CNPJ) pass through unmodified and stay flagged as identifiers: never hash, trim or normalise the stored column, and never put one inside a label. (checked by nothing: read it)
-- **INV-resources-not-written**: resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory. (checked by nothing: read it)
+- **INV-resources-not-written**: resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory. (guard: tests/test_guards.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0015** Codes match at exact width; a mixed-width table is split by width, never padded: `src/pegasus_data/labelpack.py` (`docs/decisions/ADR-0015-codes-match-at-exact-width.md`)
+- **ADR-0037** A windowed label pack ships in `resources/`, and codelist roles are declared, not inferred: `src/pegasus_data/labelpack.py` (`docs/decisions/ADR-0037-a-label-pack-ships-with-declared-codelist-roles.md`)
+- **ADR-0042** Labels are not borrowed across systems by default, and a historical fallback is recorded, not narrat: `src/pegasus_data/labelpack.py` (`docs/decisions/ADR-0042-labels-are-not-borrowed-across-systems-by-default.md`)
+- **ADR-0095** A `.CNV` is read by its columns; a republishing system inherits curation; the age unit is keyed with: `src/pegasus_data/labelpack.py` (`docs/decisions/ADR-0095-kits-are-read-by-column-and-curation-is-inherited.md`)
+- **ADR-0102** No CNPJ or CPF inside a label, wherever the label comes from: `src/pegasus_data/labelpack.py` (`docs/decisions/ADR-0102-no-identifier-inside-a-label.md`)
+- **ADR-0106** Measured sentinels and single codes, national tables behind the system's own, and positional CNV cod: `src/pegasus_data/labelpack.py` (`docs/decisions/ADR-0106-fallback-tables-sentinels-and-positional-codes.md`)
+- **ADR-0202** a role table's key names the codelists its labelled columns can be labelled with, and a build is ref: `src/pegasus_data/labelpack.py` (`docs/decisions/ADR-0202-a-role-tables-key-names-the-codelists-its-labelled-columns-can-be-labelled-with-and-a-build-is-refused-any-other.md`)

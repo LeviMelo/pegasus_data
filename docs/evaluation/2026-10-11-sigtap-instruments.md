@@ -1,5 +1,7 @@
 # SIGTAP's registration instruments decide which datasets can hold a procedure (2026-10-11)
 
+**Regime (commit).** Recorded in commit 97d6812f (2026-10-11); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** Branch `sigtap-instruments`, data home `pegasus_core_data`, SIGTAP export 202609 (`rl_procedimento_registro`, 7,767 rows
 over 5,023 procedures; only the newest vintage is kept, like the other SIGTAP tables). Verbs `procedure_instruments`, `can_record`
 (`concepts.py`); declarations are `instruments:` on a SIGTAP column in `curation/roles/<dataset>.yml`, each with its evidence.

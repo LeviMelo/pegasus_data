@@ -1,5 +1,7 @@
 # Private-sector links (CIHA) and what CIHA's "residence" really holds
 
+**Regime (commit).** Recorded in commit 191d73cc (2026-09-30); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-09-30. **Regime:** branch `linkage`, fresh home `~/pegasus_fresh`
 (links) and `~/pegasus_linkage` (June 2022 residences), live FTP.
 

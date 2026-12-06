@@ -1,5 +1,7 @@
 ## 2026-08-23 — Auditing DATASUS geography against IBGE
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3p (second) on 2026-09-28; text unchanged.*
 
 ## 3p. Auditing DATASUS geography against IBGE (2026-08-23)

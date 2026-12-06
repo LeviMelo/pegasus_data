@@ -1,5 +1,7 @@
 ## 2026-09-29 — A fresh-home sweep of undecoded values: 1.23 million undecoded cells to 0.56 million
 
+**Regime (commit).** Recorded in commit a2ce9cbc (2026-09-29); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Question.** On a new install, how many coded values in a small slice of
 sixteen datasets come back undecoded (`code (?)`)? After today's parser,
 binding and label-pack work, did anything get worse?

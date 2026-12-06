@@ -1,7 +1,9 @@
 # ADR-0203: IBGE's Grade Estatística 2022 is where people are, and every population weight is read from it
 
-2026-10-24. Status: active. Replaces the tract-derived 5 km grid of `proximity.build_proximity_graphs` and the tract points
-of `geography.build_municipality_points`.
+**Status:** active        **Date:** 2026-10-24
+**Binds:** `src/pegasus_data/sources/ibge_grade.py`, `src/pegasus_data/sources/ibge_tracts.py`, `src/pegasus_data/proximity.py`, `src/pegasus_data/geography.py`
+
+Replaces the tract-derived 5 km grid of `proximity.build_proximity_graphs` and the tract points of `geography.build_municipality_points`.
 
 ## Context
 

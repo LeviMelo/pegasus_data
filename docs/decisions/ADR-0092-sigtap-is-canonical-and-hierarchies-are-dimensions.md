@@ -1,6 +1,8 @@
 ## ADR-0092: SIGTAP is canonical, its hierarchy is a dimension, and derived columns can be selected
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0087, ADR-0089.
+**Binds:** `scripts/build_sigtap.py`, `src/pegasus_data/view.py`, `src/pegasus_data/lookups.py`, `src/pegasus_data/curation/variables/sihsus/_shared.yml`
+**Rests on:** PRIN-codelist-keyed-by-system
 
 **Context.**
 - **The question.** The user asked whether DATASUS data carries procedure or

@@ -1,5 +1,7 @@
 ## 2026-08-23 — Reviewing the aggregate layer at the scale it is for
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3q (second) on 2026-09-28; text unchanged.*
 
 ## 3q. Reviewing my own aggregate layer (2026-08-23)

@@ -1,6 +1,7 @@
 # ADR-0158: a variable spread over columns is a grid of named axes
 
 **Date:** 2026-10-09. **Status:** accepted. Revises ADR-0156 (where a weight grid's cells are declared).
+**Binds:** `src/pegasus_data/semantics/grids.py`, `src/pegasus_data/curation/roles/SINAN-SDTA.yml`, `src/pegasus_data/curation/roles/CNES-ST.yml`
 
 **Context.** Some forms put one variable in many columns, and each column's name carries its codes:
 - SINAN-SDTA counts an outbreak's ill by sex × age band in 21 columns;

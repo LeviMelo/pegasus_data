@@ -6,5 +6,13 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (checked by nothing: read it)
+- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: capability build-a-path-in-the-home (/ 'lake', / 'registries', / 'modelled' outside config.py and locate.py): arch.py check and ratchet refuse it; none today. Globbing another store's layout has no pattern)
 - **INV-catalog-only-memory**: The catalog is the only memory; everything else (lake, reference warehouse, compendium, cube cache) is derived and rebuildable from it and the blobs. (checked by nothing: read it)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0075** The dictionary database and the semantic bundle are retired; the seed and `compendium()` carry the m: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0075-the-dictionary-database-and-the-bundle-are-retired.md`)
+- **ADR-0216** The compendium is the one map of what pegasus_data holds and can do; search reads it; an open questi: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0216-the-compendium-is-the-one-map.md`)
+- **ADR-0241** The home's map is one file per version, rebuilt outside the launcher's job, and a stale map says so: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0241-the-homes-map-is-one-file-per-version-rebuilt-outside-the-launchers-job-and-a-stale-map-says-so.md`)
+- **ADR-0257** Every column of the map names its source, and an undocumented one says so: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0257-every-column-names-its-source.md`)
+- **ADR-0258** `code_tables` keeps a kit's reference tables only; the map is the portable form of the home: `src/pegasus_data/_compendium.py` (`docs/decisions/ADR-0258-the-catalog-keeps-a-kits-reference-tables-only-and-the-map-is-the-portable-form.md`)

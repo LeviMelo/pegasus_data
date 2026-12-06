@@ -1,5 +1,7 @@
 # Census 2010 commuting graphs against SIDRA (2026-10-25)
 
+**Regime (commit).** Recorded in commit b6d6641d (2026-10-25); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Run.** `sources/census_commuting.build()` then `validate()`, branch `mob-census` from a1b70be, data home
 `pegasus_core_data`, 2026-10-25; the 27 state zips (1.1 GB) and `Documentacao.zip` in `registries/census2010_microdata/`,
 output in `registries/mobility/` (the `validate` side files in `registries/census2010_microdata/`; rerun on branch `mobility`

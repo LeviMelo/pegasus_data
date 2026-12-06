@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-14. **Status:** active. **Amends:** ADR-0108 (a TabWin binding is not a code's meaning: a second instance),
 ADR-0154 (the missing codes of categories).
+**Binds:** `src/pegasus_data/curation/roles/SIH-RD.yml`, `src/pegasus_data/curation/variables/sihsus/_shared.yml`, `src/pegasus_data/curation/roles/SIM-DO.yml`
+**Rests on:** PRIN-sentinels-per-field
 
 **Context.** An epidemiologist's Table 1 for Alagoas, SIH-RD admissions with I21-I22 as principal diagnosis, 2014-2023 (9,324
 AIHs of type 1), read:

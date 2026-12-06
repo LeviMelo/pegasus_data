@@ -4,6 +4,7 @@
 an unreachable DBC), ADR-0190 (the export refused for its columns, then the DBC; "the export in a family of its own" left
 undone) and ADR-0207 (a DBC never an export copy, so SINAN's selection reads the DBC). **Plan:** `docs/plans/editions.md`.
 **Closes:** OPEN_QUESTIONS 117.
+**Binds:** `src/pegasus_data/curation/editions.yml`, `src/pegasus_data/semantics/editions.py`, `src/pegasus_data/representations.py`, `src/pegasus_data/retrieve.py`, `src/pegasus_data/semantics/schema.py`
 
 **Context.** `representations.choose_representations` grouped every file of a logical publication (`logical_id` and
 member) and read one, as formats of the same records. DATASUS publishes each SINAN agravo-year twice, the DBC under

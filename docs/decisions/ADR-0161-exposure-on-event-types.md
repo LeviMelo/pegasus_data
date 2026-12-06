@@ -1,6 +1,8 @@
 # ADR-0161: an event's denominator, when it is other events, is declared on its event type
 
 **Date:** 2026-10-10. **Status:** accepted.
+**Binds:** `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/curation/datasets/sinan_agravos.yml`, `src/pegasus_data/curation/datasets/declared.yml`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.** Some rates are not per resident.
 - Gestational and congenital conditions are reported per live birth: the Ministry's syphilis indicators, and the

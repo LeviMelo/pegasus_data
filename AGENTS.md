@@ -6,13 +6,15 @@ must be written to both in the same commit; `scripts/check_docs.py` fails
 when they diverge.
 
 How to work on this repository. Architecture, evidence and history live in the
-documents listed in §9; nothing is duplicated here.
+documents listed in §9; nothing is duplicated here. The rules that hold on every
+project of this owner are in `~/.claude/CLAUDE.md` (documentation weight,
+dependencies, agents) and the `development` skill (finding a job's home before
+writing it, decisions, the commit gate); they are not repeated here.
 
 Written 2026-09-28, when development resumed after a month's pause and the
-documentation was rebuilt on PHAROS's model (ADR-0001). Before that, state was
-spread over fourteen overlapping Markdown files with no index; they are frozen
-under `docs/history/`. If you are about to add a rule here, ask whether it
-belongs in `DECISIONS.md` as a decision with its evidence instead.
+documentation was rebuilt on PHAROS's model (ADR-0001); the documents before
+that are frozen under `docs/history/`. If you are about to add a rule here, ask
+whether it belongs in the model (`model/overlay.yml`) or in an ADR instead.
 
 ---
 
@@ -82,10 +84,10 @@ $PY scripts/live.py --list                        # the live scenarios (§5)
 3. **Wall clock for a person.** A first `query()` for a state-year should take
    seconds to a minute, not an hour. Correct but unusably slow is not finished.
 4. **Disk.** The full tree is 991 GiB as listed on the server (`explore()`,
-   2026-09-28; the "183 GiB" in older documents was wrong); this machine had
-   ~177 GB free then and ~36 GB on 2026-10-11 (the lake 57 GB, blobs 19 GB,
-   PegaSUS's store 28 GB, a 47 GB pagefile). Nothing downloads the whole tree
-   implicitly; a dataset larger than the disk is read as an extract (`extract.py`).
+   2026-09-28); this machine had ~177 GB free then and ~36 GB on 2026-10-11 (the
+   lake 57 GB, blobs 19 GB, PegaSUS's store 28 GB, a 47 GB pagefile). Nothing
+   downloads the whole tree implicitly; a dataset larger than the disk is read as
+   an extract (`extract.py`).
 
 ---
 
@@ -98,11 +100,11 @@ $PY scripts/live.py --list                        # the live scenarios (§5)
   (`origin`, github.com/LeviMelo/pegasus_data) is allowed by default; publishing
   to PyPI, pushing to any other remote or contacting anyone needs explicit
   authorisation, each time (user, 2026-11-28).
-- **Replace, never build beside.** Before adding a mechanism, find the one that
-  already does the job (`ARCHITECTURE.md`; `python scripts/homes.py WORD` names
-  the home of a recurring job). A second mechanism for the same job is a
-  defect; this project already has several (ARCHITECTURE §5), and
-  `scripts/homes.py` fails on a new one (ADR-0246).
+- **Find the home first.** `arch.py find . <words>` names the job, home or
+  function that answers a need (the `development` skill's tool, under
+  `~/.claude/skills/development/scripts/`). This project still carries second
+  implementations, listed as debts in `model/STATUS.generated.md`: move one
+  home when you touch it, never add another.
 - **Carry the whole request.** Each instruction is done or reported as not
   done, with the reason.
 - **Always ask whether it can be made better** (user, 2026-10-07): more
@@ -121,8 +123,8 @@ $PY scripts/live.py --list                        # the live scenarios (§5)
 - **Keep PegaSUS working.** `../pegasus_project` reads `load_field`, `count_events`,
   `load_population`, `read_modelled`, `proximity_graph` and `read_events`
   (`pegasus_core/gateway.py`). A change to what they return is made with PegaSUS,
-  or answers exactly as before (docs/plans/cubes.md keeps `load_field` answering
-  each old name while the cube replaces it).
+  or answers exactly as before (`load_field` answers each old name while the
+  cube replaces it, ADR-0217).
 
 ---
 
@@ -168,52 +170,34 @@ it is run again.
 
 ---
 
-# 6. Semantic non-negotiables
+# 6. Principles and invariants
 
-These are cheap to violate and expensive to discover. Rationale in
-`ARCHITECTURE.md` (invariants) and the ADRs.
-
-```text
-Never guess a code's meaning; an unmapped code is undecoded, visibly.
-Missing is not zero; a file that would not open is a recorded gap, not an absence.
-A missing column raises; an empty result must never look legitimate.
-Labels are joined by validity window, never frozen into the lake.
-Widths are matched exactly; never pad or truncate a code to make a join succeed.
-A system's own codelist is keyed by its system; a standard (ICD-10) is one canonical table.
-Sentinels are per field; there is no global sentinel rule.
-Never discard the raw value when writing a label.
-Never resolve a source conflict silently; record both claims.
-Period and geography select DATASUS publications; they never filter record variables.
-Never recompute what the source publishes officially (epidemiological week).
-Personal identifiers pass through unmodified, and stay flagged.
-Stored aggregates are sums and counts, never finished means.
-```
+The semantic non-negotiables (never guess a code's meaning, missing is not zero, exact widths, labels by validity
+window, and the rest) are the principles and invariants of `model/overlay.yml`. They reach you with the rules file of
+the part of the tree you open (`.claude/rules/arch-*.md`); by hand, `arch.py slice . <path>`.
 
 ---
 
 # 7. Code, tests and documentation
 
-- **Replace, never add beside.** When a method misses the goal, redesign it,
-  remove what it replaces, and check for dead code (`scripts/codehealth.py`).
-  New capability goes in `src/` behind the API and a CLI command, not in
-  `scripts/`.
-- **Weight (user, 2026-10-03).** Commit in batches, not per increment.
-  - An ADR is only for a final decision.
-  - A measurement is a few lines, added to an existing evaluation where one
-    fits.
-  - Documentation must not outweigh the code it describes.
-- **Dependencies (user, 2026-10-03).** Install what the job needs into the
-  `pegasus` environment and declare it in `pyproject.toml`. Never hand-roll a
-  weaker substitute to avoid a dependency.
+- **New capability goes in `src/`** behind the API and a CLI command, not in
+  `scripts/`. When a method misses the goal, redesign it, remove what it
+  replaces, and check for dead code (`scripts/codehealth.py`).
+- **The commit hooks** run `devgraph.py gate`, `arch.py check` and
+  `arch.py ratchet` (RUNBOOK §1); a refusal says what to do, and an escape needs
+  its `Escape:` line.
 - **Documentation ships with the change, in the same commit.**
   - A decision is a new `docs/decisions/ADR-NNNN-<slug>.md` and a row in
     `DECISIONS.md`.
   - A measurement or live run is a new `docs/evaluation/YYYY-MM-DD-<slug>.md`
     and a row in `EVALUATION.md`, including one that changed nothing.
-  - `OPEN_QUESTIONS.md` holds unresolved questions only.
-  - `ARCHITECTURE.md` changes when a module boundary or a persistent object
-    does; `STATUS.md` when the state of the work does; `RUNBOOK.md` for new
-    commands; `DATA_SOURCES.md` for a new fact about DATASUS.
+  - `OPEN_QUESTIONS.md` holds unresolved questions only; `STATUS.md` holds where
+    the work is, what is next and the open defects, and is rewritten, not
+    appended to.
+  - A new module, export or job changes the model (`arch.py extract`, then the
+    overlay) and the rules files (`arch.py rules`); `ARCHITECTURE.md` changes when
+    the data model or the choice of a label does; `RUNBOOK.md` for new commands;
+    `DATA_SOURCES.md` for a new fact about a source.
   - `scripts/check_docs.py` stays green.
 - **An evaluation entry names** the scenario or script, its artifact under
   `data/probes/`, what was counted and why it is the thing that matters, and
@@ -231,8 +215,10 @@ Stored aggregates are sums and counts, never finished means.
 
 - `src/pegasus_data/` — the package. `curation/` (YAML) and `resources/`
   (the shipped label pack) are data, reviewed like code.
-- `scripts/` — maintainer and live-check scripts. (`tools/` was folded into
-  the package on 2026-10-04: `pegasus-data workbook`, `pegasus-data query --out`.)
+- `scripts/` — maintainer and live-check scripts.
+- `model/` — the architecture as a model: `overlay.yml` (hand-written: concepts,
+  jobs and their homes, principles, invariants), `model.yml` (extracted from the
+  code), and the two generated documents.
 - Gitignored and local: `sources/` (2.5 GB of harvested DATASUS
   documentation), `data/probes/`. No data home: the repository holds none
   (ADR-0208).
@@ -243,13 +229,14 @@ Stored aggregates are sums and counts, never finished means.
 
 | Need | Read |
 |---|---|
-| what binds a file: the principles and invariants that apply to it, the decisions that bind it, the one place that does each job | handed to you when you open or write the file (`.claude/rules/arch-*.md` and the edit hook, generated from `model/` by the `development` skill); a commit that breaks one is refused. By hand: `devgraph.py why . <path>`, `arch.py find . <words>` |
-| the architecture and the open work, generated from the model | `model/ARCHITECTURE.generated.md`, `model/STATUS.generated.md` |
+| what binds a file: the principles and invariants that apply to it, the decisions that bind it, the one place that does each job | handed to you when you open or write the file (`.claude/rules/arch-*.md` and the edit hook, generated from `model/`); a commit that breaks one is refused. By hand: `devgraph.py why . <path>`, `arch.py slice . <path>`, `arch.py find . <words>` |
+| the module map, the jobs and their homes, the contracts other projects use | `model/ARCHITECTURE.generated.md` |
+| the generated counts: debts, unchecked elements, open questions | `model/STATUS.generated.md` |
+| where the work is, what is next, the open defects | `STATUS.md` |
 | how the system runs, end to end | `HOW_IT_WORKS.md` |
-| current state and what is next | `STATUS.md` |
-| the ordered work of the whole project (units tagged **[data]** land here: source assessments of the DEMAS API and ANVISA, the publication audit, source definitions as declarations, SISAGUA, medicines, SIASI, primary care, the concept index, new links and supports) | `../pegasus_project/BACKLOG.md`; the design it serves is `../pegasus_project/ARCHITECTURE.md` (revision 5, 2026-10-10) |
-| the plan of the branch in progress | `docs/plans/` (`linkage.md`: record linkage; `linkage-theory.md`: the proposed unified theory; `linkage-evidence.md`: link evidence declared by the study, quality as quantities; `population.md`: the population account as an open research line; `race.md`: race as declared, changed and recorded, toward a publication) |
-| module boundaries, what overlaps, and the invariants | `ARCHITECTURE.md` |
+| the data model and how a label is chosen | `ARCHITECTURE.md` |
+| the plan of a branch or research line in progress | `docs/plans/` |
+| the ordered work of the whole project (units tagged **[data]** land here) | `../pegasus_project/BACKLOG.md`; the design it serves is `../pegasus_project/ARCHITECTURE.md` |
 | accepted decisions and their evidence | `DECISIONS.md` (an index; one file per ADR under `docs/decisions/`) |
 | measurements and live runs | `EVALUATION.md` (an index; one file per entry under `docs/evaluation/`) |
 | open questions | `OPEN_QUESTIONS.md` |

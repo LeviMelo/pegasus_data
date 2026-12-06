@@ -1,5 +1,7 @@
 # SIM and SINASC: the 1996 kit change was labelled with the wrong era's codes (2026-10-05)
 
+**Regime (commit).** Recorded in commit 0c4d4267 (2026-10-06); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Trigger.** The Y35 Goias investigation (pegasus_project `1dccdc8`) found `translate` swapping CIRCOBITO 1/3 and LOCOCOR 2/4.
 
 **Verified against the source.** Layout `sources/sim2025.txt` (Estrutura do SIM, CGIAE/DASNT/SVS, 07/2025): CIRCOBITO 1 accident, 2 suicide, 3 homicide; LOCOCOR 1 hospital, 2 other health establishment, 3 home, 4 street, 5 other, 6 indigenous village. The records agree: CIRCOBITO 3 holds 104 of 106 deaths with X85-Y09 in Acre 1996 and 106/106 in 2000, code 1 the V01-X59 accidents; in RJ 1990 and 1995 TIPOVIOL 1 holds all E96x (homicide) and 3 all E8-E9 accidents, and LOCOCOR 2 is where the homicides are (4,451 of 7,099, "via publica"). Before the fix `translate(system="SIM", year=2022)` returned 1 Homicidio, 3 Acidente; 2 Via publica, 4 Outro, 5 Ignorado.

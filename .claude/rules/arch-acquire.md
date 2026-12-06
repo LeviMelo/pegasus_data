@@ -7,3 +7,11 @@ paths:
 ## Invariants and principles that apply here
 
 - **INV-blobs-content-addressed**: Blobs are content-addressed (SHA-256) and immutable; a changed file is a new blob, and identical bytes are one blob. (guard: tests/test_pipeline.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0004** Fetched files are stored content-addressed by SHA-256: `src/pegasus_data/acquire/cache.py` (`docs/decisions/ADR-0004-blobs-are-content-addressed.md`)
+- **ADR-0122** When the FTP transfer fails, a public byte-identical mirror serves the file, size-checked and record: `src/pegasus_data/acquire/fetcher.py` (`docs/decisions/ADR-0122-a-verified-mirror-serves-a-file-the-ftp-will-not.md`)
+- **ADR-0133** Of equivalent representations, the one already cached or smallest on the wire is read: `src/pegasus_data/acquire/fetcher.py` (`docs/decisions/ADR-0133-a-representation-is-chosen-by-bytes-on-the-wire.md`)
+- **ADR-0208** A home keeps the Parquet, not the download, and no folder outside the one home holds pegasus data: `src/pegasus_data/acquire/cache.py` (`docs/decisions/ADR-0208-a-home-keeps-the-parquet-not-the-download-and-no-folder-outside-the-one-home-holds-pegasus-data.md`)
+- **ADR-0234** A version is a delta against its successor, and the lake is the only stored form of a publication: `src/pegasus_data/acquire/cache.py` (`docs/decisions/ADR-0234-a-version-is-a-delta-against-its-successor-and-the-lake-is-the-only-stored-form.md`)

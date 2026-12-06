@@ -36,6 +36,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from ..catalog.store import CatalogStore, utcnow
+from ..normalize.time import add_months, month_sql, period_bounds
 from ..textenc import fold
 from .cnv_parser import CnvFile
 from .tabkit import ParsedKit, kit_folder, kit_validity
@@ -283,7 +284,8 @@ def _data_span(catalog: CatalogStore, folder: str, *, months_only: bool = False)
     # LIKE would read the folder's `_` and `%` as wildcards: a range comparison is exact
     span = catalog.query(
         "SELECT MIN(normalized_date) AS lo, MAX(normalized_date) AS hi FROM file_facts WHERE role = 'data'"
-        " AND path >= ? AND path < ? AND normalized_date BETWEEN 190000 AND 210012 AND normalized_date % 100 BETWEEN ? AND 12",
+        " AND path >= ? AND path < ? AND normalized_date BETWEEN 190000 AND 210012"
+        f" AND {month_sql('normalized_date')} BETWEEN ? AND 12",
         (folder, folder + "􏿿", 1 if months_only else 0),
     )[0]
     return None if span["lo"] is None else (int(span["lo"]), int(span["hi"]))
@@ -336,10 +338,10 @@ def era_windows(catalog: CatalogStore) -> dict[str, tuple[str, str]]:
             ]
             if not later:
                 continue
-            year, month = divmod(min(later), 100)
-            year, month = (year - 1, 12) if month <= 1 else (year, month - 1)
-            end = min(hi if hi % 100 else hi + 12, year * 100 + month)
-            eras[kit] = (f"{lo + 1 if lo % 100 == 0 else lo}", f"{end}")
+            # from the first month under the old folder to the month before the successor's first (a year alone, AAAA00,
+            # spans its January to its December)
+            end = min(period_bounds(hi)[1], add_months(period_bounds(min(later))[0], -1))
+            eras[kit] = (f"{period_bounds(lo)[0]}", f"{end}")
     return eras
 
 

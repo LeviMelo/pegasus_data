@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-21. **Status:** active. **Amends** OQ-65's stamped content key (`normalize.engine.record_keys`);
 resolves OQ #99.
+**Binds:** `src/pegasus_data/persist/lake.py`, `src/pegasus_data/normalize/engine.py`, `src/pegasus_data/linkage/roles.py`, `src/pegasus_data/persist/duck.py`
 
 **Context.** A record's identity is `_record_key`, the MD5 of its own fields in name order (a null hashed as a
 marker), numbered for exact duplicates within a file (`linkage.identity`). The build stamped it on every row and the

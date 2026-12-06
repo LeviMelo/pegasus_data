@@ -1,7 +1,9 @@
 ## ADR-0067: A fresh catalog starts from the shipped seed
 
 **Date:** 2026-09-28. **Status:** active. **Supersedes:** ADR-0029 (the
-crawled map ships as `tree.parquet`). **Amends:** ADR-0046 (resource tiers).
+crawled map ships as `tree.parquet`). **Amends:** ADR-0046 (resource tiers), ADR-0037 (bindings ship in the seed, not `bindings.parquet`).
+**Binds:** `src/pegasus_data/catalog/seed.py`, `src/pegasus_data/catalog/store.py`, `scripts/build_resources.py`
+**Rests on:** INV-fresh-catalog-is-seed
 
 **Context.** On a fresh install (live runs 2026-09-28):
 - `info()` failed with a raw `sqlite3.OperationalError`, and `search()` failed

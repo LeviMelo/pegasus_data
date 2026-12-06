@@ -1,6 +1,7 @@
 ## ADR-0255: A spreadsheet row short of a cell is realigned by declaration
 
 **Date:** 2026-11-28. **Status:** active. **Request:** nees-gt-ms, reading the FNS's transfers by group.
+**Binds:** `src/pegasus_data/intake.py`, `src/pegasus_data/curation/intake.yml`
 
 **Context.** 41 FNS units of 2022-2025 landed with their rows' sum far from the sheet's printed total (2024-SE: 1.94
 billion stated, 2.5 × 10¹⁶ summed); the total check is not enforced for this source, so they landed. The rows of the

@@ -1,5 +1,7 @@
 # The catalog's lake partitions against the disk (2026-10-15)
 
+**Regime (commit).** Recorded in commit 747c453b (2026-10-15); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Check.** Every row of the shared root's `lake_partitions` (`C:/Users/Galaxy/pegasus_core_data`) was tested for its
 Parquet file under `lake_dir`. Families checked: BNAFAR, CIH, CIHA, FA, Painel, SIASUS, SIES, SIM, SINAN, SINASC,
 SISAGUA, SNGPC, SRAG and REGIAO.

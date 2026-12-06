@@ -1,5 +1,7 @@
 # Establishment attributes as of the record
 
+**Regime (commit).** Recorded in commit 3a6342eb (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

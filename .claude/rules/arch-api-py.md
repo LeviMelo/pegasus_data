@@ -6,6 +6,12 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-column-raises**: A requested column that a generation lacks raises (MissingColumnError, naming the generations); never null-fill it silently or return an empty table that looks like an answer. Null-filling is only the caller's explicit on_missing_column='null_fill'. (checked by nothing: read it)
-- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (checked by nothing: read it)
+- **PRIN-missing-column-raises**: A requested column that a generation lacks raises (MissingColumnError, naming the generations); never null-fill it silently or return an empty table that looks like an answer. Null-filling is only the caller's explicit on_missing_column='null_fill'. (guard: tests/test_api.py)
+- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (guard: tests/test_guards.py)
 - **INV-fresh-catalog-is-seed**: A fresh catalog is the shipped seed; every door reads the catalog, never a shipped file directly, except the label pack and the geography packs. (guard: tests/test_query_api.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0073** `query()` is the one public door to data; one dataset identifier; one CLI verb: `src/pegasus_data/api.py` (`docs/decisions/ADR-0073-query-is-the-one-data-door.md`)
+- **ADR-0222** a read is one request, two sources and one finishing stage: `src/pegasus_data/api.py` (`docs/decisions/ADR-0222-one-read-request-one-finishing-stage.md`)
+- **ADR-0253** One path to a code's label, one tokenizer of a multi-valued cell, and the publication's state as `uf: `src/pegasus_data/api.py` (`docs/decisions/ADR-0253-one-label-path-one-tokenizer-and-the-publications-state.md`)

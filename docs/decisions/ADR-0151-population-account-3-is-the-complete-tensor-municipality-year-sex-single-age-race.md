@@ -1,6 +1,7 @@
 ## ADR-0151: population-account-3 is the complete tensor, municipality × year × sex × single age × race
 
 **Date:** 2026-10-05. **Status:** active (stage 1 of 3, `population-account-3`: municipalities, ages, race; stage 2, `population-account-4`, adds the forecast to 2030; stage 3, `population-account-5`, adds 1991-1999; `population-account-6`, item 7, changes the timing of the interior). **Extends** ADR-0148 (the band totals are unchanged). **Request:** the author's verdict that `population-account-2` had basic gaps (11 municipalities missing, no municipal level before 2010, five-year bands, no race).
+**Binds:** `src/pegasus_data/studies/population_tensor.py`
 
 **Context.** `population-account-2` was place × sex × five-year band, with comparable areas before 2010 and composite entities for the five municipalities created after 2010 (a `+`-joined label that no municipal lookup finds: the 15 municipalities of those entities had no row). Race is not fixed: the Parda share rose from 38.5% (2000) to 45.3% (2022).
 

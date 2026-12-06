@@ -1,6 +1,8 @@
 # ADR-0212: Only a signature read from the file contradicts another representation
 
-2026-11-05. Status: active. Amends ADR-0068 (the newest edition wins) and ADR-0071 (a representation is its full suffix).
+**Status:** active        **Date:** 2026-11-05
+**Amends:** ADR-0068 (the newest edition wins) and ADR-0071 (a representation is its full suffix).
+**Binds:** `src/pegasus_data/representations.py`
 
 ## Context
 

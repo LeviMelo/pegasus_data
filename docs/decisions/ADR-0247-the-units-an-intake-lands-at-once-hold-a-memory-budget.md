@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** the platform session, after landing SNGPC's industrialized
 sales one unit per process by hand: "the intake has no option to bound units in flight"; ADR-0240's sense of bounded.
+**Binds:** `src/pegasus_data/concurrency.py`, `src/pegasus_data/intake.py`
 
 **Context.** `adaptive_map` chooses how many units land at once by the rate they give (`concurrency.py`): it
 starts at four and knows nothing of memory beyond not adding a task under the admission floor. Each landing opened a

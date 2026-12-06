@@ -36,7 +36,7 @@ from pathlib import Path
 
 import psutil
 
-__all__ = ["admitted", "free_floor_bytes", "slot_count"]
+__all__ = ["admitted", "available_memory", "free_floor_bytes", "slot_count", "total_memory"]
 
 _GIB = 1024**3
 #: a decode's peak memory per compressed byte of its source: a 16.3 MB SIH DBC peaked at 450 MB in its worker, the full
@@ -46,11 +46,31 @@ NEED_PER_BYTE = 30
 WORKER_BASE = _GIB // 2
 
 
+def available_memory() -> int:
+    """Bytes of physical memory the OS can give now (psutil's ``available``): the one question every floor asks."""
+    return psutil.virtual_memory().available
+
+
+def total_memory() -> int:
+    """Bytes of physical memory the machine has."""
+    return psutil.virtual_memory().total
+
+
+def _env_number(name: str, text: str) -> float:
+    """An environment variable's number, with a point or a pt-BR comma (`normalize.types.number`); not a number raises."""
+    from ..normalize.types import number
+
+    value = number(text)
+    if value is None:
+        raise ValueError(f"{name}={text!r} is not a number")
+    return value
+
+
 def slot_count() -> int:
     override = os.environ.get("PEGASUS_DECODE_SLOTS")
     if override:
         return max(1, int(override))
-    return max(2, min(6, psutil.virtual_memory().total // (8 * _GIB) + 1))
+    return max(2, min(6, total_memory() // (8 * _GIB) + 1))
 
 
 def decode_workers() -> int:
@@ -61,8 +81,8 @@ def decode_workers() -> int:
 def free_floor_bytes() -> int:
     override = os.environ.get("PEGASUS_MIN_FREE_GB")
     if override:
-        return int(float(override.replace(",", ".")) * _GIB)  # pt-BR shells write 0,2
-    return int(max(4 * _GIB, 0.15 * psutil.virtual_memory().total))
+        return int(_env_number("PEGASUS_MIN_FREE_GB", override) * _GIB)  # pt-BR shells write 0,2
+    return int(max(4 * _GIB, 0.15 * total_memory()))
 
 
 def _slot_dir() -> Path:
@@ -121,17 +141,17 @@ def _acquire_slot(deadline: float):  # noqa: ANN202
 def admitted(label: str = "", size: int | None = None):  # noqa: ANN201
     """Hold a machine-wide decode slot, and start only when memory allows: the source's own need when its compressed
     ``size`` is given (`NEED_PER_BYTE`), capped by the floor (`free_floor_bytes`), else the floor."""
-    wait = float(str(os.environ.get("PEGASUS_ADMISSION_WAIT", 1800)).replace(",", "."))
+    wait = _env_number("PEGASUS_ADMISSION_WAIT", os.environ.get("PEGASUS_ADMISSION_WAIT", "1800"))
     started = time.monotonic()
     deadline = started + wait
     handle = _acquire_slot(deadline)
     try:
         floor = free_floor_bytes() if size is None else min(free_floor_bytes(), size * NEED_PER_BYTE + WORKER_BASE)
-        while psutil.virtual_memory().available < floor:
+        while available_memory() < floor:
             if time.monotonic() > deadline:
                 warnings.warn(
                     f"decode of {label or 'a source'} started with only "
-                    f"{psutil.virtual_memory().available / _GIB:.1f} GiB free after waiting {wait:.0f}s",
+                    f"{available_memory() / _GIB:.1f} GiB free after waiting {wait:.0f}s",
                     ResourceWarning, stacklevel=3,
                 )
                 break

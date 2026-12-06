@@ -1,5 +1,7 @@
 # A national link year needs about 3 GB, not 6-7, with DuckDB held to 2 GB (2026-11-24)
 
+**Regime (commit).** Recorded in commit 549e2ab7 (2026-11-24); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Regime: pegasus_data before and after this commit; home `C:\Users\Galaxy\pegasus_core_data`; `linked_deaths("SIH-RD",
 ["0403010314"], years=2019, geography="BR", match="procedure", link_name="sih_admissions_to_sim")`, refresh.
 

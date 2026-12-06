@@ -1,6 +1,8 @@
 ## ADR-0062: Width is matched per value; a codelist is never filtered by a column's curated width
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0015 (exact width).
+**Binds:** `src/pegasus_data/view.py`
+**Rests on:** PRIN-exact-width
 
 **Context.** `view._render_table._lookup` read each codelist filtered to the
 field's curated `token_rule.width`, even for single-valued columns.

@@ -1,6 +1,7 @@
 # ADR-0167: a link is judged by a placebo that reaches its blocks and by validations that were held out
 
 **Date:** 2026-10-14. **Status:** accepted. Revises ADR-0107, ADR-0110, ADR-0111, ADR-0113.
+**Binds:** `src/pegasus_data/linkage/placebo.py`, `src/pegasus_data/linkage/engine.py`, `src/pegasus_data/linkage/store.py`, `src/pegasus_data/linkage/model.py`
 
 **Context.** The 2026-10-14 review of the linkage code measured three ways a run could be "viable" without evidence.
 (1) The probabilistic placebo moved every left date by +400 days. For a one-year run the partner side covers one or two

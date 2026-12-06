@@ -1,6 +1,8 @@
 # ADR-0166: a place is `where` or a `mark`, defined once; care flows are derived from the roles
 
 **Date:** 2026-10-14. **Status:** accepted. Amends ADR-0144.
+**Binds:** `src/pegasus_data/semantics/column_roles.py`, `src/pegasus_data/proximity.py`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.** A place column states `model: where` or `mark` (or stratum, dimension, link_only, excluded), and
 nothing in the code said what the first two mean. The only definition was a docstring in PegaSUS, written after SIM's

@@ -1,5 +1,7 @@
 ## 2026-08-30 — The build spent an hour labelling nothing
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3u on 2026-09-28; text unchanged.*
 
 ## 3u. The build spent an hour labelling nothing (2026-08-30)

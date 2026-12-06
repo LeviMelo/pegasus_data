@@ -1,5 +1,7 @@
 # Exact chance agreement on equality, national SIH deaths → SIM
 
+**Regime (commit).** Recorded in commit 9e1d282e (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

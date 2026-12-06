@@ -1,6 +1,9 @@
 # ADR-0206: A SIDRA table says whether its numbers are the universe or a sample
 
-2026-10-24. Status: active. Builds on ADR-0142 (the SIDRA interface).
+**Status:** active        **Date:** 2026-10-24
+**Binds:** `src/pegasus_data/sidra/notes.py`, `src/pegasus_data/curation/sidra/notes.yml`
+
+Builds on ADR-0142 (the SIDRA interface).
 
 ## Context
 

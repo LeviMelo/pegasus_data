@@ -6,4 +6,11 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (checked by nothing: read it)
+- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: capability build-a-path-in-the-home (/ 'lake', / 'registries', / 'modelled' outside config.py and locate.py): arch.py check and ratchet refuse it; none today. Globbing another store's layout has no pattern)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0142** SIDRA is read through one general interface: a metadata registry, a planner under the measured limit: `src/pegasus_data/sidra/client.py`, `src/pegasus_data/sidra/planner.py`, `src/pegasus_data/sidra/store.py` (`docs/decisions/ADR-0142-sidra-through-one-general-interface.md`)
+- **ADR-0179** Registries follow the root in use, one decision names the labelling table, and the SIDRA registry fo: `src/pegasus_data/sidra/registry.py` (`docs/decisions/ADR-0179-registries-follow-the-root-and-one-decision-names-the-labelling-table.md`)
+- **ADR-0183** The price index is a SIDRA series; deflation is the ratio of two index numbers: `src/pegasus_data/sidra/prices.py` (`docs/decisions/ADR-0183-the-price-index-is-a-sidra-series-and-deflation-is-a-ratio.md`)
+- **ADR-0206** A SIDRA table says whether its numbers are the universe or a sample: `src/pegasus_data/sidra/notes.py` (`docs/decisions/ADR-0206-a-sidra-table-says-whether-its-numbers-are-the-universe-or-a-sample.md`)

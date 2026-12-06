@@ -1,5 +1,7 @@
 # SIH 2008–2010 labels: the label pack chose a vintage before a system
 
+**Regime (commit).** Recorded in commit d2739f6a (2026-10-08); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date and regime.** 2026-10-08; pegasus-core-fixes; PegaSUS's data root (`PEGASUS_DATA_HOME=C:\Users\Galaxy\pegasus_core_data`, which holds no `lake/reference`, so every label comes from the shipped pack); logs in `data/probes/p2/`.
 
 **What was counted, and why.** SIH-RD's sex and race labels in 2008–2010. Without them PegaSUS reads nothing through a label for those years, and the linkage's sex normaliser finds no candidate, so the three SIH links of 2010 were stored as not viable (OPEN_QUESTIONS 73).

@@ -1,5 +1,7 @@
 ## 2026-08-18 — The previous inventory of DATASUS was missing a third of it
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §0 on 2026-09-28; text unchanged.*
 
 ## 0. The headline

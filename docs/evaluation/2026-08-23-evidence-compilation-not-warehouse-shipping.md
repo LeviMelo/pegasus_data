@@ -1,5 +1,7 @@
 ## 2026-08-23 — The next architecture is evidence compilation, not warehouse shipping
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3m on 2026-09-28; text unchanged.*
 
 ## 3m. The next architecture is evidence compilation, not warehouse shipping (2026-08-23)

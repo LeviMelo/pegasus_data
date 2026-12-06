@@ -1,5 +1,7 @@
 # Climate as context fields: one value per municipality and year
 
+**Regime (commit).** Recorded in commit 1bc58a7a (2026-10-14); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Note, 2026-10-14: the source measured here (INMET's stations) is superseded by BR-DWGD's municipal series (ADR-0178, [2026-10-14-climate-brdwgd](2026-10-14-climate-brdwgd.md)); the figures below stand as measurements of the stations.*
 
 **Date:** 2026-10-14. **Regime:** branch `fix2-climate`; station-month base read from `pegasus_core_data/lake/fields/climate`

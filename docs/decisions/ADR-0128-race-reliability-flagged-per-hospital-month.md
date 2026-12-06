@@ -1,6 +1,8 @@
 ## ADR-0128: SIH race is flagged per hospital and month, by measured rules; never relabelled
 
 **Date:** 2026-10-03. **Status:** active. Resolves OQ-66.
+**Binds:** `src/pegasus_data/quality.py`, `src/pegasus_data/curation/quality.yml`
+**Rests on:** PRIN-keep-the-raw-value
 
 **Context.**
 - **Two hospital practices produce SIH's excess "asian" (`RACA_COR` 04).**

@@ -3,6 +3,8 @@
 **Date:** 2026-11-27. **Status:** active. **Amends** ADR-0239 (its rule 3, nothing reads physical order as meaning).
 **Request:** the author's compute audit (abnc2027_neuro `papers/REVIEW_compute_audit.md`), after a field read took the
 shared machine to 88.9 GB of commit and froze it twice.
+**Amended 2026-12-06:** `papers/REVIEW_compute_audit.md` was never tracked in this repository: it is a file of the abnc2027_neuro project.
+**Binds:** `src/pegasus_data/render_groups.py`, `src/pegasus_data/persist/lake.py`, `src/pegasus_data/cubes.py`, `src/pegasus_data/fields.py`
 
 **Context.**
 - ADR-0239 sorts a closed register by its record key, then publication, so a file's competence alternates row by row.

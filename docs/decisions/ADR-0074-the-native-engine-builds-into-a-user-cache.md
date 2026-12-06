@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0059 (the
 first-party DCL decompressor).
+**Binds:** `src/pegasus_data/decode/_native/__init__.py`
+**Rests on:** INV-resources-not-written
 
 **Context.** `decode/_native` compiled `pegasus_blast.c` on first use:
 - It looked for `cl.exe` at one hardcoded path, `C:\Program Files\Microsoft

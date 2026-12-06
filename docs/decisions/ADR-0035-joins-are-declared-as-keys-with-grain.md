@@ -1,6 +1,7 @@
 ## ADR-0035: Joins are declared as keys with each side's grain, not as dataset pairs
 
 **Date:** 2026-08-21. **Status:** active.
+**Binds:** `src/pegasus_data/curation/joins.yml`
 
 **Context.** How datasets connect existed only as prose inside gotchas ("joins
 to SIH.RD on the AIH number"), readable by a person and by nothing else

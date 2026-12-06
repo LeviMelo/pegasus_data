@@ -1,6 +1,8 @@
 ## ADR-0102: No CNPJ or CPF inside a label, wherever the label comes from
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0100.
+**Binds:** `src/pegasus_data/identifiers.py`, `src/pegasus_data/lookups.py`, `src/pegasus_data/labelpack.py`
+**Rests on:** PRIN-identifiers-pass-through
 
 **Context.**
 - **ADR-0100 cleaned only one source.** It removed identifiers from the

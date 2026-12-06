@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-28. **Status:** active. **Request:** the author's review of f30096aa (abnc2027_neuro
 `papers/TRIAL_t06b.md`, W7): "replace, never build beside" (CLAUDE.md §4).
+**Binds:** `src/pegasus_data/decode/archives.py`, `src/pegasus_data/intake.py`
+**Rests on:** PRIN-one-home-per-job
 
 **Context.** `decode/archives.py` is the package's archive module: containers told by their first bytes (zip, gzip,
 RAR, 7z, tar, LHA), member names that leave the folder refused, quotas, a discovered 7-Zip. It takes an archive's

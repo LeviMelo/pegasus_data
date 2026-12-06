@@ -8,5 +8,12 @@ paths:
 
 - **INV-catalog-only-memory**: The catalog is the only memory; everything else (lake, reference warehouse, compendium, cube cache) is derived and rebuildable from it and the blobs. (checked by nothing: read it)
 - **INV-identity-is-logical-id**: A file's identity is its filename-derived logical_id, not its path; moving a file on the server keeps its identity. (guard: tests/test_reconcile.py)
-- **INV-resources-not-written**: resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory. (checked by nothing: read it) (in `catalog/seed.py`)
+- **INV-resources-not-written**: resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory. (guard: tests/test_guards.py) (in `catalog/seed.py`)
 - **INV-fresh-catalog-is-seed**: A fresh catalog is the shipped seed; every door reads the catalog, never a shipped file directly, except the label pack and the geography packs. (guard: tests/test_query_api.py) (in `catalog/seed.py`, `catalog/store.py`)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0016** Derived state is replaced, never accumulated; a catalog that disagrees with its schema is refused: `src/pegasus_data/catalog/store.py` (`docs/decisions/ADR-0016-derived-state-is-replaced-never-accumulated.md`)
+- **ADR-0067** A fresh catalog starts from the shipped seed: `src/pegasus_data/catalog/seed.py`, `src/pegasus_data/catalog/store.py` (`docs/decisions/ADR-0067-a-fresh-catalog-starts-from-the-shipped-seed.md`)
+- **ADR-0082** One label decision for query and compile; reads never hold the catalog: `src/pegasus_data/catalog/store.py` (`docs/decisions/ADR-0082-one-label-decision-and-reads-never-hold-the-catalog.md`)
+- **ADR-0163** one shared read-only catalog connection per process, reads remembered until `data_version` moves: `src/pegasus_data/catalog/store.py` (`docs/decisions/ADR-0163-one-shared-catalog-connection-with-exact-memoised-reads.md`)

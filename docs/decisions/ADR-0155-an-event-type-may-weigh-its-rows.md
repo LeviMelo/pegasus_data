@@ -1,6 +1,7 @@
 # ADR-0155: an event type may weigh its rows
 
 **Date:** 2026-10-09. **Status:** accepted. Resolves OQ-75.
+**Binds:** `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/curation/datasets/declared.yml`
 
 **Context.** Each event type counted one event per row after status and consolidation. In SIA's production files a
 row is a quantity of one procedure. PA's consolidated BPA holds up to 95,404 procedures on a row: AC 2023-01 has

@@ -1,6 +1,8 @@
 ## ADR-0076: A query states its download before anything moves, and is bounded by default
 
 **Date:** 2026-09-28. **Status:** active.
+**Binds:** `src/pegasus_data/_query_engine/planner.py`, `src/pegasus_data/_query_engine/coverage.py`, `scripts/live.py`
+**Amended 2026-12-06:** `_query_engine/capabilities.py` was removed (commit `1e92e5aa`); `download_estimate` is now in `src/pegasus_data/_query_engine/coverage.py`.
 
 **Context.**
 - `query()` inherited `fetch()`'s guard: refuse above 4 GiB of *selected*

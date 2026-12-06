@@ -1,65 +1,44 @@
 # pegasus_data: status
 
-Generated from the model, the log and the open work (commit cfcf32bc). The paragraph on where the project is and what comes next is written by hand, above this line in STATUS.md.
+Generated from the model, the log and the open work (commit 66b6c2fb). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
 
-## Debts: 32 second implementations, the place most decisions rest on first
+## Debts: 16 places where a pattern finds a job done beside its home
 
-- `sources/tuss.py` does "read a spreadsheet (xls, xlsx, ods) as a table" beside its home (11 decisions name its component)
-- `sources/tuss.py` does "open an archive (zip, RAR, 7z, tar, LHA)" beside its home (11 decisions name its component)
-- `sources/sigtap.py` does "open an archive (zip, RAR, 7z, tar, LHA)" beside its home (11 decisions name its component)
-- `sources/ibge_tracts.py` does "read a spreadsheet (xls, xlsx, ods) as a table" beside its home (11 decisions name its component)
-- `sources/ibge_tracts.py` does "open an archive (zip, RAR, 7z, tar, LHA)" beside its home (11 decisions name its component)
-- `sources/ibge_links.py` does "read a spreadsheet (xls, xlsx, ods) as a table" beside its home (11 decisions name its component)
-- `sources/ibge_cnefe.py` does "open an archive (zip, RAR, 7z, tar, LHA)" beside its home (11 decisions name its component)
-- `sources/ibge_arranjos.py` does "open an archive (zip, RAR, 7z, tar, LHA)" beside its home (11 decisions name its component)
-- `sources/census_commuting.py` does "read a spreadsheet (xls, xlsx, ods) as a table" beside its home (11 decisions name its component)
-- `sources/census_commuting.py` does "open an archive (zip, RAR, 7z, tar, LHA)" beside its home (11 decisions name its component)
-- `sources/census_codes.py` does "open an archive (zip, RAR, 7z, tar, LHA)" beside its home (11 decisions name its component)
-- `sources/anac_air.py` does "read a spreadsheet (xls, xlsx, ods) as a table" beside its home (11 decisions name its component)
+A pattern matches text, so each is a candidate until read: a real second implementation stays here until it is moved; a help text or a name that only mentions the job goes to the capability's `not_the_job`.
 
-## Stated and checked by nothing
+- `semantics/label_bindings.py`: "pad or strip a code to another width (forbidden by PRIN-exac" (71 decisions name its component)
+- `sources/sigtap.py`: "keep a derived file: write it under a temporary name and swa" (19 decisions name its component)
+- `sources/ibge_localidades.py`: "place a municipality written by code: geography.place_six / " (19 decisions name its component)
+- `sources/ibge_cnefe.py`: "hash a file's bytes (SHA-256 in chunks): acquire.cache.sha25" (19 decisions name its component)
+- `sources/census_codes.py`: "pad or strip a code to another width (forbidden by PRIN-exac" (19 decisions name its component)
+- `studies/population_account.py`: "place a municipality written by code: geography.place_six / " (17 decisions name its component)
+- `intake.py`: "read a number written as text (decimal comma or point, optio" (11 decisions name its component)
+- `intake.py`: "place a municipality written by code: geography.place_six / " (11 decisions name its component)
+- `fields.py`: "place a municipality written by code: geography.place_six / " (8 decisions name its component)
+- `fields.py`: "pad or strip a code to another width (forbidden by PRIN-exac" (8 decisions name its component)
+- `acquire/cache.py`: "keep a derived file: write it under a temporary name and swa" (6 decisions name its component)
+- `catalog/seed.py`: "keep a derived file: write it under a temporary name and swa" (5 decisions name its component)
 
-- 23 capabilities
-- 7 invariants
-- 74 concepts
+## Stated and enforced by nothing
 
-## Other projects reach 22 names that are not exported
+- 12 capabilities
+- 1 invariants with no test or check named
+- 1 principles enforced by nothing
 
-- `geography`: pegasus_project, nees-gt-ms, abnc2027_neuro
-- `modelled`: pegasus_project, abnc2027_neuro
-- `linkage`: pegasus_project, abnc2027_neuro
-- `semantics`: pegasus_project, nees-gt-ms
-- `locate`: pegasus_project
-- `_request`: pegasus_project
-- `extract`: pegasus_project, abnc2027_neuro
-- `fields`: pegasus_project, abnc2027_neuro
-- `_query_engine`: pegasus_project
-- `decode`: pegasus_project
-- `sources`: pegasus_project
-- `resources`: pegasus_project
-- `retrieve`: pegasus_project
-- `conditions`: nees-gt-ms
-- `normalize`: nees-gt-ms
-- `snapshot`: nees-gt-ms
-- `rates`: abnc2027_neuro
-- `api`: abnc2027_neuro
-- `proximity`: abnc2027_neuro
-- `sidra`: abnc2027_neuro
-- `config`: abnc2027_neuro
-- `procedure_window as pd_window`: abnc2027_neuro
+## Open questions: 48
 
-## Open questions: 45
-
-- OQ-3 ** (2026-10-04, re-measured over every column present in data: 175 coded columns reached no table; 84 still do
-- OQ-8 ** (2026-10-04: 185 columns in data had no official name; 156 still do, chiefly SIA UO (74), legacy APAC, SIH 
-- OQ-17 **`V.pii_disclosure`.** Real professional and director CPFs, and re-identifiable patient records carrying HIV 
-- OQ-18 **Does `CNS_PAC` in PAINEL_ONCOLOGIA and CMD behave like SIASUS's obfuscated CNS?** It appears in 11,628 files
-- OQ-22 **Exhaustiveness is true of one crawl.** "207,030 data files, 100% bound to a declared dataset" means nothing 
-- OQ-54 ** (2026-10-04: all eight large APAC `.duck.zip` exports are now described, 5.8 + 6.6 GB fetched whole from th
-- OQ-56 **Did public SINAN files carry `DT_NASC` before the post-LGPD rewrite?** (2026-10-04: microdatasus's SINAN sam
-- OQ-60 ** (BASE_AIH1 answered 2026-10-04 from a 100,000-row sample read over HTTP: `CO_IDADE_SIH` is the packed unit+
-- OQ-61 **Values no source names and no other column settles.** (SIH-SP `SERV_CLA` 000000 measured 2026-09-30 against 
-- OQ-64 ** (2026-10-04 audit by exact field name over every local document: 10 confirmed, 1 contradicted (SIM NUMERODO
+- 3 **Code-bearing columns no table decodes.** On the 40 held datasets' latest partitions 954 coded columns are la
+- 8 **Fields TabNet names only at roll-up level.** 156 columns in data have no official name (chiefly SIA UO (74),
+- 17 **`V.pii_disclosure`.** Public SIASUS files publish real professional and director CPFs and re-identifiable pa
+- 18 **Does `CNS_PAC` in PAINEL_ONCOLOGIA and CMD behave like SIASUS's obfuscated CNS?** In 11,628 files of two sys
+- 22 **Exhaustiveness is true of one crawl.** "Every data file bound to a declared dataset" holds of the tree as la
+- 54 **Schemas a header read cannot learn.** All eight large APAC `.duck.zip` exports are described (`fat_apac_<typ
+- 56 **Did public SINAN files carry `DT_NASC` before the post-LGPD rewrite?** Every SINAN file on the tree is dated
+- 60 **What do the fields without any layout mean?** SIA UO's 74 fields, PQ's 14 and PR's 18, and BASE_AIH1's `CO_F
+- 61 **Values no source names and no other column settles.** SIA `*_GRAHIS`, `AQ_TRANTE`, `NACION_PAC`, `ETNIA`; CI
+- 64 **Which of the inferred variable descriptions are wrong?** 551 descriptions are `source: inferred` (2026-12-03
+- 68 **Which 76 SIH-RD 2022 admissions does TabNet leave out?** Principal AIHs (`IDENT` 1, distinct `N_AIH`) give 1
+- 69 **The SIH morbidity list has no ICD mapping.** TabNet's `niuf.def` reads `LISTA10.CNV`, which maps TabNet's de
 
 ## Plans: 13
 
@@ -79,5 +58,5 @@ Generated from the model, the log and the open work (commit cfcf32bc). The parag
 
 ## The log
 
-- 256 decisions, 246 in force; 41 of 79 components have no decision naming them
-- 265 measurements; 173 do not say which commit they measured
+- 261 decisions, 251 in force; 12 of 79 components have no decision naming them
+- 268 measurements; 0 do not say which commit they measured

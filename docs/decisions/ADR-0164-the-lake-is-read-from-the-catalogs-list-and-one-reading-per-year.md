@@ -1,6 +1,8 @@
 # ADR-0164: the lake is read from the catalog's list of partitions, and a year is read once
 
 **Date:** 2026-10-14. **Status:** accepted.
+**Binds:** `src/pegasus_data/persist/lake.py`, `src/pegasus_data/_query_engine/coverage.py`
+**Rests on:** PRIN-missing-column-raises
 
 **Context.** Four defects of the read path shared one cause: the read decided what the lake held by walking its
 directories and what a dataset's year was by selecting every file of it.

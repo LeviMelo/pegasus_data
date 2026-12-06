@@ -1,6 +1,8 @@
 # ADR-0192: an intake month is read with its zero, an outcome is counted over its population, and a field says its grain
 
 **Date:** 2026-10-14. **Status:** accepted. **Amends:** ADR-0162 (the intake's period derivation and its shares). **Origin:** BACKLOG 5.5 (SISAGUA as a monthly context) found SISAGUA already landed (ADR-0162, 2026-10-11) and read its months, which were wrong.
+**Binds:** `src/pegasus_data/intake.py`, `src/pegasus_data/semantics/intake_declarations.py`, `src/pegasus_data/curation/intake.yml`
+**Rests on:** PRIN-missing-is-not-zero
 
 **Context.** Measured on the shared lake (`pegasus_core_data`, built 2026-10-11) and the Portal's 2018 file:
 - **Months 1-9 had no month.** `period: {type: parts}` took the month from `NU_MES` only when it matched `^(1[0-2]|[1-9])$`. The surveillance files write `01`..`09`, so those landed with `_MONTH` null: 7,895,234 of 34,195,729 surveillance basic rows (23 %) had a month, and every `grain: month` field of the three surveillance families folded January-September into one null-month row per municipality and year. Santa Maria (431690) 2018 had E. coli rows for October, November, December and one null-month row of 341 of its 534 analyses. SNGPC's `NU_MES_VENDA` is padded the same way (121.0 M of 528.5 M industrialised rows and 2.2 M of 11.8 M compounded rows have a month). The control files write `1`..`12` and were right.

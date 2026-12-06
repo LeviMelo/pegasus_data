@@ -1,6 +1,8 @@
 ## ADR-0118: Seven-digit IBGE municipality codes decode against a seven-digit table
 
 **Date:** 2026-09-30. **Status:** active. **Part of:** ADR-0087.
+**Binds:** `src/pegasus_data/persist/reference.py`, `src/pegasus_data/curation/variables/sinan/_shared.yml`
+**Rests on:** PRIN-exact-width
 
 **Context.**
 - **Every DATASUS municipality table is six digits** (`BR_MUNICIPALFA` and

@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** the `registry` role in
 `curation/codelists.yml` (held out of the pack), ADR-0063, ADR-0084.
+**Binds:** `src/pegasus_data/registry.py`, `src/pegasus_data/persist/reference.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.**
 - **Establishments had no names.** Every establishment code was shown bare,

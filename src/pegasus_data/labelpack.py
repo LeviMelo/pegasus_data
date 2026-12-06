@@ -42,7 +42,6 @@ import difflib
 import re
 import sqlite3
 import tempfile
-import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -53,6 +52,7 @@ from .catalog.store import CatalogStore
 from .identifiers import LABEL_PREFIX, strip_label_prefix
 from .normalize.time import add_months, year_bounds, year_of
 from .persist.decisions import borrowed_labels_allowed, historical_labels, note_borrowed, note_pack_fallback
+from .textenc import fold
 
 __all__ = [
     "LabelPackReport",
@@ -227,10 +227,8 @@ def codebook_limits() -> tuple[int, int]:
 
 def _meaning_tokens(label: str) -> list[str]:
     """Lower-case, accent-free alphanumeric tokens: what is left of a label once case,
-    accents, punctuation and spacing are taken out."""
-    text = unicodedata.normalize("NFKD", label)
-    text = "".join(ch for ch in text if not unicodedata.combining(ch)).casefold()
-    return re.findall(r"[0-9a-z]+", text)
+    accents, punctuation and spacing are taken out (`textenc.fold`)."""
+    return re.findall(r"[0-9a-z]+", fold(label).lower())
 
 
 #: Labels that name no category: the residue a kit files under a code it has nothing

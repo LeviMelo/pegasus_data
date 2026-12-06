@@ -1,6 +1,8 @@
 ## ADR-0093: Naturality and CNPJs decode from canonical tables; every coded column leaves with a label companion
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0086, ADR-0087.
+**Binds:** `scripts/build_countries.py`, `src/pegasus_data/curation/codelists.yml`, `src/pegasus_data/curation/variables/sinasc/_shared.yml`, `src/pegasus_data/view.py`
+**Rests on:** PRIN-never-guess-a-code, PRIN-identifiers-pass-through
 
 **Context.**
 - **Naturality.** SINASC `NATURALMAE` (and SIM `NATURAL`) code a person's

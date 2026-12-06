@@ -58,6 +58,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
 
+from .normalize.types import number as read_number
 from .normalize.types import to_number
 from .semantics.column_roles import ColumnRole, declared_columns
 
@@ -393,10 +394,8 @@ def measurement(role: ColumnRole, x: Any) -> tuple[Any, Any, Any]:
         recorded = pc.and_kleene(recorded, pc.invert(pc.is_in(text, value_set=pa.array(missing, pa.string()))))
         numbers = []
         for code in missing:
-            try:
-                numbers.append(float(code.replace(",", ".")))
-            except ValueError:
-                pass
+            if (read := read_number(code)) is not None:
+                numbers.append(read)
         if numbers:
             recorded = pc.and_kleene(recorded, pc.invert(pc.is_in(value, value_set=pa.array(numbers, pa.float64()))))
     known = recorded

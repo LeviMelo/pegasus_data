@@ -1,5 +1,7 @@
 # What a categorical column is a fact about: `fact_domain` (2026-10-11)
 
+**Regime (commit).** Recorded in commit a62a53fd (2026-10-11); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Why.** PegaSUS reads every `kind: category` role of model dimension, stratum or mark as a group dimension. `mark` mixes facts about
 people or disease (SIH `MORTE`, SINAN `EVOLUCAO`) with billing and management fields (SIH `COBRANCA`, `FINANC`, `GESTAO`, `TPDISEC1-9`),
 so a study could report "group heterogeneity in COBRANCA", which says nothing about people.

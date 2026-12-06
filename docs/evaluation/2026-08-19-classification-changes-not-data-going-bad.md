@@ -1,5 +1,7 @@
 ## 2026-08-19 — Classification changes, not data going bad (CID-9/CID-10)
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3f on 2026-09-28; text unchanged.*
 
 ## 3f. Classification changes, not data going bad (2026-08-19)

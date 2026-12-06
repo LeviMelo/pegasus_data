@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-14. **Status:** active. **Amends:** ADR-0079 (inline codes had one vintage), ADR-0154 (a measure's missing codes: "no
 meaning is given to 99"), ADR-0180 (a default fill is declared), ADR-0184 (`percent` joins the units).
+**Binds:** `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/persist/reference.py`, `src/pegasus_data/curation/variables/sinasc/_shared.yml`, `src/pegasus_data/semantics/column_roles.py`
+**Rests on:** PRIN-sentinels-per-field, PRIN-labels-at-read-time
 
 **Context.** Two blind audits wrote papers from study folders (SINASC-DN, microcephaly Q02 in Pernambuco 2012-2019; SIA ATD, N18 in Alagoas
 2014-2023) and read tables built on these declarations:

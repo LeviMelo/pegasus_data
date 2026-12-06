@@ -1,5 +1,7 @@
 # Link discovery, national 2022: the data reveals the hand-written keys
 
+**Regime (commit).** Recorded in commit 6b232c1b (2026-10-02); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-02.
 
 **Regime:**

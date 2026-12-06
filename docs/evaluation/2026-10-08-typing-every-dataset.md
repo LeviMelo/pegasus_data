@@ -1,5 +1,7 @@
 # Typing every dataset: all 166 catalog datasets carry roles and every column a note
 
+**Regime (commit).** Recorded in commit 63aa271b (2026-10-08); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date and regime.** 2026-10-08; branch pegasus-core-fixes, on the repo's own data home.
 - Evidence: `scripts/role_evidence.py <DATASET>` writes one sheet per dataset under `data/probes/review/`. Each column's sheet holds its variable note, its form layout and a value profile. The profile reads the latest file. A column absent there is read from its own last year; a file that will not read gives way to the year before.
 - Drafts: `scripts/draft_column_roles.py`, which now covers every (system, series) in the catalog.

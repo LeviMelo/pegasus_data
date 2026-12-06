@@ -946,6 +946,14 @@ def _women_year(settings: Any, name: str, year: int, first_year: int, shifts: li
     return out, controls
 
 
+def _class_of(ng: Any, edges: Any) -> np.ndarray:
+    """The municipality class of each ``ng`` by ``class_edges``: 0 below the first edge, ``len(edges)`` at or above the
+    last. An unknown ``ng`` (null) is put past every class, where no class up to ``max_class`` counts it."""
+    found = bands(ng, (-np.inf, *edges))
+    found[found < 0] = len(edges)
+    return found
+
+
 def women_deaths(settings: Any, name: str, years: list[int], decl: dict[str, Any], log: Any) -> pa.Table:
     """The women's deaths table of ``build``: the recorded colour and the partner mother's, whether linked, the death's
     municipality class (``stratum``: the mother groups the births hold, by ``class_edges``) and ``chance``, the rate at which
@@ -958,14 +966,14 @@ def women_deaths(settings: Any, name: str, years: list[int], decl: dict[str, Any
     for year in years:
         t, controls = _women_year(settings, name, year, int(decl["births_from"]), [int(s) for s in decl["control_shifts"]], log)
         t = t.filter(pc.is_valid(t["uf"]))
-        klass = np.digitize(np.asarray(t["ng"].to_numpy(zero_copy_only=False)), edges)
+        klass = _class_of(t["ng"], edges)
         chance_of = {}
         for c in range(max_class + 1):
             n_c = int((klass == c).sum())
             if n_c == 0:
                 continue
             p = sum(n for shift in controls.values() for (ng, _age), n in shift.items()
-                    if int(np.digitize(ng, edges)) == c) / len(controls)
+                    if int(_class_of([ng], edges)[0]) == c) / len(controls)
             chance_of[c] = p / n_c
         mask = pa.array(klass <= max_class)
         t = t.filter(mask)
@@ -1038,11 +1046,11 @@ def own_birth_deaths(settings: Any, population: Population, years: list[int], de
             for (ng, age), n in shift.items():
                 b = int(population.band(np.array([age]))[0])
                 if b >= 0:
-                    control[int(np.digitize(ng, edges)), b] += n / len(controls)
+                    control[int(_class_of([ng], edges)[0]), b] += n / len(controls)
         parts.append(t)
     t = pa.concat_tables(parts)
     t = t.filter(pc.is_valid(t["uf"]))
-    klass = np.digitize(np.asarray(t["ng"].to_numpy(zero_copy_only=False)), edges)
+    klass = _class_of(t["ng"], edges)
     band = population.band(np.asarray(t["age"].to_numpy(zero_copy_only=False), dtype=float))
     chance = np.zeros(t.num_rows)
     for c in range(max_class + 1):

@@ -1,5 +1,7 @@
 # A monthly intake unit is the publication of its month (2026-10-24)
 
+**Regime (commit).** Recorded in commit c5a113d1 (2026-10-24); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Check.** `plan("SNGPC-IND", period="2014-01")` said "Publication resolution: year" and read the 12 monthly part files of 2014
 (58,625,324 rows) for a month of 4,543,907. What was counted: the plan's resolution and lake files, and the rows a month's
 `query` returns against the row count of the part files' own Parquet metadata (read directly) and against `_MONTH` /

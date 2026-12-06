@@ -1,5 +1,7 @@
 # SIM-DOFET's residence column across layout generations; source notes (2026-10-10)
 
+**Regime (commit).** Recorded in commit f0d1efb7 (2026-10-10); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Regime: branch `pegasus-core-fixes`, PegaSUS's data root (`pegasus_core_data`), lake years read from it.
 
 **The failure.** `count_events('SIM-DOFET', 'foetal_death', by=['MUNIRES'])` raised `MissingColumnError` for 2010.

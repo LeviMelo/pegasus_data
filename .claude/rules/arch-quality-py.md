@@ -6,5 +6,9 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-never-guess-a-code**: Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded. (checked by nothing: read it)
-- **PRIN-data-facts-are-declared**: Facts about the data live in curation YAML, not code: no column names, code meanings ('1' means SUS), system branches (== 'SIM'), dataset lists, thresholds or published tables in Python. Declare them (roles, fields.yml, codelists.yml, products.yml, quality.yml) and read them. (checked by nothing: read it)
+- **PRIN-never-guess-a-code**: Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded. (guard: capabilities read-a-sex-from-its-label and give-a-code-its-label-by-hand: arch.py ratchet refuses a new line reading a sex from a label's letter or writing a hand code-to-label dict outside their homes; it guards new lines only (today's copies are their debts))
+- **PRIN-data-facts-are-declared**: Facts about the data live in curation YAML, not code: no column names, code meanings ('1' means SUS), system branches (== 'SIM'), dataset lists, thresholds or published tables in Python. Declare them (roles, fields.yml, codelists.yml, products.yml, quality.yml) and read them. (guard: capability branch-on-a-system-name (== 'SIM', in ('SIHSUS', ...)): arch.py ratchet refuses a new line; new lines only, none today. Column names, dataset lists and thresholds in code have no pattern and stay unguarded)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0128** SIH race is flagged per hospital and month, by measured rules; never relabelled: `src/pegasus_data/quality.py` (`docs/decisions/ADR-0128-race-reliability-flagged-per-hospital-month.md`)

@@ -29,6 +29,8 @@ import tempfile
 import warnings
 from pathlib import Path
 
+from ...persist.staging import publish
+
 _HERE = Path(__file__).resolve().parent
 _SOURCE = _HERE / "pegasus_blast.c"
 
@@ -112,7 +114,7 @@ def _build_library(target: Path) -> bool:
             except (OSError, subprocess.TimeoutExpired):
                 continue
             if result.returncode == 0 and built.exists():
-                os.replace(built, target)  # atomic: another process never loads half a DLL
+                publish(built, target)  # atomic: another process never loads half a DLL
                 return True
     return False
 

@@ -1,6 +1,7 @@
 ## ADR-0019: SIGTAP is read from the Ministry's own export, over HTTP, with layout-driven parsing
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/sources/sigtap.py`, `scripts/build_sigtap.py`
 
 **Context.** The TAB kits carry procedure tables (`TPROC`, `TPROC10`, `EMUSO`)
 for their own era, enough to decode a code to a description. Procedure

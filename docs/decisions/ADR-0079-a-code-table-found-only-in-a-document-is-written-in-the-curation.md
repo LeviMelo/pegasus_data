@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0072 (compiled
 bindings), ADR-0012 (codelists come from the TabWin kits).
+**Binds:** `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/persist/reference.py`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.**
 - Every label came from a TabWin `.CNV` or `.DBF` table, carried in the label

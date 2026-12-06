@@ -3,6 +3,7 @@
 **Date:** 2026-11-21. **Status:** active. **Amends** ADR-0145 item 3 (the 2022 census raked to the PES margins).
 **Request:** the author, 2026-11-21: the census is the truth to model on, and of the raw count and IBGE's corrected
 population, IBGE's corrected.
+**Binds:** `src/pegasus_data/studies/population_account.py`, `src/pegasus_data/studies/population_tensor.py`
 
 **Context.** The account took IBGE's reconciliation (the *Projeções, Revisão 2024*, as POPSVS carries it by state, sex
 and age) for 2000 and 2010, and for 2022 its own rake of the census onto the three PES margins. The two treatments of

@@ -1,6 +1,8 @@
 ## ADR-0049: Supramunicipal geography is compiled from the label pack, keyed by system and window, and health macroregion is not shipped
 
 **Date:** 2026-08-27. **Status:** active.
+**Binds:** `src/pegasus_data/geography.py`, `src/pegasus_data/curation/geography.yml`
+**Rests on:** PRIN-codelist-keyed-by-system
 
 **Context.** `normalize/geo.py` canonicalised a municipality and stopped;
 "which health region is this in" had no answer

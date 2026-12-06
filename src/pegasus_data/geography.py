@@ -1084,6 +1084,7 @@ def mesh_file(level: str = "municipality", quality: str = "minima", root: str | 
     import shutil
 
     from .config import load_settings
+    from .persist.kept import write_atomic
     from .transport import download
 
     if level not in MESH_LEVELS or quality not in ("minima", "intermediaria", "maxima"):
@@ -1096,11 +1097,12 @@ def mesh_file(level: str = "municipality", quality: str = "minima", root: str | 
     with got.open("rb") as handle:
         gzipped = handle.read(2) == bytes((0x1F, 0x8B))
     if gzipped:
-        tmp = target.with_name(target.name + ".tmp")
-        with gzip.open(got, "rb") as src, tmp.open("wb") as out:
-            shutil.copyfileobj(src, out, 1 << 24)
-        got.unlink()
-        tmp.replace(target)
+        def gunzip(tmp: Path) -> None:
+            with gzip.open(got, "rb") as src, tmp.open("wb") as out:
+                shutil.copyfileobj(src, out, 1 << 24)
+            got.unlink()
+
+        write_atomic(target, gunzip, require_nonempty=False)
     else:
         got.replace(target)
     return target
@@ -1157,9 +1159,8 @@ def place_points(lon: Any, lat: Any, *, mesh_path: str | Path | None = None, roo
 def point_sources(cache_dir: str | Path) -> dict[str, Path]:
     """The IBGE file the points pack is built from beside the mesh (`mesh_file`) and the grade (`sources.ibge_grade`), the
     localities, downloaded once into ``cache_dir``."""
-    import shutil
-    import zipfile
-
+    from .decode.archives import ArchiveFile
+    from .persist.kept import write_atomic
     from .transport import download
 
     cache = Path(cache_dir)
@@ -1170,13 +1171,12 @@ def point_sources(cache_dir: str | Path) -> dict[str, Path]:
         if not target.is_file():
             got = download(url, target.with_name(target.name + ".dl"), timeout=7200)
             if url.endswith(".zip"):
-                tmp = target.with_suffix(target.suffix + ".tmp")
-                with zipfile.ZipFile(got) as archive:
-                    member = next(n for n in archive.namelist() if n.endswith(".gpkg"))
-                    with archive.open(member) as src, tmp.open("wb") as dst:
-                        shutil.copyfileobj(src, dst, 1 << 24)
-                got.unlink()
-                tmp.replace(target)
+                def unpack(tmp: Path, got: Path = got) -> None:
+                    with ArchiveFile(got) as archive:
+                        archive.extract(next(n for n in archive.names() if n.endswith(".gpkg")), tmp)
+                    got.unlink()
+
+                write_atomic(target, unpack, require_nonempty=False)
             else:
                 got.replace(target)
         out[name] = target

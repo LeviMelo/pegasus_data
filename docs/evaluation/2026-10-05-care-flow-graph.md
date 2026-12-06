@@ -1,5 +1,7 @@
 ## Care-flow graph: SIH-RD residence -> hospital municipality, 2019 and 2022
 
+**Regime (commit).** Recorded in commit 9d0b149b (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Scripts.** `pegasus-data graph SIH-RD --period Y --root C:/Users/Galaxy/pegasus_core_data` (`--to establishment`, `--by COMPLEX`, `--derive ...`); analyses `data/probes/care_flow/{analyse,sweep,disagree,complexity,years}.py`, outputs `*.parquet`, `*.analysis.json`, `sweep.json`, `years.summary.json`. **Regime:** branch `pegasus-core-fixes` (ADR-0144), core data home, 2026-10-05. Only 2019 and 2022 were run (the other years queued behind shared heavy slots and were not waited on).
 
 **Counted and why.** Admissions (IDENT=1, one per N_AIH) by residence and by hospital municipality: the quantity every product derives from, and one TabNet publishes independently.

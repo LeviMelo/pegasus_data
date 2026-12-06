@@ -1,6 +1,10 @@
 # ADR-0200: One data home per user, and another home is adopted, not kept
 
-2026-10-24. Status: active. Supersedes the walk-up default of `locate.default_data_home` (2026-09).
+**Status:** active        **Date:** 2026-10-24
+**Binds:** `src/pegasus_data/locate.py`, `src/pegasus_data/adopt.py`, `src/pegasus_data/discovery/listing.py`
+**Rests on:** PRIN-paths-from-the-home
+
+Supersedes the walk-up default of `locate.default_data_home` (2026-09).
 
 ## Context
 

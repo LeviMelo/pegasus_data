@@ -1,5 +1,7 @@
 ## 2026-10-05: census series across 2000, 2010 and 2022, and the census context fields (ADR-0142 amendment)
 
+**Regime (commit).** Recorded in commit e208f7c7 (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Scenario.** `pegasus-data sidra series <name> --fetch --report`, then `pegasus-data fields` for the fields declared with
 `series:`; read back through PegaSUS's `gateway.context_field` unchanged. **Artifact.** the series in
 `curation/sidra/series.yml`, the fields in `lake/fields/`. **Regime.** Data home `C:/Users/Galaxy/pegasus_core_data`,

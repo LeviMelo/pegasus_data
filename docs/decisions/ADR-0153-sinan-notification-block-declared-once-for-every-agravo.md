@@ -1,6 +1,7 @@
 # ADR-0153: SINAN's notification block is declared once, for every agravo
 
 **Date:** 2026-10-07. **Status:** accepted.
+**Binds:** `src/pegasus_data/curation/datasets/sinan_agravos.yml`, `src/pegasus_data/curation/roles/SINAN-_notification.yml`, `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/semantics/column_roles.py`
 
 ## Context
 

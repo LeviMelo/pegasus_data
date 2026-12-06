@@ -6,6 +6,15 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (checked by nothing: read it)
+- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: capability treat-a-missing-value-as-zero (Python fill_null(0)/fillna(0)/nan_to_num: arch.py ratchet refuses a new line outside its debts; new lines only; SQL COALESCE(x, 0) is not matched, its 19 hits are counts and sort keys) and tests/test_measures.py (an empty mean is undefined, a row where no column parses stays null), run by check K-guards)
 - **PRIN-official-values-not-recomputed**: What a source publishes officially is read, never recomputed: the epidemiological week in SEM_NOT/SEM_PRI (normalize.time.SOURCE_EPI_WEEK_FIELDS) is the source's own; do not derive another from a date where the source already gives the week. (guard: tests/test_normalize.py)
-- **PRIN-aggregates-are-sums**: A stored aggregate holds mergeable sums and counts (accumulator state), never a finished mean, rate or share; ratios are computed at read time from the stored sums and counts. (checked by nothing: read it)
+- **PRIN-aggregates-are-sums**: A stored aggregate holds mergeable sums and counts (accumulator state), never a finished mean, rate or share; ratios are computed at read time from the stored sums and counts. (guard: tests/test_measures.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0050** Aggregates store mergeable accumulator state in one base cuboid, built once and served without micro: `src/pegasus_data/_aggregate.py` (`docs/decisions/ADR-0050-aggregates-store-mergeable-state-in-one-base-cuboid.md`)
+- **ADR-0051** A stock measure is refused over time; no time reducer is applied in the core: `src/pegasus_data/_aggregate.py` (`docs/decisions/ADR-0051-a-stock-is-refused-over-time.md`)
+- **ADR-0057** Every qualifier a build applies to its input is recorded in the artifact's manifest: `src/pegasus_data/_aggregate.py` (`docs/decisions/ADR-0057-every-build-qualifier-is-recorded-in-the-manifest.md`)
+- **ADR-0060** A measure's source columns are the ones its dictionary row names; a `sum` may declare several: `src/pegasus_data/_aggregate.py` (`docs/decisions/ADR-0060-a-measure-reads-the-columns-its-dictionary-row-names.md`)
+- **ADR-0138** proximity graphs are edge lists, care flows are counted events, and aggregates count declared events: `src/pegasus_data/_aggregate.py` (`docs/decisions/ADR-0138-proximity-graphs-and-event-aggregation.md`)
+- **ADR-0174** a projection reads what its labels need, a row filter runs before rendering, a lake from a supersede: `src/pegasus_data/_aggregate.py` (`docs/decisions/ADR-0174-a-projection-reads-what-its-labels-need-and-a-filter-runs-before-rendering.md`)

@@ -6,4 +6,8 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **INV-resources-not-written**: resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory. (checked by nothing: read it)
+- **INV-resources-not-written**: resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory. (guard: tests/test_guards.py)
+
+## Decisions in force that bind these files (read one before changing what it decides)
+
+- **ADR-0046** Resources are packaged in four tiers, each runtime artifact with manifest identity and a lifecycle: `src/pegasus_data/_resources.py` (`docs/decisions/ADR-0046-resources-are-packaged-in-four-tiers.md`)

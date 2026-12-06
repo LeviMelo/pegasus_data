@@ -1,6 +1,8 @@
 ## ADR-0050: Aggregates store mergeable accumulator state in one base cuboid, built once and served without microdata
 
 **Date:** 2026-08-27. **Status:** active.
+**Binds:** `src/pegasus_data/measures.py`, `src/pegasus_data/_aggregate.py`
+**Rests on:** PRIN-aggregates-are-sums
 
 **Context.** The dominant workload of the sibling frontend is geography × time
 → measures, and answering it from microdata at request time is not viable.

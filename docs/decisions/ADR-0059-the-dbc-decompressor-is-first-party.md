@@ -1,6 +1,7 @@
 ## ADR-0059: The DBC decompressor is first-party: a PKWare DCL "explode" in C and in Python
 
 **Date:** 2026-08-30. **Status:** active. **Supersedes:** ADR-0007.
+**Binds:** `src/pegasus_data/decode/_native/pegasus_blast.c`, `src/pegasus_data/decode/_native/__init__.py`, `pyproject.toml`
 
 **Context.** The national SIH build's decode floor traced to one native call:
 `datasus_dbc.decompress`, a steady 5.3 s to inflate 3.5 MB, unbuffered byte I/O

@@ -42,7 +42,7 @@ from .normalize.engine import (
     plan_fingerprint,
 )
 from .normalize.geo import MunicipalityIndex
-from .normalize.time import month_of
+from .normalize.time import month_of, period_bounds
 from .persist.lake import RECORD_KEY, Lake
 from .persist.staging import prune_dead_staging, staged_tree
 from .pipeline import Pipeline, StageResult
@@ -150,7 +150,7 @@ def lake_batches(table: Any, plan: NormalizePlan, digest: str, normalized_date: 
     competencia = int(normalized_date) if normalized_date is not None and month_of(normalized_date) else None
     source_resolution = (
         "month" if competencia is not None else
-        "year" if normalized_date is not None and int(normalized_date) % 100 == 0 else
+        "year" if normalized_date is not None and period_bounds(normalized_date) is not None else
         "unknown"
     )
     # no record key: the lake computes it on read from the fields it stores (`Lake._read_derived`)

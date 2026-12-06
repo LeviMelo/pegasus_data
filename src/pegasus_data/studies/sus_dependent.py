@@ -77,11 +77,13 @@ def ans_band(label: str | None, labels: list[str]) -> str | None:
         lo, hi = int(m.group(1)), None
     else:
         return None
-    top = len(labels) - 1                                      # the open band (80+) begins at 5 * top
-    first = min(lo // 5, top)
+    from .._age import bands
+
+    # the labels' five-year bands begin at 0, 5, ..., the last (80+) open above
+    first, last = bands(np.array([lo, np.nan if hi is None else hi], dtype=float), [5 * g for g in range(len(labels))])
     if hi is None:
-        return labels[first] if lo // 5 >= top else None
-    return labels[first] if min(hi // 5, top) == first else None
+        return labels[first] if first == len(labels) - 1 else None
+    return labels[first] if last == first else None
 
 
 def december_years(root: str | Path) -> list[int]:

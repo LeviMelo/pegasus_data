@@ -1,5 +1,7 @@
 # SIH-RD 2025 republished: the lake read an older version (2026-10-25)
 
+**Regime (commit).** Recorded in commit a7dd7d02 (2026-10-25); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Check.** nees-gt-ms found 17 fewer diabetes admissions of 2025 on 25/10 than TabNet `sih/cnv/nruf.def` and than its
 own read of 23/10 (ES 3,411 → 3,406 rows; AM, MA, RN, BA, ES in September to December). Traced on `pegasus_core_data`,
 branch `stale-lake` from bb32ed8 (fix abb6088), 2026-10-25. What was counted and why: each publication's fetches against

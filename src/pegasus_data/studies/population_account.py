@@ -34,6 +34,8 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 
 import numpy as np
 
+from .._age import bands
+
 if TYPE_CHECKING:
     from ..config import Settings
     from ..semantics.curation import DatasetSemantics
@@ -390,7 +392,9 @@ def run_account(N0, deaths, births, steps, mig=None, kappa=None, lam=None, keep_
 
 # ------------------------------------------------------------------------------------------ coverage
 
-BANDS = np.minimum(np.arange(A) // 5, 16)
+#: the lower edges of the account's 17 five-year bands of age, the last (80+) open above
+BAND_EDGES = [5 * g for g in range(17)]
+BANDS = bands(np.arange(A), BAND_EDGES)
 BAND_LABELS = [f"{5 * g}-{5 * g + 4}" for g in range(16)] + ["80+"]
 
 
@@ -445,6 +449,12 @@ FEATURES = ("adult", "young", "old", "state", "micro", "urb", "lgdp")
 #: A census count's variance is ``CENSUS_NOISE · N`` (v1's fit); it sets how far an area's own rate is shrunk.
 CENSUS_NOISE = 0.95
 SIZE_CUTS = (5_000, 20_000, 100_000, 500_000)
+
+
+def size_class(size: Any, cuts: Any) -> np.ndarray:
+    """The class of each size by ``cuts``: 0 below the first cut, ``len(cuts)`` at or above the last."""
+    return bands(size, (-np.inf, *cuts))
+
 LEVELS = (0.8, 0.95)
 #: The deviation of the truth from the vital account is a random walk of drift ``h · ŷ``: its spread at horizon ``h`` is
 #: ``s·√h`` (``s`` per √year), and inside an anchored period of ``T`` years the path wanders from the straight line
@@ -503,7 +513,7 @@ def mortality_rates(settings: Any, year: int, population: np.ndarray) -> np.ndar
     t = cast("dict[str, Any]", vital_events(settings, "deaths", year, "country"))
     deaths = np.zeros((2, 17))
     known = (t["sex"] >= 0) & (t["age"] >= 0)
-    np.add.at(deaths, (t["sex"][known], np.minimum(t["age"][known].astype(int) // 5, 16)), t["events"][known])
+    np.add.at(deaths, (t["sex"][known], bands(t["age"][known], BAND_EDGES)), t["events"][known])
     return deaths / np.maximum(population, 1)
 
 
@@ -623,7 +633,7 @@ class Period:
 
     def __post_init__(self) -> None:
         self.region = self.state // 10
-        self.sizec = np.digitize(self.size, SIZE_CUTS)
+        self.sizec = size_class(self.size, SIZE_CUTS)
         self.w = 1 / (0.05**2 + 1 / np.sqrt(np.maximum(self.size, 100)))
 
     @property
@@ -886,7 +896,7 @@ def fit_schedule(periods: list[tuple[np.ndarray, np.ndarray, int]], smooth: floa
     year at 18-22): it is not spread evenly through the years."""
     out = np.zeros((2, len(SIZE_CUTS) + 1, A))
     for path, close, steps in periods:
-        cls = np.digitize(close.sum((1, 2)), SIZE_CUTS)
+        cls = size_class(close.sum((1, 2)), SIZE_CUTS)
         M = np.zeros((A - 2, A - 1))
         for a in range(1, A - 1):
             M[a - 1, max(0, a - steps):a] = 1.0
@@ -910,7 +920,7 @@ def migration_schedule(inp: Inputs) -> np.ndarray:
 
 def schedule_rates(schedule: np.ndarray, size: np.ndarray) -> np.ndarray:
     """The schedule of each place, (n, 2, A), from the place's size class."""
-    return schedule[:, np.digitize(size, SIZE_CUTS)].transpose(1, 0, 2)
+    return schedule[:, size_class(size, SIZE_CUTS)].transpose(1, 0, 2)
 
 
 def distribute_residual(path: np.ndarray, closing: np.ndarray, rates: np.ndarray | None = None) -> np.ndarray:

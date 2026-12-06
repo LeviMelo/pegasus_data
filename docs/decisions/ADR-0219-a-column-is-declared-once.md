@@ -1,7 +1,8 @@
 # ADR-0219: A column is declared once; linkage reads how it compares from the roles file
 
-2026-11-09. Status: active. Amends ADR-0109 (where linkage roles are declared); closes defect 2 of the 2026-11-08
-principles audit.
+**Status:** active        **Date:** 2026-11-09
+**Amends:** ADR-0109 (where linkage roles are declared), ADR-0107, ADR-0120, ADR-0123, ADR-0168 (they name `curation/roles.yml`, removed here: a column's linkage role is now in `curation/roles/*.yml`); closes defect 2 of the 2026-11-08 principles audit.
+**Binds:** `src/pegasus_data/linkage/roles.py`, `src/pegasus_data/semantics/column_roles.py`, `src/pegasus_data/curation/intake.yml`
 
 ## Context
 

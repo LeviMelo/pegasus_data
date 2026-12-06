@@ -1,6 +1,7 @@
 ## ADR-0005: Readers dispatch by content probe, not by suffix
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/decode/registry.py`, `src/pegasus_data/decode/lha.py`
 
 **Context.** The prior scanner excluded files by extension (defect D1,
 `docs/history/pegasus_data_ARCHITECTURE.md` §2). The `.exe` files under

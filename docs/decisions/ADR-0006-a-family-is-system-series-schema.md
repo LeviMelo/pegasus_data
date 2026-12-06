@@ -1,6 +1,7 @@
 ## ADR-0006: A family is (system, series, schema signature); format is a representation, and an archive member is a dataset
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/inventory/families.py`, `src/pegasus_data/inventory/strata.py`
 
 **Context.** The prior scan keyed families by format, so one dataset published
 as `.dbc` and as `.csv.zip` became several (defect D3,

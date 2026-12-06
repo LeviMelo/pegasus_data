@@ -1,6 +1,8 @@
 ## ADR-0018: Curation in version-controlled YAML is the manual authority rung
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/curation/README.md`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.** Three times the design created a slot for human judgement and
 left no way to write into it: `SOURCE_AUTHORITY['manual']` with nothing

@@ -152,10 +152,10 @@ class Sidra:
 
     def fetch(self, selection: Selection, *, log: Callable[[str], None] = print, every: int = 10) -> dict[str, Any]:
         """Fetch what the selection needs and is not stored. Resumable: a request whose part exists is skipped."""
-        import psutil
+        from ..decode.admission import available_memory
 
         waited = 0
-        while psutil.virtual_memory().available < MIN_FREE_BYTES:       # other jobs on the machine: wait, then say so
+        while available_memory() < MIN_FREE_BYTES:       # other jobs on the machine: wait, then say so
             if waited >= 600:
                 raise MemoryError("less than 4 GB of RAM has been free for ten minutes; not starting a SIDRA fetch")
             time.sleep(30)

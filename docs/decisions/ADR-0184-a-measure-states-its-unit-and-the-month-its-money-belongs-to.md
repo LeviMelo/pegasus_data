@@ -1,6 +1,8 @@
 ## ADR-0184: A measure states its unit, or says why it has none; an amount of money names the month it belongs to
 
 **Date:** 2026-10-14. **Status:** active. **Amends:** the role declaration of ADR-0154 (what a numeric column declares).
+**Binds:** `src/pegasus_data/semantics/column_roles.py`, `src/pegasus_data/semantics/ledger.py`, `src/pegasus_data/curation/roles/SIH-RD.yml`
+**Rests on:** PRIN-data-facts-are-declared
 
 **Context.** PegaSUS describes every declared measure of a study (mean, quartiles) and must put money in constant reais with the
 IPCA of the month the amount belongs to (`price_index`, ADR-0183). The roles of SIH-RD's `VAL_*`/`US_*` and SIA's values said

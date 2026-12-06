@@ -1,6 +1,8 @@
 ## ADR-0038: Every replacement is staged beside its target and swapped atomically, one reader-visible unit at a time
 
 **Date:** 2026-08-22. **Status:** active.
+**Binds:** `src/pegasus_data/persist/staging.py`
+**Rests on:** INV-lake-writes-staged
 
 **Context.** ADR-0016 clears derived output before rewriting it, which opens a
 window in which the artifact does not exist. Disk full, an interrupt or an

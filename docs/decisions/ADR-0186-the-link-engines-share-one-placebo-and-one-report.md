@@ -1,6 +1,9 @@
 # ADR-0186: the link engines share one placebo and one report, and a run's fingerprint reads content
 
 **Date:** 2026-10-14. **Status:** accepted. Builds on ADR-0167 (a reachable placebo, held-out validations, a fingerprint).
+**Binds:** `src/pegasus_data/linkage/placebo.py`, `src/pegasus_data/linkage/engine.py`, `src/pegasus_data/linkage/roles.py`
+**Rests on:** PRIN-one-home-per-job
+**Amended 2026-12-06:** `ctrl.py`, named in the body as the measurement of the two displacements, was a scratch script and was never tracked in this repository.
 
 **Context.** ADR-0167 fixed the probabilistic placebo and left the same job done three ways: the deterministic passes moved their
 control key by `shift_days` (+7 days, or +1 for an integer role) with no regard for the partner's range, the probabilistic blocks
@@ -45,7 +48,7 @@ Cost: the role tables in use (SIH-RD, SIM-DO, SINASC-DN, CIHA, SINAN-*; one minu
 SIH-deaths probabilistic years took 5-10 minutes each). Not rerun here.
 
 **The two displacements.** A week for the equality passes, half a year for the fuzzy blocks, kept as declared parameters (the spec's
-`shift_days`, `PLACEBO_DAYS`). Measured on five links at 7, 28 and 182 days (`ctrl.py`): where a pass counts many chance pairs the three agree
+`shift_days`, `PLACEBO_DAYS`). Measured on five links at 7, 28 and 182 days (`ctrl.py` [2026-12-06: a scratch script that was never tracked]): where a pass counts many chance pairs the three agree
 within Poisson noise (SIH deaths AL, pass 2: 81 / 84 / 72; dengue: 165 / 199 / 174); in the strong passes the longer move counts fewer
 (SIH deaths AL, hospital pass: 4 / 3 / 0, residence pass: 4 / 5 / 2; the infant deaths' main pass: 1 / 4 / 0), so the week is the more
 conservative control for an equality join; counts of 0 to 5 do not settle it, and one displacement for both engines is not ruled out.

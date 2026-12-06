@@ -3,6 +3,9 @@
 **Date:** 2026-11-28. **Status:** active. **Request:** nees-gt-ms's architecture evaluation
 (`docs/avaliacao/2026-11-28-arquitetura-sobre-o-pegasus-data.md` §2, §6 item 2), which found four rules for the Federal
 District's administrative-region codes.
+**Binds:** `src/pegasus_data/geography.py`, `src/pegasus_data/view.py`, `src/pegasus_data/linkage/roles.py`, `src/pegasus_data/semantics/curation.py`
+**Rests on:** PRIN-place-municipality-by-the-rule
+**Amends:** ADR-0207 (its clause 3: the `remap` recipe's `ranges` and `municipalities_only` give way to `place: municipality`).
 
 **Context.** `geography.place_six` already was "the one placing rule" (a state of one municipality is that
 municipality; a 7-digit code by its first six; `legacy_places`), used by the intake, rates, fields and CNEFE. Beside it,

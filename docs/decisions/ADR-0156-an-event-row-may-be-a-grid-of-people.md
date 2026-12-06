@@ -1,6 +1,9 @@
 # ADR-0156: an event's row may be a grid of people by sex and age band
 
 **Date:** 2026-10-09. **Status:** accepted. Resolves OQ-76.
+**Binds:** `src/pegasus_data/semantics/event_types.py`, `src/pegasus_data/curation/datasets/sinan_agravos.yml`
+**Rests on:** PRIN-missing-is-not-zero
+**Amended 2026-12-06:** `sinan_sdta_municipality_month.yml` (the old aggregate recipe) was removed by this record's commit e31b292c.
 
 **Context.** A SINAN-SDTA row is one foodborne outbreak. The form's field 32 counts its ill by sex and age band in
 21 columns, and its field 29 (NU_TOT) counts every ill person. ADR-0155's weight is a single column. A grid needs more:
@@ -50,5 +53,5 @@ counted no foodborne illness.
   - 14,408 cases of unknown sex;
   - 973 of unknown age;
   - 457 outbreaks never counted.
-- The old aggregate recipe `sinan_sdta_municipality_month.yml` named columns SDTA does not have and the wrong
+- The old aggregate recipe `sinan_sdta_municipality_month.yml` [2026-12-06: removed by this decision's own commit] named columns SDTA does not have and the wrong
   disease; it is withdrawn.

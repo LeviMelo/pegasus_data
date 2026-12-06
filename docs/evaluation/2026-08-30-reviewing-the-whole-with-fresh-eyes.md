@@ -1,5 +1,7 @@
 ## 2026-08-30 — Reviewing the whole with fresh eyes (three-front review)
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3v on 2026-09-28; text unchanged.*
 
 ## 3v. Reviewing the whole with fresh eyes (2026-08-30)

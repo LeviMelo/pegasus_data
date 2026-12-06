@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-21. **Status:** active. **Extends** ADR-0227. **Request:** the author, 2026-11-21: the most defensible
 figures, using the data POPSVS uses; IBGE's corrected population is the truth to model on.
+**Binds:** `src/pegasus_data/studies/population_tensor.py`, `src/pegasus_data/studies/population_benchmark.py`
 
 **Context.** With ADR-0227 the account met IBGE at the three census years and nowhere else: between censuses its
 states followed registered births and deaths (ages 0-4 up to 3% from IBGE's), and after 2022 its own forecast (0.34%

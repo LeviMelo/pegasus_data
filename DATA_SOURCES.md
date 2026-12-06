@@ -48,19 +48,11 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   to it, size-checked (ADR-0122).
 - **The data channel can fail while the control channel works.** On
   2026-10-03 every passive data port (5539–5800) was dropped, while login,
-  `CWD` and `SIZE` answered. Listings and downloads both failed. Record:
+  `CWD` and `SIZE` answered, until 2026-10-05 17:16 UTC: the passive range was
+  filtered on DATASUS's side (only TCP 21 of `189.28.143.164` accepted; active
+  mode is refused with `501`; `ftp2.datasus.gov.br` timed out), while
+  `ftp.ibge.gov.br` listed over passive mode from the same machine. Record:
   `data/probes/ftp/data_channel.jsonl`.
-  - **Diagnosed at 17:25 the same day:** the route reaches DATASUS
-    (`189.28.137.254`), and only TCP 21 of `189.28.143.164` accepts
-    connections. Freshly advertised `PASV` ports time out at connect;
-    active mode is refused (`501`); `ftp2.datasus.gov.br` times out; ports
-    80 and 443 are closed. The passive range is filtered on DATASUS's side,
-    not by the client.
-  - **Still so on 2026-10-04** (143 probes since, none with data). From the
-    same machine, `ftp.ibge.gov.br` lists over passive mode, which rules
-    out the client side.
-  - **Reopened by 2026-10-05 17:16 UTC.** The last failed probe was at 17:01;
-    every probe since has connected in 0.1 s (230 failed, then 39 open).
 - **Documentation lives outside `/dissemin/publicos` too** (2026-10-08). The FTP root holds 40 directories (`siasus`, `catalogo`, `siscam`, `tabwin`, `territorio`, `municip`, `caderno`, ...), which the catalog does not crawl. `/siasus/Documentos` and `/siasus/{APAC,BPA,RAAS,SIA}` alone hold 214 documents (`data/probes/ftp_outside_siasus.txt`): the APAC, BPA and RAAS export layouts, the operational manuals, oncology manuals 2008-2022, and layout spreadsheets 2008-2012. The server answers `LIST` (IIS format) but not `MLSD`.
 - **CNES publishes template files** `Dados/{EF,GM,HB,IN,RC}/<DS>ufAAmm.dbc` (about 1 KB, header only), whose names are the naming pattern itself. They belong to their series with no UF and no date (2026-10-08).
 - **`Dados_Abertos/SIPNIBD/`** holds SI-PNI/RNDS extracts by municipality of residence: `Doses_Residencia.parquet` (1.17 GB, 236,140,984 rows from 2026-01) and `Cobertura_Residencia.parquet` (1,088,479 rows, 2015-2026, coverage as a fraction). They are not the PNI DBF tables (2026-10-08).
@@ -94,14 +86,10 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
 
 ### 1.2 Size
 
-- **207,251 files** (full crawl, 2026-08-19, F §3c). The prior scan found
-  124,810; the 82,441-file difference is directories it typed as files (F §0).
-- **About 991 GiB in total.** The sum of `size` over the 207,251 rows of the
-  shipped `resources/tree.parquet` is 990.98 GiB (read 2026-09-28; the crawl
-  behind it is 2026-08-19). ARCH §14.1's `explore()` example also says 990 GiB.
-- **183 GiB is not the tree's size.** It is the cost of decoding one
-  representative file per stratum (F §3g). ARCH §0.3 ("207,251 files, 183 GiB")
-  and `CLAUDE.md` §3 ("the full tree is ~183 GiB compressed") conflate the two.
+- **207,251 files** (full crawl, 2026-08-19, F §3c).
+- **About 991 GiB in total** (990.98 GiB, the sum of the listed sizes of that
+  crawl). The 183 GiB of older documents is the cost of decoding one file per
+  stratum (F §3g), not the tree's size.
 - 20 systems and 131 declared datasets; 207,030 data files bind to a declared
   dataset and 221 are support files (codelists, layouts, PDFs) (ARCH §17, §21,
   as of 2026-08-23). Years 1979–2026 (ARCH §14.1).
@@ -158,13 +146,10 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   F §3x).
 - **`.dbf`**: only two field types appear anywhere on the tree, `C` and `N`;
   dates and codes are text (F §3g). Field widths sum to the record length plus
-  one deletion byte in 100% of catalogued schemas (F §3g). The header's record
-  count errs **high**: of 132 real payloads, 16 declare more records than the
-  file holds and none fewer (`docs/history/DEFECTS.md`, HI-23). That was measured
-  on inflated payloads before the first-party inflater; of 6,551 real `.dbc`/`.dbf` blobs up to 8 MB
-  (2026-10-14) none declares more records than its stream inflates to, and the
-  inflater refuses one that does as damaged (ADR-0169). A DBC declaring zero records
-  has no stream and is an empty table.
+  one deletion byte in 100% of catalogued schemas (F §3g). Of 6,551 real `.dbc`/`.dbf` blobs up to 8 MB
+  (2026-10-14) none declares more records than its stream inflates to (an earlier
+  count of 16 in 132, HI-23, was an artefact of the inflater then used; ADR-0169). A
+  DBC declaring zero records has no stream and is an empty table.
 - **`.exe`** under `SIASUS/APAC/`: `LHA's SFX 2.13S (c) Yoshi, 1991`, an LHA
   `-lh5-` archive with header level 0 at offset 1636, holding seven DBF
   members with seven schemas (`ACAC`, `COAC`, `OPAC`, `PFAC`, `PCAC`, `UDAC`,
@@ -176,7 +161,7 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   - IEXO 2023 has 66 columns against 80–82;
   - SIFA holds Python bytes reprs as values (`b'2',b'A539'`) in 2018–2020 and 2023 (2026-10-08 sweep); the text reader unwraps them;
   - the exports are dated 2026-01-29, while PRELIM DBCs are republished later.
-- **SINAN dates** (2026-10-04): the DBCs declare type `D` on 1,077 date fields (213 names) in 96 of 98 families, written `YYYYMMDD`; the `Dados_Abertos` CSVs write the same dates as ISO text. HANT 1999–2006 declares its dates `N8` (`YYYYMMDD`, `0` for blank), and a few fields named like dates are `C` (`DT_DOSE_*`, `CON_DT_OBI`).
+- **SINAN dates** (2026-10-04): the DBCs declare type `D` on 1,077 date fields (213 names) in 96 of 98 families, written `YYYYMMDD` (6,576 of 6,709 file-columns are dates in the lake, 2026-11-28); the `Dados_Abertos` CSVs write the same dates as ISO text. HANT 1999–2006 declares its dates `N8` (`YYYYMMDD`, `0` for blank), and a few fields named like dates are `C` (`DT_DOSE_*`, `CON_DT_OBI`).
 - **`.duck`**: DuckDB databases; the storage version is at offset 8 after the
   `DUCK` magic (LE uint64), and DuckDB refuses a newer version (F §1 V6).
 - **`.rar`**: `TAB_SISCAN.rar` is RAR5 (ARCH §22.1b).
@@ -199,7 +184,7 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
 - 4,422 logical publications exist in more than one physical form, covering
   14,446 files; a cost preference avoids 10,024 reads (recovered full catalog,
   2026-08-23, F §3m).
-- SINASC's first layout (DNR, 1994-1995) sits in three places for AC 1995 (listed 2026-11-09): `ANT/DNRES/DNRAC95.DBC` and `1994_1995/Dados/DNRES/DNRAC1995.dbc` (293,208 bytes each) and `ANT/DNRES/DNRAC1995.dbc` (222,112 bytes); the two ANT files carry the same server minute (2020-01-27 12:22), so the newest-edition rule cannot choose and a read refuses the publication (contradictory schema signatures). Decoded: all three hold 12,635 records; the two 293,208-byte files are byte-identical, and the 222,112-byte one is the same publication in a narrower layout (field widths 8/4/8/1/7... against 8/8/9/10/9..., `CODIGO` for `CONTADOR`). One publication in two layouts, not two editions. DNR is declared no event source; the population account's 1994-1995 births come from SINASC-DN.
+- SINASC's first layout (DNR, 1994-1995) sits in three places for AC 1995 (listed 2026-11-09): `ANT/DNRES/DNRAC95.DBC` and `1994_1995/Dados/DNRES/DNRAC1995.dbc` (293,208 bytes each) and `ANT/DNRES/DNRAC1995.dbc` (222,112 bytes); the two ANT files carry the same server minute (2020-01-27 12:22), so the newest-edition rule cannot choose and a read refuses the publication (contradictory schema signatures). Decoded: all three hold 12,635 records; the two 293,208-byte files are byte-identical, and the 222,112-byte one is the same publication in a narrower layout (field widths 8/4/8/1/7... against 8/8/9/10/9..., `CODIGO` for `CONTADOR`). One publication in two layouts, not two editions.
 - SINASC was published byte-identically into two trees during a transition
   (2026-08-30, F §3w).
 - SIM publishes 27 per-state files plus a consolidated `DOBR` file for the same
@@ -215,18 +200,15 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   SIM's `ATESTADO` 2014-2017 too (measured 2026-11-28, lake): DOBR declares it 33, 34, 36 and 34 characters, the state
   files 50; 5,703 / 3,453 / 3,575 / 4,642 state cells are longer, and the states' cells cut at DOBR's width equal DOBR's
   as a multiset. Same deaths (2015: 1,264,175 in each); E10-E14 in ATESTADO 2015: 122,089 in the states, 121,709 in
-  DOBR. The one reading of those years is the state files (`national_or_states`); `geography="BR"` reads DOBR as filed.
-- **The infant-death link's yield falls with age at death** (defect sweep, AL 2019, `sim_infant_deaths_to_sinasc`, 654
-  deaths): linked 79.6% at day 0, 69.5% at 1-6 days, 72.8% at 7-27, 53.2% at 28-90 and 25.0% at 91-364 days; 24% of the
-  deaths of children born the year before against 67.5%. Both passes need the certificate's birth weight or the mother's
-  age, which SIM leaves blank for 50% and 36% of deaths at 91-364 days (5% and 16% at day 0). The linked share is not a
-  sensitivity: a study of infant deaths by age corrects or bounds by age band.
-- **SINASC's `CODANOMAL` misses many anomalies a baby is born with** (measured by the ABNc study t04, 2026-11-22, on
-  `sim_infant_deaths_to_sinasc` 2013-2023). Of 748 infant deaths whose underlying cause is spina bifida (Q05), 517
-  (69%) link to a birth record, level with the link's overall 66-72%, so the link is not the bottleneck. The birth
-  record codes Q05 in 298 of the 517 (58%), any neural tube defect (Q00-Q07) in 360 (70%) and any anomaly in 399 (77%).
-  Conditional on the baby dying in infancy: recording among survivors may differ. Published: about
-  40% of defects unreported (Luquetti & Koifman, Cad Saude Publica 2009, PMID 19649413; 2010, PMID 20877936).
+  DOBR.
+- **SIM leaves an infant's birth weight and mother's age blank more often the older the infant** (AL 2019, 654 infant
+  deaths): weight blank for 50% and maternal age for 36% of deaths at 91-364 days, 5% and 16% at day 0. A link that
+  needs either (`sim_infant_deaths_to_sinasc`) reaches 79.6% at day 0 and 25.0% at 91-364 days, and 24% of the children
+  born the year before against 67.5%: its linked share is not a sensitivity (STATUS, open defects).
+- **SINASC's `CODANOMAL` misses many anomalies a baby is born with** (ABNc t04, 2013-2023): of 517 infant deaths from
+  spina bifida (Q05) linked to their birth record, the record codes Q05 in 298 (58%), any neural tube defect in 360 (70%),
+  any anomaly in 399 (77%); recording among survivors may differ. Published: about 40% of defects unreported (Luquetti &
+  Koifman, Cad Saude Publica 2009, PMID 19649413; 2010, PMID 20877936).
 - **SIM's DOINF, DOMAT and DOEXT are copies of DO rows** (checked nationally
   for 2022, 2026-09-30, after omnisus reported it for RR and SP). Every row
   equals a DO row on all 87 shared columns: DOINF 32,257 of 32,257, DOMAT
@@ -236,11 +218,9 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
 - **Listed but not retrievable.** `SINAN/DADOS/PRELIM/CHAGBR25.dbc` was
   republished 2026-09-28 10:23 at 502,836 bytes (515,731 before). On
   2026-09-30, LIST and SIZE answer, but RETR refuses it three times running
-  with `550 The parameter is incorrect`. The library reports it as a gap
-  ("could not be fetched or decoded"), never as zero cases.
+  with `550 The parameter is incorrect`: a gap, not zero cases.
 - **Datasets published per state have no national file** (SIH, CIHA, SIA,
-  CNES). `geography="BR"` reads every state for them; for SIM and SINASC it
-  reads the national file (ADR-0109).
+  CNES); SIM and SINASC have one (ADR-0109).
 - **CIHA mixes admissions with outpatient records.** SP 2023-01, 580,210
   records by `MODALIDADE`:
   - 86,920 admissions (02);
@@ -260,37 +240,20 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   - residence is missing in 18% of CIHA admissions;
   - RR published no CIHA for the month.
 - **CIHA's `MUNIC_RES` on deliveries and deaths is mostly the hospital's
-  municipality.**
-  - **The test.** 2022 births were linked to CIHA deliveries without
-    residence as a key. Where SINASC places the mother outside the hospital's
-    municipality, CIHA records the hospital's municipality in 85–100% of
-    cases (SP 85.0% of 22,788; MG 89.7%; PR 86.0%; BA 84.5%; SE 330 of 330)
-    and her SINASC residence in 0–15%.
-  - **SINASC by contrast** places 35–63% of these mothers in the hospital's
-    municipality.
-  - **Aggregate match.** Across all admissions, a filled `MUNIC_RES` equals
-    `MUNIC_MOV` in 92–100% (June 2022), against 71.8% in SIH for SP.
-  - **Deaths, the same test** (CIHA deaths linked to SIM nationally, SIM's
-    residence as the comparison; EVALUATION 2026-09-30 "National linkage,
-    2022"). Where SIM places the deceased elsewhere, CIHA records the
-    hospital's municipality in SP 85.1% of 5,653, MG 91.9% of 2,143 and SE
-    14 of 14.
-  - **Untested beyond deliveries and deaths.** The match rate alone would
-    also fit patients living near private hospitals, so other admission types
-    are not established.
-  - **Unfilled.** The field is "ignorado" in 12–51% of admissions (SE 49% in
-    2022).
-  - **Source.** The layout says only "Município de residência" (2026-09-30;
-    corrected the same day from a claim first based on the match rate alone).
+  municipality**, though the layout says only "Município de residência". Where
+  SINASC places a linked mother outside the hospital's municipality (2022), CIHA
+  records the hospital's in 85–100% (SP 85.0% of 22,788; MG 89.7%; PR 86.0%; BA
+  84.5%; SE 330 of 330); where SIM places a linked death elsewhere, in SP 85.1% of
+  5,653, MG 91.9% of 2,143, SE 14 of 14. A filled `MUNIC_RES` equals `MUNIC_MOV`
+  in 92–100% of all admissions (June 2022; SIH SP 71.8%). Other admission types are
+  untested. The field is "ignorado" in 12–51% of admissions (SE 49% in 2022).
 - **SIH-RD is nearly one row per AIH.** A long admission is billed as a
   principal AIH (IDENT 1) plus long-stay parts (IDENT 5) under one number
   (SP 2023-01: 56 of 210,161). RD 2023 carries types 1 and 5 only. Count
   admissions as distinct `N_AIH`.
 - **SIH-SP and SIH-RD hold the same AIHs, competence by competence.** 2023-01:
-  AC 4,164 = 4,164, SP 210,161 = 210,161, each set equal to the other
-  (these two state-months checked; 2026-09-30). Every SP AIH is in the same month's RD in nine more reads of Acre and
-  Roraima, 2008 to 2025 (AC 2008-06, 2010-06, 2013-06, 2016-06, 2019-01, 2023-02, 2023-01 to 03; RR 2023-01,
-  2025-06; 2026-10-24, ADR-0199). On the matched AIH SP's residence, principal diagnosis, admission date and facility
+  AC 4,164 = 4,164, SP 210,161 = 210,161, each set equal to the other; every SP AIH is in the same month's RD in nine more reads of Acre and
+  Roraima, 2008 to 2025 (ADR-0199). On the matched AIH SP's residence, principal diagnosis, admission date and facility
   equal RD's in every AIH of AC 2008-06, 2013-06 and 2023-01 and RR 2025-06.
 
 - **SINAN publishes each disease-year in exactly one of `DADOS/FINAIS` and
@@ -333,7 +296,7 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   - 1992 is in cruzeiros, 1993 in cruzeiros reais, and 1994 mixes both
     currencies (reais from July).
   - `US_TOT` (dollars) is the comparable measure across 1994.
-- **Units are declared per column** (`curation/roles`, `unit` with its document line; `pegasus-data roles <dataset>`; ADR-0184).
+- **Units** (ADR-0184):
   - SIH's `VAL_*` are nominal reais, "valores correntes" (`GEOCOD_AIH.pdf` p.5, the CEM-USP dictionary; the SIH layout does not name
     the currency) of the competence `ANO_CMPT`/`MES_CMPT`; `VAL_TOT` = `VAL_SH` + `VAL_SP` + the two federal complements on all 2,959,773
     Alagoas AIHs 2009-2025. Only `US_TOT` is documented as dollars.
@@ -350,11 +313,6 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
 - **Sex codes differ by system**: SIHSUS `1`/`3`, SINASC `1`/`2`, SINAN
   `M`/`F`; thirteen systems ship a `SEXO.CNV` (F §3e). SIH's own table maps
   `1→Masculino`, `2→Feminino` and `3→Feminino` (`docs/history/DEFECTS.md`).
-- **Race/colour codes differ**: Parda is `03` in SIH's `RACA_COR` (two digits: 01 Branca, 02 Preta, 03 Parda, 04 Amarela,
-  05 Indígena, 99 Sem informação; the kit's `RACACOR.CNV` and the SISAIH01 layout agree, and every SIH-RD file read, 2009-2025,
-  holds only these), `4` in SIM and SINASC (one digit; 3 is Amarela). This line said "`3` in SIHSUS.RACA_COR" until 2026-10-14:
-  SIH has no one-digit race table. A consumer that asks `pg.levels` for codes `0`-`9` of SIH's `RACA_COR` gets none decoded;
-  it asks for the codes its records hold.
 - **SIH-RD's `GESTRISCO` is asked only of sterilisation AIHs and RD fills `1` on every other** (measured 2026-10-14, raw
   and lake). SISAIH01 (`sources/Layout_SISAIH01.pdf` p. 6/8, field 88 `ST_GESTRISCO`, "Gestação de Alto Risco (Somente para
   Laqueadura)") codes `0-Sim 1-Não`; TabNet's `RD2008.DEF` binds the field to `SIMNAO` (`1` Sim), the opposite. Raw
@@ -363,7 +321,7 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   of 859,946 AIHs of the three laqueadura procedures (0409060186, 0409060313, 0411010042) and on 4,747 of 118 million others;
   among laqueadura AIHs the indication `CID_NOTIF` is an O-chapter code in 5.6% of the `0` and 1.3% of the `1`. So `1` is a
   default outside sterilisation, and the column carries no information for any other admission (an infarction study read "Sim"
-  on 5,517 men). The curation codes it by the layout and declares `1` not recorded (ADR-0180).
+  on 5,517 men; ADR-0180).
 - **SIH `INSTRU`, `VINCPREV`, `CONTRACEP1/2` and `CNAER` are almost always the "not classified" code** (RD 2010, 2016, 2023,
   36.6 million AIHs): `INSTRU` 0 (`Ignorado/não se aplica`, 98.8%), `VINCPREV` 0 (`Não classificado`, 99.99%), `CONTRACEP1/2` 00
   (98.8%, 99.2%), `CNAER` 000 (99.99%). The layout lists INSTRU 1-4, VINCPREV 1-6 and the contraceptives 01-12 only. A level
@@ -387,19 +345,18 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   (426 of 1,590 distinct `DIAG_PRINC`). CID-9 and CID-10 code spaces share no
   code (F §3d, §3f).
 - **`SIHSUS/2010/XML/` holds 324 empty files** (`RD*.xml`, 0 bytes, listed since 2014). They share their logical ids with the 2010 DBCs in `200801_/Dados/`, and the mirror does not carry them. They are placeholders, not publications (2026-10-04).
-- **SINASC's `SEXO` is coded three ways by the files** (measured 2026-10-14 on DNBR2009-2024, 44,934,834 births; corrected: the 2026-10-04 line said no file wrote the letters). `1`/`2`/`0` in 2009, 2012-2013 and 2015-2024; `1`/`2`/`9` in 2010 and 2011 (442 and 436 births, no `0`); `M`/`F`/`I` in 2014 alone (1,526,907 / 1,451,693 / 659). The 1996-2019 evolution document (`SINASC_Estrutura.pdf`, field 16) codes it `1` M, `2` F, `0` I; the 2019 layout and the DN dictionary list the letters; TabNet's current `SEXO.CNV` decodes `0 1 2 F I M` and the 1994-95 kit `3-9` as Ignorado. `9` is no layout's code: its births have the profile of the ignored sex of the other years (Q56 on 41-46% against 32-42% of the `0` and 34% of the `I`; a congenital anomaly flagged on 64-68% against 51-66%; mean weight 2.4 kg against 3.2 kg for sex 1 or 2) and replace the `0` exactly where it is absent, so the curation declares it Ignorado for 2010-2011 only (ADR-0189). Every year decodes to Masculino, Feminino and Ignorado; a table keyed on the raw code lists `1` and `M` apart, a table keyed on the label does not.
-- **SIH-RD writes the Federal District's residents with administrative-region codes until 2017-12** (measured 2026-10-04, DF files): `MUNIC_RES` holds 530020 to 530180 and 530135, which are no municipality (Brasília is 530010). Read: January of 2008, 2010, 2012, 2014, 2015, 2016 and 2017, and December 2017, carry them (January 2008: 2,220 of 7,754 rows; January 2017: 11,941 of 16,649); January 2018, 2019 and 2022 carry none (2018: 12,207 of 15,631 rows are 530010). The whole of 2017 in the DF files: 11,025 rows 530010 and 140,876 region codes, 151,901 together, against TabNet's 152,622 residents of Brasília (the other 721 sit in other states' files). Years before 2008 are unmeasured. Curation recipe `MUNIC_RES_municipio` maps them inside 2008-01 to 2017-12; `MUNIC_RES` is untouched. `MUNIC_MOV` (the hospital's municipality) carries them in the same years (DF files of the lake, 2026-11-22: 111,115-125,592 rows a year in 2010-2017, none from 2018); `MUNIC_MOV_municipio` maps them in the same window.
-  Other systems, DF files: SIM-DO (2000, 2010, 2017) and SINASC-DN (2000, 2017) write 530010 only; SINASC-DN 2010 has 6 of 44,251 rows with one region code. SIA-PA `PA_MUNPCN` carries them (January 2010: 4,192 of 127,264 rows, 20 codes; January 2017: 50,666 of 197,152, 24 codes) and so does CNES-ST `CODUFMUN` (2010: 2,511 of 5,583; 2017: 1,876 of 4,081). Windows (measured 2026-10-05 on DF files, one month per step, bisected at both edges): SIA-PA `PA_MUNPCN` has none in 2008-07 (0 of 113,624), 19 of 116,709 in 2008-08, then every year and still in 2026-06 (26,598 of 531,506): mapped by `PA_MUNPCN_municipio` from 200808, open-ended; CNES-ST `CODUFMUN` from the first file, 2005-08 (1,305 of 3,256), to 2017-11 (1,358 of 2,522), 1 of 2,589 in 2017-12 and none from 2018-01: mapped by `CODUFMUN_municipio` for 200508-201712 (CNES-LT and -EQ 2012-01 carry them too, 392 of 715 and 5,838 of 11,702, none in 2018-01; the recipe is shared by all CNES types). SIA-PA has other 53xxxx codes no region list holds (530005, 530015, 530000, 5399xx; 2022-01: 417 rows): left as written. The pre-2008 PA layout has no `PA_MUNPCN`. SINAN has only national files, not read.
-- **DATASUS publishes the Federal District's region list as the TabWin table `DistrFederal.CNV` (`DISTRFEDERAL` in the label pack)**, in two editions (read 2026-11-28): the SIH kits of 1992-2007 and CIH 2008-2011 list 21 codes (530010 Brasília, 530005 Asa Norte, 530015 Asa Sul, 530020-530180 and 530135), the current SIH kit 35 (530010, 5399xx for 33 regions, 530000 "Município Ignorado"). Every DF code other than 530010 in the lake's SIH-RD (MUNIC_RES, MUNIC_MOV), CNES-ST, SIA-AQ is in one edition; SIA-PA has 539929 (17 rows) and SINAN-DENG 539927, 539929, 539941, 539942, 539944 (22 rows) that neither lists, regions created after the kit. Since ADR-0249 one rule places them all: a code of a state of one municipality is that municipality (`geography.place_six`), every year, every system; the 2008-2017 windows were hand limits, and SIA-AQ still writes 5300xx in 2022-2025 (89-96 rows a year) past its 2021 window. SIA-PA's `999999` is "Ignorado ou exterior" (51.2 million PA rows of 2010 in the lake) and IBGE's `XX0000` a state with its municipality unknown: neither places a municipality.
-- **The colour codes 3 and 4 are swapped between systems** (their codelists, read 2026-11-28): SIH-RD `RACA_COR` and SIA `AP_RACACOR`/`PA_RACACOR` code 01 branca, 02 preta, 03 parda, 04 amarela, 05 indígena, 99 sem informação (SIA 00 "não exigido"); SIM, SINASC (`RACACOR`, `RACACORMAE`), SINAN (`CS_RACA`, 0 and 9 "Ign/Branco") and SIVEP-RESP code 1 branca, 2 preta (RESP: "Negra"), 3 amarela, 4 parda, 5 indígena. Read the label, never the code (`curation/categories.yml` race, ADR-0250).
+- **SINASC's `SEXO` is coded three ways by the files** (measured 2026-10-14 on DNBR2009-2024, 44,934,834 births). `1`/`2`/`0` in 2009, 2012-2013 and 2015-2024; `1`/`2`/`9` in 2010 and 2011 (442 and 436 births, no `0`); `M`/`F`/`I` in 2014 alone (1,526,907 / 1,451,693 / 659). The 1996-2019 evolution document (`SINASC_Estrutura.pdf`, field 16) codes it `1` M, `2` F, `0` I; the 2019 layout and the DN dictionary list the letters; TabNet's current `SEXO.CNV` decodes `0 1 2 F I M` and the 1994-95 kit `3-9` as Ignorado. `9` is no layout's code: its births have the profile of the ignored sex of the other years (Q56 on 41-46% against 32-42% of the `0` and 34% of the `I`; a congenital anomaly flagged on 64-68% against 51-66%; mean weight 2.4 kg against 3.2 kg for sex 1 or 2) and replace the `0` exactly where it is absent (Ignorado for 2010-2011 only, ADR-0189).
+- **SIH-RD writes the Federal District's residents with administrative-region codes until 2017-12** (measured 2026-10-04, DF files): `MUNIC_RES` holds 530020 to 530180 and 530135, which are no municipality (Brasília is 530010). Read: January of 2008, 2010, 2012, 2014, 2015, 2016 and 2017, and December 2017, carry them (January 2008: 2,220 of 7,754 rows; January 2017: 11,941 of 16,649); January 2018, 2019 and 2022 carry none (2018: 12,207 of 15,631 rows are 530010). The whole of 2017 in the DF files: 11,025 rows 530010 and 140,876 region codes, 151,901 together, against TabNet's 152,622 residents of Brasília (the other 721 sit in other states' files). Years before 2008 are unmeasured. `MUNIC_MOV` (the hospital's municipality) carries them in the same years (111,115-125,592 rows a year in 2010-2017, none from 2018).
+  Other systems, DF files: SIM-DO (2000, 2010, 2017) and SINASC-DN (2000, 2017) write 530010 only; SINASC-DN 2010 has 6 of 44,251 rows with one region code. SIA-PA `PA_MUNPCN` carries them from 2008-08 (19 of 116,709; none in 2008-07) and still in 2026-06 (26,598 of 531,506; January 2017: 50,666 of 197,152, 24 codes). CNES-ST `CODUFMUN` carries them from its first file, 2005-08 (1,305 of 3,256), to 2017-11 (1,358 of 2,522), 1 of 2,589 in 2017-12, none from 2018-01; CNES-LT and -EQ too (2012-01: 392 of 715 and 5,838 of 11,702). SIA-PA has other 53xxxx codes no region list holds (530005, 530015, 530000, 5399xx; 2022-01: 417 rows): left as written. The pre-2008 PA layout has no `PA_MUNPCN`. SINAN has only national files, not read.
+- **DATASUS publishes the Federal District's region list as the TabWin table `DistrFederal.CNV` (`DISTRFEDERAL` in the label pack)**, in two editions (read 2026-11-28): the SIH kits of 1992-2007 and CIH 2008-2011 list 21 codes (530010 Brasília, 530005 Asa Norte, 530015 Asa Sul, 530020-530180 and 530135), the current SIH kit 35 (530010, 5399xx for 33 regions, 530000 "Município Ignorado"). Every DF code other than 530010 in the lake's SIH-RD (MUNIC_RES, MUNIC_MOV), CNES-ST, SIA-AQ is in one edition; SIA-PA has 539929 (17 rows) and SINAN-DENG 539927, 539929, 539941, 539942, 539944 (22 rows) that neither lists, regions created after the kit. SIA-AQ still writes 5300xx in 2022-2025 (89-96 rows a year). SIA-PA's `999999` is "Ignorado ou exterior" (51.2 million PA rows of 2010 in the lake) and IBGE's `XX0000` a state with its municipality unknown: neither places a municipality.
+- **The colour codes 3 and 4 are swapped between systems** (their codelists, read 2026-11-28): SIH-RD `RACA_COR` and SIA `AP_RACACOR`/`PA_RACACOR` code 01 branca, 02 preta, 03 parda, 04 amarela, 05 indígena, 99 sem informação (SIA 00 "não exigido"; SIH has no one-digit race table, and every SIH-RD file read, 2009-2025, holds only these); SIM, SINASC (`RACACOR`, `RACACORMAE`), SINAN (`CS_RACA`, 0 and 9 "Ign/Branco") and SIVEP-RESP code 1 branca, 2 preta (RESP: "Negra"), 3 amarela, 4 parda, 5 indígena. Read the label, never the code (`curation/categories.yml` race, ADR-0250).
 - **SIM's `ATESTADO` separates the certificate's lines with `/` and a line's codes with `*` or a space**, codes of 3 or 4 characters (SIM-DO 2022: `J960/C349*F172`, `A419/N189*I10 E118`); filled from 2014 (2,451,754 of 2,454,078), empty before in the lake. 11 cells of 2015-2026 write codes together with no separator (`I64E149 I10`, `I489N185`); pieces that are not whole codes (`E`, `F1`, `149`: 117-2,742 a year) are fragments, most at the file's width (2026-11-28).
-- **SINAN's dates are typed dates in the files** (lake, 2026-11-28): `DT_*` are `date32` in 6,576 of 6,709 file-columns; text in HANT 1999 (`YYYYMMDD`) and in all-empty columns of ANTR, LTAN, ROTA and SDTA.
-- **SINASC's newborn `RACACOR` is the mother's declaration** (measured 2026-10-04, SINASC 2020-2022 linked to SIM infant deaths): where both are known, `RACACOR` equals `RACACORMAE` in 50,078 of 50,078 records. Codes 1 Branca, 2 Preta, 3 Amarela, 4 Parda, 5 Indígena in both SIM and SINASC (layouts); TabNet's `RACACOR.CNV` abbreviates them (`Bra`, `Amar`, `Indig`), and SINASC's pre-1996 kit files a different table under the same name (1 Amarela, 2 Branca, 3 Indígena, 5 Preta).
+- **SINASC's colour tables.** TabNet's `RACACOR.CNV` abbreviates the labels (`Bra`, `Amar`, `Indig`); SINASC's pre-1996 kit files a different table under the same name (1 Amarela, 2 Branca, 3 Indígena, 5 Preta).
 - **Whose colour the birth record holds changed with the 2011 form** (measured 2026-11-21, SINASC-DN 2000-2024 lake).
   `RACACORMAE` is filled on 0 births of 2009, 2.5% of 2010, 55% of 2011, 93% of 2012 and 97-98% from 2021; wherever both
-  are filled `RACACOR` equals it (1.0000 every year, 0.9996 in 2023). Preta is 3.2% of births in 2000, 1.6% in 2010,
-  4.1% in 2011, 5.5% in 2012 and 8.1% in 2024; Branca 55.8%, 46.8%, 43.5%, 39.0%, 33.6%. So the line above holds from
-  2012; to 2010 `RACACOR` is the newborn's colour, another quantity, and 2011 is a mixture (ADR-0226).
+  are filled `RACACOR` equals it (1.0000 every year, 0.9996 in 2023; 50,078 of 50,078 linked infant deaths of 2020-2022). Preta is 3.2% of births in 2000, 1.6% in 2010,
+  4.1% in 2011, 5.5% in 2012 and 8.1% in 2024; Branca 55.8%, 46.8%, 43.5%, 39.0%, 33.6%. So `RACACOR` is the mother's
+  declaration from 2012; to 2010 it is the newborn's colour, another quantity, and 2011 is a mixture (ADR-0226).
 - **SIM, who certifies and where, by municipality** (measured 2026-11-21, SIM-DO 2013-2023 by residence;
   `papers/race_at_death/analysis/context.py`). Of 383,971 infant certificates with a valid age, 2,148 have no `SEXO` and
   317 no municipality of residence. On the 291,677 linked infant deaths of White, Brown and Black mothers, `ATESTANTE` is
@@ -415,8 +372,7 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   admissions record 0.74 as many Black mothers as declared themselves Black.
   The admission's race is filled from 2023: among Black-declared mothers' linked deliveries it was blank on 34.5% in 2012,
   21.5% in 2022 and 2.8% in 2023 (youth admissions: race filled on 62-80% to 2022, 97% in 2023, 100% in 2024).
-- **SINASC's colour fields after the 2011 form** (measured 2026-11-22). `RACACOR` equals `RACACORMAE` on every record that has
-  both, from 2011: it is the mother's race copied, not the newborn's. The newborn's own colour (`RACACORN`) is filed on
+- **SINASC's colour fields after the 2011 form** (measured 2026-11-22). The newborn's own colour (`RACACORN`) is filed on
   52 records of 2012 and 160 of 2013, so it cannot be used. `TPFUNCRESP` (who filled the record: 1 physician, 2 nursing,
   3 midwife, 4 registry clerk, 5 other) is absent before 2014 and filled on 94-97% from 2014; among linked deliveries,
   "other" (766,688 in 2016) and nursing (691,407) fill most records.
@@ -429,8 +385,8 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   record has the state but no municipality and no weighting area. Age is in five-year groups (P0180), and there is no
   order number of the mother, only whether she lives in the household (P0300). The relationship to the person responsible
   (P0170) uses the 2010 codes, and the level of instruction (P0770) is compatible with 2010. New against 2010: who gave
-  each person's information (P1210, with the informant's order number P1220). The pairing script is
-  `data/probes/census2022/pairs.py`, with 5.33 M mother-child records under 25.
+  each person's information (P1210, with the informant's order number P1220). Pairing mother and child within a household
+  gives 5.33 M records of children under 25.
 - **SINASC writes 7-digit municipality codes to 2005** (measured 2026-11-21): `CODMUNRES` and `CODMUNNASC` are 7
   digits on every birth of 2000 and 2005, 6 from 2008 (lake years 2000-2024).
 - **COVID-19 in SIM is `CAUSABAS` B34.2, not U07.1** (measured on SIM-DO 2020, all
@@ -452,8 +408,7 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   SINAN pack it in the leading digit of `IDADE`/`NU_IDADE_N`. `COD_IDADE` is the
   unit of `IDADE`: 0 unknown, 2 days, 3 months, 4 years, 5 = 100 + `IDADE` years
   (CEM/USP AIH dictionary, `sources/sih_batch/usp_dict.txt`; measured against
-  `NASC` and `DT_INTER` on SIH-RD 2023, 13.36M rows; `_age.UNITS`, ADR-0070).
-  *Corrected 2026-11-08: this line said no unit codelist was found.*
+  `NASC` and `DT_INTER` on SIH-RD 2023, 13.36M rows; ADR-0070).
 - **CNES installation grid**: `QTINST07` and `QTINST08` are the male and
   unsegregated rest rooms of the emergency block, not consulting rooms and
   beds; beds are `QTLEITP1`–`QTLEITP3` (2026-08-30, F §3y).
@@ -488,12 +443,11 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   of June's admissions (2026-09-30).
 - **The SIM `IDADE` TabWin table reads 000–099 as "Ignorado".** The data put
   minutes there (ADR-0070). Brazil 2022 has 2,598 deaths with unit 0, all
-  quantities 1–59, and 2,537 of them died on their birth day. The curation
-  labels 001–099 as minutes; the table still labels `000`, which is unfilled.
+  quantities 1–59, and 2,537 of them died on their birth day.
 
-- **SIH-RD's `CID_MORTE` and `CID_ASSO` stop in 2014** (measured 2026-10-08 from the decoded lake): through 2014 they hold the cause of a death in hospital and an associated cause on 3–4 % and about 1 % of AIHs (2013: 439,319 and 133,866 of 11,197,160); from 2015 every record holds `0000`. The roles end their years at 2014. SIM-DO's `CB_PRE` (the underlying cause before reselection) is filled 2006–2010 (2010: 1,126,944 of 1,136,947), absent from the 2011–2013 files, and present but empty from 2014. A column's presence in a schema (`field_available`, `field_coverage`) does not say it is filled.
+- **SIH-RD's `CID_MORTE` and `CID_ASSO` stop in 2014** (measured 2026-10-08 from the decoded lake): through 2014 they hold the cause of a death in hospital and an associated cause on 3–4 % and about 1 % of AIHs (2013: 439,319 and 133,866 of 11,197,160); from 2015 every record holds `0000`. SIM-DO's `CB_PRE` (the underlying cause before reselection) is filled 2006–2010 (2010: 1,126,944 of 1,136,947), absent from the 2011–2013 files, and present but empty from 2014. A column's presence in a schema (`field_available`, `field_coverage`) does not say it is filled.
 
-- **TabNet's SIM labels call documented categories 'Ignorado'** (2026-10-08): the 2022 labels give 'Ignorado' to every code from 5 up for `ESC`, `ESCMAE` and `LOCOCOR`, where the record layout (`sources/sim2025.txt`) defines 5 = '12 anos e mais' (both schooling bands) and 5 = 'outros', 6 = 'aldeia indígena' (place of death). A missing code proposed from the labels alone (`scripts/propose_missing.py`) is checked against the layout; SINASC's declarations agree with theirs.
+- **TabNet's SIM labels call documented categories 'Ignorado'** (2026-10-08): the 2022 labels give 'Ignorado' to every code from 5 up for `ESC`, `ESCMAE` and `LOCOCOR`, where the record layout (`sources/sim2025.txt`) defines 5 = '12 anos e mais' (both schooling bands) and 5 = 'outros', 6 = 'aldeia indígena' (place of death). SINASC's labels agree with its layout.
 
 ### 1.10 Identifiers in public files (2026-08-21, F §3j)
 
@@ -520,13 +474,12 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   AQ chemotherapy (5,979, 2008-, 62.1 M, 4.32 M, 74), AR radiotherapy (5,465, 2008-, 4.07 M, 0.15 M, 74), AN pre-dialysis
   nephrology (2,145, **2008-2014**, 6.53 M, 60), ATD dialysis (3,884, 2014-, 16.5 M, 1.49 M, 65), ACF vascular access
   (3,768, 2014-, 0.41 M, 56), AM specialised medicines (5,957, 2008-, 387.8 M, 29.75 M, 51), AD various (6,019, 2008-,
-  60.9 M, 3.62 M, 46), AB follow-up after gastroplasty (635, 2008-2017 and 2025, 0.23 M, 58; written "bariatric surgery" here until
-  2026-10-10: every row read carries 0301120056, ACOMPANHAMENTO DE PACIENTE POS-GASTROPLASTIA, and the surgery is an
-  AIH) and ABO, the same follow-up from 2014 (1,607, 2014-, 0.55 M, 78),
+  60.9 M, 3.62 M, 46), AB follow-up after gastroplasty (635, 2008-2017 and 2025, 0.23 M, 58; every row read carries 0301120056,
+  ACOMPANHAMENTO DE PACIENTE POS-GASTROPLASTIA; the surgery is an AIH) and ABO, the same follow-up from 2014 (1,607, 2014-, 0.55 M, 78),
   AMP (891, 2016-, 0.20 M, 65). PS (4,394, 2012-, 170 M) and SAD (1,088, 2012-2018, 3.5 M) are person-level but not APAC.
   The 2001-2007 `AC` (self-extracting `.exe`) is the old dialysis APAC (§1.10).
 - **A row is an APAC-month, not an APAC.** An APAC (`AP_AUTORIZ`) lasts up to three months and has one row per competence
-  (no duplicate `(AP_AUTORIZ, AP_CMP)` in any slice read; corrected 2026-10-14: ATD nationally holds 2,029 such pairs twice in 15.6 million rows). `AP_TPAPAC` is 1 on the first row, 2 on later months, 3 on a
+  (ATD nationally holds 2,029 `(AP_AUTORIZ, AP_CMP)` pairs twice in 15.6 million rows; no other slice read holds one). `AP_TPAPAC` is 1 on the first row, 2 on later months, 3 on a
   single-row APAC; for type 1 the month of `AP_DTINIC` equals `AP_CMP` (AQ AC 2023: 2,921 of 2,921). AQ AC 2023: 8,417
   rows, 3,287 APACs, 2,921 type-1 rows; the other 366 began in the previous year's files. AR 2023, ACF 2023 and most AD rows (7,946 of 8,585 in AC 2023) are type 3.
 - **The patient key.** `AP_CNSPCN` is 15 non-digit characters, the same pseudonym in every file read: stable across months
@@ -534,13 +487,10 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   also in AQ; ATD and AM: 384 of 679). One APAC has one pseudonym; in AQ AC 2023 1,360 patients hold 3,287 APACs (491 hold one, 310 two, 211 three, 198 four). It is the person key
   for cohorts within SIA APAC (its link to SIH or SIM was not tested). `AP_APACANT` (previous APAC number) is all zeros.
 - **Age** has no birth date: `AP_NUIDADE` with the unit `AP_COIDADE` (2 days, 3 months, 4 years, 5 = 100 + value; units
-  2, 3, 4 and 5 occur), decoded to `IDADE_anos` as in SIH. AQ SP 2023-01: unit 4 ages 1-99, unit 5 values 00-07.
-- **`AP_MNDIF` is constant `1`** on every row of every family read (AQ SP 2023-01: 80,069 of 80,069, patient outside the
-  facility's municipality in 40,935), so it is not a municipality mismatch flag and is left undecoded. `AP_UFDIF` equals
-  the state comparison exactly.
+  2, 3, 4 and 5 occur). AQ SP 2023-01: unit 4 ages 1-99, unit 5 values 00-07.
 - **Brasília.** `AP_MUNPCN` holds administrative-region codes 530020-530180 in some years (AQ DF: 2008 308 of 20,086;
   2012 17,892 of 26,173; 2018 425; 2021 91; 2022 and 2023 none) and `AP_UFMUN` holds 530180 for a second unit in AQ 2017
-  and AN 2008-2014. Derived `AP_MUNPCN_municipio` maps the residence in 2008-2021.
+  and AN 2008-2014.
 - **SIA ATD itself (measured 2026-10-14, the lake of every UF, 15,579,053 rows).** The files begin with competence **2014-08** (`ATDAC1408.dbc`;
   27 UFs, 95,928 rows that month; `AP_MVM` 201408-201412 are the five months of 2014). An APAC is up to three monthly rows (5,590,747 APACs, 2.79
   rows each: one row 421,205, two 352,991, three 4,814,579). `AP_TPAPAC`: 1 on 5,491,060 rows (every one has the month of `AP_DTINIC` equal to
@@ -548,7 +498,7 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   67,846 APACs began before the first file and show later months only. `AP_CIDCAS` is `0000` on 76.2% of the authorisations of type 1 or 3 in 2014 and
   88.1% in 2025; N18 on 23.7% in 2014, 17.0% in 2015, 8.7% in 2023, 8.4% in 2025. `ATD_CARACT` 1 ('caso novo') is 42.9% of them in 2014 and 17.8%
   in 2023 and is no new patient: 403,686 of 566,867 patients hold a flagged APAC, 173,217 two or more, and the first dialysis precedes it by a median 1.35
-  years (the dataset note in `datasets/declared.yml` has the rest). The laboratory fields (`ATD_HB`, `_FOSFOR`, `_KTVSEM`, `_TRU`, `_ALBUMI`, `_PTH`)
+  years. The laboratory fields (`ATD_HB`, `_FOSFOR`, `_KTVSEM`, `_TRU`, `_ALBUMI`, `_PTH`)
   are 4-character text: zero in 17-30% of the rows (the export of a blank), `9999` on 14,940 rows (14,939 with it in five of the six at once, RS above
   all), values at several scales (10, 100 and 1000 are one 10.0 g/dL), comma decimals, and letters from shifted columns (`S`, `N`, `N180`). AN
   (2009-2014) has the same fill: the all-nines of each field's width on 9,091 lines (`AN_ALTURA` 999, `AN_PESO` 999, `AN_DIURES` 9999, `AN_GLICOS` 9999,
@@ -581,7 +531,7 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   against 9,832 `01`, SINASC 2022 1,046,860 `00` of 2.56 M. In the files,
   `99` is the not-recorded value of the two-digit counts (CONSPRENAT
   2022: 11,107 at `99`, single records at 66–72), named by no layout for them
-  (2026-10-07, `scripts/propose_missing.py`); declared missing from 2026-10-14 (ADR-0189), with the national spikes: DNBR2009-2024, `99` on 223,344 births
+  (ADR-0189). National spikes: DNBR2009-2024, `99` on 223,344 births
   of CONSPRENAT, 52,296 of QTDFILMORT, 27,715 of QTDFILVIVO, 30,468 of APGAR1, 23,887 of APGAR5, 2,079-3,389 of the three previous-pregnancy counts and
   743 of IDADEMAE, against at most 58 for any other value above 60 (80 in CONSPRENAT); PESO `9999` on 107 births.
 
@@ -613,8 +563,6 @@ evaluation entry, see the `group` column of `EVALUATION.md`); **ARCH** =
   `DESCR` labels are 50 characters.
 - `CBO` in the current SIH kit mixes 3,000 three-digit CBO-1994 codes with 2,813
   six-digit CBO-2002 codes; `CBO2002` ships separately with 2,445 (F §3b).
-- The vendored source documents are 11,379 files including 2,563 `.CNV`
-  (`sources/`, gitignored; ARCH §21).
 
 ### 2.3a TabNet's state territorial tables (measured 2026-10-25; ADR-0210)
 
@@ -683,11 +631,8 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
     codes and chapters XIX and XXI must not code a cause of death.
   - A category without subcategories appears as a subcategory row with a blank fourth character.
   - Groups nest ("um grupo pode conter outros grupos"): 11 groups contain others (C00-C97 ⊃ C00-C75 ⊃ C51-C58;
-    V01-X59 ⊃ V01-V99 ⊃ V40-V49 and W00-X59; M00-M25 etc.; T20-T32; Y40-Y84), 63 groups sit inside one. The tree
-    hangs a group on the smallest group enclosing it and a category on the smallest group containing it; before
-    2026-10-06 every category hung on the outermost group (C53 under C00-C97, not C51-C58).
-  - Counts: 12,451 subcategory rows (300 `*`, 78 `+`; 758 `F`, 116 `M`; 1,291 `N`) and 2,045 categories. Served
-    as `code_attributes()`.
+    V01-X59 ⊃ V01-V99 ⊃ V40-V49 and W00-X59; M00-M25 etc.; T20-T32; Y40-Y84), 63 groups sit inside one.
+  - Counts: 12,451 subcategory rows (300 `*`, 78 `+`; 758 `F`, 116 `M`; 1,291 `N`) and 2,045 categories.
   - Subcategories of W00–Y34 name their place of occurrence after their last " - " ("residência", "rua e
     estrada" … "local não especificado"). X59, Y06 and Y07 do not: their 4th character is something else
     ("causando fratura", the perpetrator).
@@ -695,15 +640,13 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   November 2002, terrorism codes 2003; a US federal publication).
   - Its SAS statements assign mechanism (20 classes), intent (5), the motor-vehicle person (6) and adverse
     effects.
-  - On 2026-10-06 `curl` got 403 from the CDC edge (Akamai), with and without a browser User-Agent. A browser
-    read the page, and its text is kept as `sources/cdc_matrix10_sas.txt`.
+  - The CDC edge (Akamai) answers `curl` 403 with any User-Agent; a browser reads it (kept as
+    `sources/cdc_matrix10_sas.txt`).
 - **NCHS Instruction Manual Part 11, Computer Edits for Mortality Data (2023)** (`cdc.gov/nchs/data/dvs/2023_PT11_A.pdf`;
-  `sources/nchs_pt11_2023.pdf` and its text). Read 2026-10-06: curl got 403 from the CDC edge again, and the
-  PDF came through the web fetcher.
+  `sources/nchs_pt11_2023.pdf` and its text).
   - Table G gives the age/cause and sex/cause edits for codes valid as underlying cause: 607 entries. Each is
     *absolute* (impossible; the limits explicit in ICD-10) or *conditional* (highly improbable). Its legend
-    defines each edit code's allowed set (14 = female, 10–54 years). Served as the `nchs_*` columns of
-    `code_attributes()`.
+    defines each edit code's allowed set (14 = female, 10–54 years).
   - Some absolute age edits are coding rules rather than biology: sepsis (A40, A41) and diabetes (E10–E14) under
     28 days belong to chapter XVI.
   - Against the release's RESTRSEXO, there is no contradiction. 885 codes agree. Only RESTRSEXO restricts 117
@@ -713,9 +656,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   coded in both ICD-9 and ICD-10.
   - The public-use file holds 2,318,212 records, 720 characters each. The ICD-9 underlying cause is at positions
     142–145 and the ICD-10 one at 444–447. 21,290 records carry "Y" at 441 and no ICD-10 code; the study excludes them.
-  - The FTP host answered curl (unlike www.cdc.gov), at about 80 KB/s.
-  - It is served as `code_bridge("ICD9-ICD10")`: for each ICD-9 code, the ICD-10 categories its deaths fell in, and
-    their shares. The shares are US 1996's, not Brazil's.
+  - The FTP host answers curl (unlike www.cdc.gov), at about 80 KB/s. The shares it gives are US 1996's, not Brazil's.
   - Against SIM: in DORRS95 (RS, 1995; 65,039 deaths, CAUSABAS 4 characters), 99.45 % of the underlying causes are
     a bridge code or its category. The unmatched are led by 0091 (159 deaths), 0861 (29) and 5089 (25). The ICD-9
     era's DO files also carry a `CRITICA` field.
@@ -724,9 +665,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   - Columns: `MUNIC_RES` (6 digits), `ANO`, `SEXO` (1, 2), `SITUACAO` (3 in 1995), `FXETARIA` (single ages 0–4,
     then five-year bands to 80+, and `I000`, age ignored) and `POPULACAO`.
   - Every year carries sex and age (POPBR80, 95, 05, 12 checked; 22 to 34 age codes by year; 3,991 municipalities in
-    1980, 4,974 in 1995). The series table (`sources/ibge.py`) had recorded it as totals only; corrected.
-  - The age–sex denominators the ICD-9 era of SIM (1979–1995) needs; the population account starts in 1991, as
-    totals. Not yet a source of `population()`.
+    1980, 4,974 in 1995): the age–sex denominators of SIM's ICD-9 era (1979–1995).
 - **No age table in the DATASUS publications.**
   - The SIM dictionary (`sources/dicdo.txt`) lists the system's own record critiques ("Óbito com restrição de
     idade", "CID Implausíveis", "Causas Asterisco"). Neither the rules behind them nor the per-record flags are
@@ -735,14 +674,12 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   - The TabWin kit's SIM lists (ASTERISC, CBPOUCOUTEIS with garbage-code types, IMPROVAVEISSTRIVIAIS,
     TRIVIAL_32) are in the lake as reference tables.
   - CBPOUCOUTEIS ("Pco Uteis detalhada" in the DO .DEF) types 3,094 codes Tp 1–Tp 5 (1,899 / 164 / 19 / 623 / 389).
-    The kit defines no type: Tp 5 holds the R codes, Tp 4 the unspecified ones. It is served as the code list
-    `SIM-POUCO-UTEIS`, item = the type as written (3,090 codes in the tree).
+    The kit defines no type: Tp 5 holds the R codes, Tp 4 the unspecified ones.
 
 - **SINAN's notifying unit is stored as a number (2026-10-12).** `ID_UNIDADE` has 2 to 6 digits on a sixth of DENG 2023's
   notifications and of TOXC 2023's ("477", "11843"). Zero-filled to CNES's 7 digits, the commonest short codes are CNES
   establishments registered in their notifications' municipality: TOXC 8 of 8 (0000477 is Hospital Oswaldo Cruz, Recife),
-  DENG 20 of 20. Declared `width: 7` on the column's role in every SINAN agravo. The lake keeps the value as filed; a
-  join restores the width (PegaSUS `facility.facility_cube`).
+  DENG 20 of 20.
 
 ## 4. SIGTAP (2026-08-19, F §3d)
 
@@ -784,21 +721,20 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   (`dadosabertos.saude.gov.br`; the old `opendatasus.saude.gov.br` redirects): yearly or monthly CSV/parquet files under
   `s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/` (SISAGUA 2014-2026, PNI monthly 2020-2026, SRAG parquet, SISVAN, SG).
 
-- **BNAFAR stock, read by filter (2026-10-10, `sources/bnafar.py`, `docs/evaluation/2026-10-10-medicines.md`).** A row is an
+- **BNAFAR stock (2026-10-10, `docs/evaluation/2026-10-10-medicines.md`).** A row is an
   establishment x CATMAT product x lot x day of stock position (from 2023-12 at least; `anomes_posicao_estoque` 201901 is empty).
   `codigo_catmat` matches whole and exactly: the product is `BR` + the 7-digit CATMAT item + a national supply-unit suffix
   (`U0042` comprimido, `U0041` cápsula, `U0062` a 100 mL bottle...), not the PDM's own unit number. The open catalogue
   (`dadosabertos.compras.gov.br/modulo-material`: PDMs `3_consultarPdmMaterial`, items `4_consultarItemMaterial`, 1,901 PDMs in
   class 6505; no key, 500 per page) lists items and no unit codes. The medicines' CATMAT items: pirimetamina PDM 10768 (25 mg =
   item 268158), sulfadiazina 12314 (500 mg = 267765), espiramicina 7021 (1.5 MUI = 343494), folinato de cálcio 1930 (15 mg = 268292).
-  The BPS endpoint (`economia-da-saude/bps`) filters by item number without the unit.
-  Verdicts: 35 use DEMAS (ESAVI, mpox, yellow fever, SIES, BNAFAR, COVID occupancy, SIASI/SESAI, SISAB, SIAPS, health-region
-  mapping, BPS), 49 original with DEMAS as fallback, 29 not relevant.
+  The BPS endpoint (`economia-da-saude/bps`) filters by item number without the unit. The stock endpoint holds each lot's
+  current position (no lot at two dates; 3,000 SP levothyroxine rows all of 2026-10): present stock by establishment, never a
+  series.
 
-- **Sources off the FTP, intake (2026-10-10, `intake.py`, ADR-0162, `docs/evaluation/2026-10-10-intake.md`).** DEMAS tables whose
-  rows are not stable under offset paging (BNAFAR's live stock: consecutive pages overlap by a third, the same request returns
-  different rows) are read by splitting the filter by state until it fits one 1,000-row page; static tables (SIES, ESAVI, yellow
-  fever) page stably. **Yellow-fever monitoring** (Portal `Febre Amarela/fa_casoshumanos_1994-2026.csv`, `fa_epizpnh_1994-2026.csv`,
+- **Sources off the FTP (2026-10-10, ADR-0162, `docs/evaluation/2026-10-10-intake.md`).** DEMAS tables whose rows change
+  under offset paging (BNAFAR's live stock: consecutive pages overlap by a third, the same request returns different rows)
+  are read whole only by a filter that fits one 1,000-row page; static tables (SIES, ESAVI, yellow fever) page stably. **Yellow-fever monitoring** (Portal `Febre Amarela/fa_casoshumanos_1994-2026.csv`, `fa_epizpnh_1994-2026.csv`,
   semicolon, Latin-1, ends with an empty row; dictionary `Dicionario de variaveis.pdf`): 2,911 human cases (1994-2026; ID 1-2911) and
   2,637 epizootics (2000-2026), placed at the probable place of infection and of occurrence, dated by year and month columns; DEMAS
   holds one copy more of the first case and lacks the month of 13 epizootics, so the Portal is the source. **SIES** (`vacinacao/sistema-de-informacao-de-insumos-estrategicos`,
@@ -811,63 +747,56 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   They are Latin-1 and `;`-separated. The code lists are the files' own descriptor columns beside each code
   (`sg_imunobiologico`/`co_vacina`, `ds_tipo_dose`/`co_dose_vacina`). `co_vacina_fabricante` is mostly empty and does
   not pair with `ds_nome`. `nu_idade_paciente` holds -1, 120 and 220. **Size, measured (2026-11-08):** 81 monthly files,
-  200.1 GiB zipped for 2020-01 to 2026-09 (2021 alone 54.5 GiB), from the bucket's HEAD answers; five months of 2023 landed
-  in October gave 93.6 million rows and 8.2 GiB of Parquet for 12.8 GiB zipped, so the whole is about 1.47 billion rows and
-  128 GiB landed. The bucket rewrites published months (September 2026 on 2026-11-08); October and November 2026 answer
-  403. Declared as the on-request source `pni_doses` (`PNI.DOSES`, curation/intake.yml): built only by naming its years.
+  200.1 GiB zipped for 2020-01 to 2026-09 (2021 alone 54.5 GiB), from the bucket's HEAD answers; five months of 2023 hold 93.6 million
+  rows in 12.8 GiB zipped, so the whole is about 1.47 billion rows. The bucket rewrites published months (September 2026
+  on 2026-11-08); October and November 2026 answer 403.
 
 ## 6. IBGE
 
 ### 6.1 Population
 
-- **POPSVS is calibrated on IBGE's projection, so the projection carries it** (2026-11-28): `POPSVS_extended` 2026 (POPSVS 2025 times projpop's growth by state, sex and age, 80+ summed) totals 214,211,951, projpop's 2026 national total exactly, and equals nees-gt-ms's `popsvs.parquet` (ADR-0071 there) in all 1,805,004 strata of 2025-2026.
-
-  **Correction (2026-10-10):** the endpoint holds each lot's current position (no lot at two dates; 3,000 SP levothyroxine rows all of 2026-10), not a history: present stock by establishment, never a series.
+- **POPSVS is calibrated on IBGE's projection, so the projection carries it** (2026-11-28): POPSVS 2025 times projpop's growth by state, sex and age (80+ summed) totals 214,211,951 in 2026, projpop's national total exactly.
 - On the DATASUS tree: POPSVS (municipal), POPTCU, POP, censo, and `projpop`
   (UF-level projections 2000–2070, which complement rather than supersede
   POPSVS) (F §1 V7, V8). The Ministry's published rates divide by POPSVS
-  (below; *corrected 2026-11-08: this line still called it open*).
+  (below).
 
 - **The Ministry's tables divide by POPSVS** (2026-10-03). TabNet's
   population form (`ibge/cnv/popsvs2024br.def`, "Estudo de Estimativas
   Populacionais por Município, Idade e Sexo 2000-2025", RIPSA/CGIAE) reads
   `IBGE/POPSVS`. Its 2022 equals the local POPSVS in all 27 states:
-  210,862,983. OQ-12 is settled.
+  210,862,983.
 - **Dados_Abertos republishes POPSVS** (2026-11-08). `Dados_Abertos/SINAN/Populacao_SVS/{csv,json,xml,parquet}/POPyy`
   (POP00-POP25; columns `COD_MUN` 7 digits, `ANO`, `SEXO`, `IDADE`, `POP`) equals `IBGE/POPSVS`: POP22 against
   POPSBR22, all 902,340 municipality × sex × age cells identical, 210,862,983 people. The prefix `POP` is shared with
   IBGE's older `IBGE/POP/POPBRyy` (1980-2012), a different series.
-- **What POPSVS is** (2026-10-14; `curation/populations.yml`, returned with `load_population` as `pegasus.series`).
+- **What POPSVS is** (2026-10-14).
   - **Producer and vintage.** The Ministry of Health (SVSA/CGIAE/Coesv), by the method of RIPSA's municipal-estimates committee,
     with IBGE's maps. The files listed 2025-01-07 (2000-2024) are the 2024 edition, built on IBGE's *Projeções da População,
     Revisão 2024* (after the 2022 Census) and on IBGE's municipal estimate of 1 July 2024 (Ministry's note
     `ftp.datasus.gov.br/dissemin/publicos/IBGE/doc/NT-POPULACAO-RESIDENTE-2000-2024.pdf`, 521,092 bytes, read in full 2026-10-14;
     IBGE notes 01/2024; Fiocruz OPGH note 1/2025 for the editions: 2013 → 2000-2015, 2018 → 2000-2021, 2024 → 2000-2024).
-    This confirms what was relayed 2026-10-05 (below). `POPSBR25` (listed 2025-10-29) is later than the note, which does not describe it.
+    `POPSBR25` (listed 2025-10-29) is later than the note, which does not describe it.
   - **Reference date and years.** 1 July. IBGE's state series is estimates for 2000-2022 and projections for 2023-2070 (notes 01/2024,
     Apresentação), so POPSVS 2023-2025 rest on projected state totals; 2024 is forced to IBGE's published municipal total.
   - **Method.** Census sex-age populations of 2000, 2010 and 2022 per municipality, adjusted to the state totals of the projection;
     RCoortes smoothing of each cohort's growth (intermediate region against state, municipality against region; 2000-2010 and
     2012-2022); mid-period populations, interpolation between; sums by sex and age equal the state projection throughout.
-  - **Why Alagoas grows 0.017% in 2022 and 0.007% in 2023** (POPSVS totals 3,217,819 → 3,218,381 → 3,218,607; Brazil
-    210,103,642 → 210,862,983 → 211,695,158, +0.361% and +0.395%). The state total is IBGE's projection (births, deaths, internal and
-    international migration; interstate migration from the 2022 Census's fixed-date question, held through 2022 and falling to 70% of
-    its 2022 rate by 2040). Registered births less deaths of Alagoas residents (SINASC-DN and SIM-DO lakes) are 22,620 in 2022 and 24,578 in 2023
-    (2021: 23,718), about 23,200 and 23,600 between the 1 July dates, so the +562 and +226 imply a net out-migration of about 22,600 and
-    23,400 a year (0.70% and 0.73%); Brazil's implied net balance is -171,700 and -212,600 (0.08% and 0.10%). Registered (not
-    IBGE's corrected) events, spread evenly over the year: the order of magnitude, not IBGE's published component, which the note does
-    not print by state. The state's growth was +1.25% in 2001, +0.43% in 2010 and +0.09% in 2021: a decline, not a break in 2022.
+  - **A state's growth is IBGE's projection's**, migration included (interstate migration from the 2022 Census's
+    fixed-date question, held through 2022, falling to 70% of its 2022 rate by 2040). Alagoas grows 0.017% in 2022 and
+    0.007% in 2023 (3,217,819 → 3,218,381 → 3,218,607; +1.25% in 2001, +0.43% in 2010, +0.09% in 2021), against about
+    23,000 registered births less deaths a year: an implied net out-migration of about 0.7% a year.
 - **`POPTBR22.zip` and `POPTBR23.zip` hold the national table and its 27
   per-state parts**; other years hold the national table alone. Reading every
-  member double-counts (fixed in the population build).
+  member double-counts.
 
 - **The Census series and how complete each census was** (2026-10-05).
-  - **Raw counts** (`CENSO`, SIDRA tables 1552 for 2000, 1378 for 2010, 9514 for 2022; `sidra/population.py`):
+  - **Raw counts** (`CENSO`, SIDRA tables 1552 for 2000, 1378 for 2010, 9514 for 2022):
     169,799,170, 190,755,799 and 203,080,756 people. SIDRA writes `-` for an absolute zero and `...` (not available) for the
     58 municipalities created after 2000, which table 1552 lists with no value; those cells are kept as nulls.
   - **2022 enumerated vs imputed:** 195,101,203 enumerated plus 7,979,553 imputed (occupied households without an interview;
     PES report Table 1, by state: São Paulo 7.7%, Rio de Janeiro 4.2%).
-  - **PES 2022** (`sources/pes.py`; IBGE, *Pesquisa de Pós-Enumeração do Censo Demográfico 2022*,
+  - **PES 2022** (IBGE, *Pesquisa de Pós-Enumeração do Censo Demográfico 2022*,
     https://biblioteca.ibge.gov.br/visualizacao/livros/liv102110.pdf, read 2026-10-05). Dual-system estimation on 4,795 tracts,
     applied to the enumerated count only. Net error 8.3% (omission 12.2%, wrongful inclusion 3.3%); the net error is
     `(N − C) / N`, so the corrected population is `C / (1 − ε)`. By age and sex 3.3% (women 75–79) to 11.2% (women 20–24);
@@ -881,7 +810,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
     independent check of one.
   - **Births test, 2022** (relayed): the raw census at ages 0–4 is 12.705M against about 13.73M surviving registered births
     (92.5%); PES-corrected it is within 1.1% of them.
-  - **The same test in 2010** (`population_account`, births 2005–09 against the census at 0–4): the census matches the registered
+  - **The same test in 2010** (births 2005–09 against the census at 0–4): the census matches the registered
     births to within about 1% (the fitted discrepancy is −0.2% ± 0.6%), so the 2010 census did not show the child undercount of 2022.
 
 ### 6.2 Localidades API (audit headed 2026-08-23, committed 2026-08-27; IBGE-L §2–§3)
@@ -908,13 +837,11 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
 - IBGE `/api/v3/malhas` returns gzip **without** `Content-Encoding`; the body
   starts `1f 8b` (ARCH §14.16, 2026-08-29). The built meshes have 5,570
   polygons.
-- `pg.mesh(level, quality)` serves `qualidade=minima` for maps (2026-10-10): 27 states and 5,570
-  municipalities, 3.6 MB for both, codes 2 and 7 digits.
-- **Which SINAN agravo holds an ICD-10 code** is read from its records' `ID_AGRAVO` (`concept_index`, 2026-10-10,
-  lake years): SINAN-TOXG 2025 holds O98.6 11,852, B58 2,804, P37.1 162 (the miscoding Nota Técnica 133/2022 names);
+- `qualidade=minima` gives 27 states and 5,570 municipalities in 3.6 MB for both (2026-10-10).
+- **Which SINAN agravo holds an ICD-10 code** (its records' `ID_AGRAVO`, 2026-10-10): SINAN-TOXG 2025 holds O98.6 11,852, B58 2,804, P37.1 162 (the miscoding Nota Técnica 133/2022 names);
   TOXC 2025 P37.1 6,879, B58 247, O98.6 153; SINAN-SDTA 2023 (foodborne outbreaks) B58 18. SIGTAP 202609's
   `rl_procedimento_cid` has 82,103 procedure–code pairs; toxoplasma serology (0202030768 IgG, 0202030873 IgM,
-  0202110150 heel-prick IgM) is tied to no code there and is found by its label.
+  0202110150 heel-prick IgM) is tied to no code there.
 
 ### 6.3a Census 2022 below the municipality: the Grade Estatística, tract aggregates, CNEFE (read 2026-10-24; ADR-0203)
 
@@ -937,14 +864,14 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   equal cell by cell): it falls short as the tracts do (5,472 municipalities, 102 by more than 5%, the worst by 65%); a whole
   municipal count by sex and age is SIDRA's, not this file's. The basic file is Windows-1252 and writes "." for "not
   applicable" (the lagoons 4300001/4300002 have `CD_MUN` "."); the demography file is ASCII. The tract mesh with the basic attributes (`malha_com_atributos/.../BR_setores_CD2022.gpkg`,
-  1.5 GB, 472,780 rows: tracts in several pieces repeat their counts) is in `registries/ibge_points/tracts.gpkg`.
-  **The other themes** (read 2026-11-21, `tract_aggregates`): literacy V00644-V01005 (362; the bare age bands V00644-V00656 are all
+  1.5 GB, 472,780 rows: tracts in several pieces repeat their counts).
+  **The other themes** (read 2026-11-21): literacy V00644-V01005 (362; the bare age bands V00644-V00656 are all
   persons aged 15+, the literate are V00748-V00760), household characteristics V00001-V00643 in three parts (89, 406, 148),
   colour or race V01317-V01411 (95), all 458,772 tracts with residents, `X` for suppressed (6-14% of cells); the dictionary is
   `dicionario_de_dados_agregados_por_setores_censitarios_20261113.xlsx` in the folder above the CSVs (it has no universe field;
   the description carries it). The basic file has only V0001-V0009. Tracts' sums fall 0.04-0.6% short of SIDRA's
   municipal values (evaluation 2026-11-21).
-  **Income of the household head IS published by tract** (read 2026-11-21, `tract_aggregates("renda_responsavel")`): a separate folder
+  **Income of the household head IS published by tract** (read 2026-11-21): a separate folder
   `Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/` (release 2026-05-08) with the tract, neighbourhood,
   district, subdistrict and municipality CSVs (`Agregados_por_{setores,bairros,distritos,subdistritos,municipios}_renda_responsavel_BR_20260508_csv.zip`,
   also `_xlsx.zip`) and `dicionario_de_dados_renda_responsavel_20260508.xlsx` (Tema, Variavel, Descricao). Six variables: V06001 heads, V06002 residents,
@@ -961,9 +888,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   Familia (28), Mortalidade (14), with `Peso Amostral`; AL (read, 16 MB): 114,514 households, 347,165 persons, 103,380 families, 6,601 deaths. **The public files carry no
   municipality, tract or weighting-area code** (UF, `Controle`, the tract's situation and the weight only; areas are in the controlled-access version): they cannot be placed below the UF.
 
-- **CNEFE 2022**: §6.5 (files, columns, levels; the CEP aggregate holds counts and no coordinates).
-
-### 6.4 SIDRA, the aggregates API v3 (measured 2026-10-05 through `sidra/`)
+### 6.4 SIDRA, the aggregates API v3 (measured 2026-10-05)
 
 - **Table notes** (2026-10-24, ADR-0206): not in `/metadados`. `apisidra.ibge.gov.br/desctabapi.aspx?c=<t>` and `sidra.ibge.gov.br/Ajax/JSon/Tabela/1/<t>` (`Notas`) answer 403 with Cloudflare's "Just a moment..." to httpx (any headers, any TLS context) and to curl's own agent; a browser gets 200. The note is where a table says "Dados do Universo", "Dados da Amostra" or "Dados dos Resultados preliminares da amostra, estimados a partir de áreas de ponderação preliminares" (Census 2022), sometimes per census year (200, 202, 206).
 
@@ -984,12 +909,10 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   sequentially; gzip on disk is 14 times smaller. A body can be gzip without `Content-Encoding` (ADR-0127): it is read by its magic bytes.
 - **Numbers** use `.` for decimals and no thousands separator. Marks: `-` zero, `..` not applicable, `...` not
   available, `X` withheld. Table 1552 (Census 2000) answers `...` for the 58 municipalities created after 2000.
-- **An id the catalog does not list answers HTTP 500** on `/metadados`, `/periodos` and `/variaveis` (404 on the bare id, "Tabela inválida" on the old API): table 306, once taken for a limit, is not a table (2026-10-05). The Contagem 1996 (research CM, 21 tables) has its sex × age tables at 472 (single age) and 475 (groups to 70+; 4,974 municipalities, 156,658,740 people in the groups); 305 is by head of household. The 1991 Census race: municipal only as a total (136, 5,565 municipalities), by age and sex for N1-N3 only (140).
-- **SIM before 1996** is `SIM.DOR` (1979-1995, per state, corrected base; `IDADE_anos` exists; `SIM.DO` starts in 1996) and SINASC from 1994 (`SINASC.DN`: 2.57M births in 1994, 2.87M in 1995). Until 1998 both write the city of Rio de Janeiro as 3345xxx (50,000 deaths a year; 330455 itself 700-1,500), from 1999 as 330455.
+- **An id the catalog does not list answers HTTP 500** on `/metadados`, `/periodos` and `/variaveis` (404 on the bare id, "Tabela inválida" on the old API) (table 306 is not a table). The Contagem 1996 (research CM, 21 tables) has its sex × age tables at 472 (single age) and 475 (groups to 70+; 4,974 municipalities, 156,658,740 people in the groups); 305 is by head of household. The 1991 Census race: municipal only as a total (136, 5,565 municipalities), by age and sex for N1-N3 only (140).
+- **SIM before 1996** is the DOR files (1979-1995, per state, corrected base; DO starts in 1996), and SINASC starts in 1994 (2.57M births in 1994, 2.87M in 1995). Until 1998 both write the city of Rio de Janeiro as 3345xxx (50,000 deaths a year; 330455 itself 700-1,500), from 1999 as 330455.
 - **Projections** in SIDRA (research XE, 5 tables) are state level only and stop at the 2018 revision; IBGE's own tree holds the
-  2024 revision (`ftp.ibge.gov.br/Projecao_da_Populacao/Projecao_da_Populacao_2024/`: ages, indicators, life tables), which
-  `projpop`/POPSVS read; its indicators and life tables are not held (corrected 2026-11-21: this said the projections stopped
-  at 2018). The estimates (XF, table 6579) are
+  2024 revision (`ftp.ibge.gov.br/Projecao_da_Populacao/Projecao_da_Populacao_2024/`: ages, indicators, life tables). The estimates (XF, table 6579) are
   municipal totals only, without 2007 or the census years. Neither carries municipal age and sex: POPSVS does.
 - **The same Total differs between tables of one census**: 2010 households are 57,324,185 in table 3154 and 57,324,167 in
   tables 1436 and 3218 (18 apart).
@@ -999,8 +922,8 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   `ipca_202609SerieHist.xls`, two decimals); January 2014 3,836.37, December 2020 5,560.59, December 2025 7,403.29 and September 2026 7,695.82
   are what SIDRA's query service (`apisidra.ibge.gov.br`) returns for January 2014, December 2020 and December 2025, and SIDRA's table page shows September 2026 ("7.695,82", of "Mês [1/562]"). Values before the real are on the base's scale (1.1e-8 in
   1980): a ratio of two months is the inflation between them. The values are `.` decimals with 13 digits; SIH and SIA amounts are nominal, so
-  an amount of competence month m is in reais of month r when multiplied by index(r) / index(m) (`price_index(reference=...)`).
-- **IGP-M and IGP-DI, Banco Central SGS 189 and 190 (measured 2026-11-23).** FGV's general price indices are not in SIDRA; the SGS serves each as the month's percentage change, the whole monthly series in one request (`api.bcb.gov.br/dados/serie/bcdata.sgs.<n>/dados?formato=json`). The bare URL answered `304 Not Modified` with no body to a client that sent no validator; with `dataInicial`/`dataFinal` it answers 200. `price_index(index="IGP-M")` chains the changes into an index number (first month = 100), stored with its provenance (`sources/bcb_sgs.py`).
+  an amount of competence month m is in reais of month r when multiplied by index(r) / index(m).
+- **IGP-M and IGP-DI, Banco Central SGS 189 and 190 (measured 2026-11-23).** FGV's general price indices are not in SIDRA; the SGS serves each as the month's percentage change, the whole monthly series in one request (`api.bcb.gov.br/dados/serie/bcdata.sgs.<n>/dados?formato=json`). The bare URL answered `304 Not Modified` with no body to a client that sent no validator; with `dataInicial`/`dataFinal` it answers 200.
 
 ### 6.5 CNEFE 2022, the Census's georeferenced addresses (measured 2026-10-24; ADR-0205; docs/evaluation/2026-10-24-cnefe-cep.md)
 
@@ -1010,7 +933,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   `Arquivos_CNEFE/CSV/Dicionario_CNEFE_Censo_2022.xls`, and `Agregados_por_CEP/` (a zip and its dictionary). The release folder also holds
   `Coordenadas_enderecos/` and `Trajetos_dos_Recenseadores/` (not read). A UF zip is one CSV: `;`, UTF-8, CRLF, no quote character, 34
   columns, the last header cut (`COD_TIPO_ESPECI`; the dictionary says `COD_TIPO_ESPECIE`; 22 of 22 zips read). Alagoas: 1,626,565 records,
-  263,756,151 bytes, 29 MB zipped. The country: 111,102,875 records (every zip's lines equal its landed rows), 18.2 GB of CSV, 3.45 GB as zstd Parquet.
+  263,756,151 bytes, 29 MB zipped. The country: 111,102,875 records (every zip's lines equal its landed rows), 18.2 GB of CSV.
 - **A record is an address species.** `COD_UNICO_ENDERECO` repeats on one record per species at the address (a dwelling and a shop under it): in
   Alagoas 62,917 addresses have two records, 1,003 three, 3 four; 106,814,877 addresses in 111,102,875 records nationally. Every record of an
   address carries the same CEP, municipality, tract, coordinate and level (0 exceptions in 27 UFs). `CEP` is eight digits on every record and
@@ -1031,14 +954,13 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   46.8 of the 106.8 million addresses. São Paulo's 01001-000 (Praça da Sé) holds 6,973 addresses, all in the city, half within 17.8 km of
   their median; the Congresso Nacional's 70160-900 is in neither the CNEFE nor the aggregate.
 
-- **A record's CEP places half the people at a point** (2026-11-21, evaluation 2026-11-21-record-places): of SIH
-  neurosurgical and TBI admissions 2023-2024, 39% and 47% carry a generic municipal CEP (xxxxx-000) and 7% one the CNEFE
-  does not list; a specific CEP's addresses lie within 600 m (p90) for half. Small and rural places write the town's
+- **A record's CEP is often the town's** (2026-11-21): of SIH neurosurgical and TBI admissions 2023-2024, 39% and 47%
+  carry a generic municipal CEP (xxxxx-000) and 7% one the CNEFE does not list; small and rural places write the town's
   CEP, so CEP-level context is missing not at random.
 
 ### 6.6 Mobility between municipalities (read 2026-10-25; ADR-0211)
 
-- **Road distance and car travel time between municipal seats** (Saldanha 2024, Zenodo doi:10.5281/zenodo.11400243, CC-BY 4.0; `pegasus-data mobility --layer road_matrix`, `proximity_graph('road_osrm')`): OSRM car routes over OpenStreetMap between the 5,565 seats IBGE published in 2010, every unordered pair (15,481,830, taken as symmetric); minutes and metres. 44,482 pairs (0.29%) have no road route (boat- or plane-only). Six municipalities created after 2010 have no seat and no row. Speeds are OSRM's car profile, so a road in poor condition counts at its class speed (BR-319: Porto Velho-Manaus 997 min). The OSM date is not stated. The access measure for studies (ABNc D-17); river and air travel come from the IBGE and ANAC layers.
+- **Road distance and car travel time between municipal seats** (Saldanha 2024, Zenodo doi:10.5281/zenodo.11400243, CC-BY 4.0): OSRM car routes over OpenStreetMap between the 5,565 seats IBGE published in 2010, every unordered pair (15,481,830, taken as symmetric); minutes and metres. 44,482 pairs (0.29%) have no road route (boat- or plane-only). Six municipalities created after 2010 have no seat and no row. Speeds are OSRM's car profile, so a road in poor condition counts at its class speed (BR-319: Porto Velho-Manaus 997 min). The OSM date is not stated.
 - **IBGE Ligações rodoviárias e hidroviárias 2016** (`geoftp.ibge.gov.br/organizacao_do_territorio/redes_e_fluxos_geograficos/ligacoes_rodoviarias_e_hidroviarias/base_de_dados/`, `xls/` and `ods/` identical; latin-1 `leiame.txt`; methodology only in the book liv100602.pdf): one row per pair, both directions summed; `VAR05` waterway, `VAR06` road, `VAR07` their sum; frequencies weighted by vehicle and period; 35 South American cities (codes 80xxxxx-92xxxxx) among the nodes; 320 "sem objeto" municipalities listed apart.
 - **ANAC Dados Estatísticos** (`sistemas.anac.gov.br/dadosabertos/`, an nginx index; works with a browser agent): one row per flight stage, company and month (a passenger on A-B-C counts twice); rewritten with a new date line and Last-Modified on days the data does not change (2026-10-25 and 2026-11-05: the same 361,057,599 bytes after the first line, data to 2026-09), so neither dates a release; a dated first line, UTF-8 with BOM, `;`, 36 columns; `NATUREZA` DOMÉSTICA needs a Brazilian operator as well as both ends in Brazil. The aerodrome registers (cp1252, a dated first line) carry ICAO, municipality and decimal coordinates (`LATGEOPOINT`/`LONGEOPOINT`), no IBGE code; closed airports leave them (SBNT Natal-Augusto Severo, 21 M passengers before 2014), and ANAC reuses an ICAO code for another aerodrome (SNQY: Juazeiro do Norte in the statistics, an airfield of Ribeirão Preto now). gov.br answers HEAD with 403.
 - **ANAC's open file against its Anuário** (2026-11-05): equal to 0.04% in 2010-2022 except November-December 2020, where the file lacks about 752 thousand of LATAM's domestic paid passengers (Anuário 2021 edition, Fig 3.9 and 3.11-3.12).
@@ -1078,8 +1000,8 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
 
 - **BR-DWGD** (Xavier, Scanlon, King & Alves 2022, Int J Climatol 42:8390): daily 0.1° grid, 1961 on; pr, Tmax, Tmin, RH, Rs, u2,
   ETo. Its page (Google Sites, read 2026-10-14) lists v3.2.3 (2024-12, to 2024-03-20) and **v3.2.4 (2026-04, 1961-01-01 to
-  2025-12-31)**. Distribution: Google Drive (the daily archives answered "Quota exceeded"; the 355 MB monthly archive downloads
-  at about 45 MB a minute), Dropbox, Earth Engine. v3.2.4 moves the past against v3.2.3 (EVALUATION 2026-10-14 "Climate from BR-DWGD").
+  2025-12-31)**. Distribution: Google Drive (the daily archives answer "Quota exceeded"), Dropbox, Earth Engine. v3.2.4 moves the
+  past against v3.2.3.
 - **Its municipal series** are published by Saldanha et al. (`brclimr`, MIT): mean, max, min, stdev, count (and sum) of the cells a
   municipality covers, daily, IBGE's 2010 mesh (5,565 municipalities and the lagoons 4300001/4300002), Parquet long form
   `code_muni, date, name, value` sorted by name then date. (1) `brclimr` 0.2.0 (2024-04-04) reads DigitalOcean copies (Zenodo
@@ -1093,7 +1015,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
 - **INMET's mirror** (Zenodo 14925215) ends 2025-01-01; its station tables hold more than the lake's `climate` keeps (pressure, dew
   point, humidity, radiation, wind, insolation, evaporation). A station-year with 11 complete months of temperature: 397 municipalities
   at most (2010), 341 in 2023.
-- **Needs an account, so out:** ERA5 through the Copernicus CDS; Google Earth Engine's BR-DWGD and ERA5-Land assets.
+- **Need an account:** ERA5 through the Copernicus CDS; Google Earth Engine's BR-DWGD and ERA5-Land assets.
 - **CPTEC/INPE's daily grids** (`https://ftp.cptec.inpe.br/modelos/tempo/`, an Apache index, browser UA, 1.6-2.3 MB/s a connection;
   read 2026-10-24, ADR-0204). **MERGE** `MERGE/GPM/DAILY/<yyyy>/<mm>/MERGE_CPTEC_<yyyymmdd>.grib2` (about 0.43 MB, with a GrADS
   `.ctl` and `.idx`), 1998-01-01 to the day before yesterday (2026-10-23 listed at 02:38 on the 24th); two GRIB2 messages, PREC
@@ -1105,10 +1027,9 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   (1.7 MB in 2000, 2.2 MB in 2026; zlib NetCDF4, CF-1.6, CDO), 2000-01-01 on; variables `tmax`/`tmin`/`tmed` (°C) and `nobs`
   (stations per point), 1001 × 1381 points, −83 to −33° E, −56 to 13° N, 0.05°, land only (54.5% of the points have no value); the
   2000-2024 files are dated 2022-06-01 and later (regenerated). Its Read-me: while ERA5 is not out (about 5 days) a day is made from
-  24-hour observations and model forecasts, and regenerated when ERA5 arrives. The index's times are UTC (equal to `Last-Modified`):
-  in October 2026 a TMAX day appeared at 03:06 the next day and was rewritten at 03:06 seven days later (TMAX of 10-15 at 10-22,
-  TMIN at 17:04 of the same day and six days later), sometimes once more (TMAX of 10-01 at 10-14); MERGE's days were written once,
-  at 02:38 the next day. Neither product has humidity. Measured (ADR-0204, evaluation 2026-10-24-cptec-daily-climate): MERGE's day fits
+  24-hour observations and model forecasts, and regenerated when ERA5 arrives. A SAMeT day appears
+  the next day and is rewritten about a week later, sometimes once more; MERGE's days are written once, the next day
+  (index times, UTC, October 2026). Neither product has humidity. Measured (ADR-0204, evaluation 2026-10-24-cptec-daily-climate): MERGE's day fits
   the 24 h ending 12 UTC and SAMeT's the UTC calendar day (INMET's hours, 2023); MERGE holds 0.83 of INMET's automatic gauges'
   totals (0.64 in cells with no merged gauge) and 0.845 of BR-DWGD's in every month; SAMeT's Tmax is BR-DWGD's +0.06 °C (RMSE 0.75).
 
@@ -1117,8 +1038,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
 - **What they are.** The codes of underlying cause that say little about what the person died of (ill-defined R00-R99, heart failure,
   septicaemia, unspecified stroke, ...). The Global Burden of Disease classes them 1 to 4 by how far the true cause could lie: 1 in any of
   the three broad groups (communicable, non-communicable, injuries), 2 within a group across its level-2 causes, 3 across level-3, 4
-  across level-4 (França et al. 2020). `garbage_codes(edition)` serves them from `curation/garbage_codes.yml`: code (DATASUS spelling),
-  `level`, `package` (GBD 2019: the group of codes redistributed together), the printed token that holds it, the source.
+  across level-4 (França et al. 2020). A GBD 2019 package is the group of codes redistributed together.
 - **Two editions, both transcribed from open-access supplements (Springer Nature's Figshare records `10.6084/m9.figshare.13023345.v1` and `.14721984.v1` read "CC BY + CC0"), none typed from memory.** `GBD2017`: França E et al., *Popul Health Metr*
   2020;18(Suppl 1):20, Supplementary file 1 (the GBD 2017 Causes of Death Collaborators' appendix 1, *Lancet* 2018): 5,835 codes, each with
   its level (3,449 / 1,869 / 393 / 124). `GBD2019`: Johnson SC et al., *BMC Med Inform Decis Mak* 2021;21:175, Supplemental Appendix Figure 3
@@ -1127,15 +1047,14 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   member deaths are in them (I50.0 13,661, N17.9 4,684). IHME's own mapping (GHDx) is under a non-commercial agreement and is not shipped (ADR-0140).
 - **Ranges are read by sort position.** A printed range lists every code between its endpoints in ICD-10's order with the point
   (A00 < A00.0 < A01), closing at its last endpoint ("R58.0-R78" stops at R78 itself; "A01" alone is the three-character code). The sources
-  print endpoints no code has ("ID5.9", "TO7.", "E998", "ZB0", "unsp.") and two-character blocks ("C1", "D0"); the rule reads them where
-  they fall and no per-token fix is needed. The rule was found by reproducing the supplement paper's Table 1 on SIM-DO Brazil 2016
-  (docs/evaluation/2026-10-14-garbage-codes-and-prices.md); no code of the 2017 list falls at two levels under it (the loader raises if one did).
+  print endpoints no code has ("ID5.9", "TO7.", "E998", "ZB0", "unsp.") and two-character blocks ("C1", "D0"), read where they fall.
+  The rule reproduces the supplement paper's Table 1 on SIM-DO Brazil 2016 (docs/evaluation/2026-10-14-garbage-codes-and-prices.md),
+  and no code of the 2017 list falls at two levels under it.
 - **A list is a claim about its own date.** A code ICD-10 created later is not in the edition however a range spells it (GBD 2017's
   "U07-U81" lies over U07.1, COVID-19, created 2020-01). **For deaths of 2020 onwards use GBD2019.** SIM-DO codes COVID-19 as **B34.2**
   (Alagoas by residence: 3,589, 4,239, 735 and 80 deaths in 2020-2023; U07.1 and U07.2 do not occur), a level-2 garbage code in GBD 2017 and
   none in GBD 2019: on GBD 2017 Alagoas's level 2 is 5.2 % of its deaths in 2019 and 19.9 % in 2020, 22.5 % in 2021 (17 % of 2021's deaths are B34.2).
-- **The supplement's own note** moves four printed level-1 codes (J47, K70.4-K70.9 to level 3; E12-E15 to 4; K73 to 2): applied, with the
-  printed level kept in `amended_from`.
+- **The supplement's own note** moves four printed level-1 codes (J47, K70.4-K70.9 to level 3; E12-E15 to 4; K73 to 2).
 - **Against the Ministry's list** (`SIM-POUCO-UTEIS`, 3,090 codes, types as the TabWin kit writes them): 2,498 are GBD 2017 garbage codes
   (81 %); Tp 5, the R codes, 381 of 389; Tp 3, 19 of 19; Tp 1 1,586 of 1,897. The kit's list also holds the in-situ neoplasms
   D00-D09 (Tp 4), which neither GBD list does: the two are different lists, and neither stands for the other.
@@ -1143,11 +1062,9 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
 ## 12. Reaching the non-FTP servers (measured 2026-10-14; ADR-0188)
 
 - **Certificates.** `servicodados.ibge.gov.br` sends an incomplete chain: the `certifi` roots refuse it ("unable to get local issuer
-  certificate"), the operating system's store accepts it. `download.inep.gov.br` resets connections intermittently, with or without certificate checks (`curl -k`: "Connection was
-  reset", 2026-11-21; this said the reset came from verifying against `certifi`). Every other
-  server read here (MIDR, ANS, TabNet, INMET, Zenodo, IPEA, DEMAS, ckan.saude, NOAA, GitHub) answers either way. The transport uses the system store.
-- **Zenodo.** From this network `zenodo.org` answers 403 to every request over IPv6, its front page included, and serves over IPv4
-  (`/api/records/7824919/versions/latest` 301 to record 13906834, 200). The transport uses IPv4.
+  certificate"), the operating system's store accepts it. `download.inep.gov.br` resets connections intermittently, with or without certificate checks (2026-11-21). Every other
+  server read here (MIDR, ANS, TabNet, INMET, Zenodo, IPEA, DEMAS, ckan.saude, NOAA, GitHub) answers either way.
+- **Zenodo.** From this network `zenodo.org` answers 403 to every request over IPv6, its front page included, and serves over IPv4.
 - **S2iD** (`dadosabertos.mdr.gov.br`, bare `/download` route): 86,323,744 bytes, cp1252, `;`, 76,190 events 1991-2025 (all dated, all in an IBGE
   municipality); quoted fields hold line breaks, so the lines are not the records.
   Its column dictionary is not reachable from here (2026-12-03): the portal's dictionary CSV answers a WAF challenge page;
@@ -1168,7 +1085,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
 - **Where.** `dadosabertos.saude.gov.br/dataset/sisagua-<name>` (the CKAN API route now answers 404: the Portal is a Next.js app; the S3
   bucket listing is `AccessDenied`, so the file list is each dataset page's). 15 datasets, files `s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SISAGUA/<file>_{csv,json,xml}.zip`
   (`;`, one CSV per zip, UTF-8 and Windows-1252 mixed even within a line) and a dictionary `dicionario_<name>.odt` beside each (a PDF for the monthly control's basic parameters).
-- **Landed** (2014-2026, `curation/intake.yml`): vigilância parâmetros básicos `vigilancia_parametros_basicos_<year>_csv.zip` (13 files, 85-212 MB,
+- **Read** (2014-2026): vigilância parâmetros básicos `vigilancia_parametros_basicos_<year>_csv.zip` (13 files, 85-212 MB,
   1.79 GB; 34,195,729 rows, one per sample x parameter; 2018: 2,674,342 rows, 5,082 municipality codes, 10 parameters of which E. coli 551,959,
   total coliforms 552,670, turbidity 539,055, free chlorine 411,766, pH, apparent colour, fluoride; SAA 2,143,317, SAC 359,212, SAI 171,813; reason
   Rotina 2,650,491, Desastre 12,229, Denúncia 5,962, Surto 5,660; 7,541 rows in the Distrito Federal's `5300xx` regions); `vigilancia_demais_parametros_csv.zip`
@@ -1176,7 +1093,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   (13 files, 40-145 MB, 1.30 GB; 118,949,333 rows, supplier x system x point x month x parameter x measure), `controle_mensal_demais_parametros_csv.zip`
   (147 MB; 3,857,900), `controle_mensal_amostras_fora_padrao_csv.zip` (45 MB; 867,963). `RESULTADO` is a decimal-comma number, `MENOR_LD`/`MENOR_LQ`
   or `PRESENTE`/`AUSENTE` (coliforms); `NU_MES` is `01`..`09` in the surveillance files and `1`..`12` in the control files; `CO_MUNICIPIO_IBGE` has 6 digits.
-- **Landed 2026-11-07 (ADR-0214)**: cadastro população abastecida (`cadastro_populacao_abastecida_csv.zip`, 77 MB, 1,918,496 rows, 2014-2026, one per supply form x
+- **Read 2026-11-07 (ADR-0214)**: cadastro população abastecida (`cadastro_populacao_abastecida_csv.zip`, 77 MB, 1,918,496 rows, 2014-2026, one per supply form x
   municipality x year with `NU_VALOR_POPULACAO_ESTIMADA`, rural and urban, filtration, disinfection, intakes; a SAC or SAI that also receives SAA water is counted in both) and
   cadastro carro-pipa população (2,174 trucks from 2023; its people supplied repeat the municipality's population on each truck, so only trucks are counted).
 - **Not landed**: cadastro tratamento de água (82 MB), pontos de captação (55 MB), carro-pipa procedência (under 0.1 MB), controle semestral (`controle_semestral_<year>_csv.zip`, 27-199 MB a year),
@@ -1270,7 +1187,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   Restos a Pagar (processados and não processados), one row per account (`10 - Saúde`, `10.301 - Atenção Básica`, ...), about 280 rows per municipality-year; function 10 holds only the subfunctions the entity used.
   **The RREO has no Anexo 12** (ASPS) for São Paulo 2019/2023, Rio Branco 2018/2023 or Acre 2023 (anexos 01-04, 06, 07, 09-11, 13, 14 only), and a municipality under 50,000 files `RREO Simplificado` (Acrelândia 2023:
   anexos 01, 02, 06): the ASPS statement reaches SIOPS, not SICONFI. A municipality that has not delivered the DCA has no rows (`extrato_entregas` says what was delivered).
-- **SICONFI's DCA I-E, landed** (2026-11-28; intake `siconfi_entes`, `siconfi_dca_functions`; ADR-0248). `entes` lists
+- **SICONFI's DCA I-E** (2026-11-28; intake `siconfi_entes`, `siconfi_dca_functions`; ADR-0248). `entes` lists
   5,598 entities in one answer (`limit` 6000; `uf` BR for the Union, id 1; the states by their 2-digit code). The DCA is
   read one request per entity (`id_ente` mandatory; a request without it answers `count` 0), units by year and state
   (`across` an_exercicio x the entes' `uf`, 364 units), `no_anexo` "Anexo I-E" in 2013 and "DCA-Anexo I-E" after
@@ -1282,8 +1199,7 @@ TabNet's state forms classify by `territorio/{UF}_macsaud.cnv` and `{UF}_regsaud
   (`siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf`, years 2013-2026, scopes Estados/DF,
   Municípios, Municípios do Estado, Capitais) is a PrimeFaces form with session state, not read.
   Against SIOPS (OQ 102), 2013, all municipalities landed: function 10 empenhada equals SIOPS-MUNICIPAL's D.Total Saúde to R$ 1
-  for 2,523 of 5,347 municipalities, and SIOPS is 1.9% larger in sum. Landing in progress on 2026-11-28 (units by year, 2013
-  first; `pegasus-data intake siconfi_dca_functions` resumes where it stopped).
+  for 2,523 of 5,347 municipalities, and SIOPS is 1.9% larger in sum.
 - **Between the two.** SIOPS D.Total Saúde equals DCA function 10 empenhada to R$ 1 for 198 of 289 AC and SE municipality-years (2018, 2021, 2023) and differs both ways otherwise (ratio 0.946-1.721; larger in total by
   3-8%); the cause is untested (OQ 102). They are different declarations of the same spending, not one figure: do not add them or fill one from the other.
 - **Landed.** `siops_subfunction` (`SIOPS-SUBFUNCAO`) and `siops_subfunction_states` (`SIOPS-SUBFUNCAO_UF`), see above; `siops_municipal` (dataset `SIOPS-MUNICIPAL`, fields `siops_health_spending`, `_own_resources`, `_transfers_sus`, `_tax_base`, `_spending_personnel`, `siops_declarations`). National command in
@@ -1653,6 +1569,87 @@ age and certifier. ABNc QUESTIONS Q-12; t06 data notes and `t06_s3_certification
 - **The Painel de Oncologia dictionary prints the stages `0 - 0, 1 - I, 2 - II, 3 - III, 4 - IV`;** its `ESTADIAMENTO.CNV` carries the digits as their own labels.
 - **CIHA's `GESTAO` holds `D` on 11 to 15 % of the rows;** its kit lists 0, 1/M, 2/E and 3-9, the CIH kit "Dupla = D", and the 836 hospitals in both files of 2011-01 to 2011-04 agree on the code.
 - **SINAN-TUBE's `POP_SAUDE` and `POP_IMIG` hold 3 in São Paulo alone** (4,804 and 389 of 24,922 notifications in 2023; 2019-2023, no other UF, never in `POP_LIBER` or `POP_RUA`), where the dictionary prints 1, 2 and 9. `TPUNINOT` is C(2) and holds `2` and ` 2` (left- and right-justified), never `02`: the single digits 1, 2, 4, 5, 7 are the single-digit-capable codes of `TipoUnidade.cnv` (01, 02, 04, 05, 07), left undecoded because the table is keyed `02`.
+
+## Codes no document names (OQ 3, OQ 61)
+
+Searched 2026-09-29 to 2026-10-24 in `sources/`, the TabWin kits' DEF and CNV (TAB_SIA, TAB_CIHA and the SIH kits
+fetched whole), the FTP's documentation trees, the Portal's S3 bucket, the state mirrors of the dictionaries and the
+web (evaluations 2026-10-23 "After the table search" and 2026-10-24-bare-codes-whole-partitions). Each reads `code (?)`.
+- **SRAG.** `HISTO_VGM` `0` on 3,744,410 of 4,666,910 rows, every row from 2021-04 (the 2020 dictionary declares 1, 2,
+  9). `REINF` is in no dictionary (the 2019-2025 one lists `VG_REINF`, blank in every row); only `2` occurs: 4-5% of
+  2021's rows, 18% in 2022-12, every row from 2023-03 (the form update).
+- **SIA.** The RAAS files' `NACION_PAC` is CHAR(2), 01-35, `01` on 99.8%, where the layout and the kit's RAAS DEF give
+  the 3-digit `UFNACIO`; read as the first two characters of that code it ranks like `AP_UFNACIO` cut to two (Spearman
+  0.62). The RAAS export layout listed on sia.datasus.gov.br answers an empty 200 (browser agent, cookies, the in-app
+  browser and Wayback, 2026-10-04). `AP_MNDIF`, documented `0` same and `1` different municipality (Informe Técnico
+  2019-07, `INVASAO.CNV`), is `1` on all but 78 of 127 M APAC sub-layout rows, 40-79% of them with patient and
+  establishment in one municipality, while `AP_UFDIF` obeys its documentation. `AQ_GRAHIS`/`AR_GRAHIS`: the Manual Onco
+  (campo 59) and the kit's `GRAU_HIS` print GX, G1-G4; the files hold over 60 spellings, the digits 0-11 among them,
+  `2` and `02` together in 79 of the 107 establishments that file `02` (SP 2023-01: `G2` 5,748, `2` 7,509, `02` 3,915,
+  and 0, 8, 9, 99), so no one table decodes it and equating them would pad codes. `AQ_TRANTE` is S/N in the layout but
+  `0` on 41,832 of 80,069 SP rows and on every AC row since at least 2012. `AP_UFNACIO` two-character values 21-27, 35,
+  41-43, 45 (also readable as state codes; the 7 patients with `27` carry 010 elsewhere). `AP_UNISOL` `0000000`;
+  SIA-PS `ETNIA` `00`-`02`; SIA-BI `ETNIA` `X307`; `AP_TPATEN` `12`; SIA-AR `FINALID` `7` (the table and the 2019-07
+  Informe list 1-6). AMP `ACEVAS`, `CARACT`, `SITINI`, `SITTRA`, `SEAPTO`, `HB`, `FOSFOR`, `HIV`, `HCV`, `HBSAG`,
+  `INTERC`, `SEPERI` are documented only by the dialysis homonyms, whose codes the file contradicts for ACEVAS, SEAPTO
+  and SITTRA. ABO `AP_MEDICAM`, `AP_POLIVIT`, `AP_ATV_FIS`, `AP_REG_PES` (the 2014 layout prints S/N, the 2026 file
+  holds 0/1); AB `AB_PRCAIH2` (documented as the second AIH procedure, filed as 6-character S/N strings); AC
+  `APA_TIPATE`, `APA_CONTN`; PA `PA_FLER`, `AP_TPPRE`. UO (2001-2007, `UDO_*`): 74 fields in a repeating
+  `<modality><MN/CGC/RZ/SLR/SLQ…>` pattern (RAD, LC, TAC, RM, APC, PC, US, MN, PR, ME, QT) with no layout; PQ and PR
+  (radiotherapy): 14 and 18 fields with no `.DEF` entry (`PAQ_DTTRA1..3`, `PAQ_ESTAD`, `PAQ_MEPREV`, …). Searched for
+  those without finding: the 2014 APAC interface layout, the DF and SC SIA manuals, the 2008 Manual de Oncologia
+  (Wayback), bvsms, gov.br, INCA; the archived 2007 SIA manual answers 404.
+- **SIH.** `FONTE_ORC` `00` (99.9996% of 2025; `FONTEREM.CNV` lists 01-04 and blank/zz, no layout names the field).
+  `ESPEC` `17` (`LEITOS` lists 01-14, 51, 52, 64, 65, 74-96); in 2010-2013 `ESPEC` (`ESPECIAL` has no window covering
+  2010) and `CAR_INT` (no table). `FINANC` `00` (SIH's table lists 01, 02, 04-08; `00` "Não discriminado" is only in
+  CIH's). SIH-ER `CO_ERRO` 020000, 030017, 030018, 030025, 030029, 050206, 050207, 050212, 050214, 050216, 050217,
+  060222-060225 are absent from `MOTERRO` (omnisus: 8,048 of 14,656,815 rows, 2011-2026). SIH-SP `SERV_CLA` `000000` is
+  missing on the 23,103 of 45,511 acts whose SIGTAP procedure requires a service and undetermined on the rest. SIHSUS-MT
+  (1995-97) `ATO_PROF`, `TIPO_ATO`, `TIPO`, `ID_CGC_CPF`, `RATEIO` have no layout (the 2003-07 kit's TIPOATO.CNV and
+  PROC_JUL_1994.CNV are candidates). BASE_AIH1: `CO_FXETARIA` (A0004, A2024, … A0099) and `IN_FILANTROPICO` are
+  undocumented; `CO_IDADE_SIH` is the packed unit and value IDADEDET decodes, `NU_IDADE_ANOS` completed years from the
+  dates, `CO_DIAG_EXTERNO` ICD-10 chapter XX, `CO_STATUS` the text "Aprovada", `QT_*` 0/1 counts (100,000-row sample).
+- **CIHA** `CGC_CONSOR` `1`-`3`.
+- **CNES.** `CO_BANCO` `71X` and `002`; `ID_AREA`/`ID_SEGM` placeholders of 9s. `REGSAUDE`, `MICR_REG`, `DISTRSAN`,
+  `DISTRADM` are state-defined local tables (IT_CNES_1706 §2.2-2.8; widths 1 to 6, and words). `ESFERA_A` ("Código da
+  esfera administrativa") holds M/E/D in six 2026 files and equals `TPGESTAO` on all 18,540 rows. `CODEQUIP` keyed by
+  `TIPEQUIP` is in neither the kit, the IT nor the glossary. `CONTSRVU`, `VINCUL_C`, `VINCUL_A`, `VINCUL_N`,
+  `PROF_SUS`, `PROFNSUS` are CHAR(1) with no codes printed.
+- **SIM and SINASC.** SINASC `CODESTAB` `9999999` (and `TPDOCRESP` `0`, OQ 83). 1979-95: `FILHVIVOS`, `FILHMORT` (a
+  count whose zero is "ignorado" and whose none is "XX"), `CRSOCOR`, `CRSRES`, `BAIRES` (assigned by each state).
+  SIM-DORIG `OCUPMAE` holds 3-digit values where the layout says CBO 2002. SIM-DOREXT 2021 `CODINST` (411 of 411: a
+  letter, the UF, the municipality and a 4-digit tail, absent from the CODINST table) and `CODPAISRES` `68`, `7`, `45`
+  (1-2 digits against the 3-digit PAIS table; 243 of 411 decode).
+- **SINAN.** `FLXRECEBI`: the dictionary gives it `CS_FLXRET`'s 0/1/2 table, which is about sending; `2` sits on
+  `CS_FLXRET` `0` rows. DENG `TPAUTOCTO` `0` (50 cells, all Espírito Santo's; `Autoctone.cnv` lists only the blank).
+  AIDA `CRITERIO` `101` (39% of 2023's rows): 601 and 902 are defined by an SES-RJ TabNet note, 101 by no source found
+  (the SINAN dictionary, CRITAIDS.CNV, the SP and RJ TabNet notes, CONASS, bvsms). DENG/CHIK `0` in the warning-sign and
+  severity fields (about 137k rows each): the dictionary disables them outside classifications 11/12, and 125,451 of
+  133,617 `ALRM_HIPOT` zeros have `CLASSI_FIN` 10, as do the 1.27 M blanks; no source says why the two differ. IEXO
+  `COAGTOXMA1`-`3` `0` (225,000 rows; commercial-product codes, no table on the tree). ANTR `FIM_ANIMAL` `6` (119,255
+  rows; dictionary v5.1 and `FIM_ANIMAL.cnv` list 1-5 and 9) and `PRE_EXPOS`/`POS_EXPOS` `3` (about 46,000 rows; 1/2/9
+  documented, `0` in all three). HANS `9`/`6` in `FORMACLINI`, `CLASSOPERA`, `CLASSATUAL`, and `ID_OCUPA_N` `999990`,
+  `10001`. `ORIGEM` (AIDA, AIDC), `TIPO_INVES`, AIDC `CRITERIO`, MENI `CLA_ME_BAC`, `CLA_SOROGR` (`2.0`, a float's
+  text), `CS_MENING`, HEPA `CS_GESTANT`, `FORMA` (2-digit codes against 1-digit tables) and `HAV`-`HEV`, PEST `IGG_T2`,
+  ESPO `ESPECIE` and `TP_ZN_OCO` (the epizootic dictionary is inside Docs_TAB_SINAN.zip, 65.7 MB, not fetched), EXAN
+  `TPEXANTE`. `TPUNINOT` single digits (TUBE 2019: 2 on 37,198, 5 on 15,582, 4 on 4,517, 7 on 2,121, 1 on 833)
+  fit CNES unit types without their leading zero (UBS 02 first; no 3 or 6, which CNES lacks); DengueNET.def binds the
+  column to `tipoUnidade.cnv`, no public file carries both TPUNINOT and the unit, and the violence form's 1-digit
+  table (2 is social assistance) does not fit a TB file. One column name means different things on different agravo
+  forms (`TIPO_ACID` is `1 típico / 2 trajeto` on work accidents and a medication route on biological exposure).
+- **SISCAN.** The ten exports (CITO_COLO, CITO_MAMA, HISTO_COLO, HISTO_MAMA, MAMOGRAFIA and their `_PACNT`; about 150
+  columns: the 0/1 flags `CO_INS_*`, `CO_REJ_*`, `CO_ALT_CEL_*`, `CO_MIC_*`, `CO_EPIT_*`, the classifications `TP_*`
+  and `CO_*`) are on the FTP without a dictionary; TAB_SISCAN.rar's five DEFs tabulate other variables;
+  `CO_INTERVALO_COLETA`, `CO_INTERVALO_EXAME`, `CO_TEMPO_EXAME` take the values 1-4 of the kits' IntColeta,
+  IntResultado and TempoExame CNVs, but no document ties the columns to them. The five legacy files: 82 columns no DEF
+  line names (`CO_BEN_*` and `CO_MIC_*` of 0/3, `CO_EXTEN_*`, `CO_CTRL_*`, `CVCIONAL`, `MEIOLIQU`, `INSATSFAC`, the MM
+  and HC `C...` findings).
+- **Others.** e-SUS Notifica `NFX_GRAVE`, `NFX_AGEUSI`, `NFX_MEDULA`, `SITUACAO`, `LAB_CNES` (constant 0). IBGE census
+  1991 `CORRACA` (digits to categories undocumented) and `IDADE` (band codes 2559, 6069, 6099; POP's and PROJUF's
+  shapes differ from the DEF's table). SISPRENATAL `CO_PAIS` (2-digit values; the kit's table holds BRASIL only),
+  `CO_STF_GP`, `ST_GESTAC` (ST_GESTAC.CNV is named by Gestantes.def and absent from the kit). RESP: no
+  laboratory-result table exists on the tree. PCE, e-SUS Notifica and SINASC carry state-defined spaces (health
+  districts, São Paulo's DRS, Febraban bank codes).
 
 ## Facts read off the context sources' files (measured 2026-10-19; docs/evaluation/2026-10-19-dataset-use-and-context-roles.md)
 

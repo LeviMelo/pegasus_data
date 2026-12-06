@@ -1,6 +1,7 @@
 ## ADR-0146: the population without private coverage and the completeness of SIM and SINASC are modelled products, anchored on published figures
 
 **Date:** 2026-10-05. **Status:** active. **Request:** PegaSUS ARCHITECTURE §3.1 and §4 (exposure = population variant × completeness), ADR-0139 (modelled tier).
+**Binds:** `src/pegasus_data/studies/sus_dependent.py`, `src/pegasus_data/studies/completeness.py`, `src/pegasus_data/resources/published_coverage_idb2012.csv`
 
 **Context.** SIH and SIA record SUS care, so their exposure is the residents a private plan does not insure; SIM and SINASC are incomplete and the share differs by place and year. Neither is observed. ANS publishes beneficiaries by municipality × sex × age band; the Ministry and IBGE publish registered/estimated events by UF to 2011.
 

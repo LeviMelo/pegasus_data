@@ -1,6 +1,7 @@
 ## ADR-0053: Semantic axes inherit within a system and a file; grain never inherits
 
 **Date:** 2026-08-27. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/curation.py`, `src/pegasus_data/semantics/schema.py`, `src/pegasus_data/curation/datasets/declared.yml`
 
 **Context.** `semantic_axes` (which column carries the municipality and the
 date, and what role each plays) existed for 5 of 132 datasets, which made the

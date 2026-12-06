@@ -1,6 +1,7 @@
 # ADR-0196: SISCAN's exam files and patient files are different events, and a row may be a group of exams
 
 **Date:** 2026-10-19. **Status:** accepted. **Request:** give the 15 SISCAN datasets, which had roles and no event type, the event a study can read (ADR-0137).
+**Binds:** `src/pegasus_data/curation/datasets/siscan.yml`, `src/pegasus_data/semantics/event_types.py`
 
 **Context.**
 - SISCOLO/SISMAMA (2006-2015) rows are groups of exams with identical published attributes; the Ministry's TabWin definitions sum `QTDEXA` / `QUANTEXAME` as "Quant. Exames". One 2013-onwards CSV (CITO_MAMA) merges identical exams the same way (`QT_EXAME`); the other four exam CSVs are one exam a row.

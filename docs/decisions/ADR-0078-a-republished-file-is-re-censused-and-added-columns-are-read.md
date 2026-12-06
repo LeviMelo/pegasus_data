@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** the family rule "a file
 whose columns differ belongs to a different generation" (build._matches_schema).
+**Binds:** `src/pegasus_data/build.py`, `src/pegasus_data/inventory/schemas.py`
 
 **Context.**
 - **What happened.** DATASUS rewrote all of SIA-PA on 2026-09-17 with one more

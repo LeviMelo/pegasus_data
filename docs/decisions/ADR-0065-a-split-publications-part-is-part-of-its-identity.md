@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0017 (identity from
 the filename), ADR-0013 (the date convention per directory).
+**Binds:** `src/pegasus_data/inventory/naming.py`
+**Rests on:** INV-identity-is-logical-id
 
 **Context.** The 2026-09-28 full crawl (208,095 files) and inventory found
 three filename forms the grammar did not read:

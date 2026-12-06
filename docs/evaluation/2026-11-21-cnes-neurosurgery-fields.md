@@ -1,5 +1,7 @@
 # CNES neurosurgery context fields (2026-11-21)
 
+**Regime (commit).** Recorded in commit cf35e52c (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Regime: branch `cnes-neuro-fields`, shared data home, December registers read through `load_field` (cube caches written).
 Declared in `curation/fields.yml` (`cnes:` families `accreditations` and `specialised_services` are new; professionals, beds
 and equipment gained groups). No new reader.

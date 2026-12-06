@@ -1,6 +1,8 @@
 ## ADR-0225: the package's layers are declared and checked; the study builders are a subpackage
 
 **Date:** 2026-11-21. **Status:** active. **Request:** the architecture review of 2026-11-21.
+**Binds:** `scripts/layers.py`, `src/pegasus_data/semantics/intake_declarations.py`, `src/pegasus_data/studies/__init__.py`
+**Rests on:** PRIN-layers
 
 **Context.** 62 modules sat flat at the top of the package and more than half of the internal imports (1,154 of
 2,131) were written inside functions, which read as a tangled graph. Measured against an order (`scripts/layers.py`),

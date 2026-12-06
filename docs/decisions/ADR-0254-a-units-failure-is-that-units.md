@@ -1,6 +1,8 @@
 ## ADR-0254: A unit's failure is that unit's: the run goes on, and a body of the wrong format is asked again
 
 **Date:** 2026-11-28. **Status:** active. **Request:** nees-gt-ms; the FNS landing stopped at 15:00 with ~300 units to go.
+**Binds:** `src/pegasus_data/intake.py`, `src/pegasus_data/decode/spreadsheet.py`
+**Rests on:** PRIN-missing-is-not-zero
 
 **Context.** `build_source` treated only `SourceAbsent` as a unit's own outcome: any other error ended the run. Asked
 for 2015-PR, the FNS answered once with a body that was no workbook; `_whole` took a non-archive body as it was, pandas

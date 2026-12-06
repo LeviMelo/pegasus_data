@@ -1,6 +1,7 @@
 ## ADR-0016: Derived state is replaced, never accumulated; a catalog that disagrees with its schema is refused
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/catalog/store.py`, `src/pegasus_data/build.py`
 
 **Context.** Three idempotence bugs, found after the date fix of ADR-0013
 (`docs/history/FINDINGS.md` §3b):

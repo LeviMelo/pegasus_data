@@ -1,6 +1,8 @@
 ## ADR-0183: The price index is a SIDRA series; deflation is the ratio of two index numbers
 
 **Date:** 2026-10-14. **Status:** active.
+**Binds:** `src/pegasus_data/curation/sidra/series.yml`, `src/pegasus_data/sidra/prices.py`
+**Rests on:** PRIN-one-home-per-job
 
 **Context.** SIH's `VAL_TOT` and SIA's values are nominal reais of the month billed. SIH-RD Alagoas (AIH type 1) 2014 to 2023: R$ 153.7 to 222.8
 million nominal (+45 %), R$ 287.8 to 247.5 million in December 2025 reais (-14 %): the sign of the change differs. The curation said "never

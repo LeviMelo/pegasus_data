@@ -1,6 +1,7 @@
 # ADR-0194: a cohort link is declared once, run per codes, and reports its false-match rate by follow-up horizon
 
 **Date:** 2026-10-14. **Status:** accepted. **Origin:** PegaSUS writes studies of a condition's hospital admissions and needs 30-day and 1-year mortality after admission, which counts the deaths of those discharged alive. `sih_deaths_to_sim` links only admissions that ended in death (MORTE = 1), and the one link that reached other deaths (`sih_toxoplasmosis_admissions_to_sim`) is written for one topic, its codes inside the filter.
+**Binds:** `src/pegasus_data/linkage/engine.py`, `src/pegasus_data/linkage/followup.py`, `src/pegasus_data/curation/links.yml`
 
 **Context.** A link per topic does not generalise, and a key of birth date, sex and residence cannot be asked to find the death of a person over six years of a nation's certificates: for Alagoas I21-I22 2018-2022 the control found 523 of its 1,309 pairs by chance (40%), because a namesake who died in any of those years pairs as well as the patient. A death must be sought where the patient can have died: in the year after the admission.
 

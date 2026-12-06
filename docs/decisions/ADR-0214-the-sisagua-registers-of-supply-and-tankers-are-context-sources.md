@@ -1,6 +1,9 @@
 # ADR-0214: SISAGUA's register of the population supplied and its tanker-truck register are context sources
 
-2026-11-07. Status: active. Extends ADR-0162 (SISAGUA on the Portal de Dados Abertos).
+**Status:** active        **Date:** 2026-11-07
+**Binds:** `src/pegasus_data/curation/intake.yml`
+
+Extends ADR-0162 (SISAGUA on the Portal de Dados Abertos).
 
 ## Context
 

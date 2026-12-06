@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0010 (the raw value
 survives its label).
+**Binds:** `src/pegasus_data/view.py`
+**Rests on:** PRIN-keep-the-raw-value
 
 **Context.** The default render profile (`view.PROFILES["analysis"]`)
 replaced internal codes with their labels in place: `MORTE` `0` became

@@ -1,6 +1,7 @@
 # ADR-0198: A kit describes the data filed in its folder, and a column its form types a date is never decoded
 
 **Date:** 2026-10-23. **Status:** active. **Amends:** ADR-0152 (a kit's window), ADR-0079 (a curated doc's word on whether a column is coded).
+**Binds:** `src/pegasus_data/semantics/dictionary.py`, `src/pegasus_data/semantics/tabkit.py`, `src/pegasus_data/semantics/curation.py`
 
 **Context.** The decode coverage on records (evaluation 2026-10-23) left 66 coded columns bare. Two causes were defects of the mechanism, not of one column:
 - CIH's TabWin kit sits in `/CIH/200801_201012/Auxiliar/`, so `tabkit.kit_validity` gave its codelists the folder's window 200801-201012. DATASUS filed 869

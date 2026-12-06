@@ -1,5 +1,7 @@
 # pegasus_data: where everyday calls spend their time (2026-10-11)
 
+**Regime (commit).** Recorded in commit e5373b4b (2026-10-11); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** Branch `perf2`, data home `pegasus_core_data`, with a PegaSUS study running beside it, so single timings are
 loaded. The battery times each call twice in a fresh process: the first time includes the process's setup, the
 second is the steady state. Profiles are py-spy raw stacks. Drivers are in the session scratchpad

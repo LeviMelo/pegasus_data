@@ -1,7 +1,9 @@
 ## ADR-0125: An establishment's attributes are read from CNES.ST at the record's own month, through `query()`, and an empty attribute says so
 
-**Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0045, ADR-0100.
+**Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0100. **Amends:** ADR-0045.
 Supersedes the lake-only path of the CNES attribute enrichment.
+**Binds:** `src/pegasus_data/curation/joins.yml`, `src/pegasus_data/_query_engine/semantics.py`, `src/pegasus_data/_query_engine/executor.py`
+**Rests on:** PRIN-missing-is-not-zero
 
 **Context.**
 - **The question the registry gets wrong.** `joins.yml` names it: joining a

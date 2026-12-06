@@ -1,9 +1,8 @@
 # RUNBOOK.md
 
-Operating commands, as the code has them today (2026-09-28). Every command
-takes `--help`. The CLI's 46 commands and 3 sub-apps are being consolidated
-(ARCHITECTURE §5); when a command changes, this file changes in the same
-commit.
+Operating commands. `pegasus-data --help` lists the CLI's 85 commands (sub-apps
+`adjudicate`, `config`, `registries`, `resources`, `sidra`); every command takes
+`--help`. When a command changes, this file changes in the same commit.
 
 ```bash
 PY=C:/Users/Galaxy/miniconda3/envs/pegasus/python.exe
@@ -15,10 +14,15 @@ export PYTHONUTF8=1
 
 ## 1. Checks before a commit
 
+The pre-commit hook (`.git/hooks/pre-commit`, installed by the `development` skill) runs `devgraph.py gate` (no file a
+decision in force names is removed without amending it), `arch.py check` (the model against the code) and
+`arch.py ratchet` (what the staged commit adds: copies of a job outside its home, escapes). A change that lets a check
+see less needs a line `Escape: <why>` in the commit message; the hooks are never skipped.
+
 ```bash
-$PY -m pytest -q -m "not network"        # ~9 min; a regression net, not grown
 $PY -m ruff check src scripts tests
 $PY scripts/check_docs.py
+$PY -m pytest -q -m "not network"        # rarely, in the background (CLAUDE.md §5)
 ```
 
 ## 2. Live scenarios (how progress is measured)
@@ -38,7 +42,7 @@ $PY scripts/live.py --show <run-id>
 - Establishment, team and CNPJ names (the registry tables) are built, never fetched by a read (ADR-0176):
   `$PD registries build CNES [--refresh]` (SIH's names need CNES's kit, 127 MB, once; `SIASUS` for `INE_EQUIPE`).
   Without it a `load`/`query` leaves those labels null and says this command in one warning.
-- Homes: `$PY scripts/homes.py` fails when a module does a declared job (open a DuckDB connection, an archive, a spreadsheet, an HTTP request...) beside its one home, and lists the second implementations still owed; `$PY scripts/homes.py WORD` names a job's home (ADR-0246).
+- Homes: `arch.py find . <words>` (the development skill's script, run with `$PY`) names the job, home or function that answers a need; the second implementations still owed are the debts of `model/STATUS.generated.md` (ADR-0246).
 - Layers: `$PY scripts/layers.py` fails on a module-level import from a higher layer or a module no layer places (ADR-0225); `--lazy` lists the function-level upward imports. A new top-level module is added to `LAYERS` there.
 - Declared shapes: `$PY scripts/validate_curation.py --schema` checks every curation file against its kind (`semantics/schema.py`, ADR-0223) and prints every violation; the same check runs whenever a file is parsed. A new key goes into the schema with the code that reads it.
 - Types: `$PY -m mypy src/pegasus_data` is clean and blocks CI.
@@ -121,7 +125,7 @@ $PD extracts SIHSUS-SP --migrate [--apply [--remove]]          # fold the per-fi
 | label bindings | `bindings` | one decision per family and field (ADR-0072); ~2 h for the tree |
 | code tables | `reference` | `lake/reference/` |
 | the lake | `build`, or `build_lake(dataset, years, root=)` from Python (no labels by default; PegaSUS's `update` calls it for a plan's datasets) | a year with a national file (SIM, SINASC) is built from it alone unless `--uf` names states; a kept partition is not rewritten; the downloads a verified partition holds are released after the build (`--keep-downloads` or `keep_downloads = true` keeps them; ADR-0208) |
-| build a modelled product | `model-build PRODUCT --version V --validation TEXT` (`population_account`, `race_confusion_child`, `population_without_private_coverage`, `system_completeness`, `registration_completeness`, `race_confusion_infant`, `race_confusion_women`; the function is the product's `build:` in `products.yml`; `modelled.build`) | from the home alone. `population_account` first collects the deaths and births of 1991-2023 into `work/population_account/events` (a cache; SIM-DOR to 1995), then runs the whole account: a long run (detach it, log beside it); `sus_dependent` reads `population-account-2`, `system_completeness` the latest `registration_completeness`. A stored version is never overwritten: name a new one. `race_confusion_infant` reads the stored `sim_infant_deaths_to_sinasc` runs (a probabilistic run is never made by the build) and fits (the scales by held-out log loss, then NUTS); `race_confusion_women` runs the pass of `sim_women_deaths_to_sinasc_mothers` per death year and reads its negative control by municipality size (1 to 11 minutes a year, 40 in all), then fits; it refuses a fit whose sampler diverged (STATUS R1) and takes its scale selection from the product's `scale_selection:`; detach both |
+| build a modelled product | `model-build PRODUCT --version V --validation TEXT` (`population_account`, `race_confusion_child`, `population_without_private_coverage`, `system_completeness`, `registration_completeness`, `race_confusion_infant`, `race_confusion_women`; the function is the product's `build:` in `products.yml`; `modelled.build`) | from the home alone. `population_account` first collects the deaths and births of 1991-2023 into `work/population_account/events` (a cache; SIM-DOR to 1995), then runs the whole account: a long run (detach it, log beside it); `sus_dependent` reads `population-account-2`, `system_completeness` the latest `registration_completeness`. A stored version is never overwritten: name a new one. `race_confusion_infant` reads the stored `sim_infant_deaths_to_sinasc` runs (a probabilistic run is never made by the build) and fits (the scales by held-out log loss, then NUTS); `race_confusion_women` runs the pass of `sim_women_deaths_to_sinasc_mothers` per death year and reads its negative control by municipality size (1 to 11 minutes a year, 40 in all), then fits; it refuses a fit whose sampler diverged (evaluation 2026-11-09-principles-audit-defects, R1) and takes its scale selection from the product's `scale_selection:`; detach both |
 | score the population account | `model-benchmark` | each census forecast from the one before, everything fitted on the other period (0.0521 / 0.0562; coverage 0.79 / 0.84 on 2026-11-21); reads the home, about 15 minutes; a candidate's regressors through `studies.population_benchmark.transfer(columns=)` |
 | rewrite lake files that store what the lake computes (the record key) | `reencode-lake [--dry-run]` | value for value; a file whose key does not reproduce on every row is kept; current role tables and link runs stay current (ADR-0231) |
 | rewrite modelled products with the current encoding | `reencode-modelled PRODUCT [VERSION ...]` | floats in BYTE_STREAM_SPLIT; each row group read back equal before the file is replaced |
@@ -170,8 +174,7 @@ including personal identifiers. It is off unless asked for.
 
 Frozen procedure: `docs/history/RELEASING.md`. Publishing to PyPI is an
 outward action and needs the user's explicit go-ahead (CLAUDE.md §4). CI
-(`.github/workflows/checks.yml`) triggers on pushes to `main`, but the branch
-is `master`, so pushes currently run no CI (STATUS).
+(`.github/workflows/checks.yml`) runs on pushes to `master` and on pull requests.
 
 ## 8. Snapshots of files DATASUS rewrites (ADR-0141, ADR-0234)
 
@@ -197,7 +200,7 @@ $PD prune --keep-versions              # kept downloads of replaced versions bec
   from DATASUS first, and takes the mirror's copy only of a file DATASUS would not transfer through its retries, and
   only when the mirror's size and original mtime equal DATASUS's.
 
-**Daily schedule** (not created yet: the session that built this could not register a task; run the first line once, as the user; current user, no admin rights; the task runs `scripts/snapshot_task.cmd <data home> <log>`):
+**Daily schedule.** The Windows task `PegasusSnapshotDaily` (current user, no admin rights) runs `scripts/snapshot_task.cmd <data home> <log>` at 04:00; it was created with the first line below:
 
 ```bat
 schtasks /Create /TN PegasusSnapshotDaily /SC DAILY /ST 04:00 /F /TR "C:\Users\Galaxy\LEVI\projects\pegasus_data\scripts\snapshot_task.cmd C:\Users\Galaxy\pegasus_core_data C:\Users\Galaxy\pegasus_core_snapshot.log"

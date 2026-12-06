@@ -1,5 +1,7 @@
 # CNES specialist fields 2010-2023: the 2231-era codes, nested groups, the slit-lamp code (2026-11-07)
 
+**Regime (commit).** Recorded in commit 009e129a (2026-11-07); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** Branch `pegasus-core-fixes`, the shared home `C:\Users\Galaxy\pegasus_core_data`, run on 2026-11-07. The build
 was `fields.build_fields` for the new `cnes_*` fields of ADR-0215, then every PF field, for 2010-2023.
 

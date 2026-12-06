@@ -1,6 +1,8 @@
 ## ADR-0008: Claims about meaning are merged by a source-authority ladder
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/dictionary.py`, `src/pegasus_data/semantics/curation.py`
+**Rests on:** PRIN-record-source-conflicts
 
 **Context.** The meaning of a DATASUS code is stated, when it is stated at all,
 by several sources of unequal standing: TabNet's `.CNV` codelists and `.DEF`

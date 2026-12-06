@@ -1,6 +1,7 @@
 ## ADR-0046: Resources are packaged in four tiers, each runtime artifact with manifest identity and a lifecycle
 
 **Date:** 2026-08-23. **Status:** active.
+**Binds:** `src/pegasus_data/_resources.py`, `src/pegasus_data/resources/manifest.json`
 
 **Context.** Every derived artifact had been treated as either something that
 must ship in the wheel or something every user must rebuild

@@ -1,5 +1,7 @@
 # SIA APAC families: inventory, patient key and event types (AQ, AR, AN, ATD)
 
+**Regime (commit).** Recorded in commit 76a04f65 (2026-10-05); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Scenario: header-row inventory of 41,832 APAC/PS/SAD DBCs, then live reads of AQ, AR, AN, ATD (AC and DF slices, 2012-2023) through `query`, `event_types`, `roles` and `count_events` on the core data home.
 Artifacts: `data/probes/apac/` (`rows_per_file.json`, `verify.json`, `labels.json`, the raw slices; scripts `inventory.py`, `verify.py`, `labels.py`, `gen_roles.py`).
 Regime: 2026-10-05, branch pegasus-core-fixes, `pegasus_core_data`, files by the mirror (FTP data channel down).

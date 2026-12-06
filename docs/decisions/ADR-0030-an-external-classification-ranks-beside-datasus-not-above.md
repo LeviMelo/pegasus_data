@@ -1,6 +1,7 @@
 ## ADR-0030: An external canonical classification ranks beside DATASUS's copy, not above it
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/persist/reference.py`, `scripts/build_cbo.py`, `scripts/build_cnae.py`
 
 **Context.** Classifications DATASUS does not own were researched against
 their maintainers (`docs/history/pegasus_data_ARCHITECTURE.md` §14c, commit

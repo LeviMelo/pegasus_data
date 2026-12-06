@@ -468,16 +468,14 @@ class _RangedFile(io.RawIOBase):
 
 def _header_in_archive(data: bytes | io.RawIOBase | io.FileIO) -> TableHeader:
     """The header of the first DBF, DBC or CSV member of a zip, held in memory or read by range (`_RangedFile`)."""
-    import zipfile
+    from ..decode.archives import ArchiveFile
 
     source = io.BytesIO(data) if isinstance(data, bytes) else io.BufferedReader(data)  # type: ignore[arg-type]
-    with zipfile.ZipFile(source) as archive:
-        members = sorted(
-            (m for m in archive.infolist() if not m.is_dir()),
-            key=lambda m: (m.filename.lower().endswith(".csv"), m.filename),
-        )
+    # a zip by the census's own classing (`header_kind`): its first bytes are not spent a ranged request on
+    with ArchiveFile(source, container="zip") as archive:
+        members = sorted(archive.names(), key=lambda m: (m.lower().endswith(".csv"), m))
         for member in members:
-            name = member.filename.lower()
+            name = member.lower()
             if name.endswith((".dbf", ".dbc")):
                 with archive.open(member) as handle:
                     return read_table_header(handle.read(64 * 1024))
@@ -485,7 +483,8 @@ def _header_in_archive(data: bytes | io.RawIOBase | io.FileIO) -> TableHeader:
                 with archive.open(member) as handle:
                     return read_csv_header(handle.read(64 * 1024))
             if name.endswith(".parquet"):
-                body = archive.read(member)
+                with archive.open(member) as handle:
+                    body = handle.read()
                 return _parquet_header(body, len(body))
     raise HeaderUnreadable("no DBF, DBC, CSV or Parquet member in the archive")
 
@@ -494,12 +493,14 @@ def _header_in_duckdb_zip(catalog: CatalogStore, path: str, data: bytes | Path) 
     """A zipped DuckDB database, fetched whole: unzip to a temp file, read it."""
     import io
     import tempfile
-    import zipfile
+    from pathlib import PurePosixPath
+
+    from ..decode.archives import ArchiveFile
 
     archive = io.BytesIO(data) if isinstance(data, bytes) else data
-    with zipfile.ZipFile(archive) as zf, tempfile.TemporaryDirectory() as tmp:
-        member = next(n for n in zf.namelist() if n.lower().endswith(".duck"))
-        local = zf.extract(member, tmp)
+    with ArchiveFile(archive, container="zip") as zf, tempfile.TemporaryDirectory() as tmp:
+        member = next(n for n in zf.names() if n.lower().endswith(".duck"))
+        local = zf.extract(member, Path(tmp) / PurePosixPath(member).name)
         size = os.path.getsize(local)
 
         def _local_range(_path: str, offset: int, length: int) -> bytes:

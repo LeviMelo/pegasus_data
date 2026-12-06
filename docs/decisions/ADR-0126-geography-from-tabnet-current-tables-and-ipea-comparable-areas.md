@@ -1,8 +1,10 @@
 ## ADR-0126: Health macroregions and current health regions come from TabNet's current territorial tables; comparable areas from IPEA
 
-**Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0049, ADR-0052.
+**Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0052. **Amends:** ADR-0049.
 Reverses ADR-0049's exclusion of the health macroregion, on the condition
 that ADR-0049 itself named: "a Ministry source for health macroregions".
+**Binds:** `src/pegasus_data/curation/geography.yml`, `src/pegasus_data/geography.py`, `src/pegasus_data/sources/tabnet.py`, `src/pegasus_data/sources/ipea_amc.py`
+**Rests on:** PRIN-record-source-conflicts
 
 **Context.**
 - **Macroregions were not shipped** (ADR-0049, OQ-9). The kits' copies

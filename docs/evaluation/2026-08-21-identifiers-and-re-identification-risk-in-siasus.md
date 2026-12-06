@@ -1,5 +1,7 @@
 ## 2026-08-21 — Identifiers and re-identification risk in public SIASUS files
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3j on 2026-09-28; text unchanged.*
 
 ## 3j. Identifiers and re-identification risk in public SIASUS files (2026-08-21)

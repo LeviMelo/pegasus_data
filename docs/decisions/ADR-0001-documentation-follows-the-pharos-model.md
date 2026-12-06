@@ -1,6 +1,7 @@
 ## ADR-0001: Documentation follows the PHAROS model; the old documents are frozen
 
 **Date:** 2026-09-28. **Status:** active.
+**Binds:** `scripts/check_docs.py`, `CLAUDE.md`, `AGENTS.md`, `DECISIONS.md`, `EVALUATION.md`
 
 **Context.** Development resumed after a month's pause (last commit
 2026-09-03). The project's state was spread over fourteen Markdown files

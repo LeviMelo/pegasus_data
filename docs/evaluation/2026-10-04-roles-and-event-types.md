@@ -1,5 +1,7 @@
 # 2026-10-04: a role for every column, and event types (handoff §2–§3)
 
+**Regime (commit).** Recorded in commit 0e09b7d7 (2026-10-04); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** Branch `linkage`. Linkage home for national 2022 (SIH-RD, SIM-DO, SINASC-DN lakes, stored links); live home for SINAN-DENG 2022. TabNet over HTTP (`sources/tabnet.py`).
 
 **Roles.** `curation/roles/<dataset>.yml`: 1,540 columns of 16 datasets (SIM-DO, SINASC-DN, SIH-RD, CIHA, SINAN DENG CHIK ZIKA TUBE HANS SIFC SIFG SIFA VIOL MENI LEPT IEXO).

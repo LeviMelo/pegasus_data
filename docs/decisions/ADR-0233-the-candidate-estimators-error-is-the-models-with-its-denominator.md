@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-21. **Status:** active. **Amends** ADR-0229 (its standard errors; settles its "not decided" movers
 and twins). **Request:** paper 6 of the race-at-death series (`papers/race_at_death/estimator/`).
+**Binds:** `src/pegasus_data/studies/modelled_race.py`
 
 **Context.** ADR-0229's errors took each cell of candidates less control as Poisson (candidates plus control) and divided
 by the row's sum as if it were known. A proportion's error then ignored its denominator; movers and same-sex twins were

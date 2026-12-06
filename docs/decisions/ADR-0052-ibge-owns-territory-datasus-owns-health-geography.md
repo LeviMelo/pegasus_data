@@ -1,6 +1,7 @@
 ## ADR-0052: IBGE owns territorial identity; DATASUS owns the health-service geography; every membership says which
 
 **Date:** 2026-08-27. **Status:** active.
+**Binds:** `src/pegasus_data/geography.py`
 
 **Context.** Audited against IBGE's Localidades API
 (`docs/history/IBGE_LOCALIDADES.md`; `docs/history/FINDINGS.md` §3p, second;

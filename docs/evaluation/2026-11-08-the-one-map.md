@@ -1,5 +1,7 @@
 # The one map, and the 733 open questions (2026-11-08)
 
+**Regime (commit).** Recorded in commit a596ff0d (2026-11-08); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Scenario.** What does an agent find when it asks pegasus_data what it holds? `pegasus-data compendium`, `search` and
 `info` were run on the real home `C:\Users\Galaxy\pegasus_core_data` (master 009e129, then this change). The open
 questions were audited against the catalog, the lake and `sources/`. The research notes are in the session's scratch file;

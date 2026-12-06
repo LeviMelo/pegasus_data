@@ -1,5 +1,7 @@
 # The query review, round two (ADR-0174)
 
+**Regime (commit).** Recorded in commit 852cc62c (2026-10-14); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Regime: branch `fix2-query`, `pegasus_core_data` read-only (a guard refused any fetch), 2026-10-14. Scripts are scratch (`query2/m*.py`).
 
 | Finding | Counted | Before | After |

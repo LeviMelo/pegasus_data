@@ -1,6 +1,7 @@
 ## ADR-0057: Every qualifier a build applies to its input is recorded in the artifact's manifest
 
 **Date:** 2026-08-29. **Status:** active.
+**Binds:** `src/pegasus_data/_aggregate.py`, `src/pegasus_data/capabilities.py`
 
 **Context.** Found by a user looking at a map: the frontend ranked Rio Branco,
 AC first for hospital admissions in Brazil (`docs/history/FINDINGS.md` §3r).

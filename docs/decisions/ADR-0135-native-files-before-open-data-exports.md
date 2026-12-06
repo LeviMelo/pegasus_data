@@ -1,6 +1,7 @@
 ## ADR-0135: The native file is read before an open-data export of the same publication
 
 **Date:** 2026-10-03. **Status:** active. **Amends:** ADR-0133.
+**Binds:** `src/pegasus_data/representations.py`
 
 **Superseded in part by ADR-0256 (2026-11-29):** SINAN's Dados Abertos exports are another edition, read by name and never a candidate beside the DBC; what this record says of them as an alternative representation no longer holds.
 

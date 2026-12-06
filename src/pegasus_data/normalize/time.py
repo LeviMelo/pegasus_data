@@ -44,6 +44,8 @@ __all__ = [
     "months_between",
     "month_range",
     "year_bounds",
+    "period_bounds",
+    "month_sql",
     "month_label",
     "parse_month",
     "date_layout",
@@ -204,6 +206,23 @@ def month_range(first: int | str, last: int | str) -> list[int]:
 def year_bounds(year: int | str) -> tuple[int, int]:
     """``(AAAA01, AAAA12)``: the competências a year spans."""
     return int(year) * 100 + 1, int(year) * 100 + 12
+
+
+def period_bounds(value: int | str | None) -> tuple[int, int] | None:
+    """The first and last competência a catalog period covers: an ``AAAAMM`` month is itself, an ``AAAA00`` year alone
+    runs from its January to its December; None for anything else (a month outside 0..12 included)."""
+    text = str(value).strip() if value is not None else ""
+    if len(text) != 6 or not text.isdigit():
+        return None
+    year, month = int(text[:4]), int(text[4:])
+    if month == 0:
+        return year_bounds(year)
+    return (year * 100 + month, year * 100 + month) if 1 <= month <= 12 else None
+
+
+def month_sql(column: str) -> str:
+    """The month of an ``AAAAMM`` integer column as SQL (SQLite and DuckDB alike): 0 for an ``AAAA00`` year alone."""
+    return f"({column} % 100)"
 
 
 def month_label(competencia: int | str) -> str:

@@ -23,6 +23,7 @@ import tempfile
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import IO
 
 from ..formats import SUFFIXES
 from ..locate import scratch_dir
@@ -351,14 +352,29 @@ class ArchiveFile:
     (an APAC ``.exe`` holds seven schemas). An intake source is the other case: a file of megabytes to gigabytes whose one
     table is streamed out to disk. Both are archives, so both live here: the container is told by its first bytes, never
     its suffix, and a member whose name would leave the folder is refused. Before 2026-11-28 `intake.py` opened zips in
-    four places of its own and RARs in a fifth, each choosing "the one member" its own way."""
+    four places of its own and RARs in a fifth, each choosing "the one member" its own way.
 
-    def __init__(self, path: str | Path) -> None:
-        self.path = Path(path)
-        with self.path.open("rb") as handle:
-            self.container = detect_container(handle.read(4096))
+    ``source`` may also be an open binary file (bytes held in memory as ``io.BytesIO``, a file read by HTTP ranges): a zip
+    is read from it as from a path, a RAR only from a path (7-Zip reads files). ``container`` is the container when the
+    caller already knows it, so a file read by ranges spends no request on its first bytes; ``name`` names a stream in
+    messages."""
+
+    def __init__(self, source: str | Path | IO[bytes], *, container: str | None = None, name: str | None = None) -> None:
+        on_disk = isinstance(source, (str, Path))
+        self.path = Path(source) if on_disk else Path(name or str(getattr(source, "name", "") or "archive"))
+        if container is None:
+            if on_disk:
+                with self.path.open("rb") as handle:
+                    container = detect_container(handle.read(4096))
+            else:
+                start = source.tell()  # type: ignore[union-attr]
+                container = detect_container(source.read(4096))  # type: ignore[union-attr]
+                source.seek(start)  # type: ignore[union-attr]
+        self.container = container
         if self.container in ("zip", "zip_sfx"):
-            self._archive: zipfile.ZipFile | object = zipfile.ZipFile(self.path)
+            self._archive: zipfile.ZipFile | object = zipfile.ZipFile(source)
+        elif self.container == "rar" and not on_disk:
+            raise UnsupportedContainer(f"{self.path.name}: a RAR archive is read from a file on disk (7-Zip reads files)")
         elif self.container == "rar":
             import rarfile
 
@@ -388,6 +404,10 @@ class ArchiveFile:
             asked = " and ".join(x for x in (f"matching {match!r}" if match else "", f"ending in {endswith}" if endswith else "") if x)
             raise ValueError(f"{self.path.name}: expected one member {asked}, found {chosen or names}")
         return chosen[0]
+
+    def size(self, name: str) -> int:
+        """The uncompressed size the archive lists for a member (what reading it through should yield)."""
+        return int(self._archive.getinfo(name).file_size)  # type: ignore[attr-defined]
 
     def open(self, name: str):
         """A member as a binary stream."""

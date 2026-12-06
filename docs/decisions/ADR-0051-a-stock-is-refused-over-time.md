@@ -1,6 +1,7 @@
 ## ADR-0051: A stock measure is refused over time; no time reducer is applied in the core
 
 **Date:** 2026-08-27. **Status:** active.
+**Binds:** `src/pegasus_data/measures.py`, `src/pegasus_data/_aggregate.py`
 
 **Context.** `CNES.ST` is one row per establishment per month: a stock
 observed repeatedly, where `SIH.RD` is an event stream

@@ -1,6 +1,7 @@
 ## ADR-0022: No stage may hang silently
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/progress.py`, `src/pegasus_data/decode/isolation.py`, `src/pegasus_data/discovery/ftp_client.py`
 
 **Context.** The profile stage hung, and two fetch deadlocks were found: an
 unbounded `queue.join()`, and a worker that returned without draining after

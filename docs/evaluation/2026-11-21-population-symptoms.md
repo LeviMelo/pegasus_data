@@ -1,5 +1,7 @@
 # 2026-11-21: births, deaths and the electoral roll as symptoms of municipal population (plan P2a, P2b)
 
+**Regime (commit).** Recorded in commit 6d3cb6af (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Regime.** Branch `race-own-birth`, the core home; `data/probes/population_research/symptomatic_events.py`,
 `symptomatic_electorate.py`, `tse/aggregate.py` (artifacts `symptomatic_events.json`, `symptomatic_electorate.json`,
 `inputs.pkl`, `tse/electorate.parquet`); the source assessment `recon_symptomatic.md` beside them. Plan:

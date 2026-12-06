@@ -1,5 +1,7 @@
 # The dengue project's issues 1, 2 and 8 (2026-10-24)
 
+**Regime (commit).** Recorded in commit 5d69b6c4 (2026-10-24); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Check.** `dengue-espaco-tempo/PEGASUS_ISSUES.md` items 1, 2 and 8 (ADR-0207), on `pegasus_core_data`, branch
 `dengue-issues` from e7f223f (fix at 400c5f1), 2026-10-24; scripts in the session scratchpad (`repr_diff.py`,
 `rebuild_exports.py`, `mnresi2.py`). What was counted and why: the file each year's rows come from (a year built from

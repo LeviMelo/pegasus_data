@@ -91,7 +91,7 @@ from .normalize.engine import (
     normalize_table,
 )
 from .normalize.geo import MunicipalityIndex
-from .normalize.time import compose, month_of
+from .normalize.time import compose, month_label, month_of, year_of
 from .persist.reference import stale_systems, systems_with_tables, write_reference_tables
 from .pipeline import Pipeline
 from .progress import ItemTimeout, record_timeout, run_with_timeout
@@ -1923,8 +1923,7 @@ def _nothing_message(report: FetchReport, ufs: Sequence[str], years: Sequence[in
     if report.files_matched == 0:
         newest = ""
         if latest is not None:
-            newest = (f"; the latest it lists is {latest // 100}-{latest % 100:02d}" if latest % 100
-                      else f"; the latest it lists is {latest // 100}")
+            newest = f"; the latest it lists is {month_label(latest) if month_of(latest) else year_of(latest)}"
         return (
             f"DATASUS publishes nothing{where} in {report.system}"
             f"{'/' + report.series if report.series else ''}{newest} (as of the last crawl: `pegasus-data crawl` "

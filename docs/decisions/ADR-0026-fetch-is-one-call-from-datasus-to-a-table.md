@@ -1,6 +1,7 @@
 ## ADR-0026: `fetch()` is one call from DATASUS to a labelled table, with every path taken from the catalog
 
 **Date:** 2026-08-19. **Status:** active.
+**Binds:** `src/pegasus_data/retrieve.py`, `src/pegasus_data/_request.py`
 
 **Context.** The package was shaped around a catalog: crawl, learn, build,
 query. That suits a data lake and not the question most people arrive with,

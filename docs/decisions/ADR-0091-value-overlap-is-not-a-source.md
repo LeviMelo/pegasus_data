@@ -2,6 +2,8 @@
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** the `semantic_match` stage
 of `semantics/dictionary.py`.
+**Binds:** `src/pegasus_data/semantics/bindings.py`, `src/pegasus_data/semantics/label_bindings.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.**
 - **What `semantic_match` is.** An earlier stage bound 287 (system, field)

@@ -1,6 +1,7 @@
 ## ADR-0083: A remote DuckDB database is described by ranged reads; its tables are members
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0077.
+**Binds:** `src/pegasus_data/decode/duckdb_remote.py`, `src/pegasus_data/inventory/schemas.py`
 
 **Context.**
 - **What DATASUS publishes.**

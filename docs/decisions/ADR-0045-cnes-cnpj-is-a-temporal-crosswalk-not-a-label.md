@@ -1,6 +1,7 @@
 ## ADR-0045: CNES↔CNPJ is a temporal crosswalk requested as an enrichment, not a label
 
 **Date:** 2026-08-23. **Status:** active.
+**Binds:** `src/pegasus_data/crosswalk.py`
 
 **Context.** `CADGERBR`'s labels carry each establishment's CNPJ beside its
 name, and a CNES↔CNPJ mapping is how establishments are matched across systems

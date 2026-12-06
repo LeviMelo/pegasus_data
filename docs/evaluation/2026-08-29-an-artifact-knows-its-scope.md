@@ -1,5 +1,7 @@
 ## 2026-08-29 — An artifact knows its scope and was throwing it away
 
+**Regime (commit).** Recorded in commit 0bcecccd (2026-09-28); the entry does not state the commit it measured, so this is the code as of its recording.
+
 *Split from docs/history/FINDINGS.md §3r on 2026-09-28; text unchanged.*
 
 ## 3r. An artifact knows its scope and was throwing it away (2026-08-29)

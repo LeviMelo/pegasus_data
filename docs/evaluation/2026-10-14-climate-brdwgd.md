@@ -1,5 +1,7 @@
 # Climate from BR-DWGD's municipal series: coverage, variables, reproduction of INMET, gaps
 
+**Regime (commit).** Recorded in commit 35f3fa80 (2026-10-14); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-14. **Regime:** branch `fix3-climate`; Zenodo record 13906834 (BR-DWGD v3.2.3) read live on 2026-10-14; INMET's
 station-months from the real root read-only (`registries/inmet` Zenodo mirror 14925215, placement in `lake/fields/climate`);
 fields built under a scratch root (17.7 s from the cached monthly sums). Script `scripts/climate_validation.py --root <root>`,

@@ -1,6 +1,11 @@
 # ADR-0215: CNES specialist groups carry their 2231-era codes, a field starts when its code exists, and a PF aggregate without a digest is rebuilt
 
-2026-11-07. Status: active. Extends ADR-0150 (CNES supply fields); applies ADR-0104's observed conversion.
+**Status:** active        **Date:** 2026-11-07
+**Binds:** `src/pegasus_data/curation/fields.yml`, `src/pegasus_data/cubes.py`
+**Rests on:** PRIN-missing-is-not-zero
+**Amended 2026-12-06:** `sources/cnes.py` (`sources.cnes.state_table`, `_pf_groups`) was removed in c392890b (2026-11-09); the CNES fields are records cubes (`src/pegasus_data/cubes.py`) over the groups and codes declared in `src/pegasus_data/curation/fields.yml`, where clauses 2-4 live.
+
+Extends ADR-0150 (CNES supply fields); applies ADR-0104's observed conversion.
 
 ## Context
 

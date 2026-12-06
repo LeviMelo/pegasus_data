@@ -1,6 +1,8 @@
 ## ADR-0047: One global selector chooses a representation per logical publication; a conflict refuses
 
 **Date:** 2026-08-23. **Status:** active.
+**Binds:** `src/pegasus_data/representations.py`
+**Rests on:** PRIN-record-source-conflicts
 
 **Context.** DATASUS publishes the same data in several physical forms: `.dbc`
 and `.csv.zip`, legacy trees and `Dados_Abertos`, `.duck` backups. On the

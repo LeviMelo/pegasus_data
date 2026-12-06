@@ -86,9 +86,16 @@ def _fetch(folder: Path, log: Callable[[str], None]) -> dict[str, Path]:
 
 def _pairs(path: Path) -> Any:
     """The workbook's pair table: codes as 7-character strings, the source's VARnn columns under their meaning."""
+    import numpy as np
     import pandas as pd
 
-    raw = pd.read_excel(path, sheet_name="Base de dados", dtype={"CODMUNDV_A": str, "CODMUNDV_B": str})
+    from ..decode.spreadsheet import sheets
+
+    header, *body = sheets(path, "Base de dados", typed=True)["Base de dados"]
+    raw = pd.DataFrame(body, columns=header, dtype=object)
+    raw = raw.where(raw.notna(), np.nan).infer_objects()
+    for code in ("CODMUNDV_A", "CODMUNDV_B"):
+        raw[code] = raw[code].astype(str)
     if len(raw) != PUBLISHED_LINKS:
         raise ValueError(f"{path.name}: {len(raw)} pairs, the publication counts {PUBLISHED_LINKS}")
     if not (raw.CODMUNDV_A.str.len().eq(7).all() and raw.CODMUNDV_B.str.len().eq(7).all()):
@@ -159,8 +166,10 @@ def _checks(pairs: Any, files: dict[str, Path], unplaced: dict[str, Any]) -> dic
     """The build against the figures the publication prints. A difference is reported, never absorbed."""
     import pandas as pd
 
+    from ..decode.spreadsheet import sheets
+
     top = pairs.loc[pairs.weekly_total.idxmax()]
-    centrality = pd.read_excel(files["centrality"], sheet_name=0)
+    centrality = sheets(files["centrality"], 0)[0][1:]          # the rows under the header
     nodes = pd.concat([pairs.a, pairs.b]).drop_duplicates()
     # Tabela 2 counts a pair once under each state or country it touches (note 2): an inside-state pair counts once
     ends = pd.concat([pairs[["uf_a", "weekly_total"]].set_axis(["uf", "w"], axis=1),

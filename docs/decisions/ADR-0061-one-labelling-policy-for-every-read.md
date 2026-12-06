@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0044 (typed
 relations and the adjudication queue), ADR-0041 (the declared decoder link).
+**Binds:** `src/pegasus_data/view.py`, `src/pegasus_data/render_groups.py`
 
 **Context.** `query()` is the documented primary interface (ADR-0043). On a
 fresh home it returned **2** labelled columns for SIH-RD AL 2023-01, 3 for

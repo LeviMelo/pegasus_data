@@ -1,5 +1,7 @@
 # SIH's excess "asian" is two hospital practices: a default fill, and SIM's numbering written in
 
+**Regime (commit).** Recorded in commit 4fb28074 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:**

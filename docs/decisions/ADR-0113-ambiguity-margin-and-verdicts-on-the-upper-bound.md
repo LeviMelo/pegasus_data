@@ -1,6 +1,7 @@
 ## ADR-0113: A probabilistic pair must be each side's clear best, and a verdict is judged on the 95% upper bound of its chance rate
 
 **Date:** 2026-09-30. **Status:** active. **Amends:** ADR-0107 (verdict), ADR-0111 (resolution).
+**Binds:** `src/pegasus_data/linkage/probabilistic.py`, `src/pegasus_data/linkage/engine.py`
 
 **Context.** Two failures the negative control cannot see.
 - **Ambiguity.** SIH newborn admissions → SINASC, RR 2022: 3,484 admissions.

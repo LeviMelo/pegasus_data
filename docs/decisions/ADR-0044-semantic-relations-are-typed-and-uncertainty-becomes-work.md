@@ -1,6 +1,8 @@
 ## ADR-0044: Semantic relations are typed, and unresolved uncertainty becomes an adjudication item
 
 **Date:** 2026-08-23. **Status:** active.
+**Binds:** `src/pegasus_data/semantics/relations.py`, `src/pegasus_data/curation/joins.yml`
+**Rests on:** PRIN-record-source-conflicts
 
 **Context.** One field takes part in several true relations. `MUNIC_RES` has
 an identity label, rolls up to a health region, and has an attribute saying

@@ -1,7 +1,9 @@
 # ADR-0208: A home keeps the Parquet, not the download, and no folder outside the one home holds pegasus data
 
-2026-10-24. Status: active. Amends ADR-0200 (the repository's build catalog; an adoption ends in a removal) and the
-default of `build_lake(release=)`.
+**Status:** active        **Date:** 2026-10-24
+**Amends:** ADR-0200 (the repository's build catalog; an adoption ends in a removal) and the default of `build_lake(release=)`.
+**Binds:** `src/pegasus_data/config.py`, `src/pegasus_data/acquire/cache.py`, `src/pegasus_data/build.py`, `src/pegasus_data/adopt.py`, `scripts/live.py`
+**Rests on:** PRIN-paths-from-the-home
 
 ## Context
 

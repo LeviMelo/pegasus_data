@@ -1,6 +1,8 @@
 ## ADR-0039: Decoding runs in a pool of persistent, killable worker processes
 
 **Date:** 2026-08-22. **Status:** active.
+**Binds:** `src/pegasus_data/decode/isolation.py`, `src/pegasus_data/decode/_worker.py`
+**Rests on:** INV-decode-killable
 
 **Context.** ADR-0022's per-item deadline was never cancellation.
 `run_with_timeout` joins a daemon thread with a deadline, and on expiry stops

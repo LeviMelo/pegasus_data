@@ -1,6 +1,8 @@
 ## ADR-0232: One Parquet encoding for the home, and a typed column's text as filed stored by render
 
 **Date:** 2026-11-22. **Status:** active. **Extends** ADR-0231 (what the lake computes it does not store).
+**Binds:** `src/pegasus_data/persist/kept.py`, `src/pegasus_data/persist/lake.py`, `src/pegasus_data/raw_text.py`
+**Rests on:** PRIN-keep-the-raw-value
 
 **Context.** After the record key left the lake, the listed lake was 29.8 GB, 2.1× smaller than its encoded size.
 

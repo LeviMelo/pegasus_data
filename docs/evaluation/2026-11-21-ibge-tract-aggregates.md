@@ -1,5 +1,7 @@
 # Census 2022 tract aggregates: literacy, household characteristics, colour or race (2026-11-21)
 
+**Regime (commit).** Recorded in commit 83778ea4 (2026-11-21); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **What.** `tract_aggregates(topic)` and `tract_dictionary(topic)` (`sources/ibge_tracts.py`, ADR-0203's mechanism) read five more
 themes of IBGE's *Agregados por Setores Censitários* into `registries/ibge_tracts/`: `alfabetizacao` (362 variables),
 `domicilio1` (89), `domicilio2` (406), `domicilio3` (148), `cor_ou_raca` (95), each one wide parquet of 458,772 tracts (the

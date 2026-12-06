@@ -1,6 +1,8 @@
 ## ADR-0090: A record can name its own code; a label's inputs survive a narrow select
 
 **Date:** 2026-09-29. **Status:** active. **Amends:** ADR-0087, ADR-0088.
+**Binds:** `src/pegasus_data/view.py`, `src/pegasus_data/semantics/curation.py`, `scripts/build_banks.py`
+**Rests on:** PRIN-never-guess-a-code
 
 **Context.** A scan of all 13 CNES datasets (live home, Acre, 2023-01) after
 ADR-0086 to ADR-0089 left these gaps:

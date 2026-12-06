@@ -1,6 +1,7 @@
 ## ADR-0082: One label decision for query and compile; reads never hold the catalog
 
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0072, ADR-0080.
+**Binds:** `src/pegasus_data/semantics/label_bindings.py`, `src/pegasus_data/catalog/store.py`, `src/pegasus_data/pipeline.py`
 
 **Context.**
 - **Two copies of the label decision.** "Which table labels this column" was

@@ -1,6 +1,9 @@
 # ADR-0218: An age convention is a declaration, not a system named in code
 
-2026-11-09. Status: active. Amends ADR-0070 (how an age is written); closes defect 4 of the 2026-11-08 principles audit.
+**Status:** active        **Date:** 2026-11-09
+**Amends:** ADR-0070 (how an age is written); closes defect 4 of the 2026-11-08 principles audit.
+**Binds:** `src/pegasus_data/_age.py`, `src/pegasus_data/cubes.py`, `src/pegasus_data/curation/variables/sim/_shared.yml`
+**Rests on:** PRIN-data-facts-are-declared
 
 ## Context
 

@@ -1,6 +1,8 @@
 ## ADR-0014: Classification labels are joined at read time from vintage-scoped reference tables, not frozen into the lake
 
 **Date:** 2026-08-18. **Status:** active.
+**Binds:** `src/pegasus_data/render_groups.py`, `src/pegasus_data/persist/reference.py`, `src/pegasus_data/view.py`
+**Rests on:** PRIN-labels-at-read-time
 
 **Context.** The first implementation wrote a `<field>_label` column for every
 decoded field at build time. For `DIAG_PRINC` that was wrong for three reasons

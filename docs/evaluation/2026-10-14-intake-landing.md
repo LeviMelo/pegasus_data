@@ -1,5 +1,7 @@
 # Intake landing: replaced units, unfinished API units, classed transport errors (2026-10-14)
 
+**Regime (commit).** Recorded in commit cc8bba66 (2026-10-14); the entry does not state the commit it measured, so this is the code as of its recording.
+
 Scenarios of the review's findings 8-11, 22 and 23, run before (`15c1cf7`+`a539314`) and after on synthetic units under a scratch
 data home (`pegasus_data` has no network-free source with real records, and the defects are in how a re-landing treats what it
 replaced). The scripts are throwaway; the counts are the evidence. Regime: this commit, Windows, DuckDB/SQLite, `file://` and loopback.

@@ -16,10 +16,10 @@ from __future__ import annotations
 
 import io
 import re
-import zipfile
 from pathlib import Path
 from typing import Any
 
+from ..decode.archives import ArchiveFile
 from .census_commuting import _directory, _sheet
 
 __all__ = ["documentation_codes"]
@@ -129,9 +129,8 @@ def _courses(documentation: Path, pattern: str) -> dict[str, str]:
 
 def _religion(documentation: Path) -> dict[str, str]:
     """``Religião 2010.txt``: one ``<code> <label>`` line per religion (3 digits) under its 2-digit group."""
-    with zipfile.ZipFile(documentation) as z:
-        name = next(n for n in z.namelist() if re.search(A + r"Religi.*2010\.txt$", n))
-        text = z.read(name).decode("cp1252")
+    with ArchiveFile(documentation) as z, z.open(next(n for n in z.names() if re.search(A + r"Religi.*2010\.txt$", n))) as member:
+        text = member.read().decode("cp1252")
     table: dict[str, str] = {}
     for line in text.splitlines():
         found = re.fullmatch(r"(\d{3}) (\S.*?)\s*", line)
@@ -145,10 +144,10 @@ def _occupation_2000(documentation: Path) -> dict[str, str]:
     title may continue on the next lines; a line that is only a page number ends nothing."""
     import pdfplumber
 
-    with zipfile.ZipFile(documentation) as z:
-        name = next(n for n in z.namelist() if re.search(A + r"estrutura ocupa.*CD2000\.pdf$", n))
-        with pdfplumber.open(io.BytesIO(z.read(name))) as pdf:
-            lines = [ln for page in pdf.pages for ln in (page.extract_text(x_tolerance=3) or "").splitlines()]
+    with ArchiveFile(documentation) as z, z.open(next(n for n in z.names() if re.search(A + r"estrutura ocupa.*CD2000\.pdf$", n))) as member:
+        document = io.BytesIO(member.read())
+    with pdfplumber.open(document) as pdf:
+        lines = [ln for page in pdf.pages for ln in (page.extract_text(x_tolerance=3) or "").splitlines()]
     table: dict[str, str] = {}
     current = None
     for line in lines:

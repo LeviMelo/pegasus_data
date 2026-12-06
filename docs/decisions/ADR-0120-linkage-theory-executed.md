@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0107; executes
 docs/plans/linkage-theory.md (steps T1–T5). Extends ADR-0111, ADR-0119.
+**Binds:** `src/pegasus_data/linkage/roles.py`, `src/pegasus_data/linkage/entities.py`, `src/pegasus_data/linkage/annotators.py`, `src/pegasus_data/linkage/uncertainty.py`
+**Amended 2026-12-06:** `src/pegasus_data/curation/roles.yml` was removed by ADR-0219 (commit c46185ba); columns, their `compare:` and each file's `setting:` are now declared once in the roles files under `src/pegasus_data/curation/roles/`.
 
 **Context.** The user accepted the proposed theory (2026-10-03) and asked for it
 to be executed, with hour-long runs treated as unacceptable. Each step was
@@ -14,7 +16,7 @@ measured as it was built (EVALUATION 2026-10-03, entries named below).
      (`build --family … --years …`). National 2022: 16 minutes, 923 MB,
      against 3.1 GB of DBC blobs that every query used to decode again.
    - **`role_table` keeps each dataset-scope's roles under `<lake>/roles/`.**
-     The key covers the scope, `roles.yml`, the code that reads, renders and
+     The key covers the scope, `roles.yml` [2026-12-06: removed by ADR-0219; now `curation/roles/*.yml`], the code that reads, renders and
      normalises rows, and every lake partition file. A stale table is never
      served.
    - **Two lake-path defects found and fixed on the way:**

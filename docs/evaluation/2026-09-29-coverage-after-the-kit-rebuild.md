@@ -1,5 +1,7 @@
 ## 2026-09-29 — Description and decoding coverage after the kit rebuild: undecoded 240 → 34, missing descriptions 441 → 130
 
+**Regime (commit).** Recorded in commit 20cc8b02 (2026-09-29); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Question.** Across every family-field in the maintainer catalog, how many
 are described from a source, and how many coded fields decode meaningfully?
 Measured before and after the day's parser fix, rebuild and curation.

@@ -62,7 +62,8 @@ def arrow_type_for(physical_type: str | None, width: int | None, decimals: int |
     }[kind]
 
 
-def to_number(column: pa.Array | pa.ChunkedArray | ds.Expression, *, signed: bool = True, fraction: bool = True):
+def to_number(column: pa.Array | pa.ChunkedArray | ds.Expression, *, signed: bool = True, fraction: bool = True,
+              bare_fraction: bool = False):
     """THE numeric reader: a column of text or numbers as float64, null wherever the cell is not a number.
 
     A number typed as one passes through (NaN and, when ``signed`` or ``fraction`` is off, a value outside the form
@@ -70,7 +71,9 @@ def to_number(column: pa.Array | pa.ChunkedArray | ds.Expression, *, signed: boo
     point or a comma (DATASUS writes money so). Nothing else is a number: ``1.234,5``, ``-``, a blank and ``0x1`` are
     null, never 0 and never an error, so a sum skips them and a mean's denominator does not count them (missing is not
     zero). ``signed=False`` reads only unsigned values, ``fraction=False`` only whole ones (an age's digit run, a
-    count). A scan expression is read as text, so a predicate can be built on it."""
+    count). ``bare_fraction=True`` also reads a decimal written without its integer digits (``.5``, ``-,98``: ANAC's
+    aerodrome register writes latitudes near the equator so). A scan expression is read as text, so a predicate can be
+    built on it."""
     on_scan = isinstance(column, ds.Expression)
     if not on_scan and (pa.types.is_floating(column.type) or pa.types.is_integer(column.type)
                         or pa.types.is_decimal(column.type)):
@@ -83,10 +86,29 @@ def to_number(column: pa.Array | pa.ChunkedArray | ds.Expression, *, signed: boo
                                pa.scalar(None, pa.float64()), value)
         return value
     text = pc.utf8_trim_whitespace(column.cast(pa.string()) if on_scan else pc.cast(column, pa.string()))
-    pattern = ("^[+-]?" if signed else "^") + r"\d+" + (r"([.,]\d+)?$" if fraction else "$")
+    digits = r"(\d+|\d*[.,]\d+)" if fraction and bare_fraction else r"\d+" + (r"([.,]\d+)?" if fraction else "")
+    pattern = ("^[+-]?" if signed else "^") + digits + "$"
     valid = pc.coalesce(pc.match_substring_regex(text, pattern), pa.scalar(False))
     cleaned = pc.if_else(valid, pc.replace_substring(text, ",", "."), pa.scalar(None, pa.string()))
     return cleaned.cast(pa.float64()) if on_scan else pc.cast(cleaned, pa.float64())
+
+
+def number(text: object, *, signed: bool = True, fraction: bool = True) -> float | None:
+    """One value read as `to_number` reads a column (``"0,2"`` is 0.2): None where it is not a number."""
+    return to_number(pa.array([None if text is None else str(text)], pa.string()), signed=signed, fraction=fraction)[0].as_py()
+
+
+def number_sql(expr: str, *, decimal: str = ".", strict: bool = False) -> str:
+    """Reading a number written as text, as DuckDB SQL over ``expr`` (a declaration read at landing, `intake`).
+
+    ``decimal=","``: the decimal separator is a comma, swapped for DuckDB's point. ``strict``: only an optional minus,
+    digits and an optional decimal part written with ``decimal`` are a number (a dot of no fixed meaning in a comma
+    column is not); anything else is null. Otherwise DuckDB's own ``try_cast`` decides, null where it cannot read."""
+    swapped = f"replace({expr}, ',', '.')" if decimal == "," else expr
+    if strict:
+        sep = "," if decimal == "," else r"\."
+        return f"CASE WHEN regexp_matches({expr}, '^-?[0-9]+({sep}[0-9]+)?$') THEN CAST({swapped} AS DOUBLE) END"
+    return f"try_cast({swapped} AS DOUBLE)"
 
 
 #: ``(field, decimals)`` already reported by :func:`cast_numeric`: one warning per column and process, not per batch.

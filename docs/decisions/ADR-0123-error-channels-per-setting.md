@@ -3,6 +3,8 @@
 **Date:** 2026-10-03. **Status:** active. **Part of:** ADR-0107; executes
 docs/plans/linkage-theory.md §2.3 (hierarchical channel parameters).
 Amends ADR-0120 (T2, scope invariance).
+**Binds:** `src/pegasus_data/linkage/probabilistic.py`, `src/pegasus_data/curation/roles/SIH-RD.yml`
+**Amended 2026-12-06:** `src/pegasus_data/curation/roles.yml` was removed by ADR-0219 (commit c46185ba); columns, their `compare:` and each file's `setting:` are now declared once in the roles files under `src/pegasus_data/curation/roles/`.
 
 **Context.**
 - **SP disagreed with the national run.** The scope test on record keys
@@ -25,7 +27,7 @@ Amends ADR-0120 (T2, scope invariance).
   channel mis-scores a state whose recording differs.
 
 **Decision.**
-1. **Each dataset declares its `setting`** in `curation/roles.yml`: the
+1. **Each dataset declares its `setting`** in `curation/roles.yml` [2026-12-06: removed by ADR-0219; now `curation/roles/*.yml`]: the
    municipality role whose state is the unit that publishes the record.
    - SIH-RD and CIHA: `admission.facility_municipality`, since their files
      are by hospital.

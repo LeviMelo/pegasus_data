@@ -1,6 +1,7 @@
 ## ADR-0060: A measure's source columns are the ones its dictionary row names; a `sum` may declare several
 
 **Date:** 2026-08-30. **Status:** active.
+**Binds:** `src/pegasus_data/measures.py`, `src/pegasus_data/_aggregate.py`
 
 **Context.** The CNES artifact existed to prove the aggregate layer handles
 stocks, and it did while measuring the wrong stocks

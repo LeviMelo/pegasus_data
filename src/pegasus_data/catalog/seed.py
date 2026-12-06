@@ -31,6 +31,8 @@ import tempfile
 from importlib.resources import files
 from pathlib import Path
 
+from ..persist.staging import publish
+
 SEED_NAME = "catalog_seed.sqlite.gz"
 
 #: The shared knowledge. Local state (blobs, fetches, lake partitions, build
@@ -97,7 +99,7 @@ def install_seed(target: Path) -> bool:
         if target.exists():  # another process won the race; its copy is as good
             os.unlink(tmp)
             return False
-        os.replace(tmp, target)
+        publish(tmp, target)
     except BaseException:
         if os.path.exists(tmp):
             os.unlink(tmp)

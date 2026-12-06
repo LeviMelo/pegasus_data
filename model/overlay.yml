@@ -1,5 +1,31 @@
 # Written by hand: what the code cannot state about itself. `model.yml` beside it is extracted
-# (`arch.py extract`) and is never edited. Sources: ARCHITECTURE.md sections 2 and 3, the development skill.
+# (`arch.py extract`) and is never edited. Since ADR-0259 the jobs with one home live here only (scripts/homes.py is
+# gone); since ADR-0260 this file and the code's own docstrings are the map of the code, and ARCHITECTURE.md keeps only
+# the data model and how a label is chosen.
+
+# What a subpackage does, where its `__init__` says only "Layer package." (the module lists of the old ARCHITECTURE.md
+# section 6, compacted; each module's own docstring says the rest).
+components:
+  acquire/:
+    does: "Downloads into the content-addressed blob store: cache.py (the store, sha256_file), fetcher.py (bounded concurrent downloads, unchanged files skipped; an FTP failure falls back to the mirror, recorded as mirror:<url>, ADR-0122)."
+  catalog/:
+    does: "The SQLite catalog, the only memory: store.py (CatalogStore: migrations, upserts, history; shared()/memo(), one read-only connection per process, reads remembered until data_version moves, ADR-0163), seed.py (exports the seed and installs it into a fresh catalog, ADR-0067)."
+  decode/:
+    does: "One reader per format, run where it can be killed: service.py (decode_source, the entry), registry.py (dispatch by content probe), base.py, dbc/dbf/lha/duckdb_/text_ readers, archives.py (the one opener of an archive, ADR-0242), spreadsheet.py (the one reader of a sheet, ADR-0243), header.py (DBF headers for the census), duckdb_remote.py (a remote database's tables by ranged reads), isolation.py and _worker.py (killable workers), admission.py (machine-wide decode slots and a free-RAM floor), _native/ (the PKWare DCL decompressor)."
+  discovery/:
+    does: "The crawl of the FTP tree: ftp_client.py (the one FTP connection; listing verb per directory), crawler.py (concurrent, resumable), listing.py, reconcile.py (moves and disappearances; a crawl that would withdraw a large share fails), https_client.py (the S3 mirror fallback, ADR-0122)."
+  inventory/:
+    does: "What each file is, from its name and header: naming.py (system, series, UF, date, part, logical_id), systems.py (resolve_system), build.py, strata.py, schemas.py (the header census by ranged reads), families.py (one family per schema signature and edition)."
+  normalize/:
+    does: "Records into typed columns: engine.py (vectorised normalisation driven by the ledger; MissingColumnError), types.py (to_number, cast_numeric), time.py (the one period module: competencia arithmetic, date readers, epidemiological weeks), geo.py (6- and 7-digit municipality codes, check digit)."
+  persist/:
+    does: "What is kept: lake.py (writes the lake, reads it from the catalog's list of partitions), staging.py (atomic publish), kept.py (the one way a derived file is kept: write_atomic, kept, cap_by_recency, ADR-0224), held.py (what the home holds of each published file, ADR-0236), versions.py (replaced versions as deltas), cluster.py (row order of a closed partition, ADR-0239), duck.py (DuckDB views), reference.py (version-scoped code tables with the label pack as fallback), decisions.py (label substitutions)."
+  profile/:
+    does: "Streaming per-field profiles: accumulators.py, detectors.py (semantic detectors), drift.py (schema drift), runner.py."
+  semantics/:
+    does: "Meaning: harvest (tabkit, cnv_parser, def_parser, defnames, pdf_harvest), dictionary.py (merge by authority), curation.py (loads curation/, read_yaml), schema.py (each curation file's declared keys, ADR-0223), label_bindings.py (decide, the one label decision, ADR-0082), bindings.py, ledger.py, relations.py, column_roles.py, event_types.py, categories.py, editions.py, epoch.py, grids.py, through.py, code_structures.py, coverage.py, gaps.py, icd.py, intake_declarations.py, reference.py."
+  api.py:
+    does: "The lake doors behind query(): the Catalog facade, describe, load, scan, export, open_lake (with lake_holdings), read_lake, write_table, load_population, load_reference."
 
 seams:
   a-source:
@@ -28,11 +54,11 @@ objects:
     name: The data home
     owner: config.py
     written_by: [locate.py, adopt.py]
-    holds: one home per user carrying the blobs, the lake, the work area and the catalog (ADR-0175, ADR-0200)
+    holds: "one home per user (five layers decide it, `pegasus-data where` says which won; an explicit root carries its blobs, lake, work and catalog, ADR-0175, ADR-0200). Layout: _catalog/catalog.sqlite; blobs/sha256/; lake/<sys>/<family>/schema_signature=/uf=/year=/; lake/versions/; lake/extracts/<SYS>-<SERIES>/; lake/reference/ (with _stamps.json); lake/population/; lake/aggregates/ (manifests; cells under lake/cubes/); lake/sidra/facts/table=<id>/; registries/sidra/ (registry.sqlite, http/)"
   the-catalog:
     name: The catalog
     owner: catalog/
-    holds: what the tree contains, what things mean, and local state; the only memory, everything else is rebuildable
+    holds: "what the tree contains (files, file_facts, strata, schemas, families, family_files, schema_presence), what things mean (field_codelists, variable_docs, dataset_docs, dictionary, code_tables, semantic_relations, open_questions) and local state (blobs, fetches, snapshot_versions, lake_partitions, build_outcomes, adjudication_items); the only memory, everything else is rebuildable. snapshot_versions keeps the files DATASUS rewrites in place, never deleted, not in the seed (snapshot.py, ADR-0141)"
   the-blobs:
     name: The blobs
     owner: acquire/
@@ -41,6 +67,10 @@ objects:
     name: The lake
     owner: persist/
     holds: Parquet partitioned by system, family, schema signature, state and year; replaced versions kept as deltas
+  the-reference-warehouse:
+    name: The reference warehouse
+    owner: persist/reference.py
+    holds: "version-scoped code tables under lake/reference/, keyed by the validity window a month falls in (reference_vintage, ADR-0185), with the label pack as fallback; `_stamps.json` holds each system's dictionary fingerprint and a stale system is rewritten on read"
   the-extract-store:
     name: The extract store
     owner: extract.py
@@ -49,6 +79,11 @@ objects:
     name: The SIDRA registry
     owner: sidra/
     holds: IBGE's tables as registered, and every response kept as received (ADR-0142)
+  the-shipped-snapshot:
+    name: The shipped snapshot
+    owner: _resources.py
+    written_by: [labelpack.py, catalog/seed.py]
+    holds: "resources/ in the wheel (budget 64 MiB): catalog_seed.sqlite.gz (a fresh catalog starts as a copy, ADR-0067), labels.parquet (codelist rows as code ranges by system and vintage), labels_crosswalk.parquet (historical CNES-CNPJ claims, ADR-0100), the canonical classifications icd10, cbo2002, sigtap, banks, countries (ADR-0087), bridges.parquet (ADR-0101, ADR-0104), geography and municipality packs, manifest.json. Built by scripts/build_resources.py and the labelpack command; nothing at runtime writes it (INV-resources-not-written)"
 
 flows:
   2-1-crawl-and-inventory-maintainer-or:
@@ -72,57 +107,57 @@ principles:
   PRIN-never-guess-a-code:
     text: "Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded."
     applies_to: [studies/, semantics/, linkage/, quality.py, rates.py, view.py, presentation.py, normalize/, profile/]
-    unchecked: true
+    enforced_by: "capabilities read-a-sex-from-its-label and give-a-code-its-label-by-hand: arch.py ratchet refuses a new line reading a sex from a label's letter or writing a hand code-to-label dict outside their homes; it guards new lines only (today's copies are their debts)"
     source: "CLAUDE.md §6; ADR-0009, ADR-0084; principles-audit-2 S1, S3, S4, S5"
   PRIN-missing-is-not-zero:
     text: "Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence."
     applies_to: [_aggregate.py, cubes.py, measures.py, render_groups.py, _vintage.py, intake.py, rates.py, fields.py, retrieve.py, decode/, sources/, studies/]
-    unchecked: true
+    enforced_by: "capability treat-a-missing-value-as-zero (Python fill_null(0)/fillna(0)/nan_to_num: arch.py ratchet refuses a new line outside its debts; new lines only; SQL COALESCE(x, 0) is not matched, its 19 hits are counts and sort keys) and tests/test_measures.py (an empty mean is undefined, a row where no column parses stays null), run by check K-guards"
     source: "CLAUDE.md §6; ADR-0034, ADR-0169; principles-audit-2 S3, S9"
   PRIN-missing-column-raises:
     text: "A requested column that a generation lacks raises (MissingColumnError, naming the generations); never null-fill it silently or return an empty table that looks like an answer. Null-filling is only the caller's explicit on_missing_column='null_fill'."
     applies_to: [_query_engine/, api.py, retrieve.py, normalize/engine.py, view.py, cubes.py]
-    unchecked: true     # tests/test_missing_column_policy.py checks only the exception's message, not that a read raises
+    enforced_by: tests/test_api.py     # test_requesting_a_column_no_generation_has_raises (load over a two-generation lake); also tests/test_entry_point_parity.py (load, scan, export raise by default) and tests/test_retrieve.py::TestFetchAppliesThePolicy (fetch); all run by check K-guards
     source: "CLAUDE.md §6; ADR-0034; tests/test_missing_column_policy.py docstring (CR-03)"
   PRIN-labels-at-read-time:
     text: "Labels are joined at read time by the code's validity window, never written into the lake's Parquet and never taken from today's table for an old year. Do not add label columns in build, intake or normalisation."
     applies_to: [build.py, intake.py, normalize/, persist/lake.py, view.py, semantics/label_bindings.py, labelpack.py, lookups.py]
-    unchecked: true
+    enforced_by: tests/test_api.py     # test_labels_are_joined_not_projected: a SEXO_label stored in the Parquet never reaches the answer, the label comes from the read-time join (check K-guards). The "never written into the lake" half is unguarded: normalize/engine.py emits <name>_label when a plan asks (emit_labels); a `_label` pattern hit 1 real of 5 lines and is no guard
     source: "CLAUDE.md §6; ADR-0011, ADR-0014, ADR-0048, ADR-0185"
   PRIN-exact-width:
     text: "Codes match at their exact width. Never zfill, rjust, lstrip('0') or slice a code to make a join or lookup succeed; a code of another width is refused and counted. Only TabNet's documented rule (semantics/cnv_parser.py, labelpack.py) pads."
     applies_to: [geography.py, semantics/, labelpack.py, persist/reference.py, lookups.py, profile/, sources/, studies/, linkage/, view.py]
-    unchecked: true
+    enforced_by: "capability pad-a-code-to-a-width (zfill, rjust, lstrip('0'), lpad outside semantics/cnv_parser.py and labelpack.py): arch.py ratchet refuses a new line; new lines only. Slicing a municipality code is the place capability's"
     source: "CLAUDE.md §6; ADR-0015, ADR-0062; principles-audit-2 S4, S7"
   PRIN-place-municipality-by-the-rule:
     text: "Place a municipality code only with geography.place_six / place_municipalities (DF regions, 7 digits, legacy codes), and a name only with geography.municipality_name_keys. Never code[:6], startswith('53'), a computed check digit or a hand alias list."
     applies_to: [geography.py, intake.py, rates.py, fields.py, cubes.py, linkage/, normalize/geo.py, sources/, studies/, serve/]
-    unchecked: true
-    source: "ADR-0244, ADR-0249; ARCHITECTURE.md §5 (place a municipality); principles-audit-2 S1, S2, S8"
+    enforced_by: "capability place-a-municipality-written-by-code (a code cut to [:6], startswith('53')): arch.py check and ratchet refuse it outside geography.py and normalize/geo.py; new lines only, today's copies are its debts. A name placed by a hand alias list has no pattern (place-a-municipality-written-by-name is unchecked)"
+    source: "ADR-0244, ADR-0249; ADR-0249 (place a municipality); principles-audit-2 S1, S2, S8"
   PRIN-codelist-keyed-by-system:
     text: "A system's own codelist is keyed by its system and not borrowed by another system; a standard classification (ICD-10, SIGTAP, CBO) is one canonical table for all. Do not copy a standard into a system's codelist or reuse one system's table for another."
     applies_to: [semantics/, labelpack.py, persist/reference.py, lookups.py, view.py, curation/]
-    unchecked: true
+    enforced_by: tests/test_view.py     # TestSystemScoping::test_a_foreign_system_table_is_refused_by_default: CIHA's SEXO stays raw when only SIM's table exists (check K-guards). The render path only: a standard copied into a system's codelist in curation has no check
     source: "CLAUDE.md §6; ADR-0021, ADR-0042, ADR-0087"
   PRIN-sentinels-per-field:
     text: "Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule. Do not write '9999 means open end', a DATE_SENTINELS set or a blanket '9'/'99' = unknown in code."
     applies_to: [normalize/, decode/, profile/detectors.py, semantics/ledger.py, crosswalk.py, registry.py, linkage/]
-    unchecked: true
+    enforced_by: tests/test_normalize.py     # test_sentinel_nulling_is_per_field: normalize_batch nulls "9" in SEXO, where it is declared, and keeps it in ESCOLARIDADE (check K-guards). A code-side global rule written elsewhere is not caught
     source: "CLAUDE.md §6; ADR-0010, ADR-0106, ADR-0189; principles-audit-2 T11, T22"
   PRIN-keep-the-raw-value:
     text: "Writing a label never discards the raw value: the code stays beside its label ('Masculino (1)', '9 (?)' when undecoded) and a parsed column keeps its _raw text. Do not overwrite a code column with its label or drop _raw."
     applies_to: [view.py, presentation.py, semantics/label_bindings.py, normalize/, _query_engine/request.py, cubes.py]
-    unchecked: true
+    enforced_by: tests/test_api.py     # TestLoad: an internal and an external code keep their code beside the label through load() (check K-guards)
     source: "CLAUDE.md §6; ADR-0010, ADR-0084"
   PRIN-record-source-conflicts:
     text: "When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update."
     applies_to: [semantics/, representations.py, labelpack.py, persist/reference.py, persist/decisions.py, geography.py]
-    unchecked: true
+    enforced_by: tests/test_semantics.py     # TestDictionaryMerge::test_conflicting_claims_are_recorded_not_resolved: two claims on one code land in dictionary_conflicts (check K-guards); the dictionary merge only, not every source pair
     source: "CLAUDE.md §6; ADR-0008, ADR-0044, ADR-0047"
   PRIN-period-geography-select-publications:
     text: "query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition."
     applies_to: [_query_engine/, api.py, retrieve.py, representations.py, serve/]
-    unchecked: true
+    enforced_by: tests/test_guards.py     # test_geography_selects_publications_not_records: a DF resident in Alagoas' file stays in uf="AL"'s answer, uf="DF" reads none of it (the lake read; check K-guards)
     source: "CLAUDE.md §6; ADR-0043, ADR-0073"
   PRIN-official-values-not-recomputed:
     text: "What a source publishes officially is read, never recomputed: the epidemiological week in SEM_NOT/SEM_PRI (normalize.time.SOURCE_EPI_WEEK_FIELDS) is the source's own; do not derive another from a date where the source already gives the week."
@@ -132,70 +167,70 @@ principles:
   PRIN-identifiers-pass-through:
     text: "Personal identifiers (CNS, CPF, names, CNPJ) pass through unmodified and stay flagged as identifiers: never hash, trim or normalise the stored column, and never put one inside a label."
     applies_to: [normalize/, linkage/, view.py, presentation.py, labelpack.py, registry.py, crosswalk.py]
-    unchecked: true
+    unchecked: true     # looked for: hashing or trimming beside a CNS/CPF/CNPJ name (2 hits, both label splits in labelpack.py); tests/test_profile.py flags an identifier but nothing tests that it passes through unmodified
     source: "CLAUDE.md §6; ADR-0032, ADR-0102"
   PRIN-aggregates-are-sums:
     text: "A stored aggregate holds mergeable sums and counts (accumulator state), never a finished mean, rate or share; ratios are computed at read time from the stored sums and counts."
     applies_to: [_aggregate.py, measures.py, cubes.py, rates.py, serve/]
-    unchecked: true
+    enforced_by: tests/test_measures.py     # the monoid laws, test_mean_of_the_union_equals_merging_the_states (a stored finished mean would fail it), non-mergeable kinds refused at declaration (check K-guards)
     source: "CLAUDE.md §6; ADR-0050"
   PRIN-data-facts-are-declared:
     text: "Facts about the data live in curation YAML, not code: no column names, code meanings ('1' means SUS), system branches (== 'SIM'), dataset lists, thresholds or published tables in Python. Declare them (roles, fields.yml, codelists.yml, products.yml, quality.yml) and read them."
     applies_to: [studies/, fields.py, quality.py, view.py, cubes.py, crosswalk.py, registry.py, persist/reference.py, _query_engine/, linkage/, sources/, semantics/]
-    unchecked: true
+    enforced_by: "capability branch-on-a-system-name (== 'SIM', in ('SIHSUS', ...)): arch.py ratchet refuses a new line; new lines only, none today. Column names, dataset lists and thresholds in code have no pattern and stay unguarded"
     source: "CLAUDE.md §4 (a hand-fixed choice is a debt); ADR-0137, ADR-0219, ADR-0223; principles-audit-2 S5, S6, T1, T10-T13, T18"
   PRIN-paths-from-the-home:
     text: "Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts."
     applies_to: [studies/, cli/, cubes.py, concepts.py, fields.py, geography.py, intake.py, proximity.py, retrieve.py, extract.py, lookups.py, _compendium.py, adopt.py, sidra/, sources/, linkage/]
-    unchecked: true
+    enforced_by: "capability build-a-path-in-the-home (/ 'lake', / 'registries', / 'modelled' outside config.py and locate.py): arch.py check and ratchet refuse it; none today. Globbing another store's layout has no pattern"
     source: "CLAUDE.md §2 (one data home); ADR-0200, ADR-0208; principles-audit-2 T5, T6"
   PRIN-one-home-per-job:
-    text: "Replace, never build beside: before writing a recurring job (open an archive, read a sheet, HTTP, DuckDB, parse a number, band ages), find its home (scripts/homes.py WORD, arch.py find) and call or extend it. A second implementation is a defect."
+    text: "Replace, never build beside: before writing a recurring job (open an archive, read a sheet, HTTP, DuckDB, parse a number, band ages, hash a file), find its home (arch.py find, the capabilities below) and call or extend it. A second implementation is a defect."
     applies_to: [""]
-    enforced_by: scripts/homes.py      # covers the nine call-pattern jobs only
-    source: "CLAUDE.md §4, §7; ADR-0246; ARCHITECTURE.md §5"
+    enforced_by: "the capabilities of model/overlay.yml with a detect: arch.py check fails on a match outside home, debts and not_the_job and on a paid debt; arch.py ratchet refuses a new matching line at commit (ADR-0259). A job nobody registered, or a copy the pattern misses, passes"
+    source: "CLAUDE.md §4, §7; ADR-0246, ADR-0259"
   PRIN-layers:
     text: "A module imports at module level only from its own layer or a lower one (scripts/layers.py: base, ingest, meaning, read, derive, describe, studies, entry). An upward need is a function-level import or a helper moved down, never a new module-level import."
     applies_to: [""]
-    enforced_by: scripts/layers.py
-    source: "ARCHITECTURE.md §1a; ADR-0225"
+    enforced_by: scripts/layers.py     # run by check K-layers; arch.py check also refuses a module-level upward import from the same LAYERS
+    source: "ADR-0225"
 
 invariants:
   - id: INV-catalog-only-memory
     text: "The catalog is the only memory; everything else (lake, reference warehouse, compendium, cube cache) is derived and rebuildable from it and the blobs."
     applies_to: [catalog/, persist/, _compendium.py, cubes.py]
-    unchecked: true     # tests/test_reference_rebuild.py rebuilds the reference warehouse only
-    source: "ARCHITECTURE.md Invariants"
+    unchecked: true     # looked for a test that deletes the lake, reference warehouse, compendium and cube cache and rebuilds them from catalog and blobs: only tests/test_reference_rebuild.py (the reference warehouse) and tests/test_derived_state.py (a lake rebuild) exist; ADR-0258 says the catalog alone rebuilds neither the map nor the manual
+    source: "former ARCHITECTURE.md invariants"
   - id: INV-identity-is-logical-id
     text: "A file's identity is its filename-derived logical_id, not its path; moving a file on the server keeps its identity."
     applies_to: [inventory/naming.py, inventory/, catalog/]
     guard: tests/test_reconcile.py     # same logical_identity for two paths; "identity must not follow the path" after a move
-    source: "ARCHITECTURE.md Invariants; ADR-0017"
+    source: "former ARCHITECTURE.md invariants; ADR-0017"
   - id: INV-blobs-content-addressed
     text: "Blobs are content-addressed (SHA-256) and immutable; a changed file is a new blob, and identical bytes are one blob."
     applies_to: [acquire/]
     guard: tests/test_pipeline.py      # TestBlobStore: identical bytes -> one blob; changed content -> a second blob
-    source: "ARCHITECTURE.md Invariants; ADR-0004"
+    source: "former ARCHITECTURE.md invariants; ADR-0004"
   - id: INV-decode-killable
     text: "Every decode runs where it can be killed (a worker process); a timeout ends the work and the pool recovers."
     applies_to: [decode/isolation.py, decode/service.py, decode/_worker.py, decode/]
     guard: tests/test_decode_isolation.py   # work in another process; raises item timeout; the process is gone; pool recovers
-    source: "ARCHITECTURE.md Invariants; ADR-0022, ADR-0039"
+    source: "former ARCHITECTURE.md invariants; ADR-0022, ADR-0039"
   - id: INV-lake-writes-staged
     text: "Writes to the lake are staged beside the target and published atomically; a failed write leaves the old version whole and no debris."
     applies_to: [persist/staging.py, persist/kept.py, persist/lake.py, intake.py, build.py]
     guard: tests/test_staging.py       # target appears only when the write finishes; failed write/rebuild leaves the old intact
-    source: "ARCHITECTURE.md Invariants; ADR-0038, ADR-0224"
+    source: "former ARCHITECTURE.md invariants; ADR-0038, ADR-0224"
   - id: INV-resources-not-written
     text: "resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory."
     applies_to: [resources/, _resources.py, labelpack.py, persist/reference.py, geography.py, catalog/seed.py]
-    unchecked: true
-    source: "ARCHITECTURE.md Invariants; ADR-0074"
+    guard: tests/test_guards.py     # test_nothing_at_runtime_writes_into_the_package: a seed install, a plan, a labelled lake read and a placement leave resources/ and every data file of the package unchanged (check K-guards)
+    source: "former ARCHITECTURE.md invariants; ADR-0074"
   - id: INV-fresh-catalog-is-seed
     text: "A fresh catalog is the shipped seed; every door reads the catalog, never a shipped file directly, except the label pack and the geography packs."
     applies_to: [catalog/seed.py, catalog/store.py, api.py, _translate.py, _explore.py, _info.py]
     guard: tests/test_query_api.py     # fresh_install tests plan from the seed; the "no door reads a shipped file" half is unchecked
-    source: "ARCHITECTURE.md Invariants; ADR-0067"
+    source: "former ARCHITECTURE.md invariants; ADR-0067"
 
 capabilities:
   parse-a-number-written-as-text:
@@ -203,37 +238,24 @@ capabilities:
     home: [normalize/types.py]     # to_number, cast_numeric
     detect: '[''"],[''"]\s*,\s*[''"]\.[''"]'     # a comma-to-point swap, the tell of a hand-rolled decimal-comma reader
     debts:
-      - _age.py                    # :265 false hit: formats a count with a thousands dot for display
-      - conditions.py              # :397 real copy: float(code.replace(",", ".")) on a measure's missing codes
-      - decode/admission.py        # :64, :124 minor copy: a scalar env var written with a pt-BR comma
-      - intake.py                  # :420, :431 real copies in DuckDB SQL (decimal: ","); :1409 real copy that also turns a non-number into 0.0
-      - sources/anac_air.py        # :93 real copy: coordinates swapped and kept as text
-      - sources/ibge_tracts.py     # :138, :145 real copies: area and decimals via replace_substring then cast
-      - workbook.py                # :374 false hit: formats a note's thousands separator
+      - intake.py   # :1407 `figure`: TabNet prints '-' for a true zero, so 0.0 is the source's meaning there; to_number would null it and break the check-total sum. Stays until a TabNet unit shows what changes
+    not_the_job:
+      - _age.py   # :265 formats a count with a thousands dot for display
+      - workbook.py   # :374 formats a note's thousands separator
   band-an-age-or-a-number:
     job: "put values into closed-open bands by edges (age in years to five-year or declared bands; -1/ZIG where unknown)"
     home: [_age.py]                # bands, band_column
     detect: 'np\.digitize\(|pd\.cut\(|//\s*5\b'
-    debts:
-      - studies/modelled_race.py       # :961-1045 same job on a non-age quantity (np.digitize by edges); real copy of the idiom
-      - studies/population_account.py  # :393, :506 real copies (age // 5 capped at 16); :626, :889, :913 size classes by np.digitize (same job, non-age); T13 left the age axes in code on purpose
-      - studies/population_tensor.py   # :475 real copy (ages // 5 capped at 16); :453 a reshape into 5-year bands; :153, :172 size classes by np.digitize
-      - studies/sus_dependent.py       # :81-84 real copy: an ANS label's bounds banded by // 5
+    debts: []     # paid 2026-12-06: four study modules band through _age.bands by edges
   read-a-period:
     job: "read, split or compose a period written as YYYYMM (year, month, ranges, month validity)"
     home: [normalize/time.py]      # competencia_to_year_month, year_of, month_of, compose, month_range, ...
     detect: '//\s*100\b|%\s*100\b'
-    debts:
-      - _explore.py                # :773 real copy: month validity by % 100
-      - _resources.py              # :167 real copy: years of a YYYYMM span by // 100
-      - api.py                     # :810 real copy: year of a period by // 100
-      - build.py                   # :153 real copy: "year-only" period by % 100 == 0
-      - intake.py                  # :530, :955, :956 real copies (month by % 100); :931 false hit (two-digit year for a file name)
-      - linkage/levels.py          # :50 false hit: digit decomposition of a year
-      - persist/lake.py            # :1334 false hit: progress every 100 files
-      - render_groups.py           # :106, :110 real copies: month check and year by // 100
-      - retrieve.py                # :1926-1927 real copy: formats YYYYMM by hand (month_label exists)
-      - semantics/dictionary.py    # :286 SQL month check, :341-342 YYYYMM arithmetic: real copies
+    debts: []     # paid 2026-12-06 (nine modules)
+    not_the_job:
+      - intake.py   # :929 a two-digit year for a file name
+      - linkage/levels.py   # :50 digit decomposition of a year
+      - persist/lake.py   # :1328 progress every 100 files
   spell-a-dataset-id:
     job: "spell a dataset identifier in its one canonical form (SIM.DO -> SIM-DO)"
     home: [ontology.py]            # dataset_key
@@ -243,6 +265,207 @@ capabilities:
     job: "read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it"
     home: [semantics/categories.py]    # canonical_sex, canonical
     detect: 'startswith\(\s*[''"][mMfF][''"]\s*\)|\[0\]\s*==\s*[''"][mMfF][''"]|==\s*[''"]M[''"]\s+else|[''"](?i:masculino|feminino)[''"]'
+    debts: []     # rates.py paid 2026-12-06: categories.yml gained the label pack's male/female spellings
+    not_the_job:
+      - studies/sus_dependent.py   # :136 maps canonical_sex's M/F to the account's sex index; no label is read
+
+  # ---- The nine jobs of the former scripts/homes.py (ADR-0246), moved here unchanged by ADR-0259: same job, home,
+  # pattern and debts. homes.py searched the package's files; arch.py check does the same, and arch.py ratchet also
+  # refuses a new matching line in scripts/. The debts carry no line notes yet: homes.py kept none.
+  open-a-duckdb-connection-memory-limit-spill:
+    job: "open a DuckDB connection (memory limit, spill directory)"
+    home: [duckdb_session.py]
+    detect: 'duckdb\.connect\(|memory_limit'
+    debts: []
+  open-an-archive-zip-rar-7z-tar:
+    job: "open an archive (zip, RAR, 7z, tar, LHA)"
+    home: [decode/archives.py, decode/lha.py]
+    detect: 'zipfile\.ZipFile\(|tarfile\.open\(|\bpy7zr\b|\brarfile\b'
+    debts: []     # thirteen modules paid 2026-12-06
+    not_the_job:
+      - pipeline.py   # :816 a docstring that names the library; the archive is opened by decode.archives
+  read-a-spreadsheet-xls-xlsx-ods-as:
+    job: "read a spreadsheet (xls, xlsx, ods) as a table"
+    home: [decode/spreadsheet.py]
+    detect: 'read_excel\(|\bxlrd\.|openpyxl\.load_workbook'
+    debts: []     # seven modules paid 2026-12-06; sheets(typed=) for readers that need the cell's type
+  make-an-http-request-retries-pacing-resume:
+    job: "make an HTTP request (retries, pacing, resume, the browser agent)"
+    home: [transport.py]
+    detect: '\bhttpx\.(get|post|stream|Client)\(|urllib\.request\.urlopen\(|\brequests\.(get|post)\('
+    debts: []     # paid 2026-12-06
+  open-an-ftp-connection:
+    job: "open an FTP connection"
+    home: [discovery/ftp_client.py]
+    detect: 'ftplib\.FTP\('
+    debts: []
+  fold-a-name-for-comparison-accents-case:
+    job: "fold a name for comparison (accents, case, hyphens)"
+    home: [textenc.py]
+    detect: 'unicodedata\.normalize\('
+    debts: []     # paid 2026-12-06
+  read-a-curation-yaml:
+    job: "read a curation YAML"
+    home: [semantics/curation.py]
+    detect: '\byaml\.(safe_)?load\('
+    debts: []
+    not_the_job:
+      - scripts/check_docs.py   # :85, :87 read model/model.yml and model/overlay.yml (the architecture model, not a curation file); the check runs without importing the package
+  ask-the-machine-how-much-memory-is:
+    job: "ask the machine how much memory is free (admission, floors)"
+    home: [decode/admission.py, duckdb_session.py]
+    detect: 'psutil\.virtual_memory\('
+    debts: []     # five modules paid 2026-12-06
+  put-a-finished-file-in-place-of:
+    job: "put a finished file in place of another (a reader may hold the old one: Windows refuses)"
+    home: [persist/staging.py]
+    detect: 'os\.replace\('
+    debts: []     # five modules paid 2026-12-06 (staging.publish)
+
+  # ---- Rows of the former ARCHITECTURE.md section 5 ("What overlaps"), decided by ADR-0260. Three became patterns
+  # (convert-an-age, write-a-derived-file, place-a-municipality-written-by-code). The finished unifications no
+  # single-line pattern can watch stay here once, unchecked, with their home and deciding decision. Removed as
+  # repeats: open-an-archive, open-a-duckdb-connection, read-a-spreadsheet, spell-a-dataset-id-read-a-curation
+  # (registered above), re-export-the-query-engine (read-a-dataset), bootstrap-a-fresh-catalog
+  # (INV-fresh-catalog-is-seed), query-capabilities and a-catalog (two names disambiguated; the components say it).
+  read-a-dataset:
+    job: "read a dataset: query() is the one public door; fetch, load and scan are internal engines (ADR-0073)"
+    home: [_query_engine/executor.py]
+    unchecked: true     # no line idiom tells a second door from a call of the engines
+  prepare-and-finish-a-read:
+    job: "prepare and finish a read: one ReadRequest settles what a read asks and one finish renders a source's groups, for the lake (api.read_lake) and the published files (retrieve.read_source) (ADR-0222)"
+    home: [_query_engine/request.py]
+    unchecked: true     # the copies it replaced were private switches, not an idiom
+  decide-a-column-s-codelist:
+    job: "decide which codelist labels a column: semantics.label_bindings.decide, at query time and in compile_bindings (ADR-0061, ADR-0072, ADR-0082; ARCHITECTURE.md section 4)"
+    home: [semantics/label_bindings.py]
+    unchecked: true     # a second decision is a weighing written in other words
+  export-the-semantic-layer:
+    job: "ship the semantic layer: the seed catalog and the label pack; compendium() is the researcher's map; persist/reference the lake's tables (ADR-0075)"
+    home: [labelpack.py, catalog/seed.py]
+    unchecked: true
+  describe-a-thing:
+    job: "describe what the package holds: compendium() is the one map (_compendium.current); search, info, explore, describe and availability read it or are detail views (ADR-0216)"
+    home: [_compendium.py]
+    unchecked: true
+  decide-a-file-s-system:
+    job: "decide a file's system: naming.system_from_path is the path's evidence, systems.resolve_system decides and the inventory stores it, Ontology.bind maps it to a dataset (three layers, examined 2026-10-04)"
+    home: [inventory/systems.py]
+    unchecked: true
+  stock-time-reducers:
+    job: "reduce a stock over time (OQ-14): _aggregate does it; the workbook calls it"
+    home: [_aggregate.py]
+    unchecked: true
+  choose-a-publication-s-files:
+    job: "choose a publication's files: representations.select_publications returns each family's selected rows for states, years and months, one representation each; the build and retrieve._select_files call it (ADR-0190)"
+    home: [representations.py]
+    unchecked: true     # tested: a call of choose_representations is the home's own API, not a copy (4 callers)
+  know-what-the-home-holds-of-a:
+    job: "know what the home holds of a published file: one holding per file, the lake whole or the extract store by predicate (ADR-0236)"
+    home: [persist/held.py]
+    unchecked: true
+  check-a-declaration-s-keys:
+    job: "check a curation file's keys: one declared shape per kind of file, checked where the file is parsed (ADR-0223)"
+    home: [semantics/schema.py]
+    unchecked: true
+  keep-the-home-s-map-current:
+    job: "keep the home's map current: one file per fingerprint, a 30-minute life for a rebuild started outside the launcher's job, a stale map says so (ADR-0241)"
+    home: [_compendium.py]
+    unchecked: true
+  place-a-municipality-written-by-name:
+    job: "place a municipality written by name: geography.municipality_name_keys (IBGE's current names, the yearly division's names since 1994, then the source's declared aliases) (ADR-0244)"
+    home: [geography.py]
+    unchecked: true     # a hand alias list has no single-line tell
+  convert-an-age:
+    job: "convert a recorded age into years (fractional, from measured unit tables): _age.years_column (ADR-0070)"
+    home: [_age.py]
+    detect: '365\.25|/\s*365(\.0)?\b|\*\s*365(\.0)?\b'     # a day-to-year conversion, the tell of a hand age converter
+    debts: []
+  write-a-derived-file:
+    job: "keep a derived file: write it under a temporary name and swap it in (persist.kept.write_atomic, kept, cap_by_recency; ADR-0224)"
+    home: [persist/kept.py, persist/staging.py]
+    detect: 'with_suffix\([^)]*\.(tmp|part)[''"]|\+\s*[''"]\.(tmp|part)[''"]|\.(tmp|part)[''"]\)|mkstemp\(|NamedTemporaryFile\('
     debts:
-      - rates.py                   # :191 real copy: a hand tuple of male/female spellings beside categories.yml
-      - studies/sus_dependent.py   # :134 false hit: sex is already canonical_sex's M/F, null counted before
+      - acquire/cache.py           # :77 real copy: the blob store's own mkstemp(.part) staging; :140 sweeps its leftovers
+      - catalog/seed.py            # :93 real copy: the seed installed through its own mkstemp
+      - modelled.py                # :198 real copy: estimates.<pid>.parquet.tmp
+      - sources/sigtap.py          # :441 real copy: a registry file staged as <name>.part
+    not_the_job:
+      - transport.py               # :204 a resumable download's .part, kept for If-Range resume: another job
+  place-a-municipality-written-by-code:
+    job: "place a municipality written by code: geography.place_six / place_municipalities (a state of one municipality is that municipality; 7 digits by the first six; legacy_places) (ADR-0249)"
+    home: [geography.py, normalize/geo.py]
+    detect: 'str\(\w+\)\[:6\]|\b(code7?|c7|code|municipality\w*|muni\w*|six|seven|mun\w*|cod\w*)\)?\[:6\]|starts?_?with\(\s*[''"]53|LIKE\s+''53'
+    debts:
+      - fields.py                  # :638 real copy: a population's place keyed by str(place)[:6]
+      - intake.py                  # :382, :386 real copies: the declared sole/legacy places cut to six digits
+      - presentation.py            # :252 real copy: every place also as its first six digits
+      - sources/ibge_localidades.py   # :153 real copy: code6 = code7[:6] from IBGE's listing
+      - studies/population_account.py # :289-290 real copies: municipalities ordered and keyed by str(m)[:6]
+    not_the_job:
+      - sources/sigtap.py          # :319 a SIGTAP procedure code's first six digits (its organisation form), not a place
+
+  # ---- Recurring jobs found without a registered home (2026-12-06 scan of the package, ADR-0259).
+  hash-a-file-s-bytes:
+    job: "hash a file's bytes (SHA-256 in chunks): acquire.cache.sha256_file (sha256_bytes for bytes in memory)"
+    home: [acquire/cache.py]
+    detect: 'def \w*(sha256|sha1|digest|hash)\w*\(\s*(path|p|file|f|fp|filename)\b'     # a hand-defined file digest function
+    debts:
+      - sources/ibge_cnefe.py      # :158 real copy: _sha256(path), 16 MiB blocks
+    not_the_job:
+      - persist/reference.py       # :681 _resource_digest_at now calls the home; the matching line is the memo's own def
+      - persist/versions.py        # :57 file_digests reads a partition's stored provenance digests, hashes nothing
+
+  # ---- Forbidden idioms of the principles (ADR-0259): each pattern is the idiom the principle's text names. A
+  # forbidden idiom has no home that may do it; a line that truly needs it is listed under not_the_job with an
+  # `Escape:` line. Each guards new lines only: today's copies are its debts.
+  treat-a-missing-value-as-zero:
+    job: "turn a value that was not observed into 0 (forbidden by PRIN-missing-is-not-zero: carry the null and count it; only a count of nothing is 0)"
+    home: []
+    detect: 'fill_null\(\s*0|fillna\(\s*0|nan_to_num\('
+    debts:
+      - rates.py                   # :356 real: a missing population returned as 0; :325, :344 counts after a merge (none observed is 0 events), kept as debt so no new fill is added beside them
+    not_the_job:
+      - proximity.py               # :157 a sort key of a column coerced to numbers; no value is reported
+  pad-a-code-to-a-width:
+    job: "pad or strip a code to another width (forbidden by PRIN-exact-width: codes match at their exact width; only TabNet's documented rule pads, in semantics/cnv_parser.py and labelpack.py)"
+    home: [semantics/cnv_parser.py, labelpack.py]
+    detect: '\.zfill\(|\.rjust\(|lstrip\(\s*[''"]0[''"]\s*\)|utf8_lpad\(|\blpad\('
+    debts:
+      - fields.py                  # :223 state codes typed as integers padded back to two digits
+      - profile/detectors.py       # :300 a UF detector pads values to two digits before matching
+      - semantics/label_bindings.py   # :191 a composite key's parts left-padded to their declared widths
+      - sources/census_codes.py    # :91, :124 workbook codes read as numbers padded back to 4 and 3 digits
+    not_the_job:
+      - cubes.py                   # :1032, :1044 a month written with two digits in a period label
+      - normalize/time.py          # :445 the period module writes a month with two digits
+      - semantics/column_roles.py  # :386 SIGTAP instrument numbers written as YAML integers, a declaration not data
+      - sources/ibge_dtb.py        # :100 a 7-digit code composed from IBGE's two published columns (state, municipality)
+  branch-on-a-system-name:
+    job: "branch on a system's name in code (forbidden by PRIN-data-facts-are-declared: what differs between systems is declared in curation and read)"
+    home: []
+    detect: '(==|!=)\s*[''"](SIM|SIH|SIHSUS|SINASC|SINAN|SIA|SIASUS|CNES|CIHA)[''"]|[''"](SIM|SIHSUS|SINASC|SINAN|SIASUS|CNES|CIHA)[''"]\s*(==|!=)|\b(in|not in)\s*[\(\[\{]\s*[''"](SIM|SIH|SIHSUS|SINASC|SINAN|SIA|SIASUS|CNES|CIHA)[''"]'
+    debts: []
+  build-a-path-in-the-home:
+    job: "build a path of the data home by hand (forbidden by PRIN-paths-from-the-home: Settings.lake_dir, registry_dir, modelled_dir and the stores' own readers give every path)"
+    home: [config.py, locate.py]
+    detect: '/\s*[''"](lake|registries|modelled)[''"]|joinpath\(\s*[''"](lake|registries|modelled)[''"]|Path\([^)]*,\s*[''"](lake|registries|modelled)[''"]'
+    debts: []
+  give-a-code-its-label-by-hand:
+    job: "give a code its label from a hand dict in code ({'1': 'M'}, {'4': 'Parda'}) (forbidden by PRIN-never-guess-a-code: labels come from the codelists through lookups and semantics.categories)"
+    home: [lookups.py, semantics/categories.py]
+    detect: '[''"][0-9][''"]\s*:\s*[''"](M|F|I|Homem|Mulher|Masc\w*|Fem\w*|Ignorado|Branca|Preta|Parda|Amarela|Ind[ií]gena)[''"]'
+    debts: []
+    not_the_job:
+      - semantics/curation.py      # :97 a comment showing the shape of an inline codelist
+
+# The project's own checks, run by `arch.py check` (and so by the pre-commit hook). `K-guards` runs the tests that the
+# principles and invariants above name as their guards (about 10 s, temporary homes only). scripts/codehealth.py is
+# not here: a diagnostic report that always exits 0 (7 s), it would guard nothing.
+checks:
+  - {id: K-docs, run: "python scripts/check_docs.py", timeout: 120}
+  - {id: K-layers, run: "python scripts/layers.py", timeout: 120}
+  - id: K-guards
+    run: "python -m pytest -q -p no:cacheprovider tests/test_guards.py tests/test_api.py tests/test_entry_point_parity.py tests/test_retrieve.py::TestFetchAppliesThePolicy tests/test_measures.py tests/test_normalize.py tests/test_semantics.py::TestDictionaryMerge tests/test_view.py::TestSystemScoping"
+    timeout: 300
+    guards: [INV-resources-not-written]

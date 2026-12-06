@@ -2,10 +2,13 @@
 
 The `.md` files are the interface to this project (CLAUDE.md §9): `CLAUDE.md`
 routes by pointer, `DECISIONS.md` and `EVALUATION.md` index one file per entry
-under `docs/`, `OPEN_QUESTIONS.md` is a live table, and `ARCHITECTURE.md` is
-the map of the code. They are read by people and models who cannot check a
-claim against the code, so a dangling `ADR-0031` or a module missing from the
-map is a false statement about the project, not a typo.
+under `docs/`, and `OPEN_QUESTIONS.md` is a live table. The map of the code is
+the architecture model (`model/model.yml`, extracted from the code, with
+`model/overlay.yml` over it, rendered as `model/ARCHITECTURE.generated.md`;
+ADR-0260) together with each module's own docstring. They are read by people
+and models who cannot check a claim against the code, so a dangling `ADR-0031`
+or a module the map does not hold is a false statement about the project, not
+a typo.
 
 Checks, all mechanical, none of them opinions about the prose:
 
@@ -14,11 +17,16 @@ Checks, all mechanical, none of them opinions about the prose:
        in a decision
     3  ADR numbers are unique and contiguous, and each is in the index
     4  every evaluation entry is in the index, and every docs/ link resolves
-    5  every script named in a current document exists in scripts/
-    6  every module under src/pegasus_data is named in ARCHITECTURE.md, and
-       every module ARCHITECTURE.md names exists
-    7  every public name exported by pegasus_data is mentioned in
-       ARCHITECTURE.md or README.md
+    5  every script named in a document that describes the project as it is
+       (the top-level documents but the two indexes) exists in scripts/; a
+       dated record (a decision, an evaluation, an index row) may name a
+       script removed after its date
+    6  every module under src/pegasus_data belongs to a component of the
+       model, every component of the model exists, every component states
+       what it does (its docstring, or `does:` in the overlay), and every
+       module but `__init__.py`/`__main__.py` has a docstring of its own
+    7  every public name exported by pegasus_data is mentioned in README.md
+       or HOW_IT_WORKS.md, or is held by the model with a docstring
     8  CLAUDE.md and AGENTS.md are byte-for-byte copies
 
 `docs/history/` is frozen: it is scanned for nothing.
@@ -34,6 +42,8 @@ import ast
 import re
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 DECISIONS = ROOT / "docs" / "decisions"
 EVALUATION = ROOT / "docs" / "evaluation"
@@ -45,7 +55,9 @@ OQ_REF = re.compile(r"\bOQ-(\d{1,3})\b")
 SCRIPT_REF = re.compile(r"scripts/([A-Za-z0-9_/]+\.py)")
 LINK = re.compile(r"\]\((docs/[^)#\s]+\.md)\)")
 ROW = re.compile(r"^\|\s*(\d{1,3})\s*\|", re.MULTILINE)
-MODULE_REF = re.compile(r"`([A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*(?:\.py|/))`")
+MODEL = ROOT / "model"
+RECORD_INDEXES = ("DECISIONS.md", "EVALUATION.md")
+PLACEHOLDER_DOES = ("", "layer package.")
 
 
 def current_documents() -> dict[str, str]:
@@ -58,21 +70,25 @@ def current_documents() -> dict[str, str]:
     return out
 
 
-def package_modules() -> set[str]:
-    """Modules as ARCHITECTURE.md names them: `api.py`, `decode/dbf.py`, and a
-    subpackage as `decode/`. Private C sources and caches are not modules."""
-    out: set[str] = set()
-    for p in PACKAGE.rglob("*.py"):
-        if "__pycache__" in p.parts:
-            continue
-        rel = p.relative_to(PACKAGE).as_posix()
-        if rel.endswith("__init__.py"):
-            parent = rel[: -len("__init__.py")]
-            if parent:
-                out.add(parent)
-            continue
-        out.add(rel)
-    return out
+def package_files() -> list[str]:
+    """Every Python file of the package, relative to it (`api.py`, `decode/dbf.py`). Caches are not modules."""
+    return sorted(p.relative_to(PACKAGE).as_posix() for p in PACKAGE.rglob("*.py") if "__pycache__" not in p.parts)
+
+
+def component_of(rel: str) -> str:
+    """The model's component of a package file: a top-level module, or its top-level subpackage (`decode/`)."""
+    return rel.split("/", 1)[0] + "/" if "/" in rel else rel
+
+
+def model() -> dict:
+    """`model/model.yml` with the overlay's components and functions read over it (what arch.py merges)."""
+    m = yaml.safe_load((MODEL / "model.yml").read_text(encoding="utf-8")) or {}
+    over = MODEL / "overlay.yml"
+    o = (yaml.safe_load(over.read_text(encoding="utf-8")) or {}) if over.is_file() else {}
+    for name, value in (o.get("components") or {}).items():
+        if isinstance(value, dict) and name in (m.get("components") or {}):
+            m["components"][name] = {**m["components"][name], **value}
+    return m
 
 
 def public_names() -> list[str]:
@@ -142,35 +158,38 @@ def main() -> int:
     # 5. Scripts.
     have = {p.relative_to(ROOT / "scripts").as_posix() for p in (ROOT / "scripts").rglob("*.py")}
     for name, text in docs.items():
+        if "/" in name or name in RECORD_INDEXES:
+            continue          # a dated record is true of its date
         for script in sorted(set(SCRIPT_REF.findall(text))):
             if script not in have:
                 failures.append(f"{name} names scripts/{script}, which does not exist")
     print(f"  {len(have)} scripts on disk")
 
-    # 6. The module map is complete and names nothing that is gone.
-    arch = docs.get("ARCHITECTURE.md", "")
-    modules = package_modules()
-    named = set(MODULE_REF.findall(arch))
-    for module in sorted(modules):
-        if f"`{module}`" not in arch:
-            failures.append(f"ARCHITECTURE.md does not name the module `{module}`")
-    for module in sorted(named):
-        # Only names that look like package paths are checked; `scripts/x.py`
-        # and `tools/x.py` are checked by rule 5 or are not modules.
-        if module.startswith(("scripts/", "tools/", "tests/", "docs/")):
+    # 6. The model holds every module, and every component says what it does.
+    m = model()
+    comps = m.get("components") or {}
+    files = package_files()
+    for comp in sorted({component_of(f) for f in files} - set(comps)):
+        failures.append(f"`{comp}` is in no component of model/model.yml (run arch.py extract)")
+    for comp in sorted(set(comps) - {component_of(f) for f in files}):
+        failures.append(f"model/model.yml holds the component `{comp}`, which is not in the package")
+    for comp, c in sorted(comps.items()):
+        if str(c.get("does") or "").strip().lower() in PLACEHOLDER_DOES:
+            failures.append(f"the component `{comp}` does not say what it does (its docstring, or `does:` in model/overlay.yml)")
+    for rel in files:
+        if rel.endswith(("__init__.py", "__main__.py")):
             continue
-        if module not in modules and (module.endswith(".py") or module.endswith("/")):
-            if (PACKAGE / module).exists():
-                continue
-            failures.append(f"ARCHITECTURE.md names `{module}`, which is not a module")
-    print(f"  {len(modules)} modules")
+        if not ast.get_docstring(ast.parse((PACKAGE / rel).read_text(encoding="utf-8"))):
+            failures.append(f"the module `{rel}` has no docstring: the map of the code is the model and each module's own docstring")
+    print(f"  {len(files)} modules in {len(comps)} components of the model")
 
     # 7. Every public name is documented somewhere a reader looks.
-    readme = docs.get("README.md", "")
+    readme, how = docs.get("README.md", ""), docs.get("HOW_IT_WORKS.md", "")
+    documented = {f["name"] for f in m.get("functions") or [] if str(f.get("does") or "").strip()}
     names = public_names()
     for public in names:
-        if not re.search(rf"\b{re.escape(public)}\b", arch + readme):
-            failures.append(f"the public name `{public}` is in neither ARCHITECTURE.md nor README.md")
+        if public not in documented and not re.search(rf"\b{re.escape(public)}\b", readme + how):
+            failures.append(f"the public name `{public}` is in neither README.md nor HOW_IT_WORKS.md, and has no docstring in the model")
     print(f"  {len(names)} public names")
 
     # 8. CLAUDE.md and AGENTS.md are the same file under two names.

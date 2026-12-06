@@ -1,5 +1,7 @@
 # SINAN dengue deaths → SIM (national 2022)
 
+**Regime (commit).** Recorded in commit 11f2a177 (2026-10-03); the entry does not state the commit it measured, so this is the code as of its recording.
+
 **Date:** 2026-10-03.
 
 **Regime:** spec `sinan_dengue_deaths_to_sim`, probabilistic method, home
