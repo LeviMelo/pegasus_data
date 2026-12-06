@@ -33,6 +33,7 @@ import pyarrow as pa
 
 from .measures import AggregationRefused
 from .normalize.time import competencia_column, parse_month, year_column, year_of, years_of
+from .persist import parquet
 
 __all__ = ["STATUSES", "cube", "cube_sources"]
 
@@ -958,7 +959,7 @@ def _climate_brdwgd(ident: str, *, place: str, by: list[str], where: dict[str, S
     if not base_dir.is_dir():
         raise LookupError("BR-DWGD's municipal base is not built: run `pegasus-data fields --name climate_monthly`")
     years = sorted(set(years_of(periods))) if periods else None
-    base = ds.dataset(base_dir, format="parquet", partitioning="hive")
+    base = parquet.dataset(base_dir, hive=True)
     months = base.to_table(filter=ds.field("year").isin(years) if years else None)
     months = months.set_column(months.schema.get_field_index("year"), "year", pc.cast(months.column("year"), pa.int32()))
     annual = brdwgd.municipality_years(months)
@@ -1015,7 +1016,7 @@ def _climate_inmet(ident: str, *, place: str, by: list[str], where: dict[str, Se
     directory = Path(settings.lake_dir) / "fields" / "climate"
     if not directory.is_dir():
         raise LookupError("INMET's station base is not built: run `pegasus-data fields --name climate`")
-    dataset = ds.dataset(directory, format="parquet", partitioning="hive")
+    dataset = parquet.dataset(directory, hive=True)
     expression = None
     if periods:
         years = sorted(set(years_of(periods)))
@@ -1145,12 +1146,11 @@ def _modelled(ident: str, *, place: str, by: list[str], where: dict[str, Sequenc
     import pyarrow.dataset as ds
 
     from .geography import uf_codes_by_sigla
-    from .modelled import read_modelled
+    from .modelled import modelled_manifest
 
     name, _, estimate = ident.partition("/")
     product, _, version = name.partition("@")
-    _, manifest = read_modelled(product, version or None, settings=settings)
-    folder = settings.modelled_dir / product / manifest["version"]
+    folder, manifest = modelled_manifest(product, version or None, settings=settings)
     if not manifest.get("place"):
         raise LookupError(f"modelled:{product} {manifest['version']}: its manifest declares no axes")
     if estimate not in manifest["estimates"]:
@@ -1168,7 +1168,7 @@ def _modelled(ident: str, *, place: str, by: list[str], where: dict[str, Sequenc
     if states != (place == "uf"):
         raise ValueError(f"modelled:{product}'s places are {'states' if states else 'municipalities'}; "
                          f"read it at place={'uf' if states else 'municipality'}")
-    dataset = ds.dataset(folder / "estimates.parquet")
+    dataset = parquet.dataset(folder / "estimates.parquet")
     expression = None
     if periods and period_column:
         years = years_of(periods)
@@ -1182,13 +1182,16 @@ def _modelled(ident: str, *, place: str, by: list[str], where: dict[str, Sequenc
     columns = list(dict.fromkeys([place_column, *([period_column] if period_column else []), *by, estimate,
                                   *bounds.values()]))
     table = dataset.to_table(columns=columns, filter=expression)
-    raw = pc.cast(table.column(place_column), pa.string())
+    # each distinct place is placed once (the population account's one year is 1.1 million rows of 5,570 places)
+    encoded = pc.dictionary_encode(pc.cast(table.column(place_column), pa.string())).combine_chunks()
+    raw = encoded.dictionary
     if states:
         by_sigla = {abbr: int(code) for abbr, code in uf_codes_by_sigla().items()}
-        places = pa.array([int(v) if v and v.isdigit() else by_sigla.get(v) for v in raw.to_pylist()], pa.int64())
+        distinct = pa.array([int(v) if v and v.isdigit() else by_sigla.get(v) for v in raw.to_pylist()], pa.int64())
     else:
         sole = pc.match_substring_regex(raw, r"^\d{6,7}$")
-        places = pa.array(place_municipalities_of(raw, sole), pa.int64())
+        distinct = pa.array(place_municipalities_of(raw, sole), pa.int64())
+    places = distinct.take(encoded.indices)
     keep = pc.is_valid(places)
     areas = int(pc.sum(pc.invert(keep)).as_py() or 0)
     period = (pc.cast(table.column(period_column), pa.string()) if period_column

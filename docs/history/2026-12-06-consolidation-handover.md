@@ -76,3 +76,13 @@ done by three sessions and four agents on Opus, each on its own files.
 - `arch.py extract` still reads `homes.py` and sections of `ARCHITECTURE.md`.
 - The gate accepts only an amendment inside the old decision's file, not a new decision that amends it.
 - The edit hook should look only at files the tool call wrote.
+
+## Round two, the same day (ADR-0262)
+
+The owner gave full control of the package and of the `development` skill and asked that what is found be fixed.
+
+- **Debts** 16 files to 1 in the package (`intake.py` `figure`); `scripts/` is now checked, its 56 copies debts by file.
+- **The tools** (`~/.claude/skills/development/`, backup beside it dated 2026-12-06): a capability's `imports:`, read
+  from the syntax tree; `witness:` lines; guards validated; `strict: true`; the ratchet compares line texts; one scan
+  for `check` and `ratchet`; `ignore:` by folder name; the edit hook answers only for files the call wrote.
+- **Found by the guard audit and the profile, not yet done:** `STATUS.md` "Next" 2 and 3 and four new open defects.

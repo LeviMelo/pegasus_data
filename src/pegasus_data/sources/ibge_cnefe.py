@@ -41,7 +41,6 @@ holds 6,973 addresses with half of them within 17.8 km of its median.
 
 from __future__ import annotations
 
-import hashlib
 import io
 import json
 import shutil
@@ -53,10 +52,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ..acquire.cache import sha256_file
 from ..config import UF_NUMERIC, Settings, load_settings
 from ..decode.archives import ArchiveFile
 from ..duckdb_session import connect as duck_connect
 from ..persist.kept import write_atomic, write_json_atomic
+from ..persist.staging import move_in
 from ..semantics.curation import declared
 from ..transport import download, request
 
@@ -152,14 +153,6 @@ def built_ufs(settings: Settings | None = None) -> list[str]:
 
 
 # ---------------------------------------------------------------------------------------------------------- fetching
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while chunk := handle.read(1 << 24):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _validators(url: str) -> dict[str, Any]:
@@ -300,7 +293,7 @@ def land_uf(uf: str | int, settings: Settings | None = None, *, keep_raw: bool |
         archive.unlink()
     _fetch(url, archive)
     fetched = time.perf_counter() - started
-    size, digest = archive.stat().st_size, _sha256(archive)
+    size, digest = archive.stat().st_size, sha256_file(archive, chunk=1 << 24)
     if validators.get("server_bytes") and validators["server_bytes"] != size:
         raise ValueError(f"{name}: {size} bytes on disk, {validators['server_bytes']} on the server")
     staging = Path(settings.work_dir) / "cnefe" / uf
@@ -311,8 +304,7 @@ def land_uf(uf: str | int, settings: Settings | None = None, *, keep_raw: bool |
         counts = _convert(archive, staging / "part-0.parquet")
         parquet_bytes = (staging / "part-0.parquet").stat().st_size
         shutil.rmtree(target, ignore_errors=True)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(staging), str(target))
+        move_in(staging, target)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise

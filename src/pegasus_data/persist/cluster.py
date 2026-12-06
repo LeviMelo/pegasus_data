@@ -108,7 +108,7 @@ def choose_order(path: Path, con: Any) -> dict[str, Any]:
                         for i, c in enumerate(data))
     flags = con.execute(f"SELECT {', '.join(f'bool_and(f{i})' for i in range(len(data)))} FROM "
                         f"(SELECT {grouped} FROM {rel} GROUP BY {PUBLICATION})").fetchone()
-    per_publication = [c for c, constant in zip(data, flags) if constant]
+    per_publication = [c for c, constant in zip(data, flags, strict=True) if constant]
     data = [c for c in data if c not in per_publication]
     out["per_publication"] = per_publication
     if not data:
@@ -166,7 +166,7 @@ def _event_order(con: Any, rel: str, names: Sequence[str], data: Sequence[str], 
     try:
         block = int(con.execute("SELECT count(*) FROM _block").fetchone()[0])
         cards = con.execute("SELECT " + ", ".join(f"approx_count_distinct({_q(c)})" for c in data) + " FROM _block").fetchone()
-        order = [c for n, c in sorted((int(n or 0), c) for n, c in zip(cards, data)) if 1 < n < LOW_CARDINALITY * block]
+        order = [c for n, c in sorted((int(n or 0), c) for n, c in zip(cards, data, strict=True)) if 1 < n < LOW_CARDINALITY * block]
         if not order:
             return {**out, "order": None, "why": f"{why}; no column of few values"}
         file_size = _closed_size(con.execute(f"SELECT * FROM _block ORDER BY {PUBLICATION}{by}").to_arrow_table())

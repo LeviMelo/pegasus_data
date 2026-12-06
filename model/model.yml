@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: 66b6c2fb
+commit: abdc0b13
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -377,7 +377,7 @@ components:
     layer: meaning
   persist/:
     does: Layer package.
-    files: 10
+    files: 11
     lang: python
     layer: ingest
   pipeline.py:
@@ -2212,6 +2212,12 @@ functions:
 - name: place_states
   in: geography.py
   does: 'Each raw municipality code''s state (IBGE two-digit code, int), or None: the state of the municipality it places (`place_municipalities`), el'
+- name: six_of
+  in: geography.py
+  does: 'The 6-digit DATASUS form of an IBGE 7-digit municipality code: its first six digits (the seventh is a check digit). Only for a code already '
+- name: six_array
+  in: geography.py
+  does: '`six_of` over an Arrow array of 7-digit municipality codes (text or integers; nulls stay null).'
 - name: place_six
   in: geography.py
   does: Each raw municipality code as the 6-digit DATASUS code of the municipality it places (`place_municipalities`), or None where it places none.
@@ -2911,9 +2917,12 @@ functions:
 - name: write_modelled
   in: modelled.py
   does: Write one version of a modelled product, refusing anything that would pass for observed data.
+- name: modelled_manifest
+  in: modelled.py
+  does: '``(folder, manifest)`` of a modelled product''s version (the latest unless one is named), reading no estimate: what a reader needs to scan ``'
 - name: read_modelled
   in: modelled.py
-  does: '``(table, manifest)`` of a modelled product, the latest version unless one is named; the home''s settings unless given, as `query` takes them'
+  does: '``(table, manifest)`` of a modelled product, whole in memory: for a small product. A large one is scanned from `modelled_manifest`''s folder '
 - name: reencode
   in: modelled.py
   does: Rewrite a version's estimates with `_encoding`, row group by row group; the new file replaces the old only when every row group reads back e
@@ -3178,6 +3187,9 @@ functions:
 - name: write_atomic
   in: persist/kept.py
   does: Call ``write(tmp)`` on a hidden temp path beside ``path`` (unique per process and per call), then replace ``path`` with it. A failure leaves
+- name: write_if_absent
+  in: persist/kept.py
+  does: 'Write ``path`` unless it is there: the first writer wins. For a file whose content is fixed by its name (a blob named by its digest, the cat'
 - name: parquet_options
   in: persist/kept.py
   does: '``options`` for `pq.write_table`/`pq.ParquetWriter` with the home''s encoding wherever the caller set none.'
@@ -3247,6 +3259,12 @@ functions:
 - name: reencode_lake
   in: persist/lake.py
   does: 'Rewrite, value for value, the listed partition files not written as the lake writes now: those that store what the lake computes (the record'
+- name: scan_format
+  in: persist/parquet.py
+  does: The Parquet format every dataset of the package is opened with.
+- name: dataset
+  in: persist/parquet.py
+  does: 'A dataset over a Parquet file, a directory or a list of files. ``hive``: the directories are Hive partitions (``year=2020/``); ``base``: the'
 - name: ReferenceTable
   in: persist/reference.py
   does: ''
@@ -3304,6 +3322,9 @@ functions:
 - name: publish
   in: persist/staging.py
   does: Put the finished file ``staged`` in place of ``target`` in one atomic rename (``os.replace``).
+- name: move_in
+  in: persist/staging.py
+  does: 'Move a finished file or folder to ``target``, which may be on another volume: the bytes arrive under a temporary name beside ``target`` and '
 - name: staged_file
   in: persist/staging.py
   does: Yield a path to write; on clean exit it atomically becomes ``target``.

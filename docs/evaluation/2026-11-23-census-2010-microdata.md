@@ -8,6 +8,8 @@ declared `positions`); the layout is `census_commuting.record_layouts`, checked 
 the documentation, a layout variable not declared, or a file that is not whole lines of the layout's width lands nothing.
 `census_commuting.build` now reads its six columns from the lake (`census2010_pessoas`) instead of parsing the zips itself.
 
+**Regime (commit).** Recorded in commit 3a0fcc4fe34c; the branch it ran on was merged there.
+
 **Regime.** Scratch home (`PEGASUS_DATA_HOME` in the worktree's scratch folder) holding copies of `AC.zip`, `RR.zip` and
 `Documentacao.zip` only; branch `worktree-agent-a18c1a3c2d4456beb`; 2026-11-23. The real home was read, never written.
 

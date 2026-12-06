@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29. **Status:** active. **Supersedes:** the export clauses of ADR-0135 (the export as the fallback of
 an unreachable DBC), ADR-0190 (the export refused for its columns, then the DBC; "the export in a family of its own" left
-undone) and ADR-0207 (a DBC never an export copy, so SINAN's selection reads the DBC). **Plan:** `docs/plans/editions.md`.
+undone) and ADR-0207 (a DBC never an export copy, so SINAN's selection reads the DBC). **Plan:** `docs/history/2026-11-29-editions-plan.md`.
 **Closes:** OPEN_QUESTIONS 117.
 **Binds:** `src/pegasus_data/curation/editions.yml`, `src/pegasus_data/semantics/editions.py`, `src/pegasus_data/representations.py`, `src/pegasus_data/retrieve.py`, `src/pegasus_data/semantics/schema.py`
 

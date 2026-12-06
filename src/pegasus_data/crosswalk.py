@@ -15,6 +15,7 @@ import pyarrow as pa
 
 from ._vintage import SourceVintage, vintage_groups, window_covers, window_overlaps
 from .identifiers import CNPJ_DIGITS, valid_cnpj
+from .persist import parquet
 
 if TYPE_CHECKING:
     from .config import Settings
@@ -130,7 +131,7 @@ def _crosswalk_slice(
     if not codes:
         return {}
     path = str(resource_path or _pack_path(settings))
-    dataset = ds.dataset(path, format="parquet")
+    dataset = parquet.dataset(path)
     names = set(dataset.schema.names)
     source = "source_code" if "source_code" in names else "code"
     target = "target_code" if "target_code" in names else "cnpj"

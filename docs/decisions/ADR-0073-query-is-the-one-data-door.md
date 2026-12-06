@@ -3,6 +3,7 @@
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0026 (`fetch()` as
 the one-call door), ADR-0043 (`query()` and publication coordinates).
 **Binds:** `src/pegasus_data/api.py`, `src/pegasus_data/__init__.py`, `src/pegasus_data/ontology.py`, `src/pegasus_data/cli/read.py`
+**Amended 2026-12-06:** `_query.py` and `_query_engine/core.py` were removed by this decision (commit 6ac56a2f); the engine is `src/pegasus_data/_query_engine/`.
 
 **Context.**
 - **Five public functions returned data.** `query` (which wraps `fetch`),

@@ -28,9 +28,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import httpx
-
-from ..transport import SourceAbsent, download, request
+from ..transport import Response, SourceAbsent, download, request
 
 #: Hosts worth trying, in order. The first is the FTP host itself; the others are
 #: the public web faces DATASUS runs, which historically have *not* exposed
@@ -84,7 +82,7 @@ def _never(status: int) -> bool:
     return False
 
 
-def _ask(url: str, method: str, timeout: float) -> httpx.Response:
+def _ask(url: str, method: str, timeout: float) -> Response:
     """One request through the package's transport (`transport.request`), never retried; a status of 400 or more raises
     `SourceAbsent`, a failed connection ``ConnectionError``."""
     return request(url, method=method, retries=0, timeout=timeout, retry_on=_never)

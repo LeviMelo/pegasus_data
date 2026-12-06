@@ -2,6 +2,7 @@
 
 **Date:** 2026-09-28. **Status:** active.
 **Binds:** `scripts/check_docs.py`, `CLAUDE.md`, `AGENTS.md`, `DECISIONS.md`, `EVALUATION.md`
+**Amended 2026-12-06:** `tests/test_architecture_is_current.py` was removed by this decision (commit 0bcecccd); the model's check (`arch.py check`, ADR-0259) does that job now.
 
 **Context.** Development resumed after a month's pause (last commit
 2026-09-03). The project's state was spread over fourteen Markdown files

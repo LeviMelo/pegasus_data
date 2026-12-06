@@ -113,6 +113,10 @@ def _wait(url: str, interval: float) -> None:
         time.sleep(slot - now)
 
 
+#: What `request` answers, for callers that annotate it.
+Response = httpx.Response
+
+
 def _backoff(attempt: int, response: httpx.Response | None = None) -> float:
     """Seconds before the next attempt: 5, 10, 20, 40, 60... or what the server asked (``Retry-After``, capped)."""
     asked = 0.0

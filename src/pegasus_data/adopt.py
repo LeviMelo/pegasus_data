@@ -33,6 +33,7 @@ from pathlib import Path
 
 from .acquire.cache import sha256_file
 from .config import Settings, load_settings
+from .persist.staging import move_in
 
 __all__ = ["AdoptPlan", "adopt"]
 
@@ -156,13 +157,9 @@ def adopt(settings: Settings, other: str | Path, *, apply: bool = False, remove:
 
         if apply:
             for sha in plan.blobs:
-                target = here_blobs / "sha256" / sha[:2] / sha
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(their_blobs / "sha256" / sha[:2] / sha), str(target))
+                move_in(their_blobs / "sha256" / sha[:2] / sha, here_blobs / "sha256" / sha[:2] / sha)
             for rel in plan.registries:
-                target = here_reg / rel
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(their_reg / rel), str(target))
+                move_in(their_reg / rel, here_reg / rel)
             per_blob: dict[str, tuple[int, str, int]] = {}  # adopted fetches, the first of them, bytes
             for f in plan.fetch_rows:
                 n, first, size = per_blob.get(f["sha256"], (0, f["fetched_at"], f["byte_size"] or 0))

@@ -31,6 +31,7 @@ import pyarrow.parquet as pq
 
 from ..catalog.store import CatalogStore, utcnow
 from ..duckdb_session import connect as duck_connect
+from . import parquet
 from .lake import RowGroups, _safe, parquet_writer
 
 #: Under the lake root, beside the systems: `<lake>/versions/<system>/<family>/<source>/<sha>.{removed,kept}.parquet`.
@@ -109,7 +110,7 @@ def sources_rows(files: Sequence[Path], sources: Mapping[str, str | None], where
         test = test & where
     pieces = []
     for file in files:
-        dataset = ds.dataset(str(file), format="parquet")
+        dataset = parquet.dataset(file)
         table = dataset.to_table(filter=test)
         if len(pinned) > 1 and table.num_rows:
             # each source at its own digest: two sources' digests are one set test above

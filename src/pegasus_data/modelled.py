@@ -154,9 +154,10 @@ def write_modelled(table: pa.Table | Iterable[pa.Table], manifest: ModelledManif
     return target
 
 
-def read_modelled(product: str, version: str | None = None, *, settings: Any = None) -> tuple[pa.Table, dict[str, Any]]:
-    """``(table, manifest)`` of a modelled product, the latest version unless one is named; the home's settings unless
-    given, as `query` takes them."""
+def modelled_manifest(product: str, version: str | None = None, *, settings: Any = None) -> tuple[Path, dict[str, Any]]:
+    """``(folder, manifest)`` of a modelled product's version (the latest unless one is named), reading no estimate:
+    what a reader needs to scan ``estimates.parquet`` with its own columns and filter (the population account holds
+    219 million rows; `read_modelled` loads them all)."""
     if settings is None:
         from .config import load_settings
 
@@ -168,7 +169,13 @@ def read_modelled(product: str, version: str | None = None, *, settings: Any = N
         raise FileNotFoundError(f"no modelled product {product!r}")
     chosen = version or versions[-1]
     folder = base / chosen
-    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    return folder, json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+
+
+def read_modelled(product: str, version: str | None = None, *, settings: Any = None) -> tuple[pa.Table, dict[str, Any]]:
+    """``(table, manifest)`` of a modelled product, whole in memory: for a small product. A large one is scanned
+    from `modelled_manifest`'s folder (the `cube` of ``modelled:<product>/<estimate>`` does)."""
+    folder, manifest = modelled_manifest(product, version, settings=settings)
     return pq.read_table(folder / "estimates.parquet"), manifest
 
 
@@ -191,25 +198,30 @@ def _encoding(schema: pa.Schema) -> dict[str, Any]:
 def reencode(product: str, version: str, *, settings: Any) -> dict[str, Any]:
     """Rewrite a version's estimates with `_encoding`, row group by row group; the new file replaces the old only when
     every row group reads back equal to the one it was written from. The version's content is unchanged."""
-    import os
+    from .persist.kept import write_atomic
 
     path = _root(settings) / product / version / "estimates.parquet"
-    src = pq.ParquetFile(path)
-    tmp = path.with_name(f"estimates.{os.getpid()}.parquet.tmp")
     before = path.stat().st_size
-    with pq.ParquetWriter(tmp, src.schema_arrow, **_encoding(src.schema_arrow)) as writer:
-        for g in range(src.num_row_groups):
-            writer.write_table(src.read_row_group(g))
-    new = pq.ParquetFile(tmp)
-    if new.metadata.num_rows != src.metadata.num_rows or new.num_row_groups != src.num_row_groups:
-        tmp.unlink()
-        raise ValueError(f"{version}: the rewrite does not have the rows of the original")
-    for g in range(src.num_row_groups):
-        if not new.read_row_group(g).equals(src.read_row_group(g)):
-            tmp.unlink()
-            raise ValueError(f"{version}: row group {g} differs after the rewrite")
-    del new, src
-    tmp.replace(path)
+
+    def rewrite(tmp: Path) -> None:
+        src = pq.ParquetFile(path)
+        try:
+            with pq.ParquetWriter(tmp, src.schema_arrow, **_encoding(src.schema_arrow)) as writer:
+                for g in range(src.num_row_groups):
+                    writer.write_table(src.read_row_group(g))
+            new = pq.ParquetFile(tmp)
+            try:
+                if new.metadata.num_rows != src.metadata.num_rows or new.num_row_groups != src.num_row_groups:
+                    raise ValueError(f"{version}: the rewrite does not have the rows of the original")
+                for g in range(src.num_row_groups):
+                    if not new.read_row_group(g).equals(src.read_row_group(g)):
+                        raise ValueError(f"{version}: row group {g} differs after the rewrite")
+            finally:
+                new.close()
+        finally:
+            src.close()         # Windows refuses to replace a file a reader holds
+
+    write_atomic(path, rewrite)
     return {"version": version, "bytes_before": before, "bytes_after": path.stat().st_size}
 
 

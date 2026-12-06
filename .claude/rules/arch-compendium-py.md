@@ -6,8 +6,8 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: capability build-a-path-in-the-home (/ 'lake', / 'registries', / 'modelled' outside config.py and locate.py): arch.py check and ratchet refuse it; none today. Globbing another store's layout has no pattern)
-- **INV-catalog-only-memory**: The catalog is the only memory; everything else (lake, reference warehouse, compendium, cube cache) is derived and rebuildable from it and the blobs. (checked by nothing: read it)
+- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: build-a-path-in-the-home [pattern; new lines only: 1 file(s) still listed as debts])
+- **INV-catalog-only-memory**: The home's memory is the catalog (what exists, schemas, lineage, the dictionary) and the lake's Parquet, whose downloads are released once written (ADR-0208): neither is recomputed from the other. Everything else (the reference warehouse, cubes, extracts' indexes, the compendium map and the manual) is derived from them and from curation, and deleting it loses time, not facts. The map and manual need the whole home to rebuild (ADR-0258). (checked by nothing: read it)
 
 ## Decisions in force that bind these files (read one before changing what it decides)
 

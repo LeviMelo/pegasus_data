@@ -64,6 +64,7 @@ from .normalize.time import month_of, year_of
 from .normalize.types import number_sql
 from .persist.kept import write_json_atomic, write_parquet_atomic
 from .persist.lake import SLICE, Lake, unit_parts
+from .persist.staging import move_in
 from .semantics.intake_declarations import (
     declared_sources,
 )
@@ -370,7 +371,7 @@ def _duck(settings: Any, spec: dict[str, Any], memory_gb: float | None = None) -
     from .geography import municipalities
 
     con = duck_connect(memory_gb=memory_gb or _slot_share_gb(), threads=4, ordered=False, settings=settings)
-    from .geography import placing_rule
+    from .geography import placing_rule, six_of
 
     # the one placing rule's facts (`geography.placing_rule`), as tables: the universe, a state of one municipality
     # (the Distrito Federal: Brasília, whatever the source calls the place: SISAGUA codes its administrative regions
@@ -378,11 +379,11 @@ def _duck(settings: Any, spec: dict[str, Any], memory_gb: float | None = None) -
     universe = municipalities()
     rule = placing_rule()
     con.register("universe", pa.table({"code": pa.array(sorted(universe), pa.string())}))
-    sole = {uf: str(code7)[:6] for uf, code7 in rule["sole"].items()}
+    sole = {uf: six_of(code7) for uf, code7 in rule["sole"].items()}
     con.register("sole", pa.table({"uf": pa.array(list(sole), pa.string()), "code": pa.array(list(sole.values()), pa.string()),
                                    "sigla": pa.array([fold(universe[c]["uf_sigla"]) for c in sole.values()], pa.string())}))
     con.register("legacy", pa.table({"prefix": pa.array([p for p, _ in rule["legacy"]], pa.string()),
-                                     "code": pa.array([str(c)[:6] if c else None for _, c in rule["legacy"]], pa.string())}))
+                                     "code": pa.array([six_of(c) if c else None for _, c in rule["legacy"]], pa.string())}))
     place = spec.get("place") or {}
     if place.get("type") == "municipality_name":
         # IBGE's current names, the names its yearly division wrote, then the source's own spellings and the width it
@@ -671,8 +672,7 @@ def _commit(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, An
     parts: list[Path] = []
     for staged in sorted(staging.glob("year=*/*.parquet")):
         destination = target / staged.parent.name / staged.name
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(staged), str(destination))
+        move_in(staged, destination)
         parts.append(destination)
     shutil.rmtree(staging, ignore_errors=True)
     _register(settings, source, spec, unit, key, family, signature, list(names), parts, lake_root)

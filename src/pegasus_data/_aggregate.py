@@ -39,6 +39,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .geography import six_array
 from .measures import (
     AggregationRefused,
     Measure,
@@ -704,12 +705,14 @@ def cells_from_cubes(spec: AggregateSpec, years: Sequence[int], uf: str | None, 
             merged = part if merged is None else merged.join(part, keys=keys, join_type="full outer")
     assert merged is not None
     period = pc.replace_substring(merged.column("period"), "-", "")
-    out = {"municipality": pc.utf8_slice_codeunits(pc.cast(merged.column("place"), pa.string()), 0, 6),
+    out = {"municipality": six_array(merged.column("place")),
            "competencia": period,
            **{d: pc.fill_null(pc.cast(merged.column(d), pa.string()), "") for d in spec.dimensions}}
     for state in spec.state_columns():
         column = pc.cast(merged.column(state), pa.float64())
-        out[state] = column if state.endswith("_sum") else pc.fill_null(column, 0.0)
+        kind = _kind_of(spec.measures, state)
+        position = next(m for m in spec.measures if state in m.state_columns()).state_columns().index(state)
+        out[state] = _filled(kind, column, position, stored=True)
     keys_out = ["municipality", "competencia", *spec.dimensions]
     table = pa.table(out).select([*keys_out, *spec.state_columns()])
     return table.sort_by([(k, "ascending") for k in keys_out]), read
@@ -1170,8 +1173,8 @@ def _reduce_cells(working: Any, chosen: Sequence[Measure], lv: _Levels, reduced:
             arrays[emit_as[name]] = pc.cast(aggregated.column(name), pa.string())
         for measure in chosen:
             state = tuple(
-                _filled(measure.kind, pc.cast(aggregated.column(suffixed[c]), pa.float64()))
-                for c in measure.state_columns()
+                _filled(measure.kind, pc.cast(aggregated.column(suffixed[c]), pa.float64()), i)
+                for i, c in enumerate(measure.state_columns())
             )
             if finalize:
                 arrays[measure.name] = _finalize_column(measure, state)
@@ -1274,8 +1277,8 @@ def _reduce_over_time(working: Any, chosen: Sequence[Measure], group_by: Sequenc
     suffixed = {c: f"{c}_{_ARROW_MERGE[_kind_of(chosen, c).name]}" for c in states}
     per_month: dict[str, Any] = {k: monthly.column(k) for k in keys}
     for measure in chosen:
-        state = tuple(_filled(measure.kind, pc.cast(monthly.column(suffixed[c]), pa.float64()))
-                      for c in measure.state_columns())
+        state = tuple(_filled(measure.kind, pc.cast(monthly.column(suffixed[c]), pa.float64()), i)
+                      for i, c in enumerate(measure.state_columns()))
         per_month[measure.name] = _finalize_column(measure, state)
     table = pa.table(per_month)
     if group_by:
@@ -1346,11 +1349,20 @@ def _finalize_column(measure: Measure, state: tuple[Any, ...]) -> Any:
     raise AggregationRefused(f"no columnar finalize for kind {kind!r}")
 
 
-def _filled(kind: Any, column: Any) -> Any:
-    """A state column with its nulls made the kind's zero. A ``sum`` keeps them: null is a cell with no value."""
+def _filled(kind: Any, column: Any, position: int = 0, *, stored: bool = False) -> Any:
+    """A state column with its nulls made the kind's identity at that position of its state: 0 for a count, +inf for
+    a minimum, -inf for a maximum (which `_finalize_column` gives back as null: nothing was observed). A ``sum`` keeps
+    its nulls: null is a cell with no value. ``stored``: the column is being written, where an extreme nobody observed
+    stays null rather than an infinity. Until 2026-12-06 every state but a sum was filled with 0.0, so a minimum or
+    maximum of a cell with no observed value was reported as 0."""
+    import math
+
     import pyarrow.compute as pc
 
-    return column if kind.name == "sum" else pc.fill_null(column, 0.0)
+    identity = kind.identity()[position]
+    if identity is None or (stored and math.isinf(identity)):
+        return column
+    return pc.fill_null(column, identity)
 
 
 def _kind_of(measures: Sequence[Measure], state_column: str) -> Any:

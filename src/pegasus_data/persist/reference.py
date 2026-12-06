@@ -54,6 +54,7 @@ from ..config import UF_ABBREVIATIONS, curation_root
 from ..normalize.time import year_bounds
 from ..semantics.curation import declared, inherited, inline_codelist, inline_windows
 from ..semantics.epoch import codelist_fingerprint
+from . import parquet
 from .decisions import (
     borrowed_labels_allowed,
     borrowed_tables,
@@ -863,7 +864,7 @@ def _warehouse_table(base: Path, stamp: int, scope: str | None, code_width: int 
     key = (str(base), stamp, scope, code_width)
     table = _WAREHOUSE.pop(key, None)
     if table is None:
-        dataset = pads.dataset(base, format="parquet", partitioning="hive")
+        dataset = parquet.dataset(base, hive=True)
         # `system` is a hive partition key, so this skips whole directories rather than reading every system and
         # window for a codelist and discarding almost all of it afterwards
         scan_filter = None

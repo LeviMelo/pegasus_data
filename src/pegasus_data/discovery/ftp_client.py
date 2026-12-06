@@ -46,6 +46,12 @@ _TRANSIENT = (
 )
 
 
+#: What the FTP library raises, for callers of FtpClient: any protocol error, and the server's refusal (5xx: a 550
+#: means the path is not there, which no retry changes).
+FtpError = ftplib.Error
+FtpRefused = ftplib.error_perm
+
+
 class ListingUnavailable(RuntimeError):
     """Every listing verb failed for a directory."""
 

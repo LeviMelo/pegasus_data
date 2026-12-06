@@ -297,7 +297,7 @@ def detect_municipality(stats: FieldStats, refs: ReferenceSets, name: str) -> Se
 
 def detect_uf(stats: FieldStats, refs: ReferenceSets, name: str) -> SemanticVerdict | None:
     alpha = _rate(stats, lambda v: v.upper() in UF_CODES)
-    numeric = _rate(stats, lambda v: v.zfill(2) in UF_NUMERIC)
+    numeric = _rate(stats, lambda v: v in UF_NUMERIC)
     if max(alpha, numeric) < 0.9 or stats.distinct_count > 30:
         return None
     kind = "uf_alpha" if alpha >= numeric else "uf_numeric"

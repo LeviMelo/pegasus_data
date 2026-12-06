@@ -21,7 +21,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from .staging import guard_lake_write, staged_file
+from .staging import guard_lake_write, publish, staged_file
 
 __all__ = ["cap_by_recency", "kept", "prune_siblings", "write_atomic", "write_json_atomic", "write_parquet_atomic",
            "write_text_atomic"]
@@ -32,6 +32,37 @@ def write_atomic(path: str | Path, write: Callable[[Path], object], *, require_n
     ``path`` with it. A failure leaves no temp and the old file untouched."""
     with staged_file(Path(path), require_nonempty=require_nonempty) as tmp:
         write(tmp)
+
+
+def write_if_absent(path: str | Path, write: Callable[[Path], object]) -> bool:
+    """Write ``path`` unless it is there: the first writer wins. For a file whose content is fixed by its name (a
+    blob named by its digest, the catalog seed), where a second process that raced wrote the same bytes: ``write(tmp)``
+    fills a temp beside ``path`` (``.part``), which is swapped in only if ``path`` is still absent. Returns whether
+    this call put the file; a failure leaves no temp."""
+    import os
+    import tempfile
+
+    path = Path(path)
+    if path.is_file():
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(dir=str(path.parent), suffix=".part")
+    os.close(fd)
+    tmp = Path(name)
+    try:
+        write(tmp)
+        if path.is_file():
+            return False
+        try:
+            publish(tmp, path)
+        except (PermissionError, FileExistsError):
+            # Windows refuses the rename while the other writer's copy is open: theirs is the file
+            if not path.is_file():
+                raise
+            return False
+        return True
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 #: The one Parquet encoding of what the home writes (lake partitions, role tables, links, cubes, registries): zstd at

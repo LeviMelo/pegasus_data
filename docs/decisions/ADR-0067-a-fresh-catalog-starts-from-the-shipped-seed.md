@@ -4,6 +4,7 @@
 crawled map ships as `tree.parquet`). **Amends:** ADR-0046 (resource tiers), ADR-0037 (bindings ship in the seed, not `bindings.parquet`).
 **Binds:** `src/pegasus_data/catalog/seed.py`, `src/pegasus_data/catalog/store.py`, `scripts/build_resources.py`
 **Rests on:** INV-fresh-catalog-is-seed
+**Amended 2026-12-06:** `tree.parquet` and `bindings.parquet` were removed by this decision (commit 6e4e3d44); the shipped seed catalog holds what they held.
 
 **Context.** On a fresh install (live runs 2026-09-28):
 - `info()` failed with a raw `sqlite3.OperationalError`, and `search()` failed

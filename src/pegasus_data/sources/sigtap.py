@@ -27,7 +27,6 @@ single file.
 
 from __future__ import annotations
 
-import ftplib
 import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -36,8 +35,9 @@ from typing import Any
 
 from ..catalog.store import CatalogStore
 from ..decode.archives import Archive
-from ..discovery.ftp_client import FtpClient, ListingUnavailable
+from ..discovery.ftp_client import FtpClient, FtpError, FtpRefused, ListingUnavailable
 from ..normalize.time import add_months
+from ..persist.kept import write_parquet_atomic
 from ..semantics.dictionary import DictionaryEntry, persist_entries
 
 HOST = "ftp2.datasus.gov.br"
@@ -123,7 +123,7 @@ def list_exports(*, timeout: int = 90) -> list[SigtapExport]:
     try:
         with FtpClient(HOST, timeout=timeout) as client:
             entries, _method = client.list_directory(DOWNLOAD_DIR)
-    except (OSError, EOFError, ftplib.Error, ListingUnavailable, RuntimeError) as exc:
+    except (OSError, EOFError, FtpError, ListingUnavailable, RuntimeError) as exc:
         raise SigtapUnavailable(f"could not list {HOST}{DOWNLOAD_DIR}: {type(exc).__name__}: {exc}") from exc
 
     out: list[SigtapExport] = []
@@ -143,9 +143,9 @@ def fetch_export(export: SigtapExport, *, timeout: int = 120, attempts: int = 4)
     try:
         with FtpClient(HOST, timeout=timeout, max_retries=attempts) as client:
             return client.retrieve(f"{DOWNLOAD_DIR}/{export.filename}")
-    except ftplib.error_perm:
+    except FtpRefused:
         raise
-    except (OSError, EOFError, ftplib.Error, RuntimeError) as exc:
+    except (OSError, EOFError, FtpError, RuntimeError) as exc:
         raise SigtapUnavailable(f"{export.filename}: {attempts} attempts failed; last: {type(exc).__name__}: {exc}") from exc
 
 
@@ -353,7 +353,6 @@ def build_history(settings: Any = None, *, timeout: int = 120, progress: Any = N
     so an interrupted build resumes where it stopped; by default nothing is kept.
     """
     import pyarrow as pa
-    import pyarrow.parquet as pq
 
     from ..config import load_settings
 
@@ -384,7 +383,7 @@ def build_history(settings: Any = None, *, timeout: int = 120, progress: Any = N
         else:
             try:
                 data = client.retrieve(f"{DOWNLOAD_DIR}/{export.filename}")
-            except (OSError, EOFError, ftplib.Error, RuntimeError) as exc:
+            except (OSError, EOFError, FtpError, RuntimeError) as exc:
                 client.close()
                 raise SigtapUnavailable(f"{export.filename}: {type(exc).__name__}: {exc}") from exc
             if cached is not None:
@@ -438,9 +437,7 @@ def build_history(settings: Any = None, *, timeout: int = 120, progress: Any = N
         (HISTORY_FILE, pa.Table.from_pylist(rows)),
         (WINDOWS_FILE, pa.Table.from_pylist(windows, schema=schema_windows)),
     ):
-        staged = folder / (name + ".part")
-        pq.write_table(table, staged, compression="zstd")
-        staged.replace(folder / name)
+        write_parquet_atomic(table, folder / name)
     return {
         "exports": len(exports), "files_listed": len(listed), "first": months[0], "last": newest,
         "missing_months": [m for m in calendar if m not in set(months)],

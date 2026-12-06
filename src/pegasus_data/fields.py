@@ -29,6 +29,8 @@ from typing import Any, cast
 
 import pyarrow as pa
 
+from .geography import six_array
+from .persist import parquet
 from .persist.kept import write_parquet_atomic
 from .semantics.epoch import curated
 
@@ -220,11 +222,11 @@ def _field_from_cube(name: str, spec: dict[str, Any], years: list[int] | None, s
     if state:
         from .config import UF_NUMERIC
 
-        codes = [str(c).zfill(2) for c in table.column("place").to_pylist()]
+        codes = [str(c) for c in table.column("place").to_pylist()]
         located = {"uf": pa.array(codes, pa.string()),
                    "uf_abbr": pa.array([UF_NUMERIC.get(c) for c in codes], pa.string())}
     else:
-        located = {"municipality": pc.utf8_slice_codeunits(code7, 0, 6), "municipality7": code7}
+        located = {"municipality": six_array(code7), "municipality7": code7}
     return pa.table({
         **located,
         "value": table.column("value"),
@@ -357,7 +359,7 @@ def _field_from_records(name: str, spec: dict[str, Any], plan: dict[str, Any], y
         out: dict[str, Any] = {states["as"]: pa.array([f"{states['prefix']}{UF_NUMERIC.get(str(c), '')}"
                                                         for c in code7.to_pylist()], pa.string())}
     else:
-        out = {"municipality": pc.utf8_slice_codeunits(code7, 0, 6)}
+        out = {"municipality": six_array(code7)}
     if plan["grain"] == "month":
         # a period kept at its year (its month not recorded) has no month, as the field had it
         month = pc.utf8_slice_codeunits(period, 5, 7)
@@ -485,7 +487,7 @@ def _field_from_margins(name: str, spec: dict[str, Any], margins: dict[str, Any]
         parts.append(pa.table({
             "municipality7": code7, first: pa.array([str(margin)] * n, pa.string()),
             second: pa.array([str(category)] * n, pa.string()), "value": pc.cast(table.column("value"), pa.float64()),
-            "municipality": pc.utf8_slice_codeunits(code7, 0, 6),
+            "municipality": six_array(code7),
             "unit": pa.array([str(spec.get("unit") or "")] * n, pa.string()),
             "source": pa.array([margins["citation"]] * n, pa.string()),
             "year": year}))
@@ -502,7 +504,7 @@ def _field_from_climate(name: str, spec: dict[str, Any], years: list[int] | None
     table = cube(f"climate:{spec['measure']}", periods=years, settings=settings)
     code7 = pc.cast(table.column("place"), pa.string())
     n = table.num_rows
-    return pa.table({"municipality": pc.utf8_slice_codeunits(code7, 0, 6), "municipality7": code7,
+    return pa.table({"municipality": six_array(code7), "municipality7": code7,
                      "value": table.column("value"),
                      "status": pc.if_else(pc.equal(table.column("status"), "value"), "ok", "partial_year"),
                      "unit": pa.array([str(spec["unit"])] * n, pa.string()), "source": table.column("source"),
@@ -629,13 +631,19 @@ def field_rate(name: str, *, per: float = 1000.0, years: list[int] | int | None 
     from .cubes import cube
 
     settings = settings or load_settings()
-    field = load_field(name, years=years, settings=settings).filter(pc.field("status") == "ok")
+    # an observed value: a field built here says `ok`, one read from a cube carries the cube's `value` (before
+    # 2026-12-06 only `ok` was kept, so every cube-backed field, gdp among them, gave no rate)
+    field = load_field(name, years=years, settings=settings).filter(pc.field("status").isin(["ok", "value"]))
     wanted = sorted(set(field.column("year").to_pylist()))
+    if not wanted:     # no period to ask the population for: an empty list would read every year of the account
+        return pa.table({"municipality": pa.array([], pa.string()), "year": pa.array([], pa.int64()),
+                         "numerator": pa.array([], pa.float64()), "population": pa.array([], pa.float64()),
+                         "rate": pa.array([], pa.float64()), "per": pa.array([], pa.float64())})
     total = cube("modelled:population_account/population", place="municipality", periods=wanted,
                  where={"race": ["total"]}, settings=settings)
     from .geography import place_six
 
-    population: dict[tuple[str | None, int], Any] = {(str(p)[:6], int(y)): v for p, y, v in zip(total.column("place").to_pylist(),
+    population: dict[tuple[str | None, int], Any] = {(p, int(y)): v for p, y, v in zip(place_six(total.column("place").to_pylist()),
                                                               total.column("period").to_pylist(),
                                                               total.column("value").to_pylist(), strict=True)}
     municipality = field.column("municipality").to_pylist()
@@ -670,7 +678,7 @@ def _build_climate(settings: Any, years: list[int] | None) -> dict[str, Any]:
     # positions it trusts and see where the two disagree (sources/inmet.py).
     for key in ("coordinates_from", "placed_by", "inmet_municipality7"):
         table = table.append_column(key, pa.array([placed[i][key] if i in placed else None for i in ids], pa.string()))
-    table = table.append_column("municipality", pc.utf8_slice_codeunits(table.column("municipality7"), 0, 6))
+    table = table.append_column("municipality", six_array(table.column("municipality7")))
     unplaced = int(pc.sum(pc.is_null(table.column("municipality7"))).as_py() or 0)
     table = table.filter(pc.is_valid(table.column("municipality7")))
     written = 0
@@ -704,7 +712,7 @@ def _build_climate_brdwgd(settings: Any, specs: dict[str, dict[str, Any]], years
                                          + (" (kept: Zenodo could not be asked)" if release.get("offline") else ""),
                               "municipalities_without_series": sorted(expected - held)}
     if "climate_monthly" in specs:
-        base = months.append_column("municipality", pc.utf8_slice_codeunits(months.column("municipality7"), 0, 6))
+        base = months.append_column("municipality", six_array(months.column("municipality7")))
         report["climate_monthly"] = {"rows": _write_by_year(base, "climate_monthly", settings, prune=not years),
                                      "years": f"{pc.min(months.column('year')).as_py()}-{pc.max(months.column('year')).as_py()}"}
     # the annual sums are views of their climate cube over that base (ADR-0217), not copies
@@ -845,7 +853,7 @@ def _load_field(name: str, spec: dict[str, Any], wanted: list[int] | None, setti
     directory = Path(settings.lake_dir) / "fields" / name
     if not directory.exists():
         raise FileNotFoundError(f"field {name!r} is not in the lake; run `pegasus-data fields --name {name}`")
-    dataset = ds.dataset(directory, format="parquet", partitioning="hive")
+    dataset = parquet.dataset(directory, hive=True)
     expression = ds.field("year").isin(wanted) if wanted else None
     return dataset.to_table(filter=expression)
 

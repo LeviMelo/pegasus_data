@@ -6,7 +6,7 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: capability treat-a-missing-value-as-zero (Python fill_null(0)/fillna(0)/nan_to_num: arch.py ratchet refuses a new line outside its debts; new lines only; SQL COALESCE(x, 0) is not matched, its 19 hits are counts and sort keys) and tests/test_measures.py (an empty mean is undefined, a row where no column parses stays null), run by check K-guards)
+- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: treat-a-missing-value-as-zero [pattern; new lines only: 1 file(s) still listed as debts], tests/test_measures.py)
 
 ## Decisions in force that bind these files (read one before changing what it decides)
 

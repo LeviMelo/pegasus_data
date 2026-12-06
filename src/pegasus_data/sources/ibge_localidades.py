@@ -148,9 +148,11 @@ def _parse(record: dict[str, Any]) -> Municipality | None:
     # The UF hangs off whichever branch exists; IBGE repeats it under both.
     uf = (_text(meso, "UF", "id") and meso["UF"]) or (
         intermediaria.get("UF") if isinstance(intermediaria, dict) else None) or {}
+    from ..geography import six_of
+
     return Municipality(
         code7=code7,
-        code6=code7[:6],
+        code6=six_of(code7),
         name=str(record.get("nome") or ""),
         uf_code=str(uf.get("id") or code7[:2]),
         uf_sigla=str(uf.get("sigla") or ""),

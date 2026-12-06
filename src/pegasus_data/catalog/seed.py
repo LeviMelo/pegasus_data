@@ -31,7 +31,7 @@ import tempfile
 from importlib.resources import files
 from pathlib import Path
 
-from ..persist.staging import publish
+from ..persist.kept import write_if_absent
 
 SEED_NAME = "catalog_seed.sqlite.gz"
 
@@ -91,20 +91,11 @@ def install_seed(target: Path) -> bool:
     seed = packaged_seed()
     if seed is None:
         return False
-    target.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".seed-", suffix=".sqlite", dir=target.parent)
-    try:
-        with os.fdopen(fd, "wb") as sink, gzip.open(seed, "rb") as source:
+    def unpack(tmp: Path) -> None:
+        with tmp.open("wb") as sink, gzip.open(seed, "rb") as source:
             shutil.copyfileobj(source, sink, length=4 * 1024 * 1024)
-        if target.exists():  # another process won the race; its copy is as good
-            os.unlink(tmp)
-            return False
-        publish(tmp, target)
-    except BaseException:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
-        raise
-    return True
+
+    return write_if_absent(target, unpack)      # another process that won the race installed the same seed
 
 
 def export_seed(source: Path, target: Path) -> dict[str, int]:

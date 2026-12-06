@@ -51,6 +51,7 @@ from typing import Any, cast
 from .catalog.store import CatalogStore
 from .identifiers import LABEL_PREFIX, strip_label_prefix
 from .normalize.time import add_months, year_bounds, year_of
+from .persist import parquet
 from .persist.decisions import borrowed_labels_allowed, historical_labels, note_borrowed, note_pack_fallback
 from .textenc import fold
 
@@ -749,10 +750,9 @@ def _dataset():
     prune almost everything for a single-codelist predicate. Reading one
     codelist now touches one or two row groups instead of 2.4 million rows.
     """
-    import pyarrow.dataset as pads
 
     path = _pack_path()
-    return pads.dataset(path, format="parquet") if path else None
+    return parquet.dataset(path) if path else None
 
 
 #: A single run wider than this is not expanded. Runs come from `.CNV` ranges

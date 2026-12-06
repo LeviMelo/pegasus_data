@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit 66b6c2fb). Do not edit: change the model.
+Generated from the model (commit abdc0b13). Do not edit: change the model.
 
 ## Parts
 
@@ -8,12 +8,12 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 
 ## Principles
 
-- **PRIN-never-guess-a-code**: None *(enforced by: capabilities read-a-sex-from-its-label and give-a-code-its-label-by-hand: arch.py ratchet refuses a new line reading a sex from a label's letter or writing a hand code-to-label dict outside their homes; it guards new lines only (today's copies are their debts))*
-- **PRIN-missing-is-not-zero**: None *(enforced by: capability treat-a-missing-value-as-zero (Python fill_null(0)/fillna(0)/nan_to_num: arch.py ratchet refuses a new line outside its debts; new lines only; SQL COALESCE(x, 0) is not matched, its 19 hits are counts and sort keys) and tests/test_measures.py (an empty mean is undefined, a row where no column parses stays null), run by check K-guards)*
+- **PRIN-never-guess-a-code**: None *(enforced by: ['read-a-sex-from-its-label', 'give-a-code-its-label-by-hand'])*
+- **PRIN-missing-is-not-zero**: None *(enforced by: ['treat-a-missing-value-as-zero', 'tests/test_measures.py'])*
 - **PRIN-missing-column-raises**: None *(enforced by: tests/test_api.py)*
 - **PRIN-labels-at-read-time**: None *(enforced by: tests/test_api.py)*
-- **PRIN-exact-width**: None *(enforced by: capability pad-a-code-to-a-width (zfill, rjust, lstrip('0'), lpad outside semantics/cnv_parser.py and labelpack.py): arch.py ratchet refuses a new line; new lines only. Slicing a municipality code is the place capability's)*
-- **PRIN-place-municipality-by-the-rule**: None *(enforced by: capability place-a-municipality-written-by-code (a code cut to [:6], startswith('53')): arch.py check and ratchet refuse it outside geography.py and normalize/geo.py; new lines only, today's copies are its debts. A name placed by a hand alias list has no pattern (place-a-municipality-written-by-name is unchecked))*
+- **PRIN-exact-width**: None *(enforced by: ['pad-a-code-to-a-width', 'place-a-municipality-written-by-code'])*
+- **PRIN-place-municipality-by-the-rule**: None *(enforced by: ['place-a-municipality-written-by-code'])*
 - **PRIN-codelist-keyed-by-system**: None *(enforced by: tests/test_view.py)*
 - **PRIN-sentinels-per-field**: None *(enforced by: tests/test_normalize.py)*
 - **PRIN-keep-the-raw-value**: None *(enforced by: tests/test_api.py)*
@@ -22,9 +22,9 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 - **PRIN-official-values-not-recomputed**: None *(enforced by: tests/test_normalize.py)*
 - **PRIN-identifiers-pass-through**: None
 - **PRIN-aggregates-are-sums**: None *(enforced by: tests/test_measures.py)*
-- **PRIN-data-facts-are-declared**: None *(enforced by: capability branch-on-a-system-name (== 'SIM', in ('SIHSUS', ...)): arch.py ratchet refuses a new line; new lines only, none today. Column names, dataset lists and thresholds in code have no pattern and stay unguarded)*
-- **PRIN-paths-from-the-home**: None *(enforced by: capability build-a-path-in-the-home (/ 'lake', / 'registries', / 'modelled' outside config.py and locate.py): arch.py check and ratchet refuse it; none today. Globbing another store's layout has no pattern)*
-- **PRIN-one-home-per-job**: None *(enforced by: the capabilities of model/overlay.yml with a detect: arch.py check fails on a match outside home, debts and not_the_job and on a paid debt; arch.py ratchet refuses a new matching line at commit (ADR-0259). A job nobody registered, or a copy the pattern misses, passes)*
+- **PRIN-data-facts-are-declared**: None *(enforced by: ['branch-on-a-system-name'])*
+- **PRIN-paths-from-the-home**: None *(enforced by: ['build-a-path-in-the-home'])*
+- **PRIN-one-home-per-job**: None *(enforced by: ['parse-a-number-written-as-text', 'band-an-age-or-a-number', 'read-a-period', 'spell-a-dataset-id', 'read-a-sex-from-its-label', 'open-a-duckdb-connection-memory-limit-spill', 'open-an-archive-zip-rar-7z-tar', 'read-a-spreadsheet-xls-xlsx-ods-as', 'make-an-http-request-retries-pacing-resume', 'open-an-ftp-connection', 'fold-a-name-for-comparison-accents-case', 'read-a-curation-yaml', 'ask-the-machine-how-much-memory-is', 'put-a-finished-file-in-place-of', 'convert-an-age', 'write-a-derived-file', 'place-a-municipality-written-by-code', 'hash-a-file-s-bytes', 'open-a-parquet-dataset', 'treat-a-missing-value-as-zero', 'pad-a-code-to-a-width', 'branch-on-a-system-name', 'build-a-path-in-the-home', 'give-a-code-its-label-by-hand'])*
 - **PRIN-layers**: None *(enforced by: scripts/layers.py)*
 
 ## Concepts
@@ -124,9 +124,9 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 - `catalog/`: The SQLite catalog, the only memory: store.py (CatalogStore: migrations, upserts, history; shared()/memo(), one read-only connection per process, reads remembered until data_version moves, ADR-0163), seed.py (exports the seed and installs it into a fresh catalog, ADR-0067). (5 decisions)
 - `concurrency.py`: How many transfers run at once: found by the throughput they give, not fixed. (1 decisions)
 - `decode/`: One reader per format, run where it can be killed: service.py (decode_source, the entry), registry.py (dispatch by content probe), base.py, dbc/dbf/lha/duckdb_/text_ readers, archives.py (the one opener of an archive, ADR-0242), spreadsheet.py (the one reader of a sheet, ADR-0243), header.py (DBF headers for the census), duckdb_remote.py (a remote database's tables by ranged reads), isolation.py and _worker.py (killable workers), admission.py (machine-wide decode slots and a free-RAM floor), _native/ (the PKWare DCL decompressor). (15 decisions)
-- `discovery/`: The crawl of the FTP tree: ftp_client.py (the one FTP connection; listing verb per directory), crawler.py (concurrent, resumable), listing.py, reconcile.py (moves and disappearances; a crawl that would withdraw a large share fails), https_client.py (the S3 mirror fallback, ADR-0122). (6 decisions)
+- `discovery/`: The crawl of the FTP tree: ftp_client.py (the one FTP connection; listing verb per directory), crawler.py (concurrent, resumable), listing.py, reconcile.py (moves and disappearances; a crawl that would withdraw a large share fails), https_client.py (the S3 mirror fallback, ADR-0122). (7 decisions)
 - `inventory/`: What each file is, from its name and header: naming.py (system, series, UF, date, part, logical_id), systems.py (resolve_system), build.py, strata.py, schemas.py (the header census by ranged reads), families.py (one family per schema signature and edition). (15 decisions)
-- `persist/`: What is kept: lake.py (writes the lake, reads it from the catalog's list of partitions), staging.py (atomic publish), kept.py (the one way a derived file is kept: write_atomic, kept, cap_by_recency, ADR-0224), held.py (what the home holds of each published file, ADR-0236), versions.py (replaced versions as deltas), cluster.py (row order of a closed partition, ADR-0239), duck.py (DuckDB views), reference.py (version-scoped code tables with the label pack as fallback), decisions.py (label substitutions). (27 decisions)
+- `persist/`: What is kept: lake.py (writes the lake, reads it from the catalog's list of partitions), staging.py (atomic publish), kept.py (the one way a derived file is kept: write_atomic, kept, cap_by_recency, ADR-0224), held.py (what the home holds of each published file, ADR-0236), versions.py (replaced versions as deltas), cluster.py (row order of a closed partition, ADR-0239), duck.py (DuckDB views), reference.py (version-scoped code tables with the label pack as fallback), decisions.py (label substitutions). (28 decisions)
 - `profile/`: Streaming per-field profiles: accumulators.py, detectors.py (semantic detectors), drift.py (schema drift), runner.py. (2 decisions)
 - `progress.py`: No stage may hang silently: a per-item deadline and a heartbeat (§A). (1 decisions)
 - `raw_text.py`: The value as filed, kept where it says more than the typed value: a render learned per column and per landing. (3 decisions)
@@ -136,8 +136,8 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 - `_age.py`: Age, decoded into one number: years, fractional (ADR-0070). (5 decisions)
 - `_request.py`: What a request asks for, checked before any byte is fetched. (1 decisions)
 - `_resources.py`: Versioned runtime resources and optional local registry state. (1 decisions)
-- `geography.py`: Supramunicipal geography: which region a municipality belongs to. (10 decisions)
-- `labelpack.py`: The label layer, distilled small enough to ship. (7 decisions)
+- `geography.py`: Supramunicipal geography: which region a municipality belongs to. (11 decisions)
+- `labelpack.py`: The label layer, distilled small enough to ship. (8 decisions)
 - `lookups.py`: Code -> label lookups: the reference tables a rendered column is decoded with. (8 decisions)
 - `normalize/`: Records into typed columns: engine.py (vectorised normalisation driven by the ledger; MissingColumnError), types.py (to_number, cast_numeric), time.py (the one period module: competencia arithmetic, date readers, epidemiological weeks), geo.py (6- and 7-digit municipality codes, check digit). (8 decisions)
 - `ontology.py`: The data ontology: what the systems and datasets ARE, and how the crawl binds to them. (2 decisions)
@@ -157,7 +157,7 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 - `conditions.py`: Record conditions: a topic that is a CONDITION on a record's typed fields, written on roles (ADR-0193). (4 decisions)
 - `crosswalk.py`: Typed, temporal and cardinality-safe identifier crosswalks. (3 decisions)
 - `extract.py`: Filtered extracts: the records of a dataset whose code columns hold declared codes, read file by file, kept in the dataset's one extract store (ADR-0236). (2 decisions)
-- `intake.py`: Intake of the sources that are not on the DATASUS FTP: one mechanism, declared (ADR-0162). (11 decisions)
+- `intake.py`: Intake of the sources that are not on the DATASUS FTP: one mechanism, declared (ADR-0162). (12 decisions)
 - `pipeline.py`: Stage orchestration: each stage is independently runnable, resumable, idempotent. (1 decisions)
 - `population_extension.py`: A population series carried past its last published year by another series' growth, as ``curation/populations.yml`` declares it (``builder: extended``, ``extends:``; ADR-0252). (1 decisions)
 - `presentation.py`: How a result is shown: one declarative step, applied last (ADR-0084). (3 decisions)
@@ -170,7 +170,7 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 
 ### derive
 
-- `_aggregate.py`: `aggregate()` — persistent, composable, geography × time analytical cells. (7 decisions)
+- `_aggregate.py`: `aggregate()` — persistent, composable, geography × time analytical cells. (8 decisions)
 - `capabilities.py`: What a client may legitimately do with an artifact, projected from curation. (3 decisions)
 - `careflow.py`: What a care-flow graph says about places: self-sufficiency, catchments, communities, health regions. (2 decisions)
 - `concepts.py`: The concept index: which sources hold a condition's codes, in which role, measured on what they publish.
@@ -178,7 +178,7 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 - `fields.py`: Context fields: IBGE's municipal statistics as a place × year layer. (8 decisions)
 - `linkage/`: Record linkage: records about the same person across systems (ADR-0107). (24 decisions)
 - `measures.py`: The aggregation algebra: what may be combined, and along which axis. (5 decisions)
-- `modelled.py`: The modelled tier: estimates, typed as estimates, never in place of an official series. (2 decisions)
+- `modelled.py`: The modelled tier: estimates, typed as estimates, never in place of an official series. (3 decisions)
 - `proximity.py`: Proximity graphs between municipalities, as edge lists (handoff §6; DESIGN §4). (7 decisions)
 - `quality.py`: Where a field's values cannot be taken at face value, measured from the data. (1 decisions)
 - `rates.py`: Crude, directly and indirectly age-standardised rates over the Ministry's denominator.
@@ -211,20 +211,20 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 
 | Job | Home | Never in | Still done beside it |
 |---|---|---|---|
-| read a number written as text (decimal comma or point, optional sign; '1.234,5', '-', blank are null, never 0) | normalize/types.py |  | 1 |
-| put values into closed-open bands by edges (age in years to five-year or declared bands; -1/ZIG where unknown) | _age.py |  | 0 |
-| read, split or compose a period written as YYYYMM (year, month, ranges, month validity) | normalize/time.py |  | 0 |
-| spell a dataset identifier in its one canonical form (SIM.DO -> SIM-DO) | ontology.py |  | 0 |
-| read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it | semantics/categories.py |  | 0 |
-| open a DuckDB connection (memory limit, spill directory) | duckdb_session.py |  | 0 |
-| open an archive (zip, RAR, 7z, tar, LHA) | decode/archives.py, decode/lha.py |  | 0 |
+| read a number written as text (decimal comma or point, optional sign; '1.234,5', '-', blank are null, never 0) | normalize/types.py |  | 2 |
+| put values into closed-open bands by edges (age in years to five-year or declared bands; -1/ZIG where unknown) | _age.py |  | 1 |
+| read, split or compose a period written as YYYYMM (year, month, ranges, month validity) | normalize/time.py |  | 3 |
+| spell a dataset identifier in its one canonical form (SIM.DO -> SIM-DO) | ontology.py |  | 3 |
+| read a sex (or another declared category) from a code's whole label, as curation/categories.yml spells it | semantics/categories.py |  | 1 |
+| open a DuckDB connection (memory limit, spill directory) | duckdb_session.py |  | 12 |
+| open an archive (zip, RAR, 7z, tar, LHA) | decode/archives.py, decode/lha.py |  | 6 |
 | read a spreadsheet (xls, xlsx, ods) as a table | decode/spreadsheet.py |  | 0 |
-| make an HTTP request (retries, pacing, resume, the browser agent) | transport.py |  | 0 |
+| make an HTTP request (retries, pacing, resume, the browser agent) | transport.py |  | 2 |
 | open an FTP connection | discovery/ftp_client.py |  | 0 |
-| fold a name for comparison (accents, case, hyphens) | textenc.py |  | 0 |
-| read a curation YAML | semantics/curation.py |  | 0 |
-| ask the machine how much memory is free (admission, floors) | decode/admission.py, duckdb_session.py |  | 0 |
-| put a finished file in place of another (a reader may hold the old one: Windows refuses) | persist/staging.py |  | 0 |
+| fold a name for comparison (accents, case, hyphens) | textenc.py |  | 5 |
+| read a curation YAML | semantics/curation.py |  | 9 |
+| ask the machine how much memory is free (admission, floors) | decode/admission.py, duckdb_session.py |  | 1 |
+| put a finished file in place of another (a reader may hold the old one: Windows refuses) | persist/staging.py |  | 1 |
 | read a dataset: query() is the one public door; fetch, load and scan are internal engines (ADR-0073) | _query_engine/executor.py |  | 0 |
 | prepare and finish a read: one ReadRequest settles what a read asks and one finish renders a source's groups, for the lake (api.read_lake) and the published files (retrieve.read_source) (ADR-0222) | _query_engine/request.py |  | 0 |
 | decide which codelist labels a column: semantics.label_bindings.decide, at query time and in compile_bindings (ADR-0061, ADR-0072, ADR-0082; ARCHITECTURE.md section 4) | semantics/label_bindings.py |  | 0 |
@@ -237,14 +237,15 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 | check a curation file's keys: one declared shape per kind of file, checked where the file is parsed (ADR-0223) | semantics/schema.py |  | 0 |
 | keep the home's map current: one file per fingerprint, a 30-minute life for a rebuild started outside the launcher's job, a stale map says so (ADR-0241) | _compendium.py |  | 0 |
 | place a municipality written by name: geography.municipality_name_keys (IBGE's current names, the yearly division's names since 1994, then the source's declared aliases) (ADR-0244) | geography.py |  | 0 |
-| convert a recorded age into years (fractional, from measured unit tables): _age.years_column (ADR-0070) | _age.py |  | 0 |
-| keep a derived file: write it under a temporary name and swap it in (persist.kept.write_atomic, kept, cap_by_recency; ADR-0224) | persist/kept.py, persist/staging.py |  | 4 |
-| place a municipality written by code: geography.place_six / place_municipalities (a state of one municipality is that municipality; 7 digits by the first six; legacy_places) (ADR-0249) | geography.py, normalize/geo.py |  | 5 |
+| convert a recorded age into years (fractional, from measured unit tables): _age.years_column (ADR-0070) | _age.py |  | 1 |
+| keep a derived file: write it under a temporary name and swap it in (persist.kept.write_atomic, kept, cap_by_recency; ADR-0224) | persist/kept.py, persist/staging.py |  | 1 |
+| place a municipality written by code: geography.place_six / place_municipalities (a state of one municipality is that municipality; 7 digits by the first six; legacy_places) (ADR-0249); geography.six_of gives the 6-digit form of a code already known to be a municipality's seven digits | geography.py, normalize/geo.py |  | 1 |
 | hash a file's bytes (SHA-256 in chunks): acquire.cache.sha256_file (sha256_bytes for bytes in memory) | acquire/cache.py |  | 1 |
+| open Parquet for a scan (a file, a directory, Hive partitions): persist.parquet.dataset, which reads without pre-buffering (a filtered read of the 3.4 GB population account held 3.8 GB with pyarrow's default, 458 MiB without; 2026-12-06) | persist/parquet.py |  | 0 |
 | turn a value that was not observed into 0 (forbidden by PRIN-missing-is-not-zero: carry the null and count it; only a count of nothing is 0) |  |  | 1 |
-| pad or strip a code to another width (forbidden by PRIN-exact-width: codes match at their exact width; only TabNet's documented rule pads, in semantics/cnv_parser.py and labelpack.py) | semantics/cnv_parser.py, labelpack.py |  | 4 |
-| branch on a system's name in code (forbidden by PRIN-data-facts-are-declared: what differs between systems is declared in curation and read) |  |  | 0 |
-| build a path of the data home by hand (forbidden by PRIN-paths-from-the-home: Settings.lake_dir, registry_dir, modelled_dir and the stores' own readers give every path) | config.py, locate.py |  | 0 |
+| pad or strip a code to another width (forbidden by PRIN-exact-width: codes match at their exact width; only TabNet's documented rule pads, in semantics/cnv_parser.py and labelpack.py) | semantics/cnv_parser.py, labelpack.py |  | 2 |
+| branch on a system's name in code (forbidden by PRIN-data-facts-are-declared: what differs between systems is declared in curation and read) |  |  | 3 |
+| build a path of the data home by hand (forbidden by PRIN-paths-from-the-home: Settings.lake_dir, registry_dir, modelled_dir and the stores' own readers give every path) | config.py, locate.py |  | 1 |
 | give a code its label from a hand dict in code ({'1': 'M'}, {'4': 'Parda'}) (forbidden by PRIN-never-guess-a-code: labels come from the codelists through lookups and semantics.categories) | lookups.py, semantics/categories.py |  | 0 |
 
 ## Seams: how a thing of a kind enters
@@ -258,10 +259,10 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 
 ## Invariants
 
-- **INV-catalog-only-memory**: The catalog is the only memory; everything else (lake, reference warehouse, compendium, cube cache) is derived and rebuildable from it and the blobs. *(unchecked)*
+- **INV-catalog-only-memory**: The home's memory is the catalog (what exists, schemas, lineage, the dictionary) and the lake's Parquet, whose downloads are released once written (ADR-0208): neither is recomputed from the other. Everything else (the reference warehouse, cubes, extracts' indexes, the compendium map and the manual) is derived from them and from curation, and deleting it loses time, not facts. The map and manual need the whole home to rebuild (ADR-0258). *(unchecked)*
 - **INV-identity-is-logical-id**: A file's identity is its filename-derived logical_id, not its path; moving a file on the server keeps its identity. *(guard: `tests/test_reconcile.py`)*
 - **INV-blobs-content-addressed**: Blobs are content-addressed (SHA-256) and immutable; a changed file is a new blob, and identical bytes are one blob. *(guard: `tests/test_pipeline.py`)*
-- **INV-decode-killable**: Every decode runs where it can be killed (a worker process); a timeout ends the work and the pool recovers. *(guard: `tests/test_decode_isolation.py`)*
+- **INV-decode-killable**: Every decode runs where it can be killed (a worker process) by default; a timeout ends the work and the pool recovers. Decoding in the caller's process is only the explicit setting decode_isolation=False (PEGASUS_DECODE_ISOLATION=0). *(guard: `tests/test_decode_isolation.py`)*
 - **INV-lake-writes-staged**: Writes to the lake are staged beside the target and published atomically; a failed write leaves the old version whole and no debris. *(guard: `tests/test_staging.py`)*
 - **INV-resources-not-written**: resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory. *(guard: `tests/test_guards.py`)*
 - **INV-fresh-catalog-is-seed**: A fresh catalog is the shipped seed; every door reads the catalog, never a shipped file directly, except the label pack and the geography packs. *(guard: `tests/test_query_api.py`)*
@@ -284,4 +285,4 @@ Generated from the model (commit 66b6c2fb). Do not edit: change the model.
 - **The semantic build**: semantics/ -> labelpack.py -> persist/
 - **Aggregates and the frontend**: _aggregate.py -> cubes.py -> serve/
 
-Log: 261 decisions; 251 are in force and name a file that exists.
+Log: 262 decisions; 252 are in force and name a file that exists.

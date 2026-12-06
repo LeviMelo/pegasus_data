@@ -91,6 +91,25 @@ def publish(staged: str | Path, target: str | Path, *, pauses: Sequence[float] =
     _retry_on_permission(lambda: os.replace(staged, target), pauses)
 
 
+def move_in(source: str | Path, target: str | Path) -> None:
+    """Move a finished file or folder to ``target``, which may be on another volume: the bytes arrive under a
+    temporary name beside ``target`` and take its name in one rename, so a move that dies leaves no half-written
+    ``target`` (a content-addressed blob cut short would be trusted for its name). A file at ``target`` is replaced;
+    a folder there must be gone first (``os.replace`` does not replace a folder that holds anything)."""
+    source, target = Path(source), Path(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    arriving = target.with_name(f"{target.name}.{os.getpid()}.arriving")
+    try:
+        shutil.move(str(source), str(arriving))
+        os.replace(arriving, target)
+    except BaseException:
+        if arriving.is_dir():
+            shutil.rmtree(arriving, ignore_errors=True)
+        else:
+            arriving.unlink(missing_ok=True)
+        raise
+
+
 def _remove_tree(path: Path) -> None:
     """Remove a directory tree, waiting out readers that still hold a file open; never raises (a tree that cannot be
     removed is left for ``prune_dead_staging``, and it sits where no reader's glob reaches)."""

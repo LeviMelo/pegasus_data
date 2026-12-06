@@ -43,6 +43,8 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from ..persist import parquet
+
 #: The name a population table's column takes, by the role ``curation/roles`` declares for it (``population.*``). A
 #: column with another role keeps its own name, lower-cased (``POPALFAB`` -> ``popalfab``). ``population.residence`` is
 #: named by what its codes are (``_place_name``).
@@ -222,7 +224,6 @@ def tree_mtime_ns(directory: Path) -> int:
 def _code_widths(files: list[Path]) -> tuple[int, ...]:
     """The digit counts of the ``municipality`` codes: from the row groups' minimum and maximum when the codes are integers
     (no data read), else from the values."""
-    import pyarrow.dataset as pads
     import pyarrow.parquet as pq
 
     widths: set[int] = set()
@@ -238,14 +239,13 @@ def _code_widths(files: list[Path]) -> tuple[int, ...]:
                 if stats is not None and stats.has_min_max:
                     widths.update((len(str(stats.min)), len(str(stats.max))))
         else:
-            codes = pads.dataset(path, format="parquet").to_table(columns=["municipality"]).column("municipality")
+            codes = parquet.dataset(path).to_table(columns=["municipality"]).column("municipality")
             widths.update(pc.unique(pc.utf8_length(pc.cast(codes, pa.string()))).drop_null().to_pylist())
     return tuple(sorted(widths))
 
 
 @lru_cache(maxsize=32)
 def _materialised(directory: str, mtime_ns: int) -> Materialised | None:
-    import pyarrow.dataset as pads
     import pyarrow.parquet as pq
 
     root = Path(directory)
@@ -257,7 +257,7 @@ def _materialised(directory: str, mtime_ns: int) -> Materialised | None:
         columns.update(pq.read_schema(path).names)
     years: set[int] = set()
     if "year" in columns:
-        table = pads.dataset(files, format="parquet").to_table(columns=["year"])
+        table = parquet.dataset(files).to_table(columns=["year"])
         years = {int(y) for y in pc.unique(table.column("year")).drop_null().to_pylist()}
     return Materialised(frozenset(columns), tuple(sorted(years)), len(files), _code_widths(files))
 

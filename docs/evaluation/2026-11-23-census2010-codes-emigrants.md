@@ -1,5 +1,7 @@
 # Census 2010 sample: the documentation's code lists decoded, and why the emigrants exceed SIDRA 3172 (2026-11-23)
 
+**Regime (commit).** Recorded in commit cea36645d4b2; the branch it ran on was merged there.
+
 **Regime.** Branch `worktree-agent-af203d67f5e318b14`, the landed lake of the real home read only (DuckDB, 1.5 GB cap), the
 held `Documentacao.zip`, SIDRA 3172 fetched with a browser User-Agent; no figure here is from a scratch landing.
 

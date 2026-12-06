@@ -352,12 +352,12 @@ def indirect_standardised(
 
     res = {"group": out.group.astype(str).tolist(), "observed": out.observed.astype(int).tolist(),
            "expected": clean(exp.tolist()), "ratio": clean(ratio.tolist()), "ci95_low": clean(low.tolist()),
-           "ci95_high": clean(high.tolist()), "population": out.population.fillna(0).astype(float).tolist()}
+           "ci95_high": clean(high.tolist()), "population": clean(out.population.astype(float).tolist())}
     for k in ("unaged", "unsexed", "unplaced", "outside_area"):
         res[k] = [0] * len(res["group"])
     if any(lost.values()):
         for k in res:
-            res[k].append(lost[k] if k in lost else (0 if k == "observed" else None))
+            res[k].append(lost.get(k, 0 if k == "observed" else None))
     meta = {"years": yrs, "reference": "internal" if reference is None else "given", "bands": list(BANDS),
             "ages": [lo, None if hi == float("inf") else hi], "by_sex": bool(sex), "area": list(prefixes) or None,
             "population": "POPSVS" if population is None else "given"}

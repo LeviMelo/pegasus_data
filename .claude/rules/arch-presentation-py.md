@@ -6,8 +6,8 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-never-guess-a-code**: Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded. (guard: capabilities read-a-sex-from-its-label and give-a-code-its-label-by-hand: arch.py ratchet refuses a new line reading a sex from a label's letter or writing a hand code-to-label dict outside their homes; it guards new lines only (today's copies are their debts))
-- **PRIN-keep-the-raw-value**: Writing a label never discards the raw value: the code stays beside its label ('Masculino (1)', '9 (?)' when undecoded) and a parsed column keeps its _raw text. Do not overwrite a code column with its label or drop _raw. (guard: tests/test_api.py)
+- **PRIN-never-guess-a-code**: Never guess what a code means. Do not read sex, race or coverage from a label's first letter or from a hand dict ({'1': 'Masculino'}); go through the codelist and roles (semantics.categories.canonical_sex). An unmapped code stays raw and visibly undecoded. (guard: read-a-sex-from-its-label [pattern; new lines only: 1 file(s) still listed as debts], give-a-code-its-label-by-hand [pattern; whole tree: no debts, `check` holds every file to it at each commit])
+- **PRIN-keep-the-raw-value**: Writing a label never discards the raw value: the code stays beside its label ('Masculino (1)', '9 (?)' when undecoded) and a parsed column keeps its _raw text. Only the presentation the caller asks for by name (present='labels': labels alone) returns a label without its code; nothing stored and no default does. Do not overwrite a code column with its label or drop _raw. (guard: tests/test_api.py)
 - **PRIN-identifiers-pass-through**: Personal identifiers (CNS, CPF, names, CNPJ) pass through unmodified and stay flagged as identifiers: never hash, trim or normalise the stored column, and never put one inside a label. (checked by nothing: read it)
 
 ## Decisions in force that bind these files (read one before changing what it decides)

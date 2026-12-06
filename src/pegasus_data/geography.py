@@ -807,10 +807,31 @@ def place_states(codes: Any, pack_path: str | Path | None = None) -> list[int | 
     return out
 
 
+def six_of(code7: Any) -> str:
+    """The 6-digit DATASUS form of an IBGE 7-digit municipality code: its first six digits (the seventh is a check
+    digit). Only for a code already known to be a municipality's seven digits (IBGE's listing, a placed code); a
+    record's raw code goes through `place_six`. Anything else is refused."""
+    text = str(code7)
+    if len(text) != 7 or not text.isdigit():
+        raise ValueError(f"{code7!r} is not a 7-digit municipality code")
+    return text[:6]
+
+
+def six_array(code7: Any) -> Any:
+    """`six_of` over an Arrow array of 7-digit municipality codes (text or integers; nulls stay null)."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
+
+    text = pc.cast(code7, pa.string())
+    if pc.all(pc.match_substring_regex(text, r"^\d{7}$")).as_py() is False:
+        raise ValueError("six_array: a value is not a 7-digit municipality code")
+    return pc.utf8_slice_codeunits(text, 0, 6)
+
+
 def place_six(codes: Any, pack_path: str | Path | None = None) -> list[str | None]:
     """Each raw municipality code as the 6-digit DATASUS code of the municipality it places (`place_municipalities`), or
     None where it places none. The one way to a 6-digit key from a record's code: never a cut of its first six digits."""
-    return [None if p is None else str(p)[:6] for p in place_municipalities(codes, pack_path)]
+    return [None if p is None else six_of(p) for p in place_municipalities(codes, pack_path)]
 
 
 def _pack(path: str) -> Any:

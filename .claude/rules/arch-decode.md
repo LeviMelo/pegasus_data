@@ -6,9 +6,9 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: capability treat-a-missing-value-as-zero (Python fill_null(0)/fillna(0)/nan_to_num: arch.py ratchet refuses a new line outside its debts; new lines only; SQL COALESCE(x, 0) is not matched, its 19 hits are counts and sort keys) and tests/test_measures.py (an empty mean is undefined, a row where no column parses stays null), run by check K-guards)
-- **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule. Do not write '9999 means open end', a DATE_SENTINELS set or a blanket '9'/'99' = unknown in code. (guard: tests/test_normalize.py)
-- **INV-decode-killable**: Every decode runs where it can be killed (a worker process); a timeout ends the work and the pool recovers. (guard: tests/test_decode_isolation.py)
+- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: treat-a-missing-value-as-zero [pattern; new lines only: 1 file(s) still listed as debts], tests/test_measures.py)
+- **PRIN-sentinels-per-field**: Sentinels are per field, declared in that field's curation (missing:, codes with windows, the ledger); there is no global rule that nulls or recodes a value. Do not write '9999 means open end' or a blanket '9'/'99' = unknown in code. The profiler's DATE_SENTINELS (profile/detectors.py) only keeps a date column from being scored as not-a-date; it changes no value. (guard: tests/test_normalize.py)
+- **INV-decode-killable**: Every decode runs where it can be killed (a worker process) by default; a timeout ends the work and the pool recovers. Decoding in the caller's process is only the explicit setting decode_isolation=False (PEGASUS_DECODE_ISOLATION=0). (guard: tests/test_decode_isolation.py)
 
 ## Decisions in force that bind these files (read one before changing what it decides)
 

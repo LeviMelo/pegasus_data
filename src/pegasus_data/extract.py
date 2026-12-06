@@ -31,6 +31,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+from .persist import parquet
 from .persist.held import ExtractStore, FileHolding, Predicate, lake_whole
 
 __all__ = ["absorb", "absorb_landed", "build_extract", "extract_table", "held_files", "held_rows", "migrate_extracts"]
@@ -577,7 +578,7 @@ def _lake_row_ids(whole: Mapping[str, tuple[str, list[Path]]],
             if union.atoms is not None:
                 test = test & (rows_expression(present, "any") if present else pc.scalar(False))
             # batch by batch: a state-year's provenance read whole took the migration to 8.1 GB (2026-11-24)
-            scanner = pads.dataset(f, format="parquet").scanner(
+            scanner = parquet.dataset(f).scanner(
                 columns=["_source_path", "_row", *[names[c] for c in cols if c in names]], filter=test,
                 batch_size=262_144, batch_readahead=2, fragment_readahead=1)
             for batch in scanner.to_batches():

@@ -16,14 +16,13 @@ both load-bearing:
 from __future__ import annotations
 
 import hashlib
-import os
-import tempfile
 import time
 import uuid
 from collections.abc import Iterable
 from pathlib import Path
 
 from ..catalog.store import CatalogStore
+from ..persist.kept import write_if_absent
 from ..persist.staging import publish
 
 
@@ -73,23 +72,8 @@ class BlobStore:
         """Store `data`, return its digest. Idempotent: a re-put writes nothing."""
         digest = sha256_bytes(data)
         target = self.path_for(digest)
-        if not target.is_file():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            fd, tmp = tempfile.mkstemp(dir=str(target.parent), suffix=".part")
-            try:
-                with os.fdopen(fd, "wb") as fh:
-                    fh.write(data)
-                publish(tmp, target)
-            except (PermissionError, FileExistsError):
-                # Two fetchers raced to store identical bytes. Windows refuses the
-                # rename when the destination is open; since the store is content
-                # addressed, whoever got there first wrote exactly the same file.
-                Path(tmp).unlink(missing_ok=True)
-                if not target.is_file():
-                    raise
-            except BaseException:
-                Path(tmp).unlink(missing_ok=True)
-                raise
+        # two fetchers may race to store identical bytes: the store is content addressed, the first one's file stands
+        write_if_absent(target, lambda tmp: tmp.write_bytes(data))
         if self.catalog is not None:
             self.catalog.record_fetch(
                 source_path=source_path,

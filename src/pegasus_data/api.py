@@ -42,6 +42,7 @@ from .config import UF_NUMERIC, UF_TO_NUMERIC, Settings, load_settings
 from .lookups import _single_lookup
 from .normalize.engine import MissingColumnError
 from .normalize.time import year_of
+from .persist import parquet
 from .persist.duck import DuckLake
 from .persist.lake import Lake, LakePartition
 from .persist.reference import is_hierarchical, read_reference_table
@@ -1109,7 +1110,7 @@ def _read_series(directory: Path, series: str, uf: list[str] | None, years: list
     """One series directory's rows for ``uf`` (two-digit codes; None: the nation) and ``years``, sex in one coding."""
     import pyarrow.dataset as pads
 
-    dataset = pads.dataset(directory, format="parquet", partitioning="hive")
+    dataset = parquet.dataset(directory, hive=True)
     expression = None
     if uf is not None:
         names = dataset.schema.names

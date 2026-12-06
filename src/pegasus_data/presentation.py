@@ -241,7 +241,7 @@ def municipal_codelists(names: Iterable[str]) -> frozenset[str]:
     MUNIC*) had missed the tables keyed by municipality and labelled with its region (SP_REGSAUD, CIRSP, BR_TERRCID)."""
     import pyarrow.dataset as pads
 
-    from .geography import municipalities
+    from .geography import municipalities, six_of
     from .labelpack import _dataset
 
     wanted = {str(n).upper() for n in names if n}
@@ -249,7 +249,7 @@ def municipal_codelists(names: Iterable[str]) -> frozenset[str]:
     dataset = _dataset() if todo else None
     if dataset is not None:
         places = {str(r["code7"]) for r in municipalities().values()}
-        places |= {code[:6] for code in places}
+        places |= {six_of(code) for code in places}
         rows = dataset.to_table(columns=["codelist", "code_lo", "code_hi"],
                                 filter=pads.field("codelist").isin(todo + [t.lower() for t in todo]))
         codes: dict[str, set[str]] = {}

@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 import numpy as np
 
 from .._age import bands
+from ..geography import six_of
 
 if TYPE_CHECKING:
     from ..config import Settings
@@ -286,8 +287,8 @@ def load_events(settings: Any, years: list[int], places: UnitSystem, by: str = "
     municipality is reported as unplaced (the events the year counted that no municipality cell of the cube holds)."""
     n = places.n_units if by == "unit" else places.n_entities
     index = places.unit_of if by == "unit" else places.entity_of
-    order = sorted(index, key=lambda m: int(str(m)[:6]))
-    keys = np.array([int(str(m)[:6]) for m in order])
+    order = sorted(index, key=lambda m: int(six_of(m)))
+    keys = np.array([int(six_of(m)) for m in order])
     targets = np.array([index[m] for m in order])
     deaths = np.zeros((len(years), n, 2, A))
     births = np.zeros((len(years), n, 2))

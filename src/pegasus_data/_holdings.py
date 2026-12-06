@@ -18,13 +18,12 @@ from __future__ import annotations
 
 import csv
 import io
-import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from .decode.archives import ArchiveFile
-from .decode.base import UnsupportedContainer
+from .decode.base import DecodeError, UnsupportedContainer
 
 #: lake folders that pegasus_data builds from described inputs (not holdings of their own)
 BUILT = frozenset({"versions", "aggregates", "extracts", "roles", "cubes", "links", "fields", "modelled", "population",
@@ -142,7 +141,7 @@ def _zip_variables(path: Path, notes: list[str], layouts: dict[str, dict[str, An
     opaque = False
     try:
         zf = ArchiveFile(path)
-    except (zipfile.BadZipFile, UnsupportedContainer):
+    except (DecodeError, UnsupportedContainer):     # ArchiveFile turns a bad zip into DecodeError
         notes.append(f"{path.name}: not a readable archive")
         return None
     with zf:

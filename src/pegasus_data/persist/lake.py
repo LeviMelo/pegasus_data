@@ -31,6 +31,7 @@ from .._bounded import Bounded
 from .._lazy import LazyModule
 from ..catalog.store import CatalogStore, utcnow
 from ..duckdb_session import connect as duck_connect
+from . import parquet
 from .staging import _remove_tree, _retry_on_permission, publish, staged_file, staged_tree
 
 if TYPE_CHECKING:
@@ -532,7 +533,7 @@ class Lake:
             base = base / f"schema_signature={_safe(schema_signature)}"
         if not base.exists():
             raise FileNotFoundError(f"no lake data at {base}")
-        return ds.dataset(base, format="parquet", partitioning="hive")
+        return parquet.dataset(base, hive=True)
 
     # -------------------------------------------------- the catalog's list of partitions
 
@@ -581,10 +582,7 @@ class Lake:
         if not parts:
             raise FileNotFoundError("no lake partition is listed for this request")
         base = self.root.joinpath(*PurePosixPath(parts[0].relative_path).parts[:2])
-        return ds.dataset(
-            [str(self.root / p.relative_path) for p in parts], format="parquet",
-            partitioning="hive", partition_base_dir=str(base),
-        )
+        return parquet.dataset([str(self.root / p.relative_path) for p in parts], hive=True, base=base)
 
     def columns_of(self, parts: Sequence[LakePartition]) -> tuple[str, ...]:
         """The columns a family's files carry (the first present listed file's schema), with the partition keys.

@@ -20,6 +20,7 @@ from ..catalog.store import CatalogStore
 from ..config import Settings
 from ..crosswalk import EnrichmentReport, EnrichmentRequest, enrichment_route
 from ..normalize.time import competencia_to_year_month, month_label
+from ..persist import parquet
 from ..semantics.column_roles import facility_code_field
 from .model import QueryPlan, QueryReport, SemanticFallbackWarning
 
@@ -361,7 +362,7 @@ def _enrich_cnes_name(
             | (ds.field("valid_to") == "")
             | (ds.field("valid_to") >= lower)
         )
-    registry = ds.dataset(path, format="parquet").to_table(
+    registry = parquet.dataset(path).to_table(
         columns=["cnes", "establishment_name", "valid_from", "valid_to"],
         filter=expression,
     )

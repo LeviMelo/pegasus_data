@@ -89,7 +89,7 @@ def test_primary_query_reports_structural_absence_in_report_and_arrow_metadata(b
         warnings.simplefilter("ignore")
         table, report = pg.query(
             "SIH-RD", period=(2008, 2020), select=["DIAG_SECUN", "DIAGSEC1"],
-            settings=settings, return_report=True,
+            settings=settings, return_report=True, present="analysis",
         )
     assert report.structural_absence
     assert json.loads(table.schema.metadata[b"pegasus.structural_absence"])

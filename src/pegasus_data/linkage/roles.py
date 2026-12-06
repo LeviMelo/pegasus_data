@@ -426,10 +426,19 @@ def table_key(dataset: str, year: int, settings: Any) -> str | None:
     return h.hexdigest()[:20]
 
 
+def _cache_root(settings: Any) -> Path:
+    """The folder of the kept role tables: in the lake, or in the home's work folder when the lake is borrowed
+    read-only (as the cubes are, `cubes._kept_cube`). Before 2026-12-06 a read-only lake refused the write and every
+    link rebuilt the nation's table."""
+    from ..persist.staging import lake_readonly
+
+    return (Path(settings.work_dir) if lake_readonly() else Path(settings.lake_dir)) / "roles"
+
+
 def _cache_path(dataset: str, year: int, settings: Any) -> Path | None:
     """Where a dataset's national role table of one year is kept, or None when no lake backs it."""
     key = table_key(dataset, year, settings)
-    return None if key is None else Path(settings.lake_dir) / "roles" / dataset / f"{year}_BR__{key}.parquet"
+    return None if key is None else _cache_root(settings) / dataset / f"{year}_BR__{key}.parquet"
 
 
 def _subset(table: pa.Table, names: list[str]) -> pa.Table:
@@ -575,6 +584,9 @@ def _national_year(spec: DatasetRoles, year: int, ufs: tuple[str, ...], geograph
     if path.exists():
         os.utime(path)  # recency for the size cap
         return _read_cached(path, columns, ufs, where)
+    held = Path(settings.lake_dir) / "roles" / spec.dataset / path.name
+    if held != path and held.exists():     # a read-only lake's own copy, under the same key: read, never touched
+        return _read_cached(held, columns, ufs, where)
     if ufs != ("BR",):
         roles = [c for c in columns if c in spec.roles]
         table, _strategy = _compute_roles(spec, roles, period=str(year), geography=geography, **query_kwargs)
@@ -597,7 +609,7 @@ def _national_year(spec: DatasetRoles, year: int, ufs: tuple[str, ...], geograph
     prune_siblings(path, (stale for stale in path.parent.glob("*.parquet")
                           if stale.name.startswith(prefix)
                           or not re.fullmatch(r"\d{4}_BR", stale.name.split("__", 1)[0])))
-    _cap_cache(Path(settings.lake_dir) / "roles", float(getattr(settings, "role_cache_gb", 20.0)), keep=path)
+    _cap_cache(_cache_root(settings), float(getattr(settings, "role_cache_gb", 20.0)), keep=path)
     kept = full.select([c for c in columns if c in full.column_names]).replace_schema_metadata(full.schema.metadata)
     return _filtered(kept, where)
 

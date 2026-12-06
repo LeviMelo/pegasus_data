@@ -7,3 +7,4 @@ paths:
 ## Decisions in force that bind these files (read one before changing what it decides)
 
 - **ADR-0139** a modelled tier, typed and versioned, never in place of an official series: `src/pegasus_data/modelled.py` (`docs/decisions/ADR-0139-the-modelled-tier.md`)
+- **ADR-0262** The meaning debts are paid, a job is found by its import, and Parquet is opened in one place: `src/pegasus_data/modelled.py` (`docs/decisions/ADR-0262-the-meaning-debts-are-paid-a-job-is-found-by-its-import-and-parquet-is-opened-in-one-place.md`)
