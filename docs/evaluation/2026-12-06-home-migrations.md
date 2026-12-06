@@ -86,3 +86,7 @@ starts in 0.9 s). The run was stopped and relaunched on the fix.
 Run 5 (`640024cb`) then did one file a second on the small files: a process a file costs 0.9 s to start, started one
 at a time, and the antivirus held three cores scanning them. A worker now takes a batch (files up to 32 MiB together,
 at most 200; a large file alone) and ends with its batch.
+
+Run 6 (`9bd9b904`) held 3-4 workers on 14 cores with 10 GB free: the need a file is admitted for is an upper bound,
+and 6 GiB was kept aside for the old guard. The driver now learns the need (each task answers its peak; the next
+files are admitted for the largest share of the estimate the last 30 tasks held, times 1.25) and keeps 3 GiB aside.

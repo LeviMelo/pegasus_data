@@ -1037,6 +1037,11 @@ def _reencode_batch(items: Sequence[tuple[Any, ...]], dry_run: bool, compression
             done.append(_reencode_file(path_text, dry_run, compression, closed, order, dictionary, spill_gb))
         except Exception as error:            # one file's failure never ends the lake's re-encode
             done.append({"state": "failed", "why": f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"})
+    if done:
+        import psutil
+
+        held = psutil.Process().memory_info()      # the most this worker held: the driver learns its estimate from it
+        done[-1]["peak"] = int(max(getattr(held, "peak_wset", held.rss), getattr(held, "peak_pagefile", 0)))
     return done
 
 
@@ -1294,7 +1299,10 @@ SORT_SPILL_FACTOR = 1.2
 REENCODE_BATCH_BYTES = 32 * 2**20
 REENCODE_BATCH_FILES = 200
 #: memory left free for the rest of the machine while workers are admitted
-REENCODE_RESERVE_BYTES = 6 * 2**30      # above the machine guard's floors (4 GB of commit, 6% of the RAM), which kill
+REENCODE_RESERVE_BYTES = 3 * 2**30      # the machine guard pauses a worker under 3 GB of free commit and kills under 1
+#: a worker's need as the driver learns it: the largest share of the estimate the last tasks really held, with a margin
+LEARNED_NEED_TASKS = 30
+LEARNED_NEED_MARGIN = 1.25
 
 
 def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool = False,
@@ -1382,6 +1390,18 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
     from concurrent.futures.process import BrokenProcessPool
 
     budget = available_memory() - REENCODE_RESERVE_BYTES
+    # the estimate is an upper bound from the family's Arrow bytes a row; what a worker really held is measured (its
+    # peak, answered with its task), and the next files are admitted for the largest share the recent tasks reached.
+    # The estimate alone admitted 4 workers on 14 cores with 10 GB free (2026-12-06)
+    shares: list[float] = []
+    asked: dict[Any, int] = {}
+
+    def learned(estimate: int) -> int:
+        if len(shares) < 3:
+            return estimate
+        share = min(1.0, LEARNED_NEED_MARGIN * max(shares[-LEARNED_NEED_TASKS:]))
+        return int(max(WORKER_BASE_BYTES, estimate * share))
+
     by_rel = {str(r["relative_path"]): r for r in listed}
     pending = list(listed)
     running: dict[Any, tuple[list[str], int, int]] = {}  # the files, the memory and the disk a worker was admitted for
@@ -1395,7 +1415,8 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
         while pending or running:
             while pending and len(running) < workers:
                 r = pending[0]
-                n = need(r)
+                estimate = need(r)
+                n = learned(estimate)
                 held = sum(b for _, b, _ in running.values())
                 free = available_memory() - REENCODE_RESERVE_BYTES
                 # memory the rest of the machine gives back widens the budget (half of what the workers hold is
@@ -1426,7 +1447,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                     more = pending[0]
                     more_rel = str(more["relative_path"])
                     more_disk = sort_disk(more)
-                    if need(more) > n or disk + more_disk > room:
+                    if need(more) > estimate or disk + more_disk > room:
                         break
                     pending.pop(0)
                     more_choice = choices.get(_family_of(root / more_rel), {}) if more_rel in closing else {}
@@ -1435,15 +1456,21 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                                   more_choice.get("dictionary"), max(1, -(-more_disk // 2**30))))
                     size += int(more["byte_size"] or 0)
                     disk += more_disk
-                running[pool.submit(_reencode_batch, items, dry_run, compression)] = (rels, n, disk)
+                task = pool.submit(_reencode_batch, items, dry_run, compression)
+                running[task] = (rels, n, disk)
+                asked[task] = estimate
             out["peak_workers"] = max(out["peak_workers"], len(running))
-            finished, _ = wait(list(running), timeout=30, return_when=FIRST_COMPLETED)
+            finished, _ = wait(list(running), timeout=5, return_when=FIRST_COMPLETED)
             broken = False
             results: list[tuple[str, dict[str, Any]]] = []
             for future in finished:
                 rels, _, _ = running.pop(future)
+                estimate = asked.pop(future, 0)
                 try:
-                    results.extend(zip(rels, future.result(), strict=True))
+                    answers = future.result()
+                    results.extend(zip(rels, answers, strict=True))
+                    if estimate and answers and answers[-1].get("peak"):
+                        shares.append(int(answers[-1]["peak"]) / estimate)
                 except BrokenProcessPool:
                     broken = True
                     running[future] = (rels, 0, 0)    # handled with the others the dead worker took down
@@ -1462,7 +1489,8 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                 out["files"] += 1
                 if out["files"] % 100 == 0:
                     print(f"{out['files']} files, {out['bytes_before'] / 1e9:.2f} GB read, "
-                          f"{out['bytes_after'] / 1e9:.2f} GB written, {time.monotonic() - started:.0f} s",
+                          f"{out['bytes_after'] / 1e9:.2f} GB written, {time.monotonic() - started:.0f} s, "
+                          f"{len(running)} workers, held {max(shares[-LEARNED_NEED_TASKS:], default=1.0):.2f} of the estimate",
                           file=sys.stderr, flush=True)
                 if state == "differing":
                     out["kept_differing"] += 1
