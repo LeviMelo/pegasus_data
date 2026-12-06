@@ -243,7 +243,7 @@ Stored aggregates are sums and counts, never finished means.
 
 | Need | Read |
 |---|---|
-| what exists that does a job, and what binds a file (run before any change) | `arch.py find . <words>` and `arch.py slice . <path>` (the `development` skill); the model is `model/`, checked before every commit |
+| what binds a file: the principles and invariants that apply to it, the decisions that bind it, the one place that does each job | handed to you when you open or write the file (`.claude/rules/arch-*.md` and the edit hook, generated from `model/` by the `development` skill); a commit that breaks one is refused. By hand: `devgraph.py why . <path>`, `arch.py find . <words>` |
 | the architecture and the open work, generated from the model | `model/ARCHITECTURE.generated.md`, `model/STATUS.generated.md` |
 | how the system runs, end to end | `HOW_IT_WORKS.md` |
 | current state and what is next | `STATUS.md` |

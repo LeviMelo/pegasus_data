@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/Galaxy/miniconda3/envs/pegasus/python.exe\" \"C:/Users/Galaxy/.claude/skills/development/scripts/arch.py\" edit-hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Users/Galaxy/miniconda3/envs/pegasus/python.exe\" \"C:/Users/Galaxy/.claude/skills/development/scripts/arch.py\" pre-hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}
