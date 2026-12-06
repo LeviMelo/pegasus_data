@@ -44,6 +44,21 @@ _SAFE = re.compile(r"[^A-Za-z0-9_.=-]+")
 #: Where a partition is staged while it is written: beside the system directories, so no glob over a family reaches it.
 STAGING_DIR = ".staging"
 
+#: The partition key (``year=0``, ``lake_partitions.year = 0``) of the records that have no year (an intake row whose
+#: period column is blank: FA-HUM's, the indicator files'). It is a place to keep them, never a year: no publication
+#: dates it, a period never selects it (`Lake.narrow`), an unfiltered read returns its rows, and every read gives them
+#: a null ``year`` (`_partitioning`), not 0.
+UNKNOWN_YEAR = 0
+
+
+def _partitioning(signature_level: bool) -> Any:
+    """The lake's Hive keys as a read gives them: ``schema_signature`` and ``uf`` as text, ``year`` as an integer that is
+    null in the `UNKNOWN_YEAR` partition. Declared rather than inferred: a read of that partition alone inferred a
+    column of type null, and a read of every year gave its rows the year 0."""
+    fields = [*([("schema_signature", pa.string())] if signature_level else []), ("uf", pa.string()), ("year", pa.int32())]
+    return ds.HivePartitioning(pa.schema(fields),
+                               null_fallback=str(UNKNOWN_YEAR))
+
 
 def _safe(part: str) -> str:
     return _SAFE.sub("_", str(part))
@@ -533,7 +548,7 @@ class Lake:
             base = base / f"schema_signature={_safe(schema_signature)}"
         if not base.exists():
             raise FileNotFoundError(f"no lake data at {base}")
-        return parquet.dataset(base, hive=True)
+        return parquet.dataset(base, partitioning=_partitioning(not schema_signature))
 
     # -------------------------------------------------- the catalog's list of partitions
 
@@ -546,9 +561,10 @@ class Lake:
         parts: Iterable[LakePartition], uf: str | Sequence[str] | None = None,
         years: Sequence[int] | range | None = None, schema_signature: str | None = None,
     ) -> list[LakePartition]:
-        """The partitions in the states and years asked (``None``: all of that axis)."""
+        """The partitions in the states and years asked (``None``: all of that axis). The records with no year
+        (`UNKNOWN_YEAR`) are in every year and in none: an axis of years never selects them, all years do."""
         ufs = None if uf is None else {str(u).upper() for u in ([uf] if isinstance(uf, str) else uf)}
-        wanted_years = None if years is None else {int(y) for y in years}
+        wanted_years = None if years is None else {int(y) for y in years} - {UNKNOWN_YEAR}
         return [
             p for p in parts
             if (ufs is None or p.uf.upper() in ufs)
@@ -582,7 +598,8 @@ class Lake:
         if not parts:
             raise FileNotFoundError("no lake partition is listed for this request")
         base = self.root.joinpath(*PurePosixPath(parts[0].relative_path).parts[:2])
-        return parquet.dataset([str(self.root / p.relative_path) for p in parts], hive=True, base=base)
+        return parquet.dataset([str(self.root / p.relative_path) for p in parts], partitioning=_partitioning(True),
+                               partition_base_dir=str(base))
 
     def columns_of(self, parts: Sequence[LakePartition]) -> tuple[str, ...]:
         """The columns a family's files carry (the first present listed file's schema), with the partition keys.
