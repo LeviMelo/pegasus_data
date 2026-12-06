@@ -51,3 +51,21 @@ file for several datasets (`store`) now registers `<file>#of=<SERIES>#year=<year
 
 A blank count is null, as the code has written it since round four; the edges and passengers added are ANAC's
 months published since the last build.
+
+## The re-encode's first run ended on a full disk
+
+`pegasus-data reencode-lake` on the home (PID 13104, `data/probes/migration/reencode.err`) probed all 358 families,
+then its rewrite workers died ten times. Each dead worker left its DuckDB sort in `lake/.staging/duckdb` (71 folders,
+34 GB), nothing swept them, and at 1.9 GB free the run ended on an I/O error with no report. Lake files are swapped in
+whole, so none was left half-written; the dead workers' `.reencode` temporaries stayed beside their targets. The sort
+of one 257 MB file (SIA-PA, MG 2016, 38.4 million rows) held 13 GB of spill when it was stopped after nine minutes.
+Why the workers died is not established: the log holds no trace of theirs.
+
+Changed (`persist/lake.py`): the spill of a process that no longer exists is removed before a new one is made and
+when a run starts, with the `.reencode` temporaries; a sort is admitted only when its spill (1.2 times the rows' size
+in memory) fits the free disk less 10 GiB beside those running, and one that fits no empty disk is named
+(`no_disk_for_sort`) and left; a file whose sort fails is named (`failed`) and left, and the run goes on; a worker
+enables `faulthandler`, so the next native death says where.
+
+Checked on the home with one family (`--family CNES_IN_d4d7af910d`, 3 workers, a dead process's spill folder planted):
+351 files rewritten, 10.46 MB to 7.61 MB (0.73; the probe said 0.74), 46 MB of debris swept, the planted folder gone.

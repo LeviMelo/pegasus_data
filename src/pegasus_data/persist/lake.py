@@ -1001,16 +1001,44 @@ def _spill_dir(path: Path) -> Path:
 
     base = path.parents[5] / STAGING_DIR / "duckdb"
     base.mkdir(parents=True, exist_ok=True)
+    _sweep_spill(base)
     return Path(tempfile.mkdtemp(prefix=f"{os.getpid()}-", dir=base))
 
 
+def _sweep_spill(base: Path) -> int:
+    """Remove the spill folders of processes that no longer exist, and say how many bytes they held. A worker that
+    dies leaves its sort on disk: ten dead pools left 34 GB and filled the disk (2026-12-06)."""
+    import shutil
+
+    import psutil
+
+    freed = 0
+    if not base.is_dir():
+        return 0
+    for folder in base.iterdir():
+        owner = folder.name.split("-", 1)[0]
+        if not folder.is_dir() or not owner.isdigit() or psutil.pid_exists(int(owner)):
+            continue
+        freed += sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())
+        shutil.rmtree(folder, ignore_errors=True)
+    return freed
+
+
 def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool = False,
-                   order: Sequence[str] | None = None, dictionary: Sequence[str] | None = None) -> dict[str, Any]:
+                   order: Sequence[str] | None = None, dictionary: Sequence[str] | None = None,
+                   spill_gb: int = 16) -> dict[str, Any]:
     """One partition file rewritten as the lake writes now (`reencode_lake`): ``{"state": "current" | "differing" |
     "rewritten" | "counted", "before", "after"}``. Runs in a worker process: a file is one task. ``closed`` writes the
     closed encoding (ADR-0238); a file already closed is current either way, never written back to the open one.
-    ``order``: a closed file's rows sorted so (its family's order, `persist.cluster`, ADR-0239), stamped in the file."""
+    ``order``: a closed file's rows sorted so (its family's order, `persist.cluster`, ADR-0239), stamped in the file.
+    ``spill_gb``: the disk its sort may take; a sort that needs more, or fails otherwise, is ``{"state": "failed",
+    "why"}`` and the file stays as it was."""
+    import faulthandler
     import json
+
+    import duckdb
+
+    faulthandler.enable()            # a worker that dies natively says where, in the run's log
 
     from ..normalize.engine import key_fields, record_key_sql
     from ..raw_text import META_KEY, choose, compacted_sql, quote
@@ -1037,7 +1065,7 @@ def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool
     spill = None
     if order:            # a sort beyond memory spills under the lake's staging directory, never the caller's folder
         spill = _spill_dir(path)
-        con.execute(f"SET temp_directory='{spill.as_posix()}'; SET max_temp_directory_size='16GiB'")
+        con.execute(f"SET temp_directory='{spill.as_posix()}'; SET max_temp_directory_size='{max(1, int(spill_gb))}GiB'")
     try:
         if keyed:
             fields = key_fields(names)
@@ -1091,9 +1119,16 @@ def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool
                                                  compacted.column(f"{n}__RAW").combine_chunks().cast(batch.schema.field(at).type))
                 groups.write(batch)
             groups.flush()
+        except (duckdb.Error, OSError) as error:      # the sort outgrew its disk, or the disk is full: the file stays
+            failed = f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"
+        else:
+            failed = ""
         finally:
             writer.close()
             source.close()
+        if failed:
+            temporary.unlink(missing_ok=True)
+            return {"state": "failed", "why": failed, "before": before}
         if pq.ParquetFile(temporary).metadata.num_rows != pq.ParquetFile(path).metadata.num_rows:
             temporary.unlink()
             raise RuntimeError(f"{path}: the re-encoded file does not hold the original's rows")
@@ -1236,6 +1271,9 @@ def _family_orders(root: Path, closing: Sequence[Any], workers: int) -> dict[str
 #: groups of about 850 bytes a row (2026-11-26)
 WORKER_BASE_BYTES = 300 * 2**20
 WORKER_GROUP_FACTOR = 1.5
+#: disk left free while sorts are admitted, and a sort's spill as a multiple of its rows' size in memory
+REENCODE_DISK_RESERVE_BYTES = 10 * 2**30
+SORT_SPILL_FACTOR = 1.2
 #: memory left free for the rest of the machine while workers are admitted
 REENCODE_RESERVE_BYTES = 2 * 2**30
 
@@ -1278,6 +1316,12 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
 
     root = Path(lake_dir)
     out = {"files": 0, "rewritten": 0, "kept_differing": 0, "bytes_before": 0, "bytes_after": 0}
+    if not dry_run:
+        # what dead workers of an earlier run left: their sorts, and the files they were writing
+        out["swept_bytes"] = _sweep_spill(root / STAGING_DIR / "duckdb")
+        for debris in root.rglob(".*.parquet.reencode"):
+            out["swept_bytes"] += debris.stat().st_size
+            debris.unlink(missing_ok=True)
     listed = catalog.query("SELECT relative_path, year, byte_size, row_count FROM lake_partitions "
                            "ORDER BY byte_size DESC, relative_path")
     if families:
@@ -1302,6 +1346,16 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
         per_row = int(choices.get(_family_of(root / rel), {}).get("arrow_bytes_per_row") or 1000)
         return int(WORKER_BASE_BYTES + WORKER_GROUP_FACTOR * min(int(r["row_count"] or group), group) * per_row)
 
+    def sort_disk(r: Any) -> int:
+        """The disk a file's sort takes: DuckDB sorts beyond its memory on disk, about the rows' size in memory (a
+        257 MB SIA file of 38 million rows held 13 GB of spill when it was stopped; 2026-12-06)."""
+        rel = str(r["relative_path"])
+        choice = choices.get(_family_of(root / rel), {}) if rel in closing else {}
+        if dry_run or not choice.get("order"):
+            return 0
+        return int(SORT_SPILL_FACTOR * int(r["row_count"] or 0) * int(choice.get("arrow_bytes_per_row") or 1000))
+
+    import shutil
     import sys
     import time
     from concurrent.futures.process import BrokenProcessPool
@@ -1309,7 +1363,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
     budget = available_memory() - REENCODE_RESERVE_BYTES
     by_rel = {str(r["relative_path"]): r for r in listed}
     pending = list(listed)
-    running: dict[Any, tuple[str, int]] = {}
+    running: dict[Any, tuple[str, int, int]] = {}       # the file, the memory and the disk its worker was admitted for
     tries: dict[str, int] = {}
     out["peak_workers"] = 0
     started = time.monotonic()
@@ -1319,30 +1373,48 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
             while pending and len(running) < workers:
                 r = pending[0]
                 n = need(r)
-                held = sum(b for _, b in running.values())
+                held = sum(b for _, b, _ in running.values())
                 free = available_memory() - REENCODE_RESERVE_BYTES
                 # memory the rest of the machine gives back widens the budget (half of what the workers hold is
                 # counted as not yet taken, since a worker reaches its row group's size only as it fills it)
                 budget = max(budget, free + held // 2)
                 if running and (held + n > budget or n > free):
                     break
-                pending.pop(0)
                 rel = str(r["relative_path"])
                 choice = choices.get(_family_of(root / rel), {}) if rel in closing else {}
+                # the disk: a sort is admitted when it fits beside those running; one that does not fit an empty
+                # disk is left as it is and named, never rewritten unsorted (its next run would write it twice)
+                disk = sort_disk(r)
+                room = shutil.disk_usage(root).free - REENCODE_DISK_RESERVE_BYTES - sum(d for _, _, d in running.values())
+                if disk and disk > room:
+                    if running:
+                        break
+                    pending.pop(0)
+                    out.setdefault("no_disk_for_sort", []).append(rel)
+                    continue
+                pending.pop(0)
                 running[pool.submit(_reencode_file, str(root / rel), dry_run, compression, rel in closing,
-                                    choice.get("order"), choice.get("dictionary"))] = (rel, n)
+                                    choice.get("order"), choice.get("dictionary"),
+                                    max(1, -(-disk // 2**30)))] = (rel, n, disk)
             out["peak_workers"] = max(out["peak_workers"], len(running))
             finished, _ = wait(list(running), timeout=30, return_when=FIRST_COMPLETED)
             broken = False
             for future in finished:
-                rel, _ = running.pop(future)
+                rel, _, _ = running.pop(future)
                 try:
                     done = future.result()
                 except BrokenProcessPool:
                     broken = True
-                    running[future] = (rel, 0)        # handled with the others the dead worker took down
+                    running[future] = (rel, 0, 0)     # handled with the others the dead worker took down
                     continue
+                except Exception as error:            # one file's failure never ends the lake's re-encode
+                    done = {"state": "failed", "why": f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"}
                 state = done["state"]
+                if state == "failed":
+                    out["files"] += 1
+                    out.setdefault("failed", []).append([rel, done.get("why")])
+                    print(f"failed, left as it was: {rel}: {done.get('why')}", file=sys.stderr, flush=True)
+                    continue
                 if state in ("absent", "current"):
                     continue
                 out["files"] += 1
@@ -1367,7 +1439,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
             if broken:
                 # a worker that dies (a native crash, memory) breaks the pool: the files it held are asked again on a
                 # fresh pool, and one that has died twice is left as it was and named
-                lost = [rel for rel, _ in running.values()]
+                lost = [rel for rel, _, _ in running.values()]
                 running.clear()
                 pool.shutdown(wait=False, cancel_futures=True)
                 pool = ProcessPoolExecutor(max_workers=workers)
