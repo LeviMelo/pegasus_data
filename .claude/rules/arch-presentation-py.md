@@ -15,3 +15,4 @@ paths:
 - **ADR-0084** How a result reads is one declarative step, applied last; the default reads "Masculino (1)" under "S: `src/pegasus_data/presentation.py` (`docs/decisions/ADR-0084-presentation-is-one-declarative-step.md`)
 - **ADR-0088** A code that means something only with another column is keyed by both; labels shed the codes embedde: `src/pegasus_data/presentation.py` (`docs/decisions/ADR-0088-a-code-that-needs-another-column-is-keyed-by-both.md`)
 - **ADR-0097** Rendering does its work once per distinct thing; a field's own codes come before a label reached thr: `src/pegasus_data/presentation.py` (`docs/decisions/ADR-0097-render-work-is-done-once-per-distinct-thing.md`)
+- **ADR-0264** An analysis answer types a column its files declare numeric: `src/pegasus_data/presentation.py` (`docs/decisions/ADR-0264-an-analysis-answer-types-a-column-its-files-declare-numeric.md`)

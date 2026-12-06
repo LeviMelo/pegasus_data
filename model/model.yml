@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: 828c7f04
+commit: d018bbcb
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -1039,6 +1039,9 @@ functions:
 - name: widest_filed
   in: _query_engine/readplan.py
   does: '``FIELD -> the widest any of these generations files it`` (the DBF header''s declared width, from the schema census), for the fields every ge'
+- name: declared_numbers
+  in: _query_engine/readplan.py
+  does: '``FIELD -> decimals`` for the fields every one of these generations that carries them declares numeric in its container''s header (a DBF ``N`'
 - name: require_known_columns
   in: _query_engine/readplan.py
   does: Raise :class:`MissingColumnError` for a column NO generation of the dataset carries.
@@ -3082,6 +3085,9 @@ functions:
 - name: to_number
   in: normalize/types.py
   does: 'THE numeric reader: a column of text or numbers as float64, null wherever the cell is not a number.'
+- name: declared_number
+  in: normalize/types.py
+  does: 'A text column its container declares numeric, as int64 (``decimals`` 0) or float64, and how many cells were lost: written, not blank, and no'
 - name: number
   in: normalize/types.py
   does: 'One value read as `to_number` reads a column (``"0,2"`` is 0.2): None where it is not a number.'

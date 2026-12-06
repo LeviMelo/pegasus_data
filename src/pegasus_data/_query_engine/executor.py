@@ -602,9 +602,47 @@ def query(
         state = table.column(CONDITION)             # row for row, set aside while the presentation reshapes the columns
         table = table.drop_columns([CONDITION])
     table = _presented(table, presentation, query_plan, resolved)
+    if getattr(presentation, "typed", False):
+        table = _typed_as_declared(table, report, query_plan, resolved)
     if state is not None:
         table = table.append_column(CONDITION, state)
     return (table, report) if return_report else table
+
+
+def _typed_as_declared(table: pa.Table, report: Any, query_plan: Any, settings: Settings) -> pa.Table:
+    """The answer with each column its files declare numeric as a number: int64, or float64 where the header declares
+    decimals. The type is the dataset's, not the period's: a column is typed only when every generation that carries
+    it declares it numeric (`readplan.declared_numbers`). A column with a label companion is a code and stays text. A
+    cell that is written and is not a number is null, never 0: the column's text is then kept beside it as
+    ``<name>_raw`` and the answer says how many."""
+    import warnings
+
+    from ..normalize.types import declared_number
+    from ..presentation import LABEL_SUFFIX
+    from .readplan import declared_numbers, resolve_family
+
+    retrieval = query_plan.retrieval
+    with shared_catalog(settings) as store:
+        declared = declared_numbers(
+            store, resolve_family(store, retrieval.system, retrieval.series, None, retrieval.edition))
+    names = set(table.column_names)
+    metadata = table.schema.metadata
+    for name in list(table.column_names):
+        decimals = declared.get(name.upper())
+        column = table.column(name)
+        if decimals is None or f"{name}{LABEL_SUFFIX}" in names or not pa.types.is_string(column.type):
+            continue
+        value, lost = declared_number(column, decimals)
+        at = table.column_names.index(name)
+        table = table.set_column(at, name, value)
+        if lost:
+            table = table.add_column(at + 1, f"{name}_raw", column)
+            note = (f"{name}: {lost:,} value(s) are written and are not a number; they are null here, and {name}_raw "
+                    "keeps the text as filed")
+            if isinstance(getattr(report, "warnings", None), list):
+                report.warnings.append(note)
+            warnings.warn(note, UserWarning, stacklevel=3)
+    return table.replace_schema_metadata(metadata) if metadata else table
 
 
 def _presented(table: pa.Table, presentation: Any, query_plan: Any, settings: Settings) -> pa.Table:

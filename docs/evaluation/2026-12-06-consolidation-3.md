@@ -101,3 +101,18 @@ Not covered: the missing column through `query()` (through `fetch` only); identi
 `labelpack.py`; the `replace=False` lake write other than through `publish`. No defect in `src/` was exposed.
 
 The suite after the round: 1,674 passed, 30 skipped, 0 failed on the merged tree, and the 14 guard tests after their merge.
+
+## Typed analysis answers (ADR-0264; working tree on `d018bbcb`)
+
+`present="analysis"` against `present="codes"` on the same held data, each typed column's sum and null count
+compared with `to_number` of the text as filed.
+
+| Call | Rows | Columns now numbers | Sums and nulls | Cells lost |
+|---|---|---|---|---|
+| SIH-RD AL 2019 | 177,680 | 36 (`VAL_TOT` float64, sum 204,786,689.26; `IDADE`, `DIAS_PERM` int64) | equal | 0 |
+| CNES-ST AL 2019-12 | 3,591 | 55 (`QTLEITP1` and the other counts) | equal | 0 |
+| SIA-PA AC 2016-03 | 65,848 | 8 (`PA_VALPRO`, `PA_VALAPR` and the other values) | equal | 0 |
+| SIM-DO AL 2019, SINASC-DN AL 2019 | 20,287; 49,803 | 0: their files declare every field as text | | |
+
+`MORTE`, `SEXO`, `MUNIC_RES`, `N_AIH`, `CEP` stay text. The link that reads its roles through the analysis form
+(`sih_deaths_to_sim`, RR 2019, deterministic) gives the same 1,190 pairs. The whole suite passes on it (run to the first failure; none).

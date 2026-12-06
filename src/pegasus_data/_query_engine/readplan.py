@@ -176,6 +176,34 @@ def widest_filed(store: CatalogStore, families: Sequence[Mapping[str, Any]]) -> 
     return store.memo(("widths", signatures), load_widths)
 
 
+def declared_numbers(store: CatalogStore, families: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """``FIELD -> decimals`` for the fields every one of these generations that carries them declares numeric in its
+    container's header (a DBF ``N`` or ``F`` field, from the schema census). A field one generation files as text is
+    left out: it has no one declared type. Declared by the publisher, never inferred from the values (ADR-0170)."""
+    signatures = tuple(sorted({str(f["schema_signature"]) for f in families}))
+    if not signatures:
+        return {}
+
+    def load_types() -> dict[str, int]:
+        numeric: dict[str, int] = {}
+        other: set[str] = set()
+        for start in range(0, len(signatures), 500):
+            chunk = signatures[start:start + 500]
+            marks = ",".join("?" for _ in chunk)
+            for row in store.query(
+                "SELECT DISTINCT field_name AS fld, type_code AS kind, decimals FROM schema_header_facts"
+                f" WHERE schema_signature IN ({marks})", chunk,
+            ):
+                name = str(row["fld"]).upper()
+                if str(row["kind"] or "").upper() in ("N", "F"):
+                    numeric[name] = max(numeric.get(name, 0), int(row["decimals"] or 0))
+                else:
+                    other.add(name)
+        return {name: decimals for name, decimals in numeric.items() if name not in other}
+
+    return store.memo(("declared numbers", signatures), load_types)
+
+
 def require_known_columns(
     store: CatalogStore, system: str, series: str | None, dataset_families: Sequence[Mapping[str, Any]],
     columns: Sequence[str], *, exempt: frozenset[str] = frozenset(),

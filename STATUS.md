@@ -40,8 +40,8 @@ generates (second implementations owed, elements no check covers, names other pr
    cohort engine chosen by measurement, life tables for excess mortality.
 2. **The read and write paths** (ADR-0263; `docs/evaluation/2026-12-06-consolidation-3.md`). Done: labels as
    dictionaries, the publication first in the cluster order, the DBC inflate in chunks, linkage levels, rates. Left:
-   typed columns in the analysis presentation from declared types (the DBF header's `N`, the roles' kinds; a column
-   with a codelist stays text, an unparsed value is null and counted); a year's read still spends about 12 s on
+   analysis columns typed from the roles' kinds where the header declares text (ADR-0264 types what the header
+   declares numeric); a year's read still spends about 12 s on
    codelist selection and per-group lookups; a link peaks above 3 GB for one small state and most probabilistic
    time is `probabilistic._distributions_stream`; closed lake files re-sort to the new order only at a re-encode.
 3. **Stronger guards**: 15 of 21 principle guards passed a broken rule
@@ -61,7 +61,7 @@ Each is a call that answers wrong or a gap in a built mechanism; questions about
 | defect | what happens | wanted |
 |---|---|---|
 | `query("SIM-DO", AL, "2019-03")` | the year's 20,287 rows with a warning ("source publishes annual data; the enclosing publication is returned"): no decision records why | the month's rows by the event-date role the dataset declares, the file's year still named |
-| `query(present="analysis")` | 184 of 188 SIH-RD columns are text: typing waits on catalog profiles this home does not hold | numbers and dates typed from the roles' declared kinds, the raw text kept |
+| `query(present="analysis")` on SIM-DO, SINASC | their files declare every field as text, so no column is typed (ADR-0264 types what a header declares numeric) | numbers and dates typed from the roles' declared kinds, the raw text kept |
 | intake files published per state land under `uf=BR` (ANS TISS, ICB, BB) | the state is only in the file name; `query(geography=<state>)` refuses them; `info` says so (71aabe05) | land each `across: uf` unit in its state's partition, record its state; move the about 3,600 held TISS files when no session reads ANS |
 | `sih_admissions_to_sim` pass 2 | keys on discharge day = death day exactly, plus facility; a death filed the day after discharge with a namesake in the year is lost (AL 2019 I21: 2 of 108 in-hospital deaths) | a one-day tolerance, or the ambiguity resolved by facility |
 | municipality codes differ across products | int or string, 6 or 7 digits, by product; a join on the code as filed can lose rows (sex has one coding since 2026-12-06: a cube's category stratum) | one municipality code form across cube outputs |

@@ -46,6 +46,10 @@ class Presentation:
     companions: bool = False
     #: Drop every label: raw codes as filed.
     codes_only: bool = False
+    #: A column every generation's file declares numeric, and no codelist labels, is a number (int64, or float64
+    #: where decimals are declared), not text; a written cell that is not a number is null, with the text kept
+    #: as ``<column>_raw``.
+    typed: bool = False
 
 
 PRESETS: dict[str, Presentation] = {
@@ -53,7 +57,7 @@ PRESETS: dict[str, Presentation] = {
     "readable": Presentation(),
     # Codes as filed, with each label as a companion column: for analysis code
     # that joins, groups and filters on codes.
-    "analysis": Presentation(names="{code}", companions=True),
+    "analysis": Presentation(names="{code}", companions=True, typed=True),
     # Only labels; the codes are gone from the cells (still in the headers).
     "labels": Presentation(values="{label}", unlabelled="{code} (?)", names="{name}"),
     # Nothing decoded: the records exactly as DATASUS filed them.

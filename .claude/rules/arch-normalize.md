@@ -22,3 +22,4 @@ paths:
 - **ADR-0124** A record's identity is the hash of its own fields, numbered for exact duplicates within its file: `src/pegasus_data/normalize/engine.py` (`docs/decisions/ADR-0124-record-identity-is-a-content-key-numbered-for-duplicates.md`)
 - **ADR-0231** the record key is computed on read, not stored in the lake: `src/pegasus_data/normalize/engine.py` (`docs/decisions/ADR-0231-the-record-key-is-computed-not-stored.md`)
 - **ADR-0261** Fifty-one copies of a job moved to their homes, and the four answers that changed: `src/pegasus_data/normalize/time.py`, `src/pegasus_data/normalize/types.py` (`docs/decisions/ADR-0261-fifty-one-copies-moved-to-their-homes-and-the-four-answers-that-changed.md`)
+- **ADR-0264** An analysis answer types a column its files declare numeric: `src/pegasus_data/normalize/types.py` (`docs/decisions/ADR-0264-an-analysis-answer-types-a-column-its-files-declare-numeric.md`)

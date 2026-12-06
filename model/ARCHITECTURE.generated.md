@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit 828c7f04). Do not edit: change the model.
+Generated from the model (commit d018bbcb). Do not edit: change the model.
 
 ## Parts
 
@@ -139,7 +139,7 @@ Generated from the model (commit 828c7f04). Do not edit: change the model.
 - `geography.py`: Supramunicipal geography: which region a municipality belongs to. (11 decisions)
 - `labelpack.py`: The label layer, distilled small enough to ship. (8 decisions)
 - `lookups.py`: Code -> label lookups: the reference tables a rendered column is decoded with. (9 decisions)
-- `normalize/`: Records into typed columns: engine.py (vectorised normalisation driven by the ledger; MissingColumnError), types.py (to_number, cast_numeric), time.py (the one period module: competencia arithmetic, date readers, epidemiological weeks), geo.py (6- and 7-digit municipality codes, check digit). (8 decisions)
+- `normalize/`: Records into typed columns: engine.py (vectorised normalisation driven by the ledger; MissingColumnError), types.py (to_number, cast_numeric), time.py (the one period module: competencia arithmetic, date readers, epidemiological weeks), geo.py (6- and 7-digit municipality codes, check digit). (9 decisions)
 - `ontology.py`: The data ontology: what the systems and datasets ARE, and how the crawl binds to them. (2 decisions)
 - `registry.py`: Registries (establishments, units, teams) from DATASUS's own current kit (ADR-0086). (5 decisions)
 - `semantics/`: Meaning: harvest (tabkit, cnv_parser, def_parser, defnames, pdf_harvest), dictionary.py (merge by authority), curation.py (loads curation/, read_yaml), schema.py (each curation file's declared keys, ADR-0223), label_bindings.py (decide, the one label decision, ADR-0082), bindings.py, ledger.py, relations.py, column_roles.py, event_types.py, categories.py, editions.py, epoch.py, grids.py, through.py, code_structures.py, coverage.py, gaps.py, icd.py, intake_declarations.py, reference.py. (71 decisions)
@@ -151,7 +151,7 @@ Generated from the model (commit 828c7f04). Do not edit: change the model.
 - `_availability.py`: When a column existed — as distinct from when it was filled in. (1 decisions)
 - `_dictionary.py`: The dictionary for a fetched table: what each column is, in English.
 - `_explore.py`: What is on DATASUS — answered without downloading anything. (1 decisions)
-- `_query_engine/`: ``query()`` and ``plan()``: source intent before source mechanics. (14 decisions)
+- `_query_engine/`: ``query()`` and ``plan()``: source intent before source mechanics. (15 decisions)
 - `api.py`: The lake doors behind query(): the Catalog facade, describe, load, scan, export, open_lake (with lake_holdings), read_lake, write_table, load_population, load_reference. (3 decisions)
 - `build.py`: Build stages: normalise into the lake, ingest denominators, ingest the API. (10 decisions)
 - `conditions.py`: Record conditions: a topic that is a CONDITION on a record's typed fields, written on roles (ADR-0193). (4 decisions)
@@ -160,7 +160,7 @@ Generated from the model (commit 828c7f04). Do not edit: change the model.
 - `intake.py`: Intake of the sources that are not on the DATASUS FTP: one mechanism, declared (ADR-0162). (12 decisions)
 - `pipeline.py`: Stage orchestration: each stage is independently runnable, resumable, idempotent. (1 decisions)
 - `population_extension.py`: A population series carried past its last published year by another series' growth, as ``curation/populations.yml`` declares it (``builder: extended``, ``extends:``; ADR-0252). (1 decisions)
-- `presentation.py`: How a result is shown: one declarative step, applied last (ADR-0084). (3 decisions)
+- `presentation.py`: How a result is shown: one declarative step, applied last (ADR-0084). (4 decisions)
 - `providers.py`: What the query planner says of the resources a route requires (``curation/joins.yml`` ``requires:``).
 - `render_groups.py`: One vintage-scoped rendering operation, shared by every public reader. (5 decisions)
 - `representations.py`: Choose one physical representation for each logical publication of one edition. (10 decisions)
@@ -285,4 +285,4 @@ Generated from the model (commit 828c7f04). Do not edit: change the model.
 - **The semantic build**: semantics/ -> labelpack.py -> persist/
 - **Aggregates and the frontend**: _aggregate.py -> cubes.py -> serve/
 
-Log: 263 decisions; 253 are in force and name a file that exists.
+Log: 264 decisions; 254 are in force and name a file that exists.

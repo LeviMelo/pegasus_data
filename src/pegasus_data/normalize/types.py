@@ -93,6 +93,21 @@ def to_number(column: pa.Array | pa.ChunkedArray | ds.Expression, *, signed: boo
     return cleaned.cast(pa.float64()) if on_scan else pc.cast(cleaned, pa.float64())
 
 
+def declared_number(column: pa.Array | pa.ChunkedArray, decimals: int) -> tuple[pa.Array | pa.ChunkedArray, int]:
+    """A text column its container declares numeric, as int64 (``decimals`` 0) or float64, and how many cells were
+    lost: written, not blank, and not a number of that form. A lost cell is null, never 0; a blank is null and not
+    lost. An integer is read from its digits, not through a float, so 18 digits stay exact."""
+    text = pc.utf8_trim_whitespace(pc.cast(column, pa.string()))
+    written = pc.fill_null(pc.not_equal(text, ""), False)
+    if decimals > 0:
+        value = to_number(text)
+    else:
+        whole = pc.fill_null(pc.match_substring_regex(text, r"^-?\d{1,18}$"), False)
+        value = pc.cast(pc.if_else(whole, text, pa.scalar(None, pa.string())), pa.int64())
+    lost = pc.sum(pc.cast(pc.and_(written, pc.is_null(value)), pa.int64())).as_py() or 0
+    return value, int(lost)
+
+
 def number(text: object, *, signed: bool = True, fraction: bool = True) -> float | None:
     """One value read as `to_number` reads a column (``"0,2"`` is 0.2): None where it is not a number."""
     return to_number(pa.array([None if text is None else str(text)], pa.string()), signed=signed, fraction=fraction)[0].as_py()
