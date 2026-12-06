@@ -338,9 +338,11 @@ def _field_from_records(name: str, spec: dict[str, Any], plan: dict[str, Any], y
     from .cubes import cube
 
     # a field that names no years is read on the years its dataset publishes (SRAG's notifications)
-    declared = (_years(spec["years"]) if str(spec.get("years") or "").strip()
-                else sorted({int(r["year"]) for r in explore(plan["dataset"]).as_dict()["rows"] if r.get("year")}))
-    periods = [y for y in (years or declared) if y in declared]
+    published = sorted({int(r["year"]) for r in explore(plan["dataset"]).as_dict()["rows"] if r.get("year")})
+    declared = _years(spec["years"]) if str(spec.get("years") or "").strip() else published
+    # a declared year the source has no record of is an empty year of the field, not a refusal: the cube refuses a
+    # request made only of such years (yellow fever's file has no case in 2012, a year inside its declared span)
+    periods = [y for y in (years or declared) if y in declared and y in published]
     columns = [c for c, _ in plan["strata"]]
     if periods:
         table = cube(plan["source"], periods=periods, grain=plan["grain"], by=columns, where=plan["where"],
@@ -746,6 +748,11 @@ def _write_by_year(table: pa.Table, name: str, settings: Any, prune: bool = Fals
     return table.num_rows
 
 
+class NoDataForYears(ValueError):
+    """None of the years asked of a field has data (`load_field`): a refusal, so that an empty table never reads as a
+    field with no value. A builder counting year by year takes it as an empty year."""
+
+
 def load_field(name: str, *, years: list[int] | int | None = None, settings: Any = None) -> pa.Table:
     """One field as (municipality, year, value, status, unit), from the lake. A field declared ``level: N3`` (the PNS's) is
     published by state: its rows are (uf, uf_abbr, year, value, status, unit), with ``lower``, ``upper`` and ``cv`` where it
@@ -766,7 +773,7 @@ def load_field(name: str, *, years: list[int] | int | None = None, settings: Any
     spec = declared_fields()[name]
     declared = _years(spec["years"]) if str(spec.get("years") or "").strip() else None
     if wanted and declared is not None and not any(y in declared for y in wanted):
-        raise ValueError(f"field {name!r} holds no data for {wanted}; it holds {declared}")
+        raise NoDataForYears(f"field {name!r} holds no data for {wanted}; it holds {declared}")
     if wanted and declared is not None:
         wanted = [y for y in wanted if y in declared] or wanted
     table = _load_field(name, spec, wanted, settings)
@@ -775,7 +782,7 @@ def load_field(name: str, *, years: list[int] | int | None = None, settings: Any
         if absent := [y for y in (years if isinstance(years, list) else wanted) if y not in got]:
             held = _held_years(name, spec, settings)
             if not got:   # none of the years asked: an empty table would read as a field with no value
-                raise ValueError(f"field {name!r} holds no data for {absent}; it holds {held if held else 'no year'}")
+                raise NoDataForYears(f"field {name!r} holds no data for {absent}; it holds {held if held else 'no year'}")
             # some held: the table answers those, and the years without data are named, never silently missing
             import warnings
 

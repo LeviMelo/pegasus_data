@@ -83,13 +83,20 @@ def _sheet(documentation: Path, pattern: str, sheet_name: Any = 0) -> Any:
 RECORD_SHEETS = {"Amostra_Domicilios": "DOMI", "Amostra_Pessoas": "PESS", "Amostra_Emigracao": "EMIG", "Amostra_Mortalidade": "MORT"}
 
 
-def record_layouts(root: str | Path | None = None) -> dict[str, dict[str, Any]]:
+def record_layouts(root: str | Path | None = None, *, fetch: bool = True) -> dict[str, dict[str, Any]]:
     """The documentation's own layout of each record file of the sample (``Layout/Layout_microdados_Amostra.xls`` in
     ``Documentacao.zip``, one sheet per record type): ``{file stem: {"width": the last position, "variables": {name: (first, last,
     description)}, "fields": {name: {"integer": digits before the implied decimal point, "decimals": digits after it, "type":
     the sheet's TIPO (A alphanumeric, C categorical, N numeric), "text": the NOME cell as written, line breaks and code list
-    included}}}}``. A record line is ``width`` characters and a line break. Reads the held documentation only."""
+    included}}}}``. A record line is ``width`` characters and a line break. The documentation is downloaded once when the home
+    does not hold it (an intake landing the records on a fresh home had no layout to read them by); ``fetch=False`` reads the
+    held documentation only and raises FileNotFoundError without it (a listing of what is held)."""
     documentation = _directory(root, "census2010_microdata") / "Documentacao.zip"
+    if fetch and not documentation.is_file():
+        from ..transport import download
+
+        documentation.parent.mkdir(parents=True, exist_ok=True)
+        download(SOURCE + "Documentacao.zip", documentation, timeout=3600)
     out: dict[str, dict[str, Any]] = {}
     for stem, sheet_name in RECORD_SHEETS.items():
         sheet = _sheet(documentation, r"layout_microdados_amostra\.xls$", sheet_name=sheet_name)

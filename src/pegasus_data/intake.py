@@ -2151,7 +2151,15 @@ def build_source(settings: Any, source: str, names: list[str] | None = None, yea
         report["unparsed"] = unparsed
     # Every intake field is a records cube or a view of the landed records (ADR-0217): building it is reading it once
     # through `load_field`, which keeps the cube under lake/cubes by its data's fingerprint; nothing is copied to lake/fields.
-    from .fields import _years, declared_fields, intake_cube, load_field, margins_view, rows_view
+    from .fields import (
+        NoDataForYears,
+        _years,
+        declared_fields,
+        intake_cube,
+        load_field,
+        margins_view,
+        rows_view,
+    )
 
     declared = declared_fields()
     for name in fields:
@@ -2181,13 +2189,22 @@ def build_source(settings: Any, source: str, names: list[str] | None = None, yea
                 total = (total or 0.0) + float(pc.sum(part.column("value")).as_py() or 0)
                 del part
         else:
+            # a declared year the landed records have nothing of is an empty year, said in the report: asked alone,
+            # `load_field` refuses it (yellow fever's file has no case in 2012, inside its declared span)
+            empty: list[int] = []
             for year in wanted:
-                table = load_field(name, years=[year], settings=settings)
+                try:
+                    table = load_field(name, years=[year], settings=settings)
+                except NoDataForYears:
+                    empty.append(year)
+                    continue
                 rows += table.num_rows
                 if "value" in table.column_names:
                     total = (total or 0.0) + float(pc.sum(table.column("value")).as_py() or 0)
                 del table
         report[name] = {"rows": rows, "total": total, "cube": True}
+        if not (plan is not None and plan["grain"] == "month" and months) and empty:
+            report[name]["empty_years"] = empty
     return report
 
 

@@ -342,10 +342,7 @@ capabilities:
     home: [semantics/curation.py]
     detect: '\byaml\.(safe_)?load\('
     witness: [spec = yaml.safe_load(handle)]
-    debts:
-      - scripts/draft_column_roles.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/harvest_codes.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
-      - scripts/reorganize_curation.py   # maintainer script written before scripts/ was scanned (2026-12-06); held to new lines only
+    debts: []
     not_the_job:
       - scripts/check_docs.py   # :85, :87 read model/model.yml and model/overlay.yml (the architecture model, not a curation file); the check runs without importing the package
   ask-the-machine-how-much-memory-is:

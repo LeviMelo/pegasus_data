@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: 35e7f558
+commit: 7ca9b410
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -3829,6 +3829,9 @@ functions:
 - name: load_yaml_text
   in: semantics/curation.py
   does: YAML text, parsed by libyaml's safe loader when it is installed (the pure-Python one is ~10x slower).
+- name: dump_yaml_text
+  in: semantics/curation.py
+  does: 'A curation document as YAML text, in the keys'' own order and with accents as written: what a maintainer script writes a curation file with.'
 - name: harvested_field
   in: semantics/curation.py
   does: The form's own documentation of a column (`_harvested_fields`), if its dictionary was harvested.

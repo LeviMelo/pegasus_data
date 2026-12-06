@@ -345,9 +345,15 @@ def holdings(settings: Any | None = None, *, root: str | Path | None = None) -> 
             # fixed-width records: the layout sheets of the held documentation name and describe every variable
             from .sources.census_commuting import record_layouts
 
-            layouts = record_layouts(root=root)
-            described = described | {_norm(v) for lay in layouts.values() for v in lay["variables"]}
-            describer = "; ".join(filter(None, [describer, "layout:Layout_microdados_Amostra.xls (Documentacao.zip)"]))
+            try:
+                layouts = record_layouts(root=root, fetch=False)
+            except FileNotFoundError:
+                # a listing of what is held does not fail, nor download, for a document that is not held
+                notes.append("Documentacao.zip is not held: the record layouts are not read "
+                             "(an intake of the census records fetches it)")
+            else:
+                described = described | {_norm(v) for lay in layouts.values() for v in lay["variables"]}
+                describer = "; ".join(filter(None, [describer, "layout:Layout_microdados_Amostra.xls (Documentacao.zip)"]))
         h = Holding(f"registries/{path.name}", "intake source" if describer and describer.startswith("intake:")
                     else "registry", describer, _store_variables(raw, notes, built_parquet=built, layouts=layouts), described, notes,
                     _opaque(notes))

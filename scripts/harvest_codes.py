@@ -34,8 +34,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import pdfplumber
-import yaml
 
+from pegasus_data.semantics.curation import dump_yaml_text
 from pegasus_data.textenc import fold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -484,7 +484,7 @@ def main() -> int:
         )
         body = {"system": system, "series": {s: dict(sorted(t.items())) for s, t in sorted(tables.items())}}
         out = OUT_DIR / f"{system.lower()}.yml"
-        out.write_text(header + yaml.safe_dump(body, allow_unicode=True, sort_keys=False, width=100), encoding="utf-8")
+        out.write_text(header + dump_yaml_text(body, width=100), encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT)}")
     return 0
 

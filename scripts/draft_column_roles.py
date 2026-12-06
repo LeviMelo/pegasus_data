@@ -34,10 +34,8 @@ import sqlite3
 import sys
 from pathlib import Path
 
-import yaml
-
 from pegasus_data.config import label_build_catalog
-from pegasus_data.semantics.curation import harvested_field, read_yaml
+from pegasus_data.semantics.curation import dump_yaml_text, harvested_field, read_yaml
 from pegasus_data.textenc import fold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -310,7 +308,7 @@ def main() -> int:
         target = OUT / f"{dataset}.yml"
         if target.exists():
             target = OUT / f"{dataset}.draft.yml"
-        target.write_text(yaml.safe_dump(body, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")
+        target.write_text(dump_yaml_text(body, width=110), encoding="utf-8")
         print(f"{target.name}: {len(body['columns'])} columns")
     return 0
 

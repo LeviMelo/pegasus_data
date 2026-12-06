@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit 35e7f558). Do not edit: change the model.
+Generated from the model (commit 7ca9b410). Do not edit: change the model.
 
 ## Parts
 
@@ -222,7 +222,7 @@ Generated from the model (commit 35e7f558). Do not edit: change the model.
 | make an HTTP request (retries, pacing, resume, the browser agent) | transport.py |  | 0 |
 | open an FTP connection | discovery/ftp_client.py |  | 0 |
 | fold a name for comparison (accents, case, hyphens) | textenc.py |  | 0 |
-| read a curation YAML | semantics/curation.py |  | 3 |
+| read a curation YAML | semantics/curation.py |  | 0 |
 | ask the machine how much memory is free (admission, floors) | decode/admission.py, duckdb_session.py |  | 0 |
 | put a finished file in place of another (a reader may hold the old one: Windows refuses) | persist/staging.py |  | 0 |
 | read a dataset: query() is the one public door; fetch, load and scan are internal engines (ADR-0073) | _query_engine/executor.py |  | 0 |

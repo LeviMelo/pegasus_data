@@ -55,3 +55,23 @@ A home needs nothing: the folders stay, the reads change.
 The catalog's first open is now one at a time in a process (`catalog/store.py`). Eight threads opening one fresh
 catalog, ten times, failed 0 of 10 before the change and 0 of 10 after: the race the intake met (above) was not
 reproduced at the store itself, so the lock is a guard by construction, not a measured fix.
+
+## Two landings that failed on a fresh home
+
+| Command, fresh scratch home | Before | After |
+|---|---|---|
+| `pegasus-data intake yellow_fever_humans` | records landed, then `LookupError: FA-HUM publishes none of the years [2012]` | cases 1,084 rows, total 2,904 (2,912 records less 8 unplaced), `empty_years` [2012]; deaths 634 rows, total 1,067, `empty_years` [2012, 2013, 2014] |
+| `pegasus-data intake census2010_domicilios --years 2010 --unit RR` | `FileNotFoundError .../Documentacao.zip` | the documentation is fetched once; 16,314 rows landed |
+
+A declared year the records have nothing of is an empty year of the field, said in the intake's report; `load_field`
+still refuses a request made only of such years (`NoDataForYears`, a `ValueError`).
+
+## The scripts' debts
+
+56 places under `scripts/` did a job beside its home; 5 remain. Fifteen one-off study scripts whose results are
+recorded were removed, the others call the home (`duckdb_session.connect`, `curation.read_yaml`, `archives`,
+`transport`, `textenc.fold`, `normalize.time`, `kept.write_atomic`, and `curation.dump_yaml_text`, new, for the
+three that write curation). Left: three branches on a system's name (a fact to move into curation), a bank code
+padded to its three digits, and `verify_distribution.py`, which runs on the standard library alone. Build scripts
+were parsed, not run.
+

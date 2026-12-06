@@ -464,6 +464,12 @@ def load_yaml_text(text: str) -> Any:
     return yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))  # noqa: S506 - a safe loader
 
 
+def dump_yaml_text(body: Any, *, width: int = 100) -> str:
+    """A curation document as YAML text, in the keys' own order and with accents as written: what a maintainer script
+    writes a curation file with."""
+    return str(_require_yaml().safe_dump(body, allow_unicode=True, sort_keys=False, width=width, default_flow_style=False))
+
+
 #: Set once a process has removed the pickles of the layout before one directory per file.
 _YAML_CACHE_SWEPT = False
 

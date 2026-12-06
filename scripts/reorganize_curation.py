@@ -44,7 +44,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pegasus_data.ontology import Ontology  # noqa: E402
-from pegasus_data.semantics.curation import load_yaml_text, read_yaml  # noqa: E402
+from pegasus_data.semantics.curation import dump_yaml_text, load_yaml_text, read_yaml  # noqa: E402
 
 ROOT = Path("src/pegasus_data/curation/variables")
 
@@ -81,7 +81,6 @@ def main() -> None:
     ap.add_argument("--apply", action="store_true", help="write; otherwise dry-run")
     args = ap.parse_args()
 
-    import yaml
 
     onto = Ontology.load()
     conn = sqlite3.connect(f"file:{args.catalog}?mode=ro", uri=True)
@@ -191,9 +190,7 @@ def main() -> None:
         lines.append("")
         lines.append("variables:")
         body_doc = dict(sorted(items))
-        dumped = yaml.safe_dump(
-            body_doc, allow_unicode=True, sort_keys=False, width=79, default_flow_style=False
-        )
+        dumped = dump_yaml_text(body_doc, width=79)
         lines.extend("  " + ln if ln.strip() else "" for ln in dumped.split("\n"))
         (folder / f"{slug}.yml").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 

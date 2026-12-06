@@ -1,18 +1,15 @@
 # pegasus_data: status
 
-Generated from the model, the log and the open work (commit 35e7f558). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
+Generated from the model, the log and the open work (commit 7ca9b410). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
 
-## Debts: 9 places where a pattern finds a job done beside its home
+## Debts: 6 places where a pattern finds a job done beside its home
 
 A pattern matches text, so each is a candidate until read: a real second implementation stays here until it is moved; a help text or a name that only mentions the job goes to the capability's `not_the_job`.
 
 - `intake.py`: "read a number written as text (decimal comma or point, optio" (13 decisions name its component)
 - `scripts/verify_distribution.py`: "open an archive (zip, RAR, 7z, tar, LHA)" (0 decisions name its component)
-- `scripts/reorganize_curation.py`: "read a curation YAML" (0 decisions name its component)
 - `scripts/propose_missing.py`: "branch on a system's name in code (forbidden by PRIN-data-fa" (0 decisions name its component)
 - `scripts/linkage_study.py`: "branch on a system's name in code (forbidden by PRIN-data-fa" (0 decisions name its component)
-- `scripts/harvest_codes.py`: "read a curation YAML" (0 decisions name its component)
-- `scripts/draft_column_roles.py`: "read a curation YAML" (0 decisions name its component)
 - `scripts/draft_column_roles.py`: "branch on a system's name in code (forbidden by PRIN-data-fa" (0 decisions name its component)
 - `scripts/build_banks.py`: "pad or strip a code to another width (forbidden by PRIN-exac" (0 decisions name its component)
 
