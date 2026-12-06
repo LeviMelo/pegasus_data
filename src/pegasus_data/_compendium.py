@@ -355,6 +355,12 @@ CREATE TABLE link_passes (
 );
 -- Every stored run (linkage.store.runs), with what its verdict was judged on (engine.judge: the chance rate's 95%
 -- upper bound against the strongest held-out validation, bands in links.yml `verdict`).
+CREATE TABLE link_verdict_bands (   -- links.yml `verdict` (fixed before any result, ADR-0107): a run is in a band when
+  band              TEXT PRIMARY KEY, -- viable | caution; below caution it is not viable
+  chance_upper95_max REAL,            -- its chance rate's 95% upper bound is at most this (%)
+  held_out_min      REAL,             -- and its strongest held-out agreement at least this (%)
+  min_compared      INTEGER           -- a held-out validation counts only when it compares at least this many pairs
+);
 CREATE TABLE link_runs (
   link        TEXT REFERENCES links(name),
   file        TEXT,                   -- the run's report under lake/links/<link>/
@@ -2015,7 +2021,7 @@ def _write_roles(db: sqlite3.Connection, report: CompendiumReport) -> None:
 def _write_links(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport) -> None:
     """Each declared link with its sides, persons, control, held-out checks and passes (``links.yml`` through
     ``load_links``), and every stored run (``linkage.store.runs``) with the figures its verdict was judged on."""
-    from .linkage.engine import load_links, raw_links, strongest_held_out
+    from .linkage.engine import load_links, min_compared, raw_links, strongest_held_out, verdict_bands
     from .linkage.store import links_dir
     from .linkage.store import runs as stored_runs
 
@@ -2052,6 +2058,9 @@ def _write_links(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport
                          json.dumps(validations, ensure_ascii=False, default=str) if validations else None,
                          body.get("left_records"), body.get("right_records"), body.get("pairs"), body.get("linked_share")))
     db.executemany(f"INSERT OR REPLACE INTO link_runs VALUES ({','.join('?' * 17)})", run_rows)
+    floor = min_compared()
+    db.executemany("INSERT INTO link_verdict_bands VALUES (?,?,?,?)",
+                   [(band, chance, held, floor) for band, (chance, held) in zip(("viable", "caution"), verdict_bands(), strict=True)])
     report.rows.update(links=len(rows), link_passes=len(passes), link_runs=len(run_rows))
 
 
