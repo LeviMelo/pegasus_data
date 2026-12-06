@@ -90,7 +90,15 @@ One fresh process per call, held data, pairs compared as a set and the whole sum
 The provenance columns leave once `_id` is computed; duplicates are numbered only among keys that repeat;
 `validate` copies the linked records, not each side; the random pairs' modulus is unsigned (DuckDB computed it in
 HUGEINT, 60 times slower; the 10 million pairs are the same); a comparison's level is computed once per distinct
-combination in a batch. These figures were taken before the widths change above, which is about 900 MiB of them.
+combination in a batch. These figures were taken before the widths change above. With it, on `0dfc254e`
+(`link_probe.py`, one fresh process each, the partner's role table cached, pairs as above):
+
+| Call | Seconds | Peak MiB |
+|---|---|---|
+| RR 2019 deterministic | 11.3 | 1,003 |
+| RR 2019 probabilistic | 21.2 | 1,215 |
+| BA 2019 deterministic | 18.5 | 1,076 |
+| BA 2019 probabilistic | 40.2 | 1,291 |
 
 ## An intake unit published per state lands under its state (`intake.py`)
 

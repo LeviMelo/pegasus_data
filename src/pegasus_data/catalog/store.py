@@ -468,6 +468,10 @@ def close_shared() -> None:
         _retire(store)
 
 
+#: Serialises the first open of a catalog (`CatalogStore._open`).
+_OPENING = threading.Lock()
+
+
 class CatalogStore:
     """A connection to the catalog database.
 
@@ -499,6 +503,13 @@ class CatalogStore:
         self._shared_key: str | None = None
         self._identity: tuple[int, int] | None = None
         self._retired = False
+        with _OPENING:
+            self._open(read_only)
+
+    def _open(self, read_only: bool) -> None:
+        """Seed, connect and migrate. One at a time in a process: two threads opening a catalog that does not exist
+        yet both installed the seed and set the journal mode, and one failed with "database is locked" after its
+        unit's files were already in the lake (a fresh home landing two intake units, 3 of 16 runs; 2026-12-06)."""
         if not self.path.exists():
             # A catalog that does not exist yet starts from the shipped seed:
             # what the tree is and what it means (ADR-0067, catalog/seed.py).

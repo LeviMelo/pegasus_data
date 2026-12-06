@@ -17,7 +17,7 @@ from typing import Any
 
 from ..catalog.store import CatalogStore
 from ..normalize.engine import MissingColumnError
-from ..persist.lake import Lake, LakePartition, listed_partitions
+from ..persist.lake import UNKNOWN_YEAR, Lake, LakePartition, listed_partitions
 from ..semantics.curation import system_spellings
 from ..view import COMPANION_SUFFIXES
 from .coverage import declared_widths, one_reading
@@ -317,6 +317,15 @@ def plan_lake_read(
     # of the directory: only the generations with a partition in the states and years asked are opened, and a file
     # the catalog does not list is never read.
     ids = {str(f["family_id"]) for f in families}
+    if years:
+        held = listed_partitions(store, sorted(ids))
+        undated = [p for p in Lake.narrow((p for fam in sorted(ids) for p in held.get(fam, ())), uf or None, None)
+                   if p.year == UNKNOWN_YEAR]
+        if undated:
+            notes = [*notes, (
+                f"{system}.{series or ''}: {len(undated)} partition(s) hold records with no year; a period does "
+                "not read them, a query with no period does"
+            )]
     if partitions is None:
         listed = listed_partitions(store, sorted(ids))
         asked = Lake.narrow((p for fam in sorted(ids) for p in listed.get(fam, ())), uf or None, years or None)

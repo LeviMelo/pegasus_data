@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit 0dfc254e). Do not edit: change the model.
+Generated from the model (commit 9fef5056). Do not edit: change the model.
 
 ## Parts
 
@@ -123,10 +123,10 @@ Generated from the model (commit 0dfc254e). Do not edit: change the model.
 - `acquire/`: Downloads into the content-addressed blob store: cache.py (the store, sha256_file), fetcher.py (bounded concurrent downloads, unchanged files skipped; an FTP failure falls back to the mirror, recorded as mirror:<url>, ADR-0122). (6 decisions)
 - `catalog/`: The SQLite catalog, the only memory: store.py (CatalogStore: migrations, upserts, history; shared()/memo(), one read-only connection per process, reads remembered until data_version moves, ADR-0163), seed.py (exports the seed and installs it into a fresh catalog, ADR-0067). (5 decisions)
 - `concurrency.py`: How many transfers run at once: found by the throughput they give, not fixed. (1 decisions)
-- `decode/`: One reader per format, run where it can be killed: service.py (decode_source, the entry), registry.py (dispatch by content probe), base.py, dbc/dbf/lha/duckdb_/text_ readers, archives.py (the one opener of an archive, ADR-0242), spreadsheet.py (the one reader of a sheet, ADR-0243), header.py (DBF headers for the census), duckdb_remote.py (a remote database's tables by ranged reads), isolation.py and _worker.py (killable workers), admission.py (machine-wide decode slots and a free-RAM floor), _native/ (the PKWare DCL decompressor). (16 decisions)
+- `decode/`: One reader per format, run where it can be killed: service.py (decode_source, the entry), registry.py (dispatch by content probe), base.py, dbc/dbf/lha/duckdb_/text_ readers, archives.py (the one opener of an archive, ADR-0242), spreadsheet.py (the one reader of a sheet, ADR-0243), header.py (DBF headers for the census), duckdb_remote.py (a remote database's tables by ranged reads), isolation.py and _worker.py (killable workers), admission.py (machine-wide decode slots and a free-RAM floor), _native/ (the PKWare DCL decompressor). (17 decisions)
 - `discovery/`: The crawl of the FTP tree: ftp_client.py (the one FTP connection; listing verb per directory), crawler.py (concurrent, resumable), listing.py, reconcile.py (moves and disappearances; a crawl that would withdraw a large share fails), https_client.py (the S3 mirror fallback, ADR-0122). (7 decisions)
 - `inventory/`: What each file is, from its name and header: naming.py (system, series, UF, date, part, logical_id), systems.py (resolve_system), build.py, strata.py, schemas.py (the header census by ranged reads), families.py (one family per schema signature and edition). (15 decisions)
-- `persist/`: What is kept: lake.py (writes the lake, reads it from the catalog's list of partitions), staging.py (atomic publish), kept.py (the one way a derived file is kept: write_atomic, kept, cap_by_recency, ADR-0224), held.py (what the home holds of each published file, ADR-0236), versions.py (replaced versions as deltas), cluster.py (row order of a closed partition, ADR-0239), duck.py (DuckDB views), reference.py (version-scoped code tables with the label pack as fallback), decisions.py (label substitutions). (29 decisions)
+- `persist/`: What is kept: lake.py (writes the lake, reads it from the catalog's list of partitions), staging.py (atomic publish), kept.py (the one way a derived file is kept: write_atomic, kept, cap_by_recency, ADR-0224), held.py (what the home holds of each published file, ADR-0236), versions.py (replaced versions as deltas), cluster.py (row order of a closed partition, ADR-0239), duck.py (DuckDB views), reference.py (version-scoped code tables with the label pack as fallback), decisions.py (label substitutions). (30 decisions)
 - `profile/`: Streaming per-field profiles: accumulators.py, detectors.py (semantic detectors), drift.py (schema drift), runner.py. (2 decisions)
 - `progress.py`: No stage may hang silently: a per-item deadline and a heartbeat (§A). (1 decisions)
 - `raw_text.py`: The value as filed, kept where it says more than the typed value: a render learned per column and per landing. (3 decisions)
@@ -141,9 +141,9 @@ Generated from the model (commit 0dfc254e). Do not edit: change the model.
 - `lookups.py`: Code -> label lookups: the reference tables a rendered column is decoded with. (9 decisions)
 - `normalize/`: Records into typed columns: engine.py (vectorised normalisation driven by the ledger; MissingColumnError), types.py (to_number, cast_numeric), time.py (the one period module: competencia arithmetic, date readers, epidemiological weeks), geo.py (6- and 7-digit municipality codes, check digit). (9 decisions)
 - `ontology.py`: The data ontology: what the systems and datasets ARE, and how the crawl binds to them. (2 decisions)
-- `registry.py`: Registries (establishments, units, teams) from DATASUS's own current kit (ADR-0086). (5 decisions)
+- `registry.py`: Registries (establishments, units, teams) from DATASUS's own current kit (ADR-0086). (6 decisions)
 - `semantics/`: Meaning: harvest (tabkit, cnv_parser, def_parser, defnames, pdf_harvest), dictionary.py (merge by authority), curation.py (loads curation/, read_yaml), schema.py (each curation file's declared keys, ADR-0223), label_bindings.py (decide, the one label decision, ADR-0082), bindings.py, ledger.py, relations.py, column_roles.py, event_types.py, categories.py, editions.py, epoch.py, grids.py, through.py, code_structures.py, coverage.py, gaps.py, icd.py, intake_declarations.py, reference.py. (72 decisions)
-- `sidra/`: The general SIDRA interface: IBGE's aggregates as a registry, a request planner and a long fact store. (6 decisions)
+- `sidra/`: The general SIDRA interface: IBGE's aggregates as a registry, a request planner and a long fact store. (7 decisions)
 - `sources/`: External sources beside DATASUS (IBGE, INMET, S2iD, ANS, INEP, TabNet, ...). Their bytes come through `pegasus_data.transport`. (19 decisions)
 
 ### read
@@ -155,7 +155,7 @@ Generated from the model (commit 0dfc254e). Do not edit: change the model.
 - `api.py`: The lake doors behind query(): the Catalog facade, describe, load, scan, export, open_lake (with lake_holdings), read_lake, write_table, load_population, load_reference. (3 decisions)
 - `build.py`: Build stages: normalise into the lake, ingest denominators, ingest the API. (10 decisions)
 - `conditions.py`: Record conditions: a topic that is a CONDITION on a record's typed fields, written on roles (ADR-0193). (4 decisions)
-- `crosswalk.py`: Typed, temporal and cardinality-safe identifier crosswalks. (3 decisions)
+- `crosswalk.py`: Typed, temporal and cardinality-safe identifier crosswalks. (4 decisions)
 - `extract.py`: Filtered extracts: the records of a dataset whose code columns hold declared codes, read file by file, kept in the dataset's one extract store (ADR-0236). (2 decisions)
 - `intake.py`: Intake of the sources that are not on the DATASUS FTP: one mechanism, declared (ADR-0162). (13 decisions)
 - `pipeline.py`: Stage orchestration: each stage is independently runnable, resumable, idempotent. (1 decisions)

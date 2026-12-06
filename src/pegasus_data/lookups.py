@@ -24,12 +24,12 @@ import pyarrow.compute as pc
 from ._bounded import Bounded
 from .identifiers import LABEL_PREFIX
 from .persist.decisions import (
-    _UNRECORDED,
     borrowed_labels_allowed,
     collecting,
     historical_labels,
     note_borrowed,
     note_fallback,
+    recording,
     unrecorded,
 )
 from .persist.reference import CLASSIFICATIONS, read_reference_table, reference_vintage
@@ -181,7 +181,7 @@ def _vintage_of(
     # borrowed copy) are kept with it and recorded again on every call, for whatever render is collecting then. The
     # policies in force and whether recording is on are part of what the answer depends on.
     key = ("vintage", str(lake_root), codelist, system, year, competencia, code_width,
-           borrowed_labels_allowed(), historical_labels(), _UNRECORDED.get())
+           borrowed_labels_allowed(), historical_labels(), recording())
     if key not in memo:
         with collecting() as made:
             answer = reference_vintage(lake_root, codelist, system=system, year=year, competencia=competencia,

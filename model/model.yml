@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: 0dfc254e
+commit: 9fef5056
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -2857,6 +2857,9 @@ functions:
 - name: clear_lookup_caches
   in: lookups.py
   does: Forget every code->label map derived from the lake's reference tables.
+- name: one_read
+  in: lookups.py
+  does: One read's groups (a year's months, a request's generations) share what depends only on the reference tables' state and on a validity window
 - name: CodeMap
   in: lookups.py
   does: A merged ``code -> label`` map that knows its code widths (§6.2).
@@ -3160,6 +3163,9 @@ functions:
 - name: collecting
   in: persist/decisions.py
   does: Collect the reference decisions made inside this block.
+- name: recording
+  in: persist/decisions.py
+  does: Whether a vintage fallback decided now is recorded (false inside `unrecorded`).
 - name: unrecorded
   in: persist/decisions.py
   does: Record no vintage fallback inside this block (a borrowed copy is the same for every month, and stays recorded). A 2009 read that built a tab

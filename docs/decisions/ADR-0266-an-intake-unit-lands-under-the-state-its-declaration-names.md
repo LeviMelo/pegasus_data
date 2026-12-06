@@ -1,7 +1,7 @@
 # ADR-0266: An intake unit lands under the state its declaration names
 **Status:** active
 **Date:** 2026-12-06
-**Binds:** `src/pegasus_data/intake.py`, `src/pegasus_data/curation/intake.yml`
+**Binds:** `src/pegasus_data/intake.py`, `src/pegasus_data/curation/intake.yml`, `src/pegasus_data/persist/lake.py`
 **Rests on:** PRIN-data-facts-are-declared, PRIN-period-geography-select-publications
 
 **Context.** Every intake unit landed in the lake partition `uf=BR`, including the units of a source published one
@@ -27,8 +27,17 @@ old code, the new code, and the old then moved: 177 rows in each, every cell equ
 teaching the one-reading rule that an intake `BR` is not a national file (the mixed state stays possible, and the
 rule is shared with DATASUS); keeping old `BR` parts readable beside state parts (the rule drops the states).
 
-**Left open.** The census 2010 values `SP1` and `SP2_RM` name no state and land under `NA` (a declaration tying
-them to SP is needed); the API sources (`siops_subfunction`, `siconfi_dca_functions`) build units without their
-axes and stay under `BR`; a part held under `BR` for a unit no longer declared is not moved.
+**Amended 2026-12-06 (what was left open).** A source declares `state_parts {axis value: state}` for a value that
+is part of a state (the census 2010 `SP1` and `SP2_RM` land under `uf=SP`, each unit keeping its own part files);
+an API source's `across` values place its units as a file source's do; a unit no longer declared is placed by the
+`across` values its key ends with, and a part under `BR` whose key cannot place it refuses the landing before
+anything moves. None of these is in a unit's fingerprint: held units are moved, not read again. The catalog is
+opened once before any unit of a source lands (two units opening a fresh catalog at once left a part with no
+catalog row, 3 of 16 runs).
+
+Records a source gives no year are in the partition `year=0` (`persist.lake.UNKNOWN_YEAR`), which is no year: a
+period never selects it, a read with no period returns its rows with a null `year`, and a period's report says such
+records exist. Homes keep their folders; only reads change. Evidence:
+`docs/evaluation/2026-12-06-consolidation-5.md`.
 
 **What would reverse it.** A source whose `uf` axis is not the state of the file's records.

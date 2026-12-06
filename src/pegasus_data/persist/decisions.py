@@ -74,6 +74,11 @@ def collecting() -> Iterator[dict[str, set]]:
 _UNRECORDED: ContextVar[bool] = ContextVar("pegasus_reference_unrecorded", default=False)
 
 
+def recording() -> bool:
+    """Whether a vintage fallback decided now is recorded (false inside `unrecorded`)."""
+    return not _UNRECORDED.get()
+
+
 @contextmanager
 def unrecorded() -> Iterator[None]:
     """Record no vintage fallback inside this block (a borrowed copy is the same for every month, and stays recorded). A 2009 read that built a table memoised under January 2023

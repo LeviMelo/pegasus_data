@@ -24,6 +24,7 @@ import pyarrow as pa
 
 from ..catalog.store import CatalogStore
 from ..duckdb_session import connect as duck_connect
+from .lake import UNKNOWN_YEAR
 
 _SAFE_NAME = re.compile(r"[^a-z0-9_]+")
 
@@ -94,7 +95,7 @@ class DuckLake:
         keys = []
         for key in ("schema_signature", "uf", "year"):
             value = "regexp_extract(filename, '" + key + r"=([^/\\]+)', 1)"
-            keys.append(f"{f'CAST({value} AS INTEGER)' if key == 'year' else value} AS "
+            keys.append(f"{f'NULLIF(CAST({value} AS INTEGER), {UNKNOWN_YEAR})' if key == 'year' else value} AS "
                         f"{f'partition_{key}' if key in taken else key}")
         self.conn.execute(
             f'CREATE OR REPLACE VIEW "{name}" AS SELECT * EXCLUDE (filename), {", ".join(keys)} '
@@ -125,7 +126,7 @@ class DuckLake:
         held: dict[tuple[str, str | None], set[tuple[int, str]]] = {}
         for (system, series), members in groups.items():
             chosen = one_reading([p for m in members for p in listed.get(str(m["family_id"]), ())], widths)
-            held[(system, series)] = {(int(p.year), str(p.uf)) for p in chosen if p.year is not None}
+            held[(system, series)] = {(int(p.year), str(p.uf)) for p in chosen if p.year is not None and p.year != UNKNOWN_YEAR}
             files: dict[str, list[str]] = {}
             for part in sorted(chosen, key=lambda p: (p.uf, p.year, p.relative_path)):
                 files.setdefault(part.family_id, []).append(part.relative_path)

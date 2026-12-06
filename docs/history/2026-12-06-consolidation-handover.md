@@ -106,3 +106,10 @@ The owner gave full control of the package and of the `development` skill and as
   forms.
 - **Left:** `STATUS.md` "Next" and its open defects.
 
+## Round five, the same day (ADR-0266 amended)
+
+- **Done:** the year read's shared decisions once per read; every intake unit placed by its declaration; records
+  with no year in no year; the catalog's first open one at a time; linkage at 1.0 to 1.3 GB after the widths fix.
+- **Waiting on the owner:** as round four, with `pegasus-data intake-register` as the one command that moves the
+  held intake units.
+
