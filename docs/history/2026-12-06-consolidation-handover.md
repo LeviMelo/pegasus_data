@@ -58,6 +58,9 @@ done by three sessions and four agents on Opus, each on its own files.
   blocking error for files they never touched.
 - **Commit guard: yes.** `git commit --dry-run --no-verify` was denied before it ran ("This repository's commit
   checks may not be skipped").
+- **Commit gate: yes.** The consolidation commit was refused three times, each rightly: rules files out of date
+  after a new decision; two `yaml.safe_load` lines in `scripts/check_docs.py` outside the YAML home (now `not_the_job`,
+  cited); and 34 escapes until each kind had its `Escape:` line.
 - **Side sessions cannot write under the repository's `.claude/`** (the app's own rule), so their reports went to the
   shared notes folder.
 

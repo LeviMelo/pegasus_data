@@ -18,7 +18,7 @@ machine); three modules had grown a private `connect` helper (`linkage.identity`
 the one opener. Every connection gets a memory limit (2 GB unless the caller names one; `PEGASUS_DUCKDB_MEMORY_GB`
 overrides the default; never above 40% of the RAM), this process's own spill directory under the home's work folder
 (`Settings.duckdb_spill`), and no progress bar. The 39 sites call it; the ten that set a limit pass the same value
-as an argument; the three private helpers are one call each. `scripts/homes.py` (ADR-0246) fails on a
+as an argument; the three private helpers are one call each. `scripts/homes.py` [removed 2026-12-06, ADR-0259] (ADR-0246) fails on a
 `duckdb.connect` or a `memory_limit` written anywhere else.
 
 **Consequences.** A query that cannot spill and does not fit now fails with DuckDB's out-of-memory error naming the

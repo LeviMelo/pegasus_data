@@ -12,7 +12,7 @@ reader and a hand list beside IBGE's own names in one change, by a session that 
 The layers already showed what works: `scripts/layers.py` declares the order and fails on a breach (ADR-0225), and
 no upward import has been added since.
 
-**Decision.** `scripts/homes.py` declares, for each recurring job that is recognisable as a call (open a DuckDB
+**Decision.** `scripts/homes.py` [removed 2026-12-06, ADR-0259] declares, for each recurring job that is recognisable as a call (open a DuckDB
 connection, open an archive, read a spreadsheet, make an HTTP request, open an FTP connection, fold a name, read a
 curation YAML, ask the machine for its free memory, put a finished file in place of another), its **home** and its
 **debts** (the modules that still do it beside the home). It fails on a module that does the job and is neither, and
