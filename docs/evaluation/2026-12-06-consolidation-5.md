@@ -91,8 +91,11 @@ Total pairs, chapter I: AL 2,882 to 2,888, RR 360 to 360, BA 13,996 to 14,028; e
 certificate. The validations that do not read the day hardly move (BA death in hospital 98.81 to 98.82%). The defect
 was recorded as "the day after": measured, it is the day before (AL I21: one death at -1, one at +1).
 
-Found beside it. The pass is `known_only`, but it does not ask that the admission ended in death: 4 of AL's 105
-pairs and 7 of BA's 32 gained are other discharges (STATUS). RR I21's pass is dropped by its control on 3 pairs.
+Found beside it. The pass is `known_only`, but it does not ask that the admission ended in death: some of its pairs
+are other discharges (a death in that hospital on that day, filed as a transfer or another kind). The follow-up's
+`corrected` divided them by the sensitivity of the other passes; they are now added as counted
+(`link_only_other_passes`). Alagoas chapter I 2019, `data/probes/consolidation5/quant_probe.py`: 7 such deaths at a
+year, corrected 2,856.4 to 2,854.6 (30 days: 1,599.3 to 1,597.7). RR I21's pass is dropped by its control on 3 pairs.
 
 Stored runs, the one home read only: 466 reports. A reworded description no longer changes the digest; the 101 runs
 of nine links stored under the earlier digest are found and served (`store.report` on one: served). The 29 runs of

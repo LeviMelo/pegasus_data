@@ -450,7 +450,9 @@ def quantities(table: pa.Table, report: dict[str, Any], spec: Any, *, days_colum
       tested (a death after discharge has the same birth date, sex and residence to match, and another hospital or
       none);
     - ``corrected``: known + (link-only − expected chance) / sensitivity, the events within the horizon, with bounds
-      from the chance interval and the sensitivity interval taken together (conservative: both ends at once).
+      from the chance interval and the sensitivity interval taken together (conservative: both ends at once). The
+      link-only events a pass outside the sensitivity found (``link_only_other_passes``) are added as counted, not
+      divided by a sensitivity that is not theirs.
 
     Persons with an event known in their own record but no link count in ``known`` and in the sensitivity's
     denominator. A spec without ``outcome.known`` gives pairs and chance only.
@@ -523,12 +525,16 @@ def quantities(table: pa.Table, report: dict[str, Any], spec: Any, *, days_colum
             n_known = sum(known)
             known_linked = sum(1 for a, b in zip(linked, known, strict=True) if a and b)
             link_only = pairs - known_linked
+            # link-only events a pass outside the sensitivity found (a `known_only` pass pairing a record that does
+            # not carry the event: a death in the hospital on the discharge day, the discharge filed as another kind)
+            aside = sum(1 for a, b, p in zip(linked, known, passes, strict=True) if a and not b and p not in reaching)
             reach = sum(1 for k, p in zip(known, passes, strict=True) if k and p in reaching)
             anyp = sum(1 for k, p in zip(known, passes, strict=True) if k and p is not None)
             s_lo, s_hi = _binomial95(reach, n_known)
             sens = reach / n_known if n_known else None
             row.update({
                 "known": n_known, "known_linked": known_linked, "link_only": link_only,
+                "link_only_other_passes": aside,
                 "false_match_share_link_only": round(min(control / link_only, 1.0), 4) if link_only else None,
                 "false_match_share_link_only_95": ([round(min(lo / link_only, 1.0), 4), round(min(hi / link_only, 1.0), 4)]
                                                    if link_only else None),
@@ -543,8 +549,9 @@ def quantities(table: pa.Table, report: dict[str, Any], spec: Any, *, days_colum
             if dropped:
                 row["dropped_passes"] = dropped
             if sens:
-                row["corrected"] = round(n_known + max(link_only - control, 0) / sens, 1)
-                row["corrected_bounds"] = [round(n_known + max(link_only - hi, 0) / s_hi, 1),
-                                           round(n_known + max(link_only - lo, 0) / s_lo, 1) if s_lo else None]
+                found = link_only - aside          # the sensitivity is of the passes that found these, and only these
+                row["corrected"] = round(n_known + aside + max(found - control, 0) / sens, 1)
+                row["corrected_bounds"] = [round(n_known + aside + max(found - hi, 0) / s_hi, 1),
+                                           round(n_known + aside + max(found - lo, 0) / s_lo, 1) if s_lo else None]
         out.append(row)
     return out

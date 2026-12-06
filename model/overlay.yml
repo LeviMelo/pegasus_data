@@ -334,6 +334,7 @@ capabilities:
     job: "fold a name for comparison (accents, case, hyphens)"
     home: [textenc.py]
     detect: 'unicodedata\.normalize\('
+    imports: [unicodedata]
     witness: ['s = unicodedata.normalize("NFKD", name)']
     debts: []     # paid 2026-12-06
   read-a-curation-yaml:

@@ -16,7 +16,7 @@ A pattern matches text, so each is a candidate until read: a real second impleme
 ## Stated and enforced by nothing
 
 - 12 capabilities
-- 16 capabilities held by a pattern alone (a reworded call passes; no `imports`)
+- 15 capabilities held by a pattern alone (a reworded call passes; no `imports`)
 - 1 invariants with no test or check named
 
 ## What guards each principle and invariant
@@ -39,7 +39,7 @@ A pattern is a regular expression over single lines: a reworded copy passes it. 
 - PRIN-aggregates-are-sums: 2 tests
 - PRIN-data-facts-are-declared: 1 patterns (regex alone)
 - PRIN-paths-from-the-home: 1 patterns (regex alone)
-- PRIN-one-home-per-job: 16 patterns, 8 import lists
+- PRIN-one-home-per-job: 15 patterns, 9 import lists
 - PRIN-layers: 1 other files
 - INV-catalog-only-memory:  (unchecked)
 - INV-identity-is-logical-id: 1 tests
