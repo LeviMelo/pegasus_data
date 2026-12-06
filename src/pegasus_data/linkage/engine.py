@@ -50,7 +50,7 @@ from ..normalize.time import year_of
 from ..semantics.curation import read_yaml
 from ..semantics.epoch import curated
 from . import placebo
-from .identity import DUP_SQL, RECORD_ID_SQL, connect, quote
+from .identity import RECORD_ID_SQL, connect, numbered_sql, quote
 from .roles import dataset_roles, role_gaps, role_table, unusable_roles, why_unusable
 
 
@@ -493,6 +493,10 @@ class LinkResult(Report):
                 **({"horizons": self.horizons} if self.horizons else {})}
 
 
+#: the columns a role table carries for the record's identity (`roles.role_table`), read once by `_prepare`
+_PROVENANCE = ("_blob_sha256", "_row", "_source_path", "_record_key")
+
+
 def _prepare(con: duckdb.DuckDBPyConnection, name: str, table: pa.Table, side: Side, *, materialise: bool = True) -> int:
     """Register one side as a relation with an `_id` per record (or per group). A table by default: the identity's
     window function, the group window and the day explosion are evaluated once, not by each of the six queries a pass
@@ -500,13 +504,18 @@ def _prepare(con: duckdb.DuckDBPyConnection, name: str, table: pa.Table, side: S
     probabilistic engine asks for a view and materialises it as it keys it by integers (`probabilistic._materialise`)."""
     con.register(f"{name}_raw", table)
     where = f"WHERE {side.where}" if side.where else ""
+    # The provenance columns make the identity and nothing else: the relation keeps `_id` and the roles. They were
+    # two thirds of a national partner's bytes (a 64-character blob hash, the source path, the 32-character record
+    # key per row), held in the table and again in every copy made of it (2026-12-06).
+    provenance = ", ".join(c for c in _PROVENANCE if c in table.column_names)
     if "_record_key" in table.column_names:
         # The identity rule of roles.record_ids; numbered before the side's
         # filter, so a record's number does not depend on the spec.
-        base = (f"SELECT * EXCLUDE (_dup), {RECORD_ID_SQL} AS _id FROM (SELECT *, {DUP_SQL} FROM {name}_raw) "
-                f"{where}")
+        base = (f"SELECT * EXCLUDE (_dup, {provenance}), {RECORD_ID_SQL} AS _id "
+                f"FROM ({numbered_sql(f'{name}_raw')}) {where}")
     else:
-        base = f"SELECT *, _blob_sha256 || ':' || CAST(_row AS VARCHAR) AS _id FROM {name}_raw {where}"
+        base = (f"SELECT * EXCLUDE ({provenance}), _blob_sha256 || ':' || CAST(_row AS VARCHAR) AS _id "
+                f"FROM {name}_raw {where}")
     if side.group:
         # One record stands for its group (the live births of one delivery):
         # the smallest id (or the latest by ``side.latest``, the earliest by ``side.earliest``), with the group's size
@@ -540,6 +549,8 @@ def _prepare(con: duckdb.DuckDBPyConnection, name: str, table: pa.Table, side: S
         base = (f"SELECT *, CAST(floor(TRY_CAST({quote(role)} AS DOUBLE)) AS INTEGER) + unnest([{shifts}]) AS {quote(new)} "
                 f"FROM ({base}) WHERE TRY_CAST({quote(role)} AS DOUBLE) IS NOT NULL")
     con.execute(f"CREATE OR REPLACE TEMP {'TABLE' if materialise else 'VIEW'} {name} AS {base}")
+    if materialise:
+        con.unregister(f"{name}_raw")       # the table holds the rows: the Arrow table can go when its caller lets it
     if side.explode_days:
         new = side.explode_days[2]
         con.execute(f"CREATE OR REPLACE TEMP VIEW {name}_days AS SELECT *, CAST(unnest(generate_series("
@@ -672,6 +683,14 @@ def roles_used(spec: LinkSpec) -> tuple[set[str], set[str]]:
 
 def run(spec: LinkSpec, left: pa.Table, right: pa.Table) -> LinkResult:
     """Link two role tables under `spec`."""
+    return _run(spec, [left, right])
+
+
+def _run(spec: LinkSpec, tables: list[pa.Table]) -> LinkResult:
+    """`run` over ``[left, right]``, which it empties: once DuckDB holds the rows, the Arrow tables are let go, and a
+    caller that handed its only references over (`link`) does not keep a national partner twice."""
+    left, right = tables
+    tables.clear()
     left_bad = unusable_roles(left, sorted({k[0] for p in spec.passes for k in p.keys}))
     right_bad = unusable_roles(right, sorted({k[1] for p in spec.passes for k in p.keys}))
     why_skipped = {p.name: why_unusable(left_bad, right_bad, [k[0] for k in p.keys], [k[1] for k in p.keys])
@@ -682,8 +701,10 @@ def run(spec: LinkSpec, left: pa.Table, right: pa.Table) -> LinkResult:
     con = connect()
     day_role = spec.left.explode_days[2] if spec.left.explode_days else None          # the left side's window day
     right_day = spec.right.explode_days[2] if spec.right.explode_days else None       # the partner's window day
+    gaps = {"left": role_gaps(left), "right": role_gaps(right)}
     n_left = _prepare(con, "L", left, spec.left)
     n_right = _prepare(con, "R", right, spec.right)
+    del left, right
     # the control: each key pairing the control role moves round the range both sides hold (`placebo.shared_range`)
     control_keys = sorted({k for p in spec.passes if not why_skipped[p.name] for k in p.keys if k[0] == spec.control_role})
     ranges = {key: placebo.shared_range(con, [key[0]], [key[1]], left="L_days" if key[0] == day_role else "L",
@@ -710,8 +731,8 @@ def run(spec: LinkSpec, left: pa.Table, right: pa.Table) -> LinkResult:
     reports: list[PassReport] = []
     kept_controls: list[pa.Table] = []      # a cohort's control pairs, within each pass's reach, by horizon
     horizons = _horizon_days(spec)
-    if horizons:
-        # one record per id, for the days from origin to event (the views `validate` makes again after the passes)
+    if spec.outcome is not None:
+        # a cohort: one record per id, for the days from origin to event and the event's first and last day (`_pairs`)
         con.execute("CREATE OR REPLACE TEMP TABLE _vl AS SELECT DISTINCT ON (_id) * FROM L")
         con.execute("CREATE OR REPLACE TEMP TABLE _vr AS SELECT DISTINCT ON (_id) * FROM R")
     for p in spec.passes:
@@ -753,7 +774,7 @@ def run(spec: LinkSpec, left: pa.Table, right: pa.Table) -> LinkResult:
     kept_control = (sum(c.num_rows for c in kept_controls) if horizons
                     else sum(r.control_pairs for r in reports if r.kept))
     chance = round(100.0 * kept_control / kept_pairs, 2) if kept_pairs else None
-    validations = validate(con, spec)       # makes _vl and _vr, a record once each, which the cohort's outcome reads
+    validations = validate(con, spec)
     pairs, carried = _pairs(con, spec)
     worst_pass = max((r.chance_percent or 0.0) for r in reports if r.kept) if any(r.kept for r in reports) else None
     if horizons:
@@ -769,7 +790,7 @@ def run(spec: LinkSpec, left: pa.Table, right: pa.Table) -> LinkResult:
     result = LinkResult(spec.name, n_left, n_right, pairs, validations, passes=reports, chance_percent=chance,
                         chance_upper95_percent=upper, control_reach=reach, carried=carried,
                         horizons=_horizons(con, spec, pairs, kept_controls, validations, failures, reports),
-                        role_gaps={"left": role_gaps(left), "right": role_gaps(right)})
+                        role_gaps=gaps)
     result.decide(worst_pass, upper, placebo_failures=failures,
                   left_out=[f"pass {name!r} skipped: {why}" for name, why in why_skipped.items() if why])
     return result
@@ -886,7 +907,7 @@ def dropped_pass_verdicts(horizons: list[dict[str, Any]], passes: list[Any], cov
 def _pairs(con: duckdb.DuckDBPyConnection, spec: LinkSpec) -> tuple[pa.Table, dict[str, Any]]:
     """The pairs of the temp table `linked` and, for a cohort spec (`Outcome`), the right side's event date beside each
     (a column named by the role) with the event's first and last day over everything the right side read: the last day
-    of the deaths a follow-up can see. Call after `validate`, which makes the one-record-per-id view `_vr`."""
+    of the deaths a follow-up can see. Reads the one-record-per-id table `_vr`, which `run` makes for a cohort."""
     if spec.outcome is None:
         return con.execute("SELECT * FROM linked").to_arrow_table(), {}
     event = quote(spec.outcome.event)
@@ -914,11 +935,13 @@ def validate(con: duckdb.DuckDBPyConnection, spec: LinkSpec,
     roles) are the roles the method being judged keys, compares or filters on (`roles_used` for the deterministic
     passes); a validation reading one is ``circular`` and never decides the verdict."""
     used_left, used_right = used if used is not None else roles_used(spec)
-    con.execute("CREATE OR REPLACE TEMP TABLE _vl AS SELECT DISTINCT ON (_id) * FROM L")
-    con.execute("CREATE OR REPLACE TEMP TABLE _vr AS SELECT DISTINCT ON (_id) * FROM R")
+    # a record once each, of the linked records only: a copy of each whole side (a national partner) was the run's
+    # peak, for the few thousand records a validation reads (2026-12-06)
+    con.execute("CREATE OR REPLACE TEMP TABLE _kl AS SELECT DISTINCT ON (_id) * FROM L WHERE _id IN (SELECT l FROM linked)")
+    con.execute("CREATE OR REPLACE TEMP TABLE _kr AS SELECT DISTINCT ON (_id) * FROM R WHERE _id IN (SELECT r FROM linked)")
     validations: dict[str, dict[str, Any]] = {}
-    held_left = {str(r[0]) for r in con.execute("DESCRIBE _vl").fetchall()}
-    held_right = {str(r[0]) for r in con.execute("DESCRIBE _vr").fetchall()}
+    held_left = {str(r[0]) for r in con.execute("DESCRIBE _kl").fetchall()}
+    held_right = {str(r[0]) for r in con.execute("DESCRIBE _kr").fetchall()}
     for v in spec.validations:
         reads_left, reads_right = validation_roles(v)
         if not (reads_left <= held_left and reads_right <= held_right):
@@ -941,7 +964,7 @@ def validate(con: duckdb.DuckDBPyConnection, spec: LinkSpec,
             usable = f"({usable}) AND ({v.among})"
         row = con.execute(f"""
             SELECT count(*), avg(CASE WHEN {cond} THEN 1.0 ELSE 0 END)
-            FROM linked k JOIN _vl l ON l._id = k.l JOIN _vr r ON r._id = k.r
+            FROM linked k JOIN _kl l ON l._id = k.l JOIN _kr r ON r._id = k.r
             WHERE {usable}""").fetchone()
         validations[v.name] = {"pairs_compared": int(row[0]),  # type: ignore[index]
                                "agreement_percent": round(100.0 * row[1], 2) if row[1] is not None else None,  # type: ignore[index]
@@ -1100,11 +1123,12 @@ def link(
         result = link_probabilistic(name, period=period, geography=geography, right_period=right_period,
                                     right_geography=right_geography, spec=spec, **query_kwargs)
     else:
-        left = _side_table(spec.left, _roles_needed(spec, "left"), period=period, geography=geography,
-                           **query_kwargs)
-        right = _side_table(spec.right, _roles_needed(spec, "right"), period=right_period or period,
-                            geography=right_geography or geography, **query_kwargs)
-        result = run(spec, left, right)
+        # the tables handed over, not kept here: `_run` lets them go once DuckDB holds their rows
+        sides = [_side_table(spec.left, _roles_needed(spec, "left"), period=period, geography=geography,
+                             **query_kwargs)]
+        sides.append(_side_table(spec.right, _roles_needed(spec, "right"), period=right_period or period,
+                                 geography=right_geography or geography, **query_kwargs))
+        result = _run(spec, sides)
     if persist:
         # its wall time beside it: what a study prices a run it would compute by (pegasus_core `study._link_cost`),
         # and the scope it read: a state's records against the nation's partners, or against the state's own
