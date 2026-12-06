@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit 6bb624bf). Do not edit: change the model.
+Generated from the model (commit b58ca40b). Do not edit: change the model.
 
 ## Parts
 

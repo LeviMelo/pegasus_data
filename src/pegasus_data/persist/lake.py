@@ -185,11 +185,17 @@ class WrittenPartition:
 #: An intake unit (ADR-0162) is a publication per record year: the unit's file, this mark and the year. Its records name the
 #: file they were read from (``_SOURCE_PATH``), not the slice of it.
 SLICE = "#year="
+#: A file several declared datasets are read from (the 2010 census: one archive per state holds the households, the
+#: persons, the emigrants and the deaths) is a publication of each: the file, this mark and the dataset's series, then
+#: the slice. The catalog keeps one row per publication path; under the file's bare path each dataset's registration
+#: replaced the others', and only the one registered last answered by state or kept its family's files (2026-12-06).
+OF = "#of="
 
 
 def record_source(publication: str) -> str:
-    """The source a record of ``publication`` names as its own: the file, without the slice of it that is the publication."""
-    return publication.partition(SLICE)[0]
+    """The source a record of ``publication`` names as its own: the file, without the dataset it is read for (`OF`) and
+    the slice of it that is the publication."""
+    return publication.partition(SLICE)[0].partition(OF)[0]
 
 
 @dataclass(frozen=True, slots=True)

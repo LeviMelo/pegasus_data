@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: 6bb624bf
+commit: b58ca40b
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -3276,7 +3276,7 @@ functions:
   does: ''
 - name: record_source
   in: persist/lake.py
-  does: 'The source a record of ``publication`` names as its own: the file, without the slice of it that is the publication.'
+  does: 'The source a record of ``publication`` names as its own: the file, without the dataset it is read for (`OF`) and the slice of it that is the'
 - name: LakePartition
   in: persist/lake.py
   does: One partition file the catalog lists (a row of ``lake_partitions``).

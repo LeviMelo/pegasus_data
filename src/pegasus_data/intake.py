@@ -63,7 +63,7 @@ from .duckdb_session import connect as duck_connect
 from .normalize.time import month_of, year_of
 from .normalize.types import number_sql
 from .persist.kept import write_json_atomic, write_parquet_atomic
-from .persist.lake import SLICE, Lake, unit_parts
+from .persist.lake import OF, SLICE, Lake, unit_parts
 from .persist.staging import move_in
 from .semantics.intake_declarations import (
     declared_sources,
@@ -718,7 +718,7 @@ def register_periods(settings: Any, source: str | None = None, *, dry_run: bool 
                     continue
                 read, changed = 0, 0
                 for unit in _units(spec, None):
-                    prefix = f"{unit['path']}{SLICE}"
+                    prefix = _publication(unit, spec)
                     for path, year, date in conn.execute("SELECT path, year, normalized_date FROM file_facts WHERE grammar='intake' "
                                                          "AND path >= ? AND path < ?", (prefix, prefix + "\x7f")).fetchall():
                         read += 1
@@ -734,6 +734,13 @@ def register_periods(settings: Any, source: str | None = None, *, dry_run: bool 
     return out
 
 
+def _publication(unit: dict[str, Any], spec: dict[str, Any]) -> str:
+    """The catalog path of a unit's publications, less the year: the unit's file and the slice mark, with the dataset
+    between them when the file is kept for several datasets (the origin's ``store``; `persist.lake.OF`)."""
+    shared = f"{OF}{str(spec['series']).upper()}" if _origin(spec).get("store") else ""
+    return f"{unit['path']}{shared}{SLICE}"
+
+
 def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, Any], key: str, family: str, signature: str,
               names: list[str], parts: list[Path], lake_root: Path) -> None:
     """Catalog rows that make the lake records a dataset ``query`` plans over: the family, one publication (file facts) per
@@ -743,7 +750,8 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
     system, series = str(spec["system"]).upper(), str(spec["series"]).upper()
     now = utcnow()
     mine = re.compile(rf"^part-{re.escape(key)}-\d+\.parquet$")
-    prefix = f"{unit['path']}{SLICE}"
+    prefix = _publication(unit, spec)
+    bare = f"{unit['path']}{SLICE}"
     by_year: dict[int, list[Path]] = {}
     for part in parts:
         by_year.setdefault(int(part.parent.name.split("=")[1]), []).append(part)
@@ -762,6 +770,11 @@ def _register(settings: Any, source: str, spec: dict[str, Any], unit: dict[str, 
                 if gone:
                     touched.add(fam)
                     conn.executemany("DELETE FROM lake_partitions WHERE family_id=? AND relative_path=?", [(fam, p) for p in gone])
+            if prefix != bare:
+                # the file's publications as they were listed before a shared file was one publication per dataset: the
+                # rows of whichever dataset registered last, replaced now by each dataset's own
+                for table in ("family_files", "file_facts", "files"):
+                    conn.execute(f"DELETE FROM {table} WHERE path >= ? AND path < ?", (bare, bare + "\x7f"))  # noqa: S608
             upper = prefix + "\x7f"                    # every `<unit>#year=<digits>`
             before = conn.execute("SELECT family_id, path FROM family_files WHERE path >= ? AND path < ?", (prefix, upper)).fetchall()
             conn.execute("DELETE FROM family_files WHERE path >= ? AND path < ?", (prefix, upper))

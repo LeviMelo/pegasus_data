@@ -1,6 +1,6 @@
 # pegasus_data: status
 
-Generated from the model, the log and the open work (commit 6bb624bf). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
+Generated from the model, the log and the open work (commit b58ca40b). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
 
 ## Debts: 6 places where a pattern finds a job done beside its home
 
