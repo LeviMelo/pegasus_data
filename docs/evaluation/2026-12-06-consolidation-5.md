@@ -112,3 +112,23 @@ A column asked for by name as code or as label came back half-rendered (reported
 `query("CNES.ST", period="2010-01", geography="AL", select=["URGEMERG"], render={"URGEMERG": "code"})` gave
 `0 (?)`, `"label"` gave `Não (?)`. After: `0`, `Não`; `"both"` and no override `Não (0)`, as before
 (`view._with_label_companions`).
+
+## The model's reported weak points (ADR-0268)
+
+`arch.py status` before (`fcbfff1c`) and after, on the same tree:
+
+| | before | after |
+|---|---|---|
+| jobs with a home that nothing enforces | 12 | 7 |
+| jobs held by a line pattern alone | 15 | 9 |
+| invariants with no test | 1 | 0 |
+| principles guarded by regex alone | 5 | 1 (`PRIN-data-facts-are-declared`) |
+| binding decisions that name a test | 0 of 256 | 10 of 256 |
+
+Each new test of `tests/test_guard_meaning.py` was run in a throwaway worktree against the edit it is for, and failed:
+the label lookup stripping zeros; an unknown code given the first label; `canonical_sex` by `startswith`; `place_six`
+returning `code[:6]`; `lake_dir` from the working directory; `root / "lake"` over two lines; a map build that writes
+the catalog. On the same worktree `arch.py` refused a module newly taking `api.scan` and
+`representations.select_publications`, found a home path joined over two lines, and the test of ADR-0249 refused a
+staged `geography.py` whose `place_six` cut the code (17 s for the decision's test when it holds). The multi-line
+reading found no copy in the tree that the line patterns had missed.

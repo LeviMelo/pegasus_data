@@ -6,7 +6,7 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: build-a-path-in-the-home [pattern; whole tree: no debts, `check` holds every file to it at each commit])
+- **PRIN-paths-from-the-home**: Every path comes from the one data home's Settings: never build Path(root)/'lake', 'registries' or 'modelled' by hand, nor glob another store's layout; use Settings.registry_dir/modelled_dir, modelled.read_modelled, persist.lake.published_files, sidra.store.fact_parts. (guard: build-a-path-in-the-home [pattern; whole tree: no debts, `check` holds every file to it at each commit], tests/test_guard_meaning.py)
 
 ## Decisions in force that bind these files (read one before changing what it decides)
 

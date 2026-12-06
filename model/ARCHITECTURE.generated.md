@@ -1,6 +1,6 @@
 # pegasus_data: architecture
 
-Generated from the model (commit afcd8797). Do not edit: change the model.
+Generated from the model (commit f6c669cc). Do not edit: change the model.
 
 ## Parts
 
@@ -8,12 +8,12 @@ Generated from the model (commit afcd8797). Do not edit: change the model.
 
 ## Principles
 
-- **PRIN-never-guess-a-code**: None *(enforced by: ['read-a-sex-from-its-label', 'give-a-code-its-label-by-hand'])*
+- **PRIN-never-guess-a-code**: None *(enforced by: ['read-a-sex-from-its-label', 'give-a-code-its-label-by-hand', 'tests/test_guard_meaning.py'])*
 - **PRIN-missing-is-not-zero**: None *(enforced by: ['treat-a-missing-value-as-zero', 'tests/test_measures.py', 'tests/test_guard_principles.py'])*
 - **PRIN-missing-column-raises**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py', 'tests/test_guard_filters.py'])*
 - **PRIN-labels-at-read-time**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py'])*
-- **PRIN-exact-width**: None *(enforced by: ['pad-a-code-to-a-width', 'place-a-municipality-written-by-code'])*
-- **PRIN-place-municipality-by-the-rule**: None *(enforced by: ['place-a-municipality-written-by-code'])*
+- **PRIN-exact-width**: None *(enforced by: ['pad-a-code-to-a-width', 'place-a-municipality-written-by-code', 'tests/test_guard_meaning.py'])*
+- **PRIN-place-municipality-by-the-rule**: None *(enforced by: ['place-a-municipality-written-by-code', 'tests/test_guard_meaning.py'])*
 - **PRIN-codelist-keyed-by-system**: None *(enforced by: tests/test_view.py)*
 - **PRIN-sentinels-per-field**: None *(enforced by: ['tests/test_normalize.py', 'tests/test_guard_principles.py'])*
 - **PRIN-keep-the-raw-value**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py'])*
@@ -23,7 +23,7 @@ Generated from the model (commit afcd8797). Do not edit: change the model.
 - **PRIN-identifiers-pass-through**: None *(enforced by: ['tests/test_guard_principles.py'])*
 - **PRIN-aggregates-are-sums**: None *(enforced by: ['tests/test_measures.py', 'tests/test_guard_principles.py'])*
 - **PRIN-data-facts-are-declared**: None *(enforced by: ['branch-on-a-system-name'])*
-- **PRIN-paths-from-the-home**: None *(enforced by: ['build-a-path-in-the-home'])*
+- **PRIN-paths-from-the-home**: None *(enforced by: ['build-a-path-in-the-home', 'tests/test_guard_meaning.py'])*
 - **PRIN-one-home-per-job**: None *(enforced by: ['parse-a-number-written-as-text', 'band-an-age-or-a-number', 'read-a-period', 'spell-a-dataset-id', 'read-a-sex-from-its-label', 'open-a-duckdb-connection-memory-limit-spill', 'open-an-archive-zip-rar-7z-tar', 'read-a-spreadsheet-xls-xlsx-ods-as', 'make-an-http-request-retries-pacing-resume', 'open-an-ftp-connection', 'fold-a-name-for-comparison-accents-case', 'read-a-curation-yaml', 'ask-the-machine-how-much-memory-is', 'put-a-finished-file-in-place-of', 'convert-an-age', 'write-a-derived-file', 'place-a-municipality-written-by-code', 'hash-a-file-s-bytes', 'open-a-parquet-dataset', 'treat-a-missing-value-as-zero', 'pad-a-code-to-a-width', 'branch-on-a-system-name', 'build-a-path-in-the-home', 'give-a-code-its-label-by-hand'])*
 - **PRIN-layers**: None *(enforced by: scripts/layers.py)*
 
@@ -259,7 +259,7 @@ Generated from the model (commit afcd8797). Do not edit: change the model.
 
 ## Invariants
 
-- **INV-catalog-only-memory**: The home's memory is the catalog (what exists, schemas, lineage, the dictionary) and the lake's Parquet, whose downloads are released once written (ADR-0208): neither is recomputed from the other. Everything else (the reference warehouse, cubes, extracts' indexes, the compendium map and the manual) is derived from them and from curation, and deleting it loses time, not facts. The map and manual need the whole home to rebuild (ADR-0258). *(unchecked)*
+- **INV-catalog-only-memory**: The home's memory is the catalog (what exists, schemas, lineage, the dictionary) and the lake's Parquet, whose downloads are released once written (ADR-0208): neither is recomputed from the other. Everything else (the reference warehouse, cubes, extracts' indexes, the compendium map and the manual) is derived from them and from curation, and deleting it loses time, not facts. The map and manual need the whole home to rebuild (ADR-0258). *(guard: `['tests/test_reference_rebuild.py', 'tests/test_guard_meaning.py']`)*
 - **INV-identity-is-logical-id**: A file's identity is its filename-derived logical_id, not its path; moving a file on the server keeps its identity. *(guard: `tests/test_reconcile.py`)*
 - **INV-blobs-content-addressed**: Blobs are content-addressed (SHA-256) and immutable; a changed file is a new blob, and identical bytes are one blob. *(guard: `tests/test_pipeline.py`)*
 - **INV-decode-killable**: Every decode runs where it can be killed (a worker process) by default; a timeout ends the work and the pool recovers. Decoding in the caller's process is only the explicit setting decode_isolation=False (PEGASUS_DECODE_ISOLATION=0). *(guard: `tests/test_decode_isolation.py`)*
@@ -285,4 +285,4 @@ Generated from the model (commit afcd8797). Do not edit: change the model.
 - **The semantic build**: semantics/ -> labelpack.py -> persist/
 - **Aggregates and the frontend**: _aggregate.py -> cubes.py -> serve/
 
-Log: 267 decisions; 257 are in force and name a file that exists.
+Log: 268 decisions; 258 are in force and name a file that exists.

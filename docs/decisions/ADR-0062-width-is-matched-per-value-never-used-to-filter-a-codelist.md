@@ -3,6 +3,7 @@
 **Date:** 2026-09-28. **Status:** active. **Amends:** ADR-0015 (exact width).
 **Binds:** `src/pegasus_data/view.py`
 **Rests on:** PRIN-exact-width
+**Checked by:** `tests/test_guard_meaning.py::test_a_code_of_another_width_takes_no_label`
 
 **Context.** `view._render_table._lookup` read each codelist filtered to the
 field's curated `token_rule.width`, even for single-valued columns.

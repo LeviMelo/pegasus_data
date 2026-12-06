@@ -5,6 +5,7 @@
 District's administrative-region codes.
 **Binds:** `src/pegasus_data/geography.py`, `src/pegasus_data/view.py`, `src/pegasus_data/linkage/roles.py`, `src/pegasus_data/semantics/curation.py`
 **Rests on:** PRIN-place-municipality-by-the-rule
+**Checked by:** `tests/test_guard_meaning.py::test_a_municipality_code_is_placed_by_the_rule_not_by_its_first_six_digits`
 **Amends:** ADR-0207 (its clause 3: the `remap` recipe's `ranges` and `municipalities_only` give way to `place: municipality`).
 
 **Context.** `geography.place_six` already was "the one placing rule" (a state of one municipality is that

@@ -4,6 +4,7 @@
 survives its label).
 **Binds:** `src/pegasus_data/view.py`
 **Rests on:** PRIN-keep-the-raw-value
+**Checked by:** `tests/test_guard_principles.py::test_the_code_column_keeps_its_codes_beside_the_label`
 
 **Context.** The default render profile (`view.PROFILES["analysis"]`)
 replaced internal codes with their labels in place: `MORTE` `0` became

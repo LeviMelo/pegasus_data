@@ -3,6 +3,7 @@
 **Status:** active        **Date:** 2026-10-24
 **Binds:** `src/pegasus_data/locate.py`, `src/pegasus_data/adopt.py`, `src/pegasus_data/discovery/listing.py`
 **Rests on:** PRIN-paths-from-the-home
+**Checked by:** `tests/test_guard_meaning.py::test_every_path_of_the_home_is_under_the_home`
 
 Supersedes the walk-up default of `locate.default_data_home` (2026-09).
 

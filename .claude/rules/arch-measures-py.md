@@ -6,7 +6,7 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: treat-a-missing-value-as-zero [pattern; whole tree: no debts, `check` holds every file to it at each commit], tests/test_measures.py, tests/test_guard_principles.py)
+- **PRIN-missing-is-not-zero**: Missing is not zero: no fill_null(0), fillna(0), COALESCE(x, 0), nan_to_num or 'else 0.0' on a value that was not observed; carry null and count it. Only a count of nothing is 0. A file that would not open is a recorded gap, not an absence. (guard: treat-a-missing-value-as-zero [pattern+imports; whole tree: no debts, `check` holds every file to it at each commit], tests/test_measures.py, tests/test_guard_principles.py)
 - **PRIN-aggregates-are-sums**: A stored aggregate holds mergeable sums and counts (accumulator state), never a finished mean, rate or share; ratios are computed at read time from the stored sums and counts. (guard: tests/test_measures.py, tests/test_guard_principles.py)
 
 ## Decisions in force that bind these files (read one before changing what it decides)

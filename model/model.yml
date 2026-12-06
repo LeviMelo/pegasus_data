@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: afcd8797
+commit: f6c669cc
 parts:
 - name: pegasus_data
   root: src/pegasus_data

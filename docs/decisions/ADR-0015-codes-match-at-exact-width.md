@@ -3,6 +3,7 @@
 **Date:** 2026-08-18. **Status:** active.
 **Binds:** `src/pegasus_data/persist/reference.py`, `src/pegasus_data/labelpack.py`
 **Rests on:** PRIN-exact-width
+**Checked by:** `tests/test_guard_meaning.py::test_a_code_of_another_width_takes_no_label`
 
 **Context.** Measured on 2026-08-18 and 2026-08-19:
 

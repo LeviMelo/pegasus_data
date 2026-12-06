@@ -3,6 +3,7 @@
 **Date:** 2026-08-22. **Status:** active.
 **Binds:** `src/pegasus_data/persist/staging.py`
 **Rests on:** INV-lake-writes-staged
+**Checked by:** `tests/test_guard_principles.py::test_a_lake_write_that_fails_midway_leaves_the_old_partition_whole`
 
 **Context.** ADR-0016 clears derived output before rewriting it, which opens a
 window in which the artifact does not exist. Disk full, an interrupt or an

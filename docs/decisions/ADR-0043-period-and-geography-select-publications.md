@@ -3,6 +3,7 @@
 **Date:** 2026-08-23. **Status:** active.
 **Binds:** `src/pegasus_data/_query_engine/planner.py`, `src/pegasus_data/_query_engine/model.py`
 **Rests on:** PRIN-period-geography-select-publications
+**Checked by:** `tests/test_guard_principles.py::test_query_period_selects_the_publication_not_the_record_date`
 
 **Context.** The next-architecture brief
 (`docs/history/PEGASUS_NEXT_ARCHITECTURE_BRIEF.md` §1) asked for a runtime

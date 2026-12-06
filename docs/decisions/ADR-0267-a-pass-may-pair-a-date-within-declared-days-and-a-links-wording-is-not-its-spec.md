@@ -2,6 +2,7 @@
 **Status:** active
 **Date:** 2026-12-06
 **Binds:** `src/pegasus_data/linkage/engine.py`, `src/pegasus_data/linkage/store.py`, `src/pegasus_data/curation/links.yml`
+**Checked by:** `tests/test_link_key_days.py`
 **Amends:** ADR-0110, ADR-0112
 
 **Context.** The hospital pass of `sih_admissions_to_sim` paired the discharge day with the death day exactly. Among

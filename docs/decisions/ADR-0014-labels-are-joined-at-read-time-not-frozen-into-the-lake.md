@@ -3,6 +3,7 @@
 **Date:** 2026-08-18. **Status:** active.
 **Binds:** `src/pegasus_data/render_groups.py`, `src/pegasus_data/persist/reference.py`, `src/pegasus_data/view.py`
 **Rests on:** PRIN-labels-at-read-time
+**Checked by:** `tests/test_guard_principles.py::test_a_stored_label_never_answers_the_label_pack_does`
 
 **Context.** The first implementation wrote a `<field>_label` column for every
 decoded field at build time. For `DIAG_PRINC` that was wrong for three reasons

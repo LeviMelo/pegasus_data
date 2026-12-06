@@ -4,6 +4,7 @@
 **Amends:** ADR-0200 (the repository's build catalog; an adoption ends in a removal) and the default of `build_lake(release=)`.
 **Binds:** `src/pegasus_data/config.py`, `src/pegasus_data/acquire/cache.py`, `src/pegasus_data/build.py`, `src/pegasus_data/adopt.py`, `scripts/live.py`
 **Rests on:** PRIN-paths-from-the-home
+**Checked by:** `tests/test_guard_meaning.py::test_every_path_of_the_home_is_under_the_home`, `tests/test_guard_meaning.py::test_a_store_of_the_home_is_named_once_in_settings`
 
 ## Context
 
