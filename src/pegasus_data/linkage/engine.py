@@ -1175,12 +1175,21 @@ def link(
         # and the scope it read: a state's records against the nation's partners, or against the state's own
         scope = {"geography": str(geography), "right_geography": str(right_geography) if right_geography is not None else None}
         params = {"params": spec.bound.as_dict()} if spec.bound else {}
-        store.save(settings, key, result.pairs,
-                   {**result.summary(), **params, "scope": scope, "seconds": round(time.time() - t0, 1)})
-        if (method == "probabilistic" and str(geography).upper() == "BR" and right_geography is None
-                and result.verdict != "not viable"):
-            # the reference slices of this period decide with: never from a run that failed its own verdict
-            store.save_params(settings, key, result.summary())
+        from ..persist.staging import LakeReadOnlyError
+
+        try:
+            store.save(settings, key, result.pairs,
+                       {**result.summary(), **params, "scope": scope, "seconds": round(time.time() - t0, 1)})
+            if (method == "probabilistic" and str(geography).upper() == "BR" and right_geography is None
+                    and result.verdict != "not viable"):
+                # the reference slices of this period decide with: never from a run that failed its own verdict
+                store.save_params(settings, key, result.summary())
+        except LakeReadOnlyError:
+            # a run that took minutes is an answer either way: a follow-up under a read-only lake failed after computing
+            import warnings
+
+            warnings.warn(f"link {name}: the lake is read-only, so the run is returned and not stored; the next call "
+                          "computes it again", UserWarning, stacklevel=2)
     if result.verdict == "not viable" and not allow_not_viable:
         raise LinkNotViable(result)
     return result

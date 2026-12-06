@@ -113,3 +113,13 @@ The owner gave full control of the package and of the `development` skill and as
 - **Waiting on the owner:** as round four, with `pegasus-data intake-register` as the one command that moves the
   held intake units.
 
+## After round five, the same day (ADR-0267)
+
+- **Done:** two intakes that failed on a fresh home; the scripts' debts 56 to 5; a pass key with a day window, and
+  the hospital pass of `sih_admissions_to_sim` taking the day before; a link's wording out of its digest (runs stored
+  under the earlier digest stay served); the follow-up's `corrected` counting what a pass outside the sensitivity
+  finds; a link computed under a read-only lake returned with a warning, not refused after the work.
+- **The offline suite** on the code of `03b5f1f3`: 1,716 passed, 30 skipped, 0 failed.
+- **Recompute when asked:** the 189 stored runs of `sih_admissions_to_sim` (its pass changed) and 29 of three links
+  reworded in 0068e339.
+- **Waiting on the owner:** as round five.

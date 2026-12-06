@@ -101,3 +101,9 @@ Stored runs, the one home read only: 466 reports. A reworded description no long
 of nine links stored under the earlier digest are found and served (`store.report` on one: served). The 29 runs of
 three links whose only change was the rewording of 0068e339, and the 189 of `sih_admissions_to_sim`, recompute when
 asked.
+
+`linked_deaths("SIH-RD", ["I21"], years=2019, geography="RR")` with `PEGASUS_LAKE_READONLY=1`
+(`data/probes/consolidation5/ro_probe.py`): before, `LakeReadOnlyError` after the run was computed; after, 115
+persons and one warning that the run is not stored. Nothing was written to the home either way.
+
+The offline suite on the code of `03b5f1f3`: 1,716 passed, 30 skipped, 0 failed.
