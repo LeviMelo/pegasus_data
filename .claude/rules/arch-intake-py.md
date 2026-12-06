@@ -23,3 +23,4 @@ paths:
 - **ADR-0248** An intake reads a registry and what it lists, entity by entity and file by file built on request: `src/pegasus_data/intake.py` (`docs/decisions/ADR-0248-an-intake-reads-a-registry-its-entities-and-files-built-on-request.md`)
 - **ADR-0254** A unit's failure is that unit's: the run goes on, and a body of the wrong format is asked again: `src/pegasus_data/intake.py` (`docs/decisions/ADR-0254-a-units-failure-is-that-units.md`)
 - **ADR-0255** A spreadsheet row short of a cell is realigned by declaration: `src/pegasus_data/intake.py` (`docs/decisions/ADR-0255-a-row-short-of-a-cell-is-realigned-by-declaration.md`)
+- **ADR-0266** An intake unit lands under the state its declaration names: `src/pegasus_data/intake.py` (`docs/decisions/ADR-0266-an-intake-unit-lands-under-the-state-its-declaration-names.md`)

@@ -434,10 +434,15 @@ def read_source(
                 # that at least one generation has, so a column missing HERE is missing from every generation
                 # that answered.
                 carriers, years = _carriers(pipeline, families, system, series_name, missing)
-                raise MissingColumnError(
-                    missing[0], ", ".join(fetch_report.families) or fetch_report.families[0], carriers,
-                    also_absent=missing[1:], carried_in=years,
-                )
+                if request.on_missing_column != "null_fill" or not carriers:
+                    raise MissingColumnError(
+                        missing[0], ", ".join(fetch_report.families) or fetch_report.families[0], carriers,
+                        also_absent=missing[1:], carried_in=years,
+                    )
+                # another generation of the dataset carries them and the caller keeps the union schema (query() over
+                # several years reads each year apart): null here, structurally, as the policy already recorded
+                for name in missing:
+                    table = table.append_column(str(name), pa.nulls(table.num_rows, pa.string()))
             requested = set(columns)
             # `_source_path` is a hidden semantic dependency: rendering needs it to recover each row's family and
             # competence. What a requested column's LABEL is made from (a composite key's parts, a naming sibling, a

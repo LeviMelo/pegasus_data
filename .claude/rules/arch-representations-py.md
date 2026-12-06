@@ -6,8 +6,8 @@ paths:
 
 ## Invariants and principles that apply here
 
-- **PRIN-record-source-conflicts**: When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update. (guard: tests/test_semantics.py)
-- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (guard: tests/test_guards.py)
+- **PRIN-record-source-conflicts**: When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update. (guard: tests/test_semantics.py, tests/test_guard_principles.py)
+- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (guard: tests/test_guards.py, tests/test_guard_principles.py)
 
 ## Decisions in force that bind these files (read one before changing what it decides)
 

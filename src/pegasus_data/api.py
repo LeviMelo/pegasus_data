@@ -910,6 +910,13 @@ def read_lake(
     if structurally_absent:
         render_report.structural_absence = dict(sorted(structurally_absent.items()))
         for fam, cols in sorted(structurally_absent.items()):
+            filtered = [c.removesuffix(" (row filter)") for c in cols if c.endswith(" (row filter)")]
+            if filtered:
+                render_report.warnings.append(
+                    f"the rows filter is on {', '.join(filtered)}, which generation {fam} does not file: its rows "
+                    "are left out of the answer, since none can be told to match"
+                )
+                continue
             render_report.warnings.append(
                 f"{', '.join(cols)}: absent from the schema of generation {fam}; "
                 "those rows are null here STRUCTURALLY — the field does not "

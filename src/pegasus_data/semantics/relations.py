@@ -97,40 +97,47 @@ def relations_for(
         (1, item) for item in load_relations()
     ]
     if catalog is not None:
-        try:
-            # Filtered to the field in SQL: every rendered column asks, and
-            # reading all 4,662 variable_docs rows into objects to keep one was
-            # 4.7 of a 24-second state-year query (profiled 2026-10-04).
-            for row in catalog.query(
-                "SELECT * FROM semantic_relations WHERE status='adjudicated' "
-                "AND field_name = ? COLLATE NOCASE",
-                (field,),
-            ):
-                item = _relation_from_row(row)
-                candidates.append((2 if item.authority == "local" else 1, item))
-            for row in catalog.query(
-                "SELECT system, field_name, codelist FROM variable_docs "
-                "WHERE codelist IS NOT NULL AND codelist<>'' "
-                f"AND code_system IN ({', '.join(repr(c) for c in CODED_SYSTEMS)}) "
-                # Per-form alternatives are never one binding (ADR-0080); joined
-                # into one artifact they left AIDA CRITERIO undecoded (2026-10-03).
-                "AND COALESCE(per_form, 0) = 0 AND field_name = ? COLLATE NOCASE",
-                (field,),
-            ):
-                item = SemanticRelation(
-                    system=str(row["system"] or "*").upper(),
-                    dataset="*",
-                    field_name=str(row["field_name"]).upper(),
-                    relation_type=RelationType.LABEL_OF,
-                    target_type="coded_identity",
-                    target_name="",
-                    artifact=str(row["codelist"]),
-                    evidence="explicit curated variable codelist (migration bridge)",
-                )
-                candidates.append((0, item))
-        except sqlite3.OperationalError as exc:    # an older catalog lacks the table: no adjudications, no bridge
-            if "no such table" not in str(exc) and "no such column" not in str(exc):
-                raise
+        def local() -> list[tuple[int, SemanticRelation]]:
+            found: list[tuple[int, SemanticRelation]] = []
+            try:
+                # Filtered to the field in SQL: every rendered column asks, and
+                # reading all 4,662 variable_docs rows into objects to keep one was
+                # 4.7 of a 24-second state-year query (profiled 2026-10-04).
+                for row in catalog.query(
+                    "SELECT * FROM semantic_relations WHERE status='adjudicated' "
+                    "AND field_name = ? COLLATE NOCASE",
+                    (field,),
+                ):
+                    item = _relation_from_row(row)
+                    found.append((2 if item.authority == "local" else 1, item))
+                for row in catalog.query(
+                    "SELECT system, field_name, codelist FROM variable_docs "
+                    "WHERE codelist IS NOT NULL AND codelist<>'' "
+                    f"AND code_system IN ({', '.join(repr(c) for c in CODED_SYSTEMS)}) "
+                    # Per-form alternatives are never one binding (ADR-0080); joined
+                    # into one artifact they left AIDA CRITERIO undecoded (2026-10-03).
+                    "AND COALESCE(per_form, 0) = 0 AND field_name = ? COLLATE NOCASE",
+                    (field,),
+                ):
+                    item = SemanticRelation(
+                        system=str(row["system"] or "*").upper(),
+                        dataset="*",
+                        field_name=str(row["field_name"]).upper(),
+                        relation_type=RelationType.LABEL_OF,
+                        target_type="coded_identity",
+                        target_name="",
+                        artifact=str(row["codelist"]),
+                        evidence="explicit curated variable codelist (migration bridge)",
+                    )
+                    found.append((0, item))
+            except sqlite3.OperationalError as exc:    # an older catalog lacks the table: no adjudications, no bridge
+                if "no such table" not in str(exc) and "no such column" not in str(exc):
+                    raise
+            return found
+
+        # once per field and catalog version: every rendered column of every month group asks (286 times, 0.9 s
+        # of a 7.4 s state-year, 2026-12-06)
+        candidates.extend(catalog.memo(("semantic relations of", field.upper()), local))
 
     requested_vintage = int(vintage) if vintage is not None else None
 

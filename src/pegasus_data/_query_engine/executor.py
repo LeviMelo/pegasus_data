@@ -393,12 +393,25 @@ def _report_absence_and_adaptations(report: QueryReport, source_reports: list[An
             raw_absence.setdefault(str(family), []).extend(str(field) for field in fields)
     user_fields = set(query_plan.spec.select or ())
     by_field: dict[str, list[str]] = {}
+    unfilterable: dict[str, list[str]] = {}
     for family, absent_fields in raw_absence.items():
         for field_name in absent_fields:
-            if field_name in user_fields:
+            if field_name.endswith(" (row filter)"):
+                unfilterable.setdefault(field_name, []).append(str(family))
+            elif field_name in user_fields:
                 by_field.setdefault(field_name, []).append(str(family))
+    # a generation left out because the rows filter is on a field it does not file is no ordinary null: the answer
+    # is short by its publications, said by name in the report, the metadata and a warning of its own
+    left_out = {family for families in unfilterable.values() for family in families}
+    by_field = {name: kept for name, families in by_field.items() if (kept := [f for f in families if f not in left_out])}
+    for field_name, families in sorted(unfilterable.items()):
+        by_field[field_name] = families
+        message = (f"the rows filter is on {field_name.removesuffix(' (row filter)')}, which generation(s) "
+                   f"{', '.join(sorted(families))} do not file: their rows are left out of the answer")
+        report.warnings.append(message)
+        warnings.warn(message, StructuralSchemaWarning, stacklevel=3)
     report.structural_absence = {name: sorted(families) for name, families in sorted(by_field.items())}
-    if report.structural_absence:
+    if set(report.structural_absence) - set(unfilterable):
         message = "selected fields are structurally absent from some schema generations"
         report.warnings.append(message)
         warnings.warn(message, StructuralSchemaWarning, stacklevel=3)
@@ -610,35 +623,80 @@ def query(
 
 
 def _typed_as_declared(table: pa.Table, report: Any, query_plan: Any, settings: Settings) -> pa.Table:
-    """The answer with each column its files declare numeric as a number: int64, or float64 where the header declares
-    decimals. The type is the dataset's, not the period's: a column is typed only when every generation that carries
-    it declares it numeric (`readplan.declared_numbers`). A column with a label companion is a code and stays text. A
-    cell that is written and is not a number is null, never 0: the column's text is then kept beside it as
-    ``<name>_raw`` and the answer says how many."""
+    """The answer with each column typed as it is declared, never as its values look (ADR-0170, ADR-0264):
+
+    * a column every generation's file header declares numeric: int64, or float64 where the header declares decimals
+      (`readplan.declared_numbers`);
+    * a column the roles declare a measurement (``kind: number``, a measure): float64, its declared ``missing`` codes
+      and any value outside its declared ``domain`` null (sentinels are per field: SIM-DO's ``99`` weeks of gestation
+      is outside ``[0, 98]``);
+    * a column the roles declare a date: date32, each group's layout measured (`normalize.time.date_column`).
+
+    The type is the dataset's, not the period's. A column with a label companion is a code and stays text. A cell that
+    is written and does not become a value (not a number, an impossible date, a declared missing code) is null, never
+    0, and the column's text is then kept beside it as ``<name>_raw``; the answer says how many were not readable."""
     import warnings
 
+    import pyarrow.compute as pc
+
+    from ..normalize.time import date_column
     from ..normalize.types import declared_number
     from ..presentation import LABEL_SUFFIX
+    from ..semantics.column_roles import declared_columns
     from .readplan import declared_numbers, resolve_family
 
     retrieval = query_plan.retrieval
     with shared_catalog(settings) as store:
         declared = declared_numbers(
             store, resolve_family(store, retrieval.system, retrieval.series, None, retrieval.edition))
+    try:
+        roles = {role.column.upper(): role for role in declared_columns(query_plan.spec.dataset) if not role.derived}
+    except KeyError:
+        roles = {}                                    # a dataset with no roles file: the header alone types it
     names = set(table.column_names)
     metadata = table.schema.metadata
     for name in list(table.column_names):
-        decimals = declared.get(name.upper())
         column = table.column(name)
-        if decimals is None or f"{name}{LABEL_SUFFIX}" in names or not pa.types.is_string(column.type):
+        if f"{name}{LABEL_SUFFIX}" in names or not pa.types.is_string(column.type):
             continue
-        value, lost = declared_number(column, decimals)
+        role = roles.get(name.upper())
+        decimals = declared.get(name.upper())
+        text = pc.utf8_trim_whitespace(column)
+        written = pc.fill_null(pc.not_equal(text, ""), False)
+        missing: tuple[str, ...] = ()
+        outside = None
+        if decimals is not None:
+            value, _ = declared_number(column, decimals)
+        elif role is not None and role.kind == "number" and role.measure:
+            missing = tuple(role.missing or ())
+            kept = pc.if_else(pc.is_in(text, value_set=pa.array(list(missing), pa.string())),
+                              pa.scalar(None, pa.string()), text) if missing else text
+            value, _ = declared_number(kept, 1)
+            if role.domain is not None:
+                inside = pc.and_(pc.greater_equal(value, role.domain[0]), pc.less_equal(value, role.domain[1]))
+                outside = pc.fill_null(pc.invert(inside), False)
+                value = pc.if_else(outside, pa.scalar(None, pa.float64()), value)
+        elif role is not None and role.kind == "date":
+            parts = [date_column(chunk) for chunk in column.chunks]
+            if not parts or any(part is None for part in parts):
+                continue                              # a group's layout is not a day layout: the column stays text
+            value = pa.chunked_array(parts, pa.date32())
+        else:
+            continue
+        unread = pc.and_(written, pc.is_null(value))
+        if outside is not None:
+            unread = pc.and_(unread, pc.invert(outside))
+        if missing:
+            unread = pc.and_(unread, pc.invert(pc.is_in(text, value_set=pa.array(list(missing), pa.string()))))
+        lost = pc.sum(pc.cast(unread, pa.int64())).as_py() or 0
+        nulled = pc.sum(pc.cast(pc.and_(written, pc.is_null(value)), pa.int64())).as_py() or 0
         at = table.column_names.index(name)
         table = table.set_column(at, name, value)
-        if lost:
+        if nulled:
             table = table.add_column(at + 1, f"{name}_raw", column)
-            note = (f"{name}: {lost:,} value(s) are written and are not a number; they are null here, and {name}_raw "
-                    "keeps the text as filed")
+        if lost:
+            note = (f"{name}: {lost:,} value(s) are written and are not a {'date' if pa.types.is_date(value.type) else 'number'}"
+                    f"; they are null here, and {name}_raw keeps the text as filed")
             if isinstance(getattr(report, "warnings", None), list):
                 report.warnings.append(note)
             warnings.warn(note, UserWarning, stacklevel=3)

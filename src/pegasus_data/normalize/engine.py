@@ -331,6 +331,9 @@ def normalize_batch(batch: pa.RecordBatch, plan: NormalizePlan) -> pa.RecordBatc
 
         typed: pa.Array
         semantic = fp.semantic_type
+        if semantic == "date" and name.upper() in SOURCE_EPI_WEEK_FIELDS:
+            # the source's own week (YYYYWW) is not a date: a profile that typed it one would null every value
+            semantic = None
         if semantic in {"date"}:
             typed = parse_date_array(cleaned, order=fp.date_order, sentinels=tuple(fp.sentinels))
         elif semantic in {"money", "numeric_measure"}:
@@ -362,7 +365,7 @@ def normalize_batch(batch: pa.RecordBatch, plan: NormalizePlan) -> pa.RecordBatc
             names.append(f"{name}_uf")
             columns.append(uf_array(cleaned))
 
-        if semantic == "date" and name.upper() not in SOURCE_EPI_WEEK_FIELDS:
+        if semantic == "date":
             epi_year, epi_wk = epi_week_array(typed)
             names.append(f"{name}_epi_year")
             columns.append(epi_year)

@@ -139,22 +139,52 @@ def _states_are_wider(
     return narrower
 
 
-def declared_widths(store: Any) -> dict[str, dict[str, int]]:
-    """``path -> {field: declared width}`` of every file the census read with its widths (``file_schemas``)."""
-    import json
+class _DeclaredWidths(Mapping[str, dict[str, int]]):
+    """``path -> {field: declared width}`` read from ``file_schemas`` one path at a time, each kept once read.
 
-    def load() -> dict[str, dict[str, int]]:
+    Every row decoded at once was 160,000 JSON documents and about 900 MiB held for the life of the store, to decide
+    the one reading of a year from its 28 files (a national link read it twice; 2026-12-06)."""
+
+    def __init__(self, store: Any) -> None:
+        self._store = store
+        self._read: dict[str, dict[str, int] | None] = {}
         # a catalog older than the widths census (the packaged seed of a fresh install) has no such column: no widths
         # known, which `one_reading` already handles, rather than a failed plan (2026-11-24)
-        cols = {str(r["name"]) for r in store.query("PRAGMA table_info(file_schemas)")}
-        if "widths_json" not in cols:
-            return {}
-        return {
-            str(r["path"]): json.loads(r["widths_json"])
-            for r in store.query("SELECT path, widths_json FROM file_schemas WHERE widths_json IS NOT NULL")
-        }
+        self._known = "widths_json" in {str(r["name"]) for r in store.query("PRAGMA table_info(file_schemas)")}
 
-    return store.memo(("declared_widths",), load)  # type: ignore[no-any-return]
+    def _of(self, path: str) -> dict[str, int] | None:
+        if path not in self._read:
+            import json
+
+            rows = self._store.query(
+                "SELECT widths_json FROM file_schemas WHERE path = ? AND widths_json IS NOT NULL", (path,),
+            ) if self._known else []
+            self._read[path] = json.loads(rows[0]["widths_json"]) if rows else None
+        return self._read[path]
+
+    def __getitem__(self, path: str) -> dict[str, int]:
+        found = self._of(str(path))
+        if found is None:
+            raise KeyError(path)
+        return found
+
+    def _paths(self) -> list[str]:
+        if not self._known:
+            return []
+        return [str(r["path"]) for r in self._store.query(
+            "SELECT path FROM file_schemas WHERE widths_json IS NOT NULL")]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._paths())
+
+    def __len__(self) -> int:
+        return len(self._paths())
+
+
+def declared_widths(store: Any) -> Mapping[str, dict[str, int]]:
+    """``path -> {field: declared width}`` of every file the census read with its widths (``file_schemas``), read
+    when a path is asked for."""
+    return store.memo(("declared_widths",), lambda: _DeclaredWidths(store))  # type: ignore[no-any-return]
 
 
 def one_reading(

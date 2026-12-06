@@ -1,6 +1,6 @@
-# connections-layer-669c87: architecture
+# pegasus_data: architecture
 
-Generated from the model (commit b4c73292). Do not edit: change the model.
+Generated from the model (commit ae169993). Do not edit: change the model.
 
 ## Parts
 
@@ -10,16 +10,16 @@ Generated from the model (commit b4c73292). Do not edit: change the model.
 
 - **PRIN-never-guess-a-code**: None *(enforced by: ['read-a-sex-from-its-label', 'give-a-code-its-label-by-hand'])*
 - **PRIN-missing-is-not-zero**: None *(enforced by: ['treat-a-missing-value-as-zero', 'tests/test_measures.py', 'tests/test_guard_principles.py'])*
-- **PRIN-missing-column-raises**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py'])*
+- **PRIN-missing-column-raises**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py', 'tests/test_guard_filters.py'])*
 - **PRIN-labels-at-read-time**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py'])*
 - **PRIN-exact-width**: None *(enforced by: ['pad-a-code-to-a-width', 'place-a-municipality-written-by-code'])*
 - **PRIN-place-municipality-by-the-rule**: None *(enforced by: ['place-a-municipality-written-by-code'])*
 - **PRIN-codelist-keyed-by-system**: None *(enforced by: tests/test_view.py)*
 - **PRIN-sentinels-per-field**: None *(enforced by: ['tests/test_normalize.py', 'tests/test_guard_principles.py'])*
 - **PRIN-keep-the-raw-value**: None *(enforced by: ['tests/test_api.py', 'tests/test_guard_principles.py'])*
-- **PRIN-record-source-conflicts**: None *(enforced by: tests/test_semantics.py)*
-- **PRIN-period-geography-select-publications**: None *(enforced by: tests/test_guards.py)*
-- **PRIN-official-values-not-recomputed**: None *(enforced by: tests/test_normalize.py)*
+- **PRIN-record-source-conflicts**: None *(enforced by: ['tests/test_semantics.py', 'tests/test_guard_principles.py'])*
+- **PRIN-period-geography-select-publications**: None *(enforced by: ['tests/test_guards.py', 'tests/test_guard_principles.py'])*
+- **PRIN-official-values-not-recomputed**: None *(enforced by: ['tests/test_normalize.py', 'tests/test_guard_principles.py'])*
 - **PRIN-identifiers-pass-through**: None *(enforced by: ['tests/test_guard_principles.py'])*
 - **PRIN-aggregates-are-sums**: None *(enforced by: ['tests/test_measures.py', 'tests/test_guard_principles.py'])*
 - **PRIN-data-facts-are-declared**: None *(enforced by: ['branch-on-a-system-name'])*
@@ -142,7 +142,7 @@ Generated from the model (commit b4c73292). Do not edit: change the model.
 - `normalize/`: Records into typed columns: engine.py (vectorised normalisation driven by the ledger; MissingColumnError), types.py (to_number, cast_numeric), time.py (the one period module: competencia arithmetic, date readers, epidemiological weeks), geo.py (6- and 7-digit municipality codes, check digit). (9 decisions)
 - `ontology.py`: The data ontology: what the systems and datasets ARE, and how the crawl binds to them. (2 decisions)
 - `registry.py`: Registries (establishments, units, teams) from DATASUS's own current kit (ADR-0086). (5 decisions)
-- `semantics/`: Meaning: harvest (tabkit, cnv_parser, def_parser, defnames, pdf_harvest), dictionary.py (merge by authority), curation.py (loads curation/, read_yaml), schema.py (each curation file's declared keys, ADR-0223), label_bindings.py (decide, the one label decision, ADR-0082), bindings.py, ledger.py, relations.py, column_roles.py, event_types.py, categories.py, editions.py, epoch.py, grids.py, through.py, code_structures.py, coverage.py, gaps.py, icd.py, intake_declarations.py, reference.py. (71 decisions)
+- `semantics/`: Meaning: harvest (tabkit, cnv_parser, def_parser, defnames, pdf_harvest), dictionary.py (merge by authority), curation.py (loads curation/, read_yaml), schema.py (each curation file's declared keys, ADR-0223), label_bindings.py (decide, the one label decision, ADR-0082), bindings.py, ledger.py, relations.py, column_roles.py, event_types.py, categories.py, editions.py, epoch.py, grids.py, through.py, code_structures.py, coverage.py, gaps.py, icd.py, intake_declarations.py, reference.py. (72 decisions)
 - `sidra/`: The general SIDRA interface: IBGE's aggregates as a registry, a request planner and a long fact store. (6 decisions)
 - `sources/`: External sources beside DATASUS (IBGE, INMET, S2iD, ANS, INEP, TabNet, ...). Their bytes come through `pegasus_data.transport`. (19 decisions)
 
@@ -157,7 +157,7 @@ Generated from the model (commit b4c73292). Do not edit: change the model.
 - `conditions.py`: Record conditions: a topic that is a CONDITION on a record's typed fields, written on roles (ADR-0193). (4 decisions)
 - `crosswalk.py`: Typed, temporal and cardinality-safe identifier crosswalks. (3 decisions)
 - `extract.py`: Filtered extracts: the records of a dataset whose code columns hold declared codes, read file by file, kept in the dataset's one extract store (ADR-0236). (2 decisions)
-- `intake.py`: Intake of the sources that are not on the DATASUS FTP: one mechanism, declared (ADR-0162). (12 decisions)
+- `intake.py`: Intake of the sources that are not on the DATASUS FTP: one mechanism, declared (ADR-0162). (13 decisions)
 - `pipeline.py`: Stage orchestration: each stage is independently runnable, resumable, idempotent. (1 decisions)
 - `population_extension.py`: A population series carried past its last published year by another series' growth, as ``curation/populations.yml`` declares it (``builder: extended``, ``extends:``; ADR-0252). (1 decisions)
 - `presentation.py`: How a result is shown: one declarative step, applied last (ADR-0084). (4 decisions)
@@ -285,4 +285,4 @@ Generated from the model (commit b4c73292). Do not edit: change the model.
 - **The semantic build**: semantics/ -> labelpack.py -> persist/
 - **Aggregates and the frontend**: _aggregate.py -> cubes.py -> serve/
 
-Log: 265 decisions; 255 are in force and name a file that exists.
+Log: 266 decisions; 256 are in force and name a file that exists.

@@ -94,3 +94,15 @@ The owner gave full control of the package and of the `development` skill and as
   match. Two Opus agents worked in worktrees on disjoint files and were merged after their diffs and numbers were read.
 - **Left:** `STATUS.md` "Next" 2 and 3 (typed analysis columns from declared types; the guard tests; the `sources/`
   modules against the intake) and the open defects there.
+
+## Round four, the same day (ADR-0264 amended)
+
+- **Done:** an analysis answer typed from the roles where the header says text; the air graph's blank counts as
+  null; two per-column lookups of the year read memoised; twenty more guards that fail under mutation, and the three
+  defects they exposed (a fetched span's union schema, a rows filter on a column a generation lacks, a published week
+  typed a date); the skill's four open tool gaps checked in `arch.py` and `devgraph.py`: all closed in code.
+- **Waiting on the owner (each changes the one home):** re-encode closed lake files to the publication-first order;
+  rebuild the air graph; move per-state intake files out of `uf=BR`; the `year=0` partition; the municipality code
+  forms.
+- **Left:** `STATUS.md` "Next" and its open defects.
+

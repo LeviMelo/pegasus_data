@@ -123,9 +123,9 @@ principles:
     guard_covers: "capability treat-a-missing-value-as-zero (Python fill_null(0)/fillna(0)/nan_to_num: arch.py ratchet refuses a new line outside its debts; new lines only; SQL COALESCE(x, 0) is not matched, its 19 hits are counts and sort keys) and tests/test_measures.py (an empty mean is undefined, a row where no column parses stays null), run by check K-guards"
     source: "CLAUDE.md §6; ADR-0034, ADR-0169; principles-audit-2 S3, S9"
   PRIN-missing-column-raises:
-    text: "A requested column that a generation lacks is never null-filled silently, and no empty table stands for an answer. load, scan, fetch and export raise (MissingColumnError, naming the generations) unless the caller says on_missing_column='null_fill'. query() keeps the declared union schema: the column comes back null for those generations and the answer says so three ways (report.structural_absence, the Arrow metadata pegasus.structural_absence, a warning); a filter on such a column raises."
+    text: "A requested column that a generation lacks is never null-filled silently, and no empty table stands for an answer. load, scan, fetch and export raise (MissingColumnError, naming the generations) unless the caller says on_missing_column='null_fill'. query() keeps the declared union schema: the column comes back null for those generations and the answer says so three ways (report.structural_absence, the Arrow metadata pegasus.structural_absence, a warning). A rows filter on a column a generation lacks leaves that generation's rows out, names it the same three ways ('<column> (row filter)') and warns that the answer is short; when no generation in play files the column, it raises."
     applies_to: [_query_engine/, api.py, retrieve.py, normalize/engine.py, view.py, cubes.py]
-    enforced_by: [tests/test_api.py, tests/test_guard_principles.py]     # test_requesting_a_column_no_generation_has_raises (load over a two-generation lake); also tests/test_entry_point_parity.py (load, scan, export raise by default) and tests/test_retrieve.py::TestFetchAppliesThePolicy (fetch); all run by check K-guards
+    enforced_by: [tests/test_api.py, tests/test_guard_principles.py, tests/test_guard_filters.py]     # test_requesting_a_column_no_generation_has_raises (load over a two-generation lake); also tests/test_entry_point_parity.py (load, scan, export raise by default) and tests/test_retrieve.py::TestFetchAppliesThePolicy (fetch); all run by check K-guards
     source: "CLAUDE.md §6; ADR-0034; tests/test_missing_column_policy.py docstring (CR-03)"
   PRIN-labels-at-read-time:
     text: "Labels are joined at read time by the code's validity window, and never taken from today's table for an old year. The lake stores codes: a `<name>_label` column is written only when the person building asks (build --labels, NormalizePlan.emit_labels, off by default, ADR-0173), and a read never answers from a stored label. Do not add label columns in build, intake or normalisation any other way."
@@ -162,17 +162,17 @@ principles:
   PRIN-record-source-conflicts:
     text: "When two sources disagree on a meaning, representation or value, record both claims (relation, adjudication item, or a refusal) and decide by the declared authority ladder; never let one win silently by order, last write or dict.update."
     applies_to: [semantics/, representations.py, labelpack.py, persist/reference.py, persist/decisions.py, geography.py]
-    enforced_by: tests/test_semantics.py     # TestDictionaryMerge::test_conflicting_claims_are_recorded_not_resolved: two claims on one code land in dictionary_conflicts (check K-guards); the dictionary merge only, not every source pair
+    enforced_by: [tests/test_semantics.py, tests/test_guard_principles.py]     # TestDictionaryMerge::test_conflicting_claims_are_recorded_not_resolved: two claims on one code land in dictionary_conflicts (check K-guards); the dictionary merge only, not every source pair
     source: "CLAUDE.md §6; ADR-0008, ADR-0044, ADR-0047"
   PRIN-period-geography-select-publications:
     text: "query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition."
     applies_to: [_query_engine/, api.py, retrieve.py, representations.py, serve/]
-    enforced_by: tests/test_guards.py     # test_geography_selects_publications_not_records: a DF resident in Alagoas' file stays in uf="AL"'s answer, uf="DF" reads none of it (the lake read; check K-guards)
+    enforced_by: [tests/test_guards.py, tests/test_guard_principles.py]     # the period half through query() too; test_geography_selects_publications_not_records: a DF resident in Alagoas' file stays in uf="AL"'s answer, uf="DF" reads none of it (the lake read; check K-guards)
     source: "CLAUDE.md §6; ADR-0043, ADR-0073"
   PRIN-official-values-not-recomputed:
     text: "What a source publishes officially is read, never recomputed: the epidemiological week in SEM_NOT/SEM_PRI (normalize.time.SOURCE_EPI_WEEK_FIELDS) is the source's own and is never parsed, replaced or re-derived. A week computed from a date is a separate column named after that date (DT_NOTIFIC_epi_week: the week the date falls in) and is never offered as the official week."
     applies_to: [normalize/time.py, normalize/engine.py, cubes.py, _aggregate.py]
-    enforced_by: tests/test_normalize.py     # test_source_published_weeks_are_never_recomputed, test_dates_get_epi_columns_unless_the_source_publishes_them
+    enforced_by: [tests/test_normalize.py, tests/test_guard_principles.py]     # test_source_published_weeks_are_never_recomputed, test_dates_get_epi_columns_unless_the_source_publishes_them
     source: "CLAUDE.md §6"
   PRIN-identifiers-pass-through:
     text: "Personal identifiers (CNS, CPF, names, CNPJ) pass through unmodified and stay flagged as identifiers: never hash, trim or normalise the stored column, and never put one inside a label."
@@ -214,7 +214,7 @@ invariants:
     text: "The home's memory is the catalog (what exists, schemas, lineage, the dictionary) and the lake's Parquet, whose downloads are released once written (ADR-0208): neither is recomputed from the other. Everything else (the reference warehouse, cubes, extracts' indexes, the compendium map and the manual) is derived from them and from curation, and deleting it loses time, not facts. The map and manual need the whole home to rebuild (ADR-0258)."
     applies_to: [catalog/, persist/, _compendium.py, cubes.py]
     unchecked: true
-    why: "only the reference warehouse is deleted and rebuilt in a test (tests/test_reference_rebuild.py); no test deletes the cubes, the map and the manual and rebuilds them"
+    why: "only the reference warehouse is deleted and rebuilt in a test (tests/test_reference_rebuild.py; tests/test_guard_principles.py: deleting it loses no label); no test deletes the cubes, the map and the manual and rebuilds them"
     source: "former ARCHITECTURE.md invariants"
   - id: INV-identity-is-logical-id
     text: "A file's identity is its filename-derived logical_id, not its path; moving a file on the server keeps its identity."
@@ -224,12 +224,12 @@ invariants:
   - id: INV-blobs-content-addressed
     text: "Blobs are content-addressed (SHA-256) and immutable; a changed file is a new blob, and identical bytes are one blob."
     applies_to: [acquire/]
-    guard: tests/test_pipeline.py      # TestBlobStore: identical bytes -> one blob; changed content -> a second blob
+    guard: tests/test_pipeline.py      # TestBlobStore: identical bytes -> one blob; changed content -> a second blob; tests/test_guard_principles.py (K-guards): a stored blob is never rewritten by put_bytes or adopt
     source: "former ARCHITECTURE.md invariants; ADR-0004"
   - id: INV-decode-killable
     text: "Every decode runs where it can be killed (a worker process) by default; a timeout ends the work and the pool recovers. Decoding in the caller's process is only the explicit setting decode_isolation=False (PEGASUS_DECODE_ISOLATION=0)."
     applies_to: [decode/isolation.py, decode/service.py, decode/_worker.py, decode/]
-    guard: tests/test_decode_isolation.py   # work in another process; raises item timeout; the process is gone; pool recovers
+    guard: tests/test_decode_isolation.py   # work in another process; raises item timeout; the process is gone; pool recovers; tests/test_guard_principles.py (K-guards): decode_source runs the decoder in the worker unless decode_isolation is off
     source: "former ARCHITECTURE.md invariants; ADR-0022, ADR-0039"
   - id: INV-lake-writes-staged
     text: "Writes to the lake are staged beside the target and published atomically; a failed write leaves the old version whole and no debris."
@@ -239,7 +239,7 @@ invariants:
   - id: INV-resources-not-written
     text: "resources/ is a snapshot of a maintainer's catalog; nothing at runtime writes into the package directory."
     applies_to: [resources/, _resources.py, labelpack.py, persist/reference.py, geography.py, catalog/seed.py]
-    guard: tests/test_guards.py     # test_nothing_at_runtime_writes_into_the_package: a seed install, a plan, a labelled lake read and a placement leave resources/ and every data file of the package unchanged (check K-guards)
+    guard: tests/test_guards.py     # test_nothing_at_runtime_writes_into_the_package: a seed install, a plan, a labelled lake read and a placement leave resources/ and every data file of the package unchanged (check K-guards); tests/test_guard_principles.py: no file of any suffix appears in the package
     source: "former ARCHITECTURE.md invariants; ADR-0074"
   - id: INV-fresh-catalog-is-seed
     text: "A fresh catalog is the shipped seed; every door reads the catalog, never a shipped file directly, except the label pack and the geography packs."
@@ -573,6 +573,6 @@ checks:
   - {id: K-docs, run: "python scripts/check_docs.py", timeout: 120}
   - {id: K-layers, run: "python scripts/layers.py", timeout: 120}
   - id: K-guards
-    run: "python -m pytest -q -p no:cacheprovider tests/test_guards.py tests/test_guard_principles.py tests/test_api.py tests/test_entry_point_parity.py tests/test_retrieve.py::TestFetchAppliesThePolicy tests/test_measures.py tests/test_normalize.py tests/test_semantics.py::TestDictionaryMerge tests/test_view.py::TestSystemScoping"
+    run: "python -m pytest -q -p no:cacheprovider tests/test_guards.py tests/test_guard_principles.py tests/test_guard_filters.py tests/test_api.py tests/test_entry_point_parity.py tests/test_retrieve.py::TestFetchAppliesThePolicy tests/test_measures.py tests/test_normalize.py tests/test_semantics.py::TestDictionaryMerge tests/test_view.py::TestSystemScoping"
     timeout: 300
     guards: [INV-resources-not-written]

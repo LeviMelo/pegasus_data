@@ -210,8 +210,12 @@ def build(root: str | Path | None = None, log: Callable[[str], None] | None = No
         AEROPORTO_DE_ORIGEM_SIGLA AS o, AEROPORTO_DE_DESTINO_SIGLA AS d,
         AEROPORTO_DE_ORIGEM_NOME AS o_name, AEROPORTO_DE_ORIGEM_UF AS o_uf, AEROPORTO_DE_DESTINO_NOME AS d_name, AEROPORTO_DE_DESTINO_UF AS d_uf,
         AEROPORTO_DE_ORIGEM_PAIS = 'BRASIL' AND AEROPORTO_DE_DESTINO_PAIS = 'BRASIL' AS br, NATUREZA AS nat, GRUPO_DE_VOO AS grp,
-        coalesce({cast('PASSAGEIROS_PAGOS')}, 0) AS paid, coalesce({cast('PASSAGEIROS_GRATIS')}, 0) AS free,
-        coalesce({cast('DECOLAGENS')}, 0) AS dep FROM stats""")
+        {cast('PASSAGEIROS_PAGOS')} AS paid, {cast('PASSAGEIROS_GRATIS')} AS free, {cast('DECOLAGENS')} AS dep FROM stats""")
+    # A blank count is not a count of zero: 40,347 legs carry no passenger figure and 238,670 no departures, 162,341 of
+    # these with passengers (file of 2026-12). A sum skips them, and an edge none of whose legs reports the figure has
+    # it null, never 0.
+    blank = dict(zip(("passengers", "departures"), con.execute(
+        "SELECT count(*) FILTER (WHERE paid IS NULL OR free IS NULL), count(*) FILTER (WHERE dep IS NULL) FROM legs").fetchone(), strict=True))  # type: ignore[arg-type]  # duckdb stub: fetchone is Optional; an aggregate returns one row
     total_rows = con.execute("SELECT count(*) FROM legs").fetchone()[0]  # type: ignore[index]  # duckdb stub: fetchone is Optional; an aggregate returns one row
     months = con.execute("SELECT min(y*100+m), max(y*100+m), count(DISTINCT y*100+m) FROM legs").fetchone()
     # Each leg names its airports' city and UF as well as their code. ANAC reuses a code for another aerodrome over the
@@ -260,13 +264,16 @@ def build(root: str | Path | None = None, log: Callable[[str], None] | None = No
     con.register("airport_code", pa.table({"icao": [k[0] for k in keys], "name": [k[1] for k in keys], "uf": [k[2] for k in keys],
                                            "code7": [k[3] for k in keys]}))
 
-    def per_year(where: str) -> dict[int, int]:
-        return {y: int(v) for y, v in con.execute(f"SELECT y, sum(paid+free) FROM legs WHERE {where} GROUP BY y ORDER BY y").fetchall()}
+    def whole(v: Any) -> int | None:
+        return None if v is None else int(v)
+
+    def per_year(where: str) -> dict[int, int | None]:
+        return {y: whole(v) for y, v in con.execute(f"SELECT y, sum(paid+free) FROM legs WHERE {where} GROUP BY y ORDER BY y").fetchall()}
 
     international = per_year("NOT br")
     domestic_geo = per_year("br")
-    by_nature = {n: int(v) for n, v in con.execute("SELECT nat, sum(paid+free) FROM legs WHERE br GROUP BY nat").fetchall()}
-    by_group = {n: int(v) for n, v in con.execute("SELECT grp, sum(paid+free) FROM legs WHERE br GROUP BY grp").fetchall()}
+    by_nature = {n: whole(v) for n, v in con.execute("SELECT nat, sum(paid+free) FROM legs WHERE br GROUP BY nat").fetchall()}
+    by_group = {n: whole(v) for n, v in con.execute("SELECT grp, sum(paid+free) FROM legs WHERE br GROUP BY grp").fetchall()}
 
     con.execute("""CREATE TABLE br_legs AS SELECT l.*, a.code7 AS cf, b.code7 AS ct FROM legs l
         LEFT JOIN airport_code a ON a.icao = l.o AND a.name IS NOT DISTINCT FROM l.o_name AND a.uf IS NOT DISTINCT FROM l.o_uf
@@ -284,7 +291,7 @@ def build(root: str | Path | None = None, log: Callable[[str], None] | None = No
                                 ("passengers_free", pa.int64())]))
     target = out / "air_passengers.parquet"
     write_parquet_atomic(kept, target, compression="zstd")
-    kept_year = {y: int(v) for y, v in con.execute("SELECT y, sum(paid+free) FROM br_legs WHERE cf IS NOT NULL AND ct IS NOT NULL AND cf <> ct GROUP BY y ORDER BY y").fetchall()}
+    kept_year = {y: whole(v) for y, v in con.execute("SELECT y, sum(paid+free) FROM br_legs WHERE cf IS NOT NULL AND ct IS NOT NULL AND cf <> ct GROUP BY y ORDER BY y").fetchall()}
 
     dom_paid = {y: int(v) for y, v in con.execute("SELECT y, sum(paid) FROM legs WHERE nat = 'DOMÉSTICA' GROUP BY y ORDER BY y").fetchall()}
     check: dict[str, dict[int, dict[str, float]]] = {}
@@ -295,10 +302,12 @@ def build(root: str | Path | None = None, log: Callable[[str], None] | None = No
         "file": str(target), "rows": kept.num_rows, "source_rows": total_rows, "months": {"first": months[0], "last": months[1], "count": months[2]},  # type: ignore[index]  # duckdb stub: fetchone is Optional; an aggregate returns one row
         "source": {n: {k: held[n][k] for k in ("last_modified", "content_length", "bytes")} for n in held},
         "statistics_refreshed": refreshed, "cells_neither_empty_nor_integer": int(bad),
-        "weight": "passengers_paid + passengers_free (people carried on the stage)",
+        "legs_without_a_count": {k: int(v) for k, v in blank.items()},
+        "edges_without_a_count": {"weight": kept.column("weight").null_count, "flights": kept.column("flights").null_count},
+        "weight": "passengers_paid + passengers_free (people carried on the stage), summed over the legs that report both; null where none does",
         "domestic_by_year": domestic_geo, "domestic_by_nature": by_nature, "domestic_by_group": by_group, "international_by_year": international,
         "assigned_by_year": kept_year, "same_municipality": same, "unplaced_passengers": unplaced_pax,
-        "unplaced_airports": [{"icao": a, "named": f"{nm}/{uf}", "passengers": int(p), "legs": int(n),
+        "unplaced_airports": [{"icao": a, "named": f"{nm}/{uf}", "passengers": whole(p), "legs": int(n),
                                "reason": unplaced_why.get((a, nm, uf))} for a, nm, uf, p, n in unplaced],
         "placement": placement, "register_airports": len(registered), "check": check,
     }

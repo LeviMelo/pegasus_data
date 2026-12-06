@@ -1,6 +1,6 @@
-project: connections-layer-669c87
-repo: C:/Users/Galaxy/LEVI/projects/pegasus_data/.claude/worktrees/connections-layer-669c87
-commit: b4c73292
+project: pegasus_data
+repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
+commit: ae169993
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -963,7 +963,7 @@ functions:
   does: The items of ONE year that are a single reading of the dataset when no state was asked.
 - name: declared_widths
   in: _query_engine/coverage.py
-  does: '``path -> {field: declared width}`` of every file the census read with its widths (``file_schemas``).'
+  does: '``path -> {field: declared width}`` of every file the census read with its widths (``file_schemas``), read when a path is asked for.'
 - name: one_reading
   in: _query_engine/coverage.py
   does: The partitions one reading of each year opens when no state was asked (:func:`national_or_states`, per year, on the declared widths of the f
@@ -2635,6 +2635,9 @@ functions:
 - name: connect
   in: linkage/identity.py
   does: A DuckDB connection for linkage, bounded in memory.
+- name: numbered_sql
+  in: linkage/identity.py
+  does: '``relation`` with ``_dup`` (`DUP_SQL`), numbered by the window only where a key repeats in its file: every other row is the first of its key'
 - name: record_ids
   in: linkage/identity.py
   does: 'Each record''s identity: its content key where the lake or decoder stamped one (``_record_key``, OQ-65), numbered for exact duplicates within'

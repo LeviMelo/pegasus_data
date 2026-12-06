@@ -1,7 +1,7 @@
 # ADR-0264: An analysis answer types a column its files declare numeric
 **Status:** active
 **Date:** 2026-12-06
-**Binds:** `src/pegasus_data/presentation.py`, `src/pegasus_data/_query_engine/executor.py`, `src/pegasus_data/_query_engine/readplan.py`, `src/pegasus_data/normalize/types.py`
+**Binds:** `src/pegasus_data/presentation.py`, `src/pegasus_data/semantics/column_roles.py`, `src/pegasus_data/_query_engine/executor.py`, `src/pegasus_data/_query_engine/readplan.py`, `src/pegasus_data/normalize/types.py`
 **Rests on:** PRIN-keep-the-raw-value, PRIN-missing-is-not-zero, PRIN-never-guess-a-code
 **Amends:** ADR-0084
 
@@ -23,6 +23,16 @@ rebuild) and belongs to the storage plan (`docs/plans/storage.md`, typed DBF num
 inference (ADR-0170), and a column of digit codes would become a number. Decimal128 for money: exact, but pandas
 reads it as Python objects; the text stays reachable through `codes`.
 
+**Amended 2026-12-06 (the roles type what the header does not).** SIM-DO and SINASC declare every field as text,
+so the header typed nothing there. The same step now also reads the dataset's roles (`curation/roles`): a column
+declared a measurement (`kind: number`, a measure; not a packed age, a clock time or a week) is float64 with its
+declared `missing` codes and any value outside its declared `domain` null, and a column declared a date is date32, each group's layout measured
+(`normalize.time.date_column`). Whenever a written cell becomes null (a declared missing code, an impossible date,
+text that is not a number) the text is kept as `<name>_raw`; only the unreadable ones are warned about. On held
+data: SIM-DO AL 2019 11 date columns (every written date read) and 9 measures; SINASC-DN AL 2019 6 and 14 (`APGAR1`
+576 cells null, 8.26 mean); SIH-RD `NASC`, `DT_INTER`, `DT_SAIDA`. SIM-DO `SEMAGESTAC` 99 is outside its declared
+`[0, 98]` and is null (0 to 42 weeks remain); a measure with neither a missing code nor a domain keeps every value.
+
 **What would reverse it.** A column declared `N` that is a code with meaningful leading zeros (none can exist in a
-right-justified numeric field; a codelist binding already keeps it text). Systems whose files declare everything
-`C` (SIM-DO, SINASC) gain nothing here: their numbers are typed from the roles' kinds when that is built.
+right-justified numeric field; a codelist binding already keeps it text); a role whose `kind` is wrong, which is
+corrected in its roles file.

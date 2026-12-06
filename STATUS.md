@@ -42,15 +42,18 @@ generates (second implementations owed, elements no check covers, names other pr
    cohort engine chosen by measurement, life tables for excess mortality.
 2. **The read and write paths** (ADR-0263; `docs/evaluation/2026-12-06-consolidation-3.md`). Done: labels as
    dictionaries, the publication first in the cluster order, the DBC inflate in chunks, linkage levels, rates. Left:
-   analysis columns typed from the roles' kinds where the header declares text (ADR-0264 types what the header
-   declares numeric); a year's read still spends about 12 s on
+   a year's read still spends about 12 s on
    codelist selection and per-group lookups; a link peaks above 3 GB for one small state and most probabilistic
    time is `probabilistic._distributions_stream`; closed lake files re-sort to the new order only at a re-encode.
 3. **Stronger guards**: 15 of 21 principle guards passed a broken rule
    (`docs/evaluation/2026-12-06-consolidation-2.md`); seven rules now have a test seen to fail under mutation
    (`tests/test_guard_principles.py`), eight are left, with what the seven do not cover. `scripts/` holds 56 copies of a
-   job listed as debts by file. The 25 modules under `sources/` are the seam's baseline: each is to become an intake
-   declaration or say which general key it lacks.
+   job listed as debts by file. The 25 modules under `sources/` are the seam's baseline, surveyed
+   2026-12-06: eight read one tabular file and can be intake declarations (`anac_air`'s legs, whose records are not
+   kept today, `pes`, `bcb_sgs`, `ibge_biomas`, `ibge_arranjos`, `ibge_dtb`, `ibge_links`, `road_matrix`); the others
+   build what a declaration cannot say yet (grids and geometry: `cptec`, `brdwgd`, `inmet`, `ibge_grade`,
+   `ibge_tracts`, `ibge_cnefe`; code lists: `sigtap`, `tuss`, `census_codes`, `community`; `ibge`, `ibge_localidades`,
+   `ipea_amc`, `tabnet`, `census_commuting`, `demas_api`, `bnafar`).
 4. **Storage** (`docs/plans/storage.md`): snapshot runs in the lake, cluster keys per dataset, typed DBF numerics.
 5. **The [data] units of `../pegasus_project/BACKLOG.md`**: the concept index; the source assessments of the DEMAS
    API and ANVISA; the publication audit; source definitions and caveats as declarations; SIASI and the DSEI support;
@@ -62,13 +65,11 @@ Each is a call that answers wrong or a gap in a built mechanism; questions about
 
 | defect | what happens | wanted |
 |---|---|---|
-| `query("SIM-DO", AL, "2019-03")` | the year's 20,287 rows with a warning ("source publishes annual data; the enclosing publication is returned"): no decision records why | the month's rows by the event-date role the dataset declares, the file's year still named |
-| `query(present="analysis")` on SIM-DO, SINASC | their files declare every field as text, so no column is typed (ADR-0264 types what a header declares numeric) | numbers and dates typed from the roles' declared kinds, the raw text kept |
-| intake files published per state land under `uf=BR` (ANS TISS, ICB, BB) | the state is only in the file name; `query(geography=<state>)` refuses them; `info` says so (71aabe05) | land each `across: uf` unit in its state's partition, record its state; move the about 3,600 held TISS files when no session reads ANS |
+| intake units of a per-state source still held under `uf=BR` in the one home | the code lands them by state since ADR-0266; the home's held units (ANS TISS about 3,600 parts each, the census 2010 samples, SIOPS, FNS) read as before until moved | `pegasus-data intake-register` in the home while no session reads those datasets (the owner's go) |
+| per-state intake units the declaration cannot place | census 2010 `SP1`/`SP2_RM` name no state and land under `uf=NA`; the API sources `siops_subfunction`, `siconfi_dca_functions` build units without their axes and stay `BR` | a declaration tying a unit value to its state; the `across` values carried into an API unit |
 | `sih_admissions_to_sim` pass 2 | keys on discharge day = death day exactly, plus facility; a death filed the day after discharge with a namesake in the year is lost (AL 2019 I21: 2 of 108 in-hospital deaths) | a one-day tolerance, or the ambiguity resolved by facility |
 | municipality codes differ across products | int or string, 6 or 7 digits, by product; a join on the code as filed can lose rows (sex has one coding since 2026-12-06: a cube's category stratum) | one municipality code form across cube outputs |
-| a blank counted as 0 in two places | `sources/anac_air.py:213` sums a blank passenger count as 0; `intake.py:533` lands a row with no year in partition `year=0` | null carried and counted; an unknown-year partition that is not a year (both need the stored files rebuilt) |
-| a curation edit during a running process | `semantics/epoch.curation_epoch` is computed once per process and `lookups._reference_version` stamps only lake and registry files: an inline codelist edited meanwhile is served from the memo | the memo keyed on the curation files it read |
+| a row with no year lands in partition `year=0` | `intake.py` (`COALESCE(year, 0)` as the partition key) | an unknown-year partition that is not a year; needs the landed files moved |
 | a month-named date role not in the lake | 86 such roles declare no `precision` (read correctly by measured layout) | declared when their files are read |
 | three build functions over 200 lines (`labelpack.build_label_pack`, `Builder._materialise_partition`, `Builder.build`) | left: a split is verified only by a label-pack or lake build of hours | split with that verification |
 

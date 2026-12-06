@@ -1,12 +1,12 @@
-# connections-layer-669c87: status
+# pegasus_data: status
 
-Generated from the model, the log and the open work (commit b4c73292). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
+Generated from the model, the log and the open work (commit ae169993). Where the project is and what comes next is the hand-written paragraph of STATUS.md.
 
 ## Debts: 57 places where a pattern finds a job done beside its home
 
 A pattern matches text, so each is a candidate until read: a real second implementation stays here until it is moved; a help text or a name that only mentions the job goes to the capability's `not_the_job`.
 
-- `intake.py`: "read a number written as text (decimal comma or point, optio" (12 decisions name its component)
+- `intake.py`: "read a number written as text (decimal comma or point, optio" (13 decisions name its component)
 - `scripts/verify_distribution.py`: "open an archive (zip, RAR, 7z, tar, LHA)" (0 decisions name its component)
 - `scripts/validate_curation.py`: "read a curation YAML" (0 decisions name its component)
 - `scripts/sih_money_units.py`: "read, split or compose a period written as YYYYMM (year, mon" (0 decisions name its component)
@@ -31,16 +31,16 @@ A pattern is a regular expression over single lines: a reworded copy passes it. 
 
 - PRIN-never-guess-a-code: 2 patterns (regex alone)
 - PRIN-missing-is-not-zero: 1 patterns, 2 tests
-- PRIN-missing-column-raises: 2 tests
+- PRIN-missing-column-raises: 3 tests
 - PRIN-labels-at-read-time: 2 tests
 - PRIN-exact-width: 2 patterns (regex alone)
 - PRIN-place-municipality-by-the-rule: 1 patterns (regex alone)
 - PRIN-codelist-keyed-by-system: 1 tests
 - PRIN-sentinels-per-field: 2 tests
 - PRIN-keep-the-raw-value: 2 tests
-- PRIN-record-source-conflicts: 1 tests
-- PRIN-period-geography-select-publications: 1 tests
-- PRIN-official-values-not-recomputed: 1 tests
+- PRIN-record-source-conflicts: 2 tests
+- PRIN-period-geography-select-publications: 2 tests
+- PRIN-official-values-not-recomputed: 2 tests
 - PRIN-identifiers-pass-through: 1 tests
 - PRIN-aggregates-are-sums: 2 tests
 - PRIN-data-facts-are-declared: 1 patterns (regex alone)
@@ -89,5 +89,5 @@ A pattern is a regular expression over single lines: a reworded copy passes it. 
 
 ## The log
 
-- 265 decisions, 255 in force; 11 of 79 components have no decision naming them
-- 271 measurements; 0 do not say which commit they measured
+- 266 decisions, 256 in force; 11 of 79 components have no decision naming them
+- 273 measurements; 0 do not say which commit they measured

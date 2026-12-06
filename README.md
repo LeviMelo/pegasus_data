@@ -120,8 +120,8 @@ dengue = query("SINAN.DENG", period=2022, select=["NU_IDADE_N", "CS_SEXO", "ID_M
   `Masculino (1)` under headers `Sexo do paciente (SEXO)`. A code no table
   decodes stays visibly undecoded: `9 (?)`. Other presets: `"analysis"` (raw
   codes plus `<column>_label` columns, for code that joins and groups on
-  codes; a column the files declare numeric and no codelist labels is a number,
-  int64 or float64), `"labels"` (labels only) and `"codes"` (as filed). A label column is
+  codes; a column declared numeric, a measurement or a date is a number or a
+  date, with `<column>_raw` beside it where a written cell could not be read), `"labels"` (labels only) and `"codes"` (as filed). A label column is
   dictionary-encoded (pandas reads it as a category; `pc.cast(col, pa.string())`
   gives plain text). Any part is a
   template you can change, per call or as your default in `pegasus-data.toml`:

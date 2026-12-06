@@ -63,6 +63,7 @@ from .lookups import (
 from .normalize.time import parse_date_array
 from .persist.reference import collecting, read_reference_table
 from .semantics.curation import VariableDoc, form_types_a_date, is_coded, load_variable_docs, read_yaml
+from .semantics.epoch import curated
 from .semantics.label_bindings import (
     _bindings,
     _family_series,
@@ -784,10 +785,11 @@ def _lookup(
     return merged or None
 
 
+@curated
 def _declared_code_windows() -> dict[str, dict[str, str]]:
     """``codelists.yml`` ``code_windows``: the codelists whose codes carry their own validity windows."""
     return {str(k): {kk: str(vv) for kk, vv in v.items()} for k, v in
-            ((read_yaml(curation_root() / "codelists.yml") or {}).get("code_windows") or {}).items()}
+            ((read_yaml(curation_root() / "codelists.yml", shared=True) or {}).get("code_windows") or {}).items()}
 
 
 @lru_cache(maxsize=8)

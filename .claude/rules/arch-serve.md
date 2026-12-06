@@ -7,7 +7,7 @@ paths:
 ## Invariants and principles that apply here
 
 - **PRIN-place-municipality-by-the-rule**: Place a municipality code only with geography.place_six / place_municipalities (DF regions, 7 digits, legacy codes), and a name only with geography.municipality_name_keys. Never code[:6], startswith('53'), a computed check digit or a hand alias list. (guard: place-a-municipality-written-by-code [pattern; new lines only: 1 file(s) still listed as debts])
-- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (guard: tests/test_guards.py)
+- **PRIN-period-geography-select-publications**: query()'s period and geography choose which DATASUS publications (files) are read; they never filter record variables such as a residence column or a date inside the records. Row filtering is the caller's explicit where/condition. (guard: tests/test_guards.py, tests/test_guard_principles.py)
 - **PRIN-aggregates-are-sums**: A stored aggregate holds mergeable sums and counts (accumulator state), never a finished mean, rate or share; ratios are computed at read time from the stored sums and counts. (guard: tests/test_measures.py, tests/test_guard_principles.py)
 
 ## Decisions in force that bind these files (read one before changing what it decides)
