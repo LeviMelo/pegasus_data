@@ -105,6 +105,8 @@ def curation_docs(root: Path | None = None) -> tuple[list[dict[str, Any]], list[
         variables: dict[str, Any] = {}
         for column, decl in (spec.get("columns") or {}).items():
             body: dict[str, Any] = {"description": str((decl or {}).get("description") or column)}
+            if (decl or {}).get("translated_name"):
+                body["translated_name"] = str(decl["translated_name"])   # the column's English name; not in LANDED_KEYS
             if (decl or {}).get("codes"):
                 body["codes"] = decl["codes"]
             if (decl or {}).get("codelist"):

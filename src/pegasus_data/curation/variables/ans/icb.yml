@@ -6,67 +6,80 @@ asserted_by: pegasus_data
 
 variables:
   "CD_OPERADORA":
+    translated_name: "Operator registration code at the ANS"
     description: "Registration code of the health-plan operator at the ANS (Código de registro da operadora de plano de saúde na ANS); foreign key to 'Registro ANS' of the active and cancelled operator datasets."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "NM_RAZAO_SOCIAL":
+    translated_name: "Operator corporate name"
     description: "Corporate name of the operator (Razão Social da Operadora)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "NR_CNPJ":
+    translated_name: "Operator CNPJ"
     description: "CNPJ of the operator (CNPJ da Operadora)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "MODALIDADE_OPERADORA":
+    translated_name: "Operator modality"
     description: "Classification of private health-plan operators by legal status: Administradora, Cooperativa Médica, Cooperativa odontológica, Autogestão, Medicina de Grupo, Odontologia de Grupo, Filantropia, Seguradora Especializada em Saúde, Administradora de Benefícios (Classificação das operadoras ... de acordo com seu estatuto jurídico)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "NM_MUNICIPIO":
+    translated_name: "Beneficiary municipality of residence name"
     description: "Name of the beneficiary's municipality of residence (Nome do município de residência do beneficiário)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "DE_FAIXA_ETARIA_REAJ":
+    translated_name: "Age band for price adjustment"
     description: "Beneficiary age band used for the plan's price adjustment, as defined by Lei 9.656 (plans contracted from 2 January 1999) (Faixa etária do beneficiário utilizada para o reajuste do plano definida pela Lei 9.656)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "CD_PLANO":
+    translated_name: "Plan code"
     description: "Code of the plan registered with the ANS to which the beneficiary is linked (Código do plano registrado ou cadastrado na ANS no qual o beneficiário possui vínculo); with CD_OPERADORA and the plan validity it keys the 'Características dos produtos da saúde suplementar' dataset."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "TP_VIGENCIA_PLANO":
+    translated_name: "Plan validity start"
     description: "Start of the plan's validity for sale (Início da vigência do plano para comercialização)."
     code_system: internal
     codes: {"A": "Anterior à Lei 9656/1998", "P": "Posterior à Lei 9656/1998 ou planos adaptados à lei"}
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "DE_CONTRATACAO_PLANO":
+    translated_name: "Plan contracting type"
     description: "Type of contracting of the beneficiary's plan: Individual ou familiar, Coletivo empresarial, Coletivo por adesão, or combinations of these (Tipo de contratação do plano do beneficiário)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "DE_SEGMENTACAO_PLANO":
+    translated_name: "Plan care segmentation type"
     description: "Type of care segmentation of the beneficiary's plan: ambulatory, hospital with/without obstetrics, dental, reference, and combinations (Tipo de segmentação assistencial do plano do beneficiário)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "DE_ABRG_GEOGRAFICA_PLANO":
+    translated_name: "Plan geographic coverage type"
     description: "Type of geographic coverage of the plan: Nacional, Grupo de estados, Estadual, Grupo de municípios, Municipal, Outras (Tipo de abrangência do plano do beneficiário)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "TIPO_VINCULO":
+    translated_name: "Beneficiary bond type"
     description: "Type of bond of the beneficiary: Titular (holder), Dependente (dependent; spelled 'Depedente' in the dictionary) or Não informado (Tipo de vínculo do beneficiário)."
     code_system: none
     source: layout_doc
     source_ref: "https://dadosabertos.ans.gov.br/FTP/PDA/informacoes_consolidadas_de_beneficiarios-024/dicionario/dicionario-pda-024-informacoes_consolidadas_de_beneficiarios.ods (row of the field)"
   "DT_CARGA":
+    translated_name: "Table load date and time"
     description: "Date and time the table was loaded (Data de carga da tabela: data/hora)."
     code_system: none
     source: layout_doc

@@ -165,7 +165,7 @@ _FIELD_DECL = obj("by declares grain label law measure outcome over population_l
 _SOURCE = obj(
     "citation column_patterns columns compare dictionary dictionary_columns fields gotchas known_biases official_name one_row origin period place series "
     "snapshot system system_name translated_name unit_of_analysis use what why_no_event_type",
-    sub={"columns": free(obj("aliases codelist codes decimal derived description format formats from implied_decimals key label_from optional positions take type zero_tokens")),
+    sub={"columns": free(obj("aliases codelist codes decimal derived description format formats from implied_decimals key label_from optional positions take translated_name type zero_tokens")),
          "column_patterns": free(obj("decimal description type")),
          "fields": free(_FIELD_DECL), "place": obj("aliases as column states truncated type uf", sub={"aliases": free(free())}),
          "period": obj("column format grain month type valid year"),
@@ -237,7 +237,7 @@ KINDS: tuple[tuple[str, Any], ...] = (
             "fields": free(obj("classification dataset equipment event family gaps group interval kind label law level measure over sector series "
                                "source table unit variable verified what where years", required="label unit what"))})),
         ("intake.yml", obj("dictionaries sources", sub={
-            "dictionaries": free(free(obj("aliases decimal description format formats take tokens type"))),
+            "dictionaries": free(free(obj("aliases decimal description format formats take tokens translated_name type"))),
             "sources": free(_SOURCE)})),
         ("resources.yml", obj("resources", sub={"resources": free(obj(
             "authority local namespace temporal", required="authority namespace temporal",

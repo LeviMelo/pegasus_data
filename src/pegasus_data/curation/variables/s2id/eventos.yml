@@ -6,231 +6,277 @@ asserted_by: pegasus_data
 
 variables:
   "DATA_REGISTRO":
+    translated_name: "Protocol registration date"
     description: "Date of registration of the protocol (Data de registro do protocolo)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados, column data"
   "NOME_MUNICIPIO":
+    translated_name: "Municipality name"
     description: "Name of the municipality (Nome do município)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados, column municipio"
   "SIGLA_UF":
+    translated_name: "State abbreviation"
     description: "State of the municipality (Estado do município)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados, column uf"
   "REGIAO":
+    translated_name: "Region"
     description: "Name of the Brazilian macro-region (Nome da Grande Região do Brasil)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados, column regiao"
   "TIPOLOGIA":
+    translated_name: "Disaster typology"
     description: "Description of the disaster typology (Descrição da tipologia de desastre)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados, column descricao_tipologia"
   "DM_DESCRICAO":
+    translated_name: "Material damage description"
     description: "Free-text description of the information on the material damage recorded in FIDE item 6.2.1 (descrever as informações relacionadas aos dados registrados nas categorias)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , FIDE section 6, item 6.2.1"
   "DM_UNI HABITA DESTRUIDAS":
+    translated_name: "Housing units destroyed"
     description: "Number of housing units destroyed, i.e. use or occupation completely compromised (Habitações destruídas; unidades destruídas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column hab_dest and text on danos materiais"
   "DM_UNI HABITA DANIFICADAS":
+    translated_name: "Housing units damaged"
     description: "Number of housing units damaged, i.e. use or occupation partially compromised (Habitações danificadas; unidades danificadas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column habt_danif and text on danos materiais"
   "DM_UNI HABITA VALOR":
+    translated_name: "Housing units damage value"
     description: "Value of the material damage to housing units (Valor dos danos materiais das habitações)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column hab_valor"
   "DM_INST SAÚDE DESTRUIDAS":
+    translated_name: "Health facilities destroyed"
     description: "Number of public health facilities destroyed (Instalações públicas de saúde destruídas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column saude_dest"
   "DM_INST SAÚDE DANIFICADAS":
+    translated_name: "Health facilities damaged"
     description: "Number of public health facilities damaged (Instalações públicas de saúde danificadas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column saude_danif"
   "DM_INST SAÚDE VALOR":
+    translated_name: "Health facilities damage value"
     description: "Value of the material damage to public health facilities (Valor dos danos materiais das instalações públicas de saúde)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column saude_valor"
   "DM_INST ENSINO DESTRUIDAS":
+    translated_name: "Teaching facilities destroyed"
     description: "Number of public teaching facilities destroyed (Instalações públicas de ensino destruídas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column ensino_dest"
   "DM_INST ENSINO DANIFICADAS":
+    translated_name: "Teaching facilities damaged"
     description: "Number of public teaching facilities damaged (Instalações públicas de ensino danificadas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column ensino_danif"
   "DM_INST ENSINO VALOR":
+    translated_name: "Teaching facilities damage value"
     description: "Value of the material damage to public teaching facilities (Valor dos danos materiais das instalações públicas de ensino)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column ensino_valor"
   "DM_INST SERVIÇOS DESTRUIDAS":
+    translated_name: "Service facilities destroyed"
     description: "Number of public facilities of other service providers destroyed; the Atlas lists them as 'Outras instalações destruídas' and the FIDE section 6.2 as 'prestadoras de outros serviços'."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column outros_dest and text on danos materiais"
   "DM_INST SERVIÇOS DANIFICADAS":
+    translated_name: "Service facilities damaged"
     description: "Number of public facilities of other service providers damaged (Atlas: 'Outras instalações danificadas'; FIDE: 'prestadoras de outros serviços')."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column outros_danif and text on danos materiais"
   "DM_INST SERVIÇOS VALOR":
+    translated_name: "Service facilities damage value"
     description: "Value of the material damage to the public facilities of other service providers (Atlas: 'Valor dos danos materiais das outras instalações')."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column outros_valor"
   "DM_INST COMUNI DESTRUIDAS":
+    translated_name: "Community facilities destroyed"
     description: "Number of public community-use facilities destroyed (Instalações públicas de uso comunitário destruídas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column comuni_dest"
   "DM_INST COMUNI DANIFICADAS":
+    translated_name: "Community facilities damaged"
     description: "Number of public community-use facilities damaged (Instalações públicas de uso comunitário danificadas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column comuni_danif"
   "DM_INST COMUNI VALOR":
+    translated_name: "Community facilities damage value"
     description: "Value of the material damage to public community-use facilities (Valor dos danos materiais das instalações públicas de uso comunitário)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column comuni_valor"
   "DM_OBRAS DE INFRA DESTRUIDAS":
+    translated_name: "Infrastructure works destroyed"
     description: "Number of public infrastructure works destroyed (Obras de infraestrutura pública destruídas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column infra_dest"
   "DM_OBRAS DE INFRA DANIFICADAS":
+    translated_name: "Infrastructure works damaged"
     description: "Number of public infrastructure works damaged (Obras de infraestrutura pública danificadas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column infra_danif"
   "DM_OBRAS DE INFRA VALOR":
+    translated_name: "Infrastructure works damage value"
     description: "Value of the material damage to public infrastructure works (Valor dos danos materiais com obras de infraestrutura pública)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column infra_valor"
   "PEPR_AGRICULTURA (R$)":
+    translated_name: "Private loss: agriculture (R$)"
     description: "Private economic loss in agriculture, in R$ (Prejuízos privados com agricultura)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column agricultura"
   "PEPR_PECUÁRIA (R$)":
+    translated_name: "Private loss: livestock (R$)"
     description: "Private economic loss in livestock, in R$ (Prejuízos privados com pecuária)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column pecuaria"
   "PEPR_INDÚSTRIA (R$)":
+    translated_name: "Private loss: industry (R$)"
     description: "Private economic loss in industry, in R$ (Prejuízos privados com indústria)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column industria"
   "PEPR_SERVIÇOS (R$)":
+    translated_name: "Private loss: services (R$)"
     description: "Private economic loss in services, in R$ (Prejuízos privados com serviços)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column servicos"
   "PEPR_TOTAL_PRIVADO":
+    translated_name: "Total private loss"
     description: "Total private economic losses (Prejuízos privados totais)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column total_privado"
   "PEPL_ASSIS_MÉD E EMERGÊN(R$)":
+    translated_name: "Public loss: medical assistance and emergency care (R$)"
     description: "Public economic loss in medical assistance, public health and emergency medical care, in R$ (Prejuízos públicos com assistência médica, saúde pública e atendimento de emergências médicas)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column saude"
   "PEPL_ABAST DE ÁGUA POT(R$)":
+    translated_name: "Public loss: drinking-water supply (R$)"
     description: "Public economic loss in drinking-water supply, in R$ (Prejuízos públicos com abastecimento de água potável)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column agua"
   "PEPL_SIST DE ESGOTOS SANIT(R$)":
+    translated_name: "Public loss: sanitary sewage systems (R$)"
     description: "Public economic loss in storm-water drainage and sanitary sewage systems, in R$ (Prejuízos públicos com esgoto de águas pluviais e sistema de esgotos sanitários)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column esgoto"
   "PEPL_SIS LIMP E REC LIXO (R$)":
+    translated_name: "Public loss: cleaning and refuse collection (R$)"
     description: "Public economic loss in urban cleaning and refuse collection and disposal, in R$ (Prejuízos públicos com sistema de limpeza urbana e de recolhimento e destinação do lixo)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column limpeza"
   "PEPL_SIS CONT PRAGAS (R$)":
+    translated_name: "Public loss: pest control systems (R$)"
     description: "Public economic loss in habitat disinfestation/disinfection and pest and vector control, in R$ (Prejuízos públicos com sistema de desinfestação/desinfecção do habitat/controle de pragas e vetores)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column pragas"
   "PEPL_DISTRIB ENERGIA (R$)":
+    translated_name: "Public loss: electricity distribution (R$)"
     description: "Public economic loss in electricity generation and distribution, in R$ (Prejuízos públicos com geração e distribuição de energia elétrica)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column energia"
   "PEPL_TELECOMUNICAÇÕES (R$)":
+    translated_name: "Public loss: telecommunications (R$)"
     description: "Public economic loss in telecommunications, in R$ (Prejuízos públicos com telecomunicações)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column telecom"
   "PEPL_TRAN LOC/REG/L_CURSO (R$)":
+    translated_name: "Public loss: local, regional and long-distance transport (R$)"
     description: "Public economic loss in local, regional and long-distance transport, in R$ (Prejuízos públicos com transportes locais, regionais e de longo curso)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column trasportes"
   "PEPL_DISTRIB COMBUSTÍVEIS(R$)":
+    translated_name: "Public loss: fuel distribution (R$)"
     description: "Public economic loss in fuel distribution, especially for domestic use, in R$ (Prejuízos públicos com distribuição de combustíveis, especialmente os de uso doméstico)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column combustiveis"
   "PEPL_SEGURANÇA PÚBLICA (R$)":
+    translated_name: "Public loss: public security (R$)"
     description: "Public economic loss in public security, in R$ (Prejuízos públicos com segurança pública)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column seguranca"
   "PEPL_ENSINO (R$)":
+    translated_name: "Public loss: education (R$)"
     description: "Public economic loss in education, in R$ (Prejuízos públicos com ensino)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column ensino"
   "PEPL_TOTAL_PUBLICO":
+    translated_name: "Total public loss"
     description: "Total public economic losses (Prejuízos públicos totais)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , Metadados column total_publico"
   "DA_POLUI/CONT DA ÁGUA":
+    translated_name: "Environmental damage: water pollution or contamination"
     description: "Environmental damage: share of the municipal population reached by water pollution or contamination (percentual da população do município atingida pela poluição ou contaminação de água)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , text on FIDE environmental damages (Figura 10)"
   "DA_POLUI/CONT DO AR":
+    translated_name: "Environmental damage: air pollution or contamination"
     description: "Environmental damage: share of the municipal population reached by air pollution or contamination (... poluição ou contaminação de ... ar)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , text on FIDE environmental damages (Figura 10)"
   "DA_POLUI/CONT DO SOLO":
+    translated_name: "Environmental damage: soil pollution or contamination"
     description: "Environmental damage: share of the municipal population reached by soil pollution or contamination (... contaminação de ... solo)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , text on FIDE environmental damages (Figura 10)"
   "DA_DIMI/EXAURI HÍDRICO":
+    translated_name: "Environmental damage: water depletion or exhaustion"
     description: "Environmental damage: share of the municipal population reached by water depletion or exhaustion (exaurimento hídrico)."
     code_system: none
     source: web
     source_ref: "https://atlasdigital.mdr.gov.br/arquivos/Atlas_Digital_Desastres_Manual_Aplicacao.pdf , text on FIDE environmental damages (Figura 10)"
   "DA_INCÊNDI PARQUES/APA'S/APP'S":
+    translated_name: "Environmental damage: fires in parks, APAs and APPs"
     description: "Environmental damage: share of the area reached by fires in parks, environmental protection areas (APAs) or permanent preservation areas (APPs) (percentual de áreas atingidas em casos de incêndios em parques, APAs ou APPs)."
     code_system: none
     source: web

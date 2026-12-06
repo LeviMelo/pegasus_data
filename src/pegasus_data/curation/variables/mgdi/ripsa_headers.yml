@@ -1,0 +1,2065 @@
+# MGDI — the RIPSA files' numerator and denominator columns, which intake.yml documents by a column pattern
+# (NUMERADOR|DENOMINADOR): each is written here only to carry its English name, a translation of its header as filed;
+# the description and source are the pattern's (ADR-0257, decision 4).
+system: MGDI
+asserted_by: pegasus_data
+
+variables:
+  "DENOMINADOR":
+    translated_name: "Denominator"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - ATENDIMENTOS DE ALTA COMPLEXIDADE":
+    translated_name: "Denominator - care visits of high complexity"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - ATENDIMENTOS DE ALTA COMPLEXIDADE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - ATENDIMENTOS DE MÉDIA COMPLEXIDADE":
+    translated_name: "Denominator - care visits of medium complexity"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - ATENDIMENTOS DE MÉDIA COMPLEXIDADE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - BENEFICIÁRIOS - INTERNAÇOES OBSTÉTRICAS":
+    translated_name: "Denominator - beneficiaries - obstetric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - BENEFICIÁRIOS - INTERNAÇOES OBSTÉTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - BENEFICIÁRIOS - INTERNAÇOES PEDIÁTRICAS":
+    translated_name: "Denominator - beneficiaries - paediatric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - BENEFICIÁRIOS - INTERNAÇOES PEDIÁTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - BENEFICIÁRIOS COM COBERTURA HOSPITALAR":
+    translated_name: "Denominator - beneficiaries with hospital coverage"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - BENEFICIÁRIOS COM COBERTURA HOSPITALAR'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NASCIDOS VIVOS":
+    translated_name: "Denominator - live births"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NASCIDOS VIVOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NASCIDOS VIVOS ESTIMADOS":
+    translated_name: "Denominator - estimated live births"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NASCIDOS VIVOS ESTIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO DE ATENDIMENTOS":
+    translated_name: "Denominator - number of care visits"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO DE ATENDIMENTOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO DE INTERNAÇOES HOSPITALARES":
+    translated_name: "Denominator - number of hospital admissions"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO DE INTERNAÇOES HOSPITALARES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO ESTIMADO DE NASCIDOS VIVOS":
+    translated_name: "Denominator - estimated number of live births"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO ESTIMADO DE NASCIDOS VIVOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO ESTIMADO DE ÓBITOS":
+    translated_name: "Denominator - estimated number of deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO ESTIMADO DE ÓBITOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERN":
+    translated_name: "Denominator - number of intern…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERNAÇOES CIRÚRGICAS":
+    translated_name: "Denominator - number of surgical hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERNAÇOES CIRÚRGICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERNAÇOES CLÍNICAS":
+    translated_name: "Denominator - number of clinical hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERNAÇOES CLÍNICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERNAÇOES HOSPITAL-DIA":
+    translated_name: "Denominator - number of day-hospital hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERNAÇOES HOSPITAL-DIA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERNAÇOES OBSTÉTRICAS":
+    translated_name: "Denominator - number of obstetric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERNAÇOES OBSTÉTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERNAÇOES PEDIÁTRICAS":
+    translated_name: "Denominator - number of paediatric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERNAÇOES PEDIÁTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERNAÇOES PNEUMOLOGIA SANITÁRIA":
+    translated_name: "Denominator - number of sanitary pulmonology hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERNAÇOES PNEUMOLOGIA SANITÁRIA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERNAÇOES PSIQUIÁTRICAS":
+    translated_name: "Denominator - number of psychiatric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERNAÇOES PSIQUIÁTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO INTERNAÇOES REABILITAÇAO/CRÔNICOS":
+    translated_name: "Denominator - number of rehabilitation/chronic hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO INTERNAÇOES REABILITAÇAO/CRÔNICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO NV A TERMO":
+    translated_name: "Denominator - number of live births at term"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO NV A TERMO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO NV COM DURAÇAO GEST IGN":
+    translated_name: "Denominator - number of live births with gestation duration unknown"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO NV COM DURAÇAO GEST IGN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO NV PRÉ-TERMO":
+    translated_name: "Denominator - number of preterm live births"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO NV PRÉ-TERMO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - NÚMERO NV PÓS-TERMO":
+    translated_name: "Denominator - number of post-term live births"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - NÚMERO NV PÓS-TERMO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - OBITOS MATERNOS":
+    translated_name: "Denominator - maternal deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - OBITOS MATERNOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - OBITOS POR CAUSAS DEFINIDAS":
+    translated_name: "Denominator - deaths from defined causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - OBITOS POR CAUSAS DEFINIDAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - OBITOS TOTAIS":
+    translated_name: "Denominator - total deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - OBITOS TOTAIS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULACAO_ESTIMADA":
+    translated_name: "Denominator - estimated population"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULACAO_ESTIMADA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO DE 15 OU MAIS ANOS DE IDADE":
+    translated_name: "Denominator - population aged 15 or more years"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO DE 15 OU MAIS ANOS DE IDADE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO DE 5 A 14 ANOS DE IDADE":
+    translated_name: "Denominator - population aged 5 to 14 years"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO DE 5 A 14 ANOS DE IDADE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO ESTIMADA":
+    translated_name: "Denominator - estimated population"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO ESTIMADA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO ESTIMADA PARA OBSTETRÍCIA":
+    translated_name: "Denominator - estimated population for obstetrics"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO ESTIMADA PARA OBSTETRÍCIA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO ESTIMADA PARA PEDIATRIA":
+    translated_name: "Denominator - estimated population for paediatrics"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO ESTIMADA PARA PEDIATRIA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO FEMININA":
+    translated_name: "Denominator - female population"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO FEMININA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO FEMININA ESTIMADA":
+    translated_name: "Denominator - estimated female population"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO FEMININA ESTIMADA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO FEMININA IDADE FÉRTIL ESTIMADA":
+    translated_name: "Denominator - estimated female population of fertile age"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO FEMININA IDADE FÉRTIL ESTIMADA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇAO TOTAL":
+    translated_name: "Denominator - total population"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇAO TOTAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - POPULAÇÃO ESTIMADA":
+    translated_name: "Denominator - estimated population"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - POPULAÇÃO ESTIMADA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - RENDA NACIONAL DISPONÍVEL BRUTA":
+    translated_name: "Denominator - gross national disposable income"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - RENDA NACIONAL DISPONÍVEL BRUTA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - RENDIMENTO MÉDIO MENSAL FAMILIAR":
+    translated_name: "Denominator - average monthly household income"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - RENDIMENTO MÉDIO MENSAL FAMILIAR'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "DENOMINADOR - VALOR DO PIB":
+    translated_name: "Denominator - GDP value"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'DENOMINADOR - VALOR DO PIB'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "FATOR":
+    translated_name: "Factor"
+    description: "the multiplier of a RIPSA file (100, 1000, 100000): 'FATOR'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "MULTIPLICADOR":
+    translated_name: "Multiplier"
+    description: "the multiplier of a RIPSA file (100, 1000, 100000): 'MULTIPLICADOR'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - % IMPORT":
+    translated_name: "Numerator - % import…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - % IMPORT'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - AGENTES DE SAÚDE":
+    translated_name: "Numerator - health agents"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - AGENTES DE SAÚDE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - ANEMIA E OUTRAS DOENÇAS DO SANGUE":
+    translated_name: "Numerator - anaemia and other blood diseases"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - ANEMIA E OUTRAS DOENÇAS DO SANGUE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - ASSIST":
+    translated_name: "Numerator - assist…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - ASSIST'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - BIOMÉDICOS":
+    translated_name: "Numerator - biomedical scientists"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - BIOMÉDICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - BIÓLOGOS":
+    translated_name: "Numerator - biologists"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - BIÓLOGOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - CAUSAS OBSTÉTRICAS DIRETAS":
+    translated_name: "Numerator - direct obstetric causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - CAUSAS OBSTÉTRICAS DIRETAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - CAUSAS OBSTÉTRICAS INDIRETAS":
+    translated_name: "Numerator - indirect obstetric causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - CAUSAS OBSTÉTRICAS INDIRETAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - CAUSAS OBSTÉTRICAS INESPECÍFICAS":
+    translated_name: "Numerator - unspecified obstetric causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - CAUSAS OBSTÉTRICAS INESPECÍFICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - CIRURG":
+    translated_name: "Numerator - cirurg…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - CIRURG'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - CONSUMO FINAL DAS FAMÍLIAS COM SAÚDE":
+    translated_name: "Numerator - final household consumption on health"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - CONSUMO FINAL DAS FAMÍLIAS COM SAÚDE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - CUIDADORES":
+    translated_name: "Numerator - caregivers"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - CUIDADORES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - DESPESA MÉDIA MENSAL FAMIL":
+    translated_name: "Numerator - average monthly expenditure famil…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - DESPESA MÉDIA MENSAL FAMIL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - DIABETES E OUTRAS DOENÇAS ENDÓCRINAS COMPLICADAS NA GRAVIDEZ":
+    translated_name: "Numerator - diabetes and other endocrine diseases complicating pregnancy"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - DIABETES E OUTRAS DOENÇAS ENDÓCRINAS COMPLICADAS NA GRAVIDEZ'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - DOENÇAS DO APARELHO CIRCULATÓRIO":
+    translated_name: "Numerator - diseases of the circulatory system"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - DOENÇAS DO APARELHO CIRCULATÓRIO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - DOENÇAS DO APARELHO DIGESTIVO":
+    translated_name: "Numerator - diseases of the digestive system"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - DOENÇAS DO APARELHO DIGESTIVO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - DOENÇAS DO APARELHO RESPIRATÓRIO":
+    translated_name: "Numerator - diseases of the respiratory system"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - DOENÇAS DO APARELHO RESPIRATÓRIO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - DOENÇAS DO SISTEMA NERVOSO":
+    translated_name: "Numerator - diseases of the nervous system"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - DOENÇAS DO SISTEMA NERVOSO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - DOENÇAS HIPERTENSIVAS PRÉ-EXISTENTES":
+    translated_name: "Numerator - pre-existing hypertensive diseases"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - DOENÇAS HIPERTENSIVAS PRÉ-EXISTENTES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - DOENÇAS INFECCIOSAS E PARASITÁRIAS":
+    translated_name: "Numerator - infectious and parasitic diseases"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - DOENÇAS INFECCIOSAS E PARASITÁRIAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - ENFERMEIROS":
+    translated_name: "Numerator - nurses"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - ENFERMEIROS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - FARMACÊUTICOS":
+    translated_name: "Numerator - pharmacists"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - FARMACÊUTICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - FATOR DE CORREÇAO UTILIZADO":
+    translated_name: "Numerator - correction factor used"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - FATOR DE CORREÇAO UTILIZADO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - FISIOTERAPEUTAS":
+    translated_name: "Numerator - physiotherapists"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - FISIOTERAPEUTAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - FONOAUDIÓLOGOS":
+    translated_name: "Numerator - speech therapists"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - FONOAUDIÓLOGOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - GASTO NAC":
+    translated_name: "Numerator - spending nac…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - GASTO NAC'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - GASTO PÚBL":
+    translated_name: "Numerator - spending públ…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - GASTO PÚBL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - GASTO PÚBLICO C/SANEAMENTO BÁSICO":
+    translated_name: "Numerator - public spending on basic sanitation"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - GASTO PÚBLICO C/SANEAMENTO BÁSICO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - GRAVIDEZ QUE TERMINA EM ABORTO":
+    translated_name: "Numerator - pregnancy ending in abortion"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - GRAVIDEZ QUE TERMINA EM ABORTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - HEMORRAGIA":
+    translated_name: "Numerator - haemorrhage"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - HEMORRAGIA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - HIPERTENSAO":
+    translated_name: "Numerator - hypertension"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - HIPERTENSAO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - INFECÇAO PUERPERAL":
+    translated_name: "Numerator - puerperal infection"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - INFECÇAO PUERPERAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - INTERNAÇOES":
+    translated_name: "Numerator - hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - INTERNAÇOES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - INTERNAÇOES CIRÚRGICAS":
+    translated_name: "Numerator - surgical hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - INTERNAÇOES CIRÚRGICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - INTERNAÇOES CLÍNICAS":
+    translated_name: "Numerator - clinical hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - INTERNAÇOES CLÍNICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - INTERNAÇOES ESPEC":
+    translated_name: "Numerator - hospitalizations espec…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - INTERNAÇOES ESPEC'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - INTERNAÇOES OBSTÉTRICAS":
+    translated_name: "Numerator - obstetric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - INTERNAÇOES OBSTÉTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - INTERNAÇOES PEDIÁTRICAS":
+    translated_name: "Numerator - paediatric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - INTERNAÇOES PEDIÁTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - INTERNAÇOES PSIQUIÁTRICAS":
+    translated_name: "Numerator - psychiatric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - INTERNAÇOES PSIQUIÁTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - MÉD":
+    translated_name: "Numerator - méd…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - MÉD'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - MÉDICOS ANT":
+    translated_name: "Numerator - physicians ant…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - MÉDICOS ANT'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - MÉDICOS CIRURG":
+    translated_name: "Numerator - physicians cirurg…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - MÉDICOS CIRURG'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - MÉDICOS CLÍNICOS":
+    translated_name: "Numerator - clinical physicians"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - MÉDICOS CLÍNICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NASCIDOS VIVOS C/1-5 CONSULTAS":
+    translated_name: "Numerator - live births with 1-5 consultations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NASCIDOS VIVOS C/1-5 CONSULTAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NASCIDOS VIVOS C/1-6 CONSULTAS":
+    translated_name: "Numerator - live births with 1-6 consultations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NASCIDOS VIVOS C/1-6 CONSULTAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NASCIDOS VIVOS C/6+ CONSULTAS":
+    translated_name: "Numerator - live births with 6+ consultations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NASCIDOS VIVOS C/6+ CONSULTAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NASCIDOS VIVOS C/7+ CONSULTAS":
+    translated_name: "Numerator - live births with 7+ consultations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NASCIDOS VIVOS C/7+ CONSULTAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NASCIDOS VIVOS DE PARTOS HOSPITALARES":
+    translated_name: "Numerator - live births from hospital deliveries"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NASCIDOS VIVOS DE PARTOS HOSPITALARES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NASCIDOS VIVOS SEM CONSULTAS":
+    translated_name: "Numerator - live births without consultations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NASCIDOS VIVOS SEM CONSULTAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NUTRICIONISTAS":
+    translated_name: "Numerator - nutritionists"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NUTRICIONISTAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº GAMA CÂMARA":
+    translated_name: "Numerator - No. of gamma cameras"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº GAMA CÂMARA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº GAMA CÂMARA - PRIVADOS":
+    translated_name: "Numerator - No. of gamma cameras - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº GAMA CÂMARA - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº GAMA CÂMARA - PÚBLICOS":
+    translated_name: "Numerator - No. of gamma cameras - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº GAMA CÂMARA - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS":
+    translated_name: "Numerator - No. of non-SUS beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS - UCI ADULTO":
+    translated_name: "Numerator - No. of non-SUS beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS - UCI NEONATAL":
+    translated_name: "Numerator - No. of non-SUS beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of non-SUS beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS - UTI ADULTO":
+    translated_name: "Numerator - No. of non-SUS beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS - UTI CORONARIANA":
+    translated_name: "Numerator - No. of non-SUS beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS - UTI NEONATAL":
+    translated_name: "Numerator - No. of non-SUS beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of non-SUS beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS NAO SUS - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of non-SUS beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS NAO SUS - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS":
+    translated_name: "Numerator - No. of SUS beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS - UCI ADULTO":
+    translated_name: "Numerator - No. of SUS beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS - UCI NEONATAL":
+    translated_name: "Numerator - No. of SUS beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of SUS beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS - UTI ADULTO":
+    translated_name: "Numerator - No. of SUS beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS - UTI CORONARIANA":
+    translated_name: "Numerator - No. of SUS beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS - UTI NEONATAL":
+    translated_name: "Numerator - No. of SUS beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of SUS beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of SUS beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIV - UCI ADULTO":
+    translated_name: "Numerator - No. of private SUS beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIV - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIV - UCI NEONATAL":
+    translated_name: "Numerator - No. of private SUS beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIV - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIV - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of private SUS beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIV - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIV - UTI ADULTO":
+    translated_name: "Numerator - No. of private SUS beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIV - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIV - UTI CORONARIANA":
+    translated_name: "Numerator - No. of private SUS beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIV - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIV - UTI NEONATAL":
+    translated_name: "Numerator - No. of private SUS beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIV - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIV - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of private SUS beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIV - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIV - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of private SUS beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIV - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PRIVADOS":
+    translated_name: "Numerator - No. of private SUS beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBL - UCI ADULTO":
+    translated_name: "Numerator - No. of public SUS beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBL - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBL - UCI NEONATAL":
+    translated_name: "Numerator - No. of public SUS beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBL - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBL - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of public SUS beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBL - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBL - UTI ADULTO":
+    translated_name: "Numerator - No. of public SUS beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBL - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBL - UTI CORONARIANA":
+    translated_name: "Numerator - No. of public SUS beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBL - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBL - UTI NEONATAL":
+    translated_name: "Numerator - No. of public SUS beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBL - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBL - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of public SUS beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBL - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBL - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of public SUS beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBL - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS SUS PÚBLICOS":
+    translated_name: "Numerator - No. of public SUS beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS SUS PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIV - UCI ADULTO":
+    translated_name: "Numerator - No. of private non-SUS beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIV - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIV - UCI NEONATAL":
+    translated_name: "Numerator - No. of private non-SUS beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIV - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIV - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of private non-SUS beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIV - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI ADULTO":
+    translated_name: "Numerator - No. of private non-SUS beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI CORONARIANA":
+    translated_name: "Numerator - No. of private non-SUS beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI NEONATAL":
+    translated_name: "Numerator - No. of private non-SUS beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of private non-SUS beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of private non-SUS beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIV - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PRIVADOS":
+    translated_name: "Numerator - No. of private non-SUS beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UCI ADULTO":
+    translated_name: "Numerator - No. of public non-SUS beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UCI NEONATAL":
+    translated_name: "Numerator - No. of public non-SUS beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of public non-SUS beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI ADULTO":
+    translated_name: "Numerator - No. of public non-SUS beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI CORONARIANA":
+    translated_name: "Numerator - No. of public non-SUS beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI NEONATAL":
+    translated_name: "Numerator - No. of public non-SUS beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of public non-SUS beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of public non-SUS beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBL - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº LEITOS Ñ SUS PÚBLICOS":
+    translated_name: "Numerator - No. of public non-SUS beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº LEITOS Ñ SUS PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº MAMÓGRAFOS":
+    translated_name: "Numerator - No. of mammography units"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº MAMÓGRAFOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº MAMÓGRAFOS - PRIVADOS":
+    translated_name: "Numerator - No. of mammography units - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº MAMÓGRAFOS - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº MAMÓGRAFOS - PÚBLICOS":
+    translated_name: "Numerator - No. of mammography units - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº MAMÓGRAFOS - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº PET-CT":
+    translated_name: "Numerator - No. of PET-CT"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº PET-CT'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº PET-CT - PRIVADOS":
+    translated_name: "Numerator - No. of PET-CT - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº PET-CT - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº PET-CT - PÚBLICOS":
+    translated_name: "Numerator - No. of PET-CT - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº PET-CT - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X C/FLUOROSCOPIA":
+    translated_name: "Numerator - No. of X-ray with fluoroscopy"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X C/FLUOROSCOPIA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X C/FLUOROSCOPIA - PRIVADOS":
+    translated_name: "Numerator - No. of X-ray with fluoroscopy - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X C/FLUOROSCOPIA - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X C/FLUOROSCOPIA - PÚBLICOS":
+    translated_name: "Numerator - No. of X-ray with fluoroscopy - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X C/FLUOROSCOPIA - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X DENSITOMETRIA ÓSSEA":
+    translated_name: "Numerator - No. of X-ray bone densitometry"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X DENSITOMETRIA ÓSSEA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X DENSITOMETRIA ÓSSEA - PRIVADOS":
+    translated_name: "Numerator - No. of X-ray bone densitometry - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X DENSITOMETRIA ÓSSEA - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X DENSITOMETRIA ÓSSEA - PÚBLICOS":
+    translated_name: "Numerator - No. of X-ray bone densitometry - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X DENSITOMETRIA ÓSSEA - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X ODONTOLÓGICOS":
+    translated_name: "Numerator - No. of dental X-ray"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X ODONTOLÓGICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X ODONTOLÓGICOS - PRIVADOS":
+    translated_name: "Numerator - No. of dental X-ray - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X ODONTOLÓGICOS - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X ODONTOLÓGICOS - PÚBLICOS":
+    translated_name: "Numerator - No. of dental X-ray - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X ODONTOLÓGICOS - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X PARA HEMODINÂMICA":
+    translated_name: "Numerator - No. of X-ray for haemodynamics"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X PARA HEMODINÂMICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X PARA HEMODINÂMICA - PRIVADOS":
+    translated_name: "Numerator - No. of X-ray for haemodynamics - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X PARA HEMODINÂMICA - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X PARA HEMODINÂMICA - PÚBLICOS":
+    translated_name: "Numerator - No. of X-ray for haemodynamics - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X PARA HEMODINÂMICA - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X SIMPLES":
+    translated_name: "Numerator - No. of plain X-ray"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X SIMPLES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X SIMPLES - PRIVADOS":
+    translated_name: "Numerator - No. of plain X-ray - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X SIMPLES - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RAIO X SIMPLES - PÚBLICOS":
+    translated_name: "Numerator - No. of plain X-ray - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RAIO X SIMPLES - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RESSONÂNCIA MAGNÉTICA":
+    translated_name: "Numerator - No. of magnetic resonance"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RESSONÂNCIA MAGNÉTICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RESSONÂNCIA MAGNÉTICA - PRIVADOS":
+    translated_name: "Numerator - No. of magnetic resonance - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RESSONÂNCIA MAGNÉTICA - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº RESSONÂNCIA MAGNÉTICA - PÚBLICOS":
+    translated_name: "Numerator - No. of magnetic resonance - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº RESSONÂNCIA MAGNÉTICA - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOMÓGRAFOS":
+    translated_name: "Numerator - No. of CT scanners"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOMÓGRAFOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOMÓGRAFOS - PRIVADOS":
+    translated_name: "Numerator - No. of CT scanners - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOMÓGRAFOS - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOMÓGRAFOS - PÚBLICOS":
+    translated_name: "Numerator - No. of CT scanners - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOMÓGRAFOS - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS":
+    translated_name: "Numerator - No. of total beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS - UCI ADULTO":
+    translated_name: "Numerator - No. of total beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS - UCI NEONATAL":
+    translated_name: "Numerator - No. of total beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of total beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS - UTI ADULTO":
+    translated_name: "Numerator - No. of total beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS - UTI CORONARIANA":
+    translated_name: "Numerator - No. of total beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS - UTI NEONATAL":
+    translated_name: "Numerator - No. of total beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of total beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of total beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIV - UCI ADULTO":
+    translated_name: "Numerator - No. of total private beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIV - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIV - UCI NEONATAL":
+    translated_name: "Numerator - No. of total private beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIV - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIV - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of total private beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIV - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIV - UTI ADULTO":
+    translated_name: "Numerator - No. of total private beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIV - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIV - UTI CORONARIANA":
+    translated_name: "Numerator - No. of total private beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIV - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIV - UTI NEONATAL":
+    translated_name: "Numerator - No. of total private beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIV - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIV - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of total private beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIV - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIV - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of total private beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIV - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PRIVADOS":
+    translated_name: "Numerator - No. of total private beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBL - UCI ADULTO":
+    translated_name: "Numerator - No. of total public beds - intermediate care adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBL - UCI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBL - UCI NEONATAL":
+    translated_name: "Numerator - No. of total public beds - intermediate care neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBL - UCI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBL - UCI PEDIÁTRICA":
+    translated_name: "Numerator - No. of total public beds - intermediate care paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBL - UCI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI ADULTO":
+    translated_name: "Numerator - No. of total public beds - ICU adult"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI ADULTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI CORONARIANA":
+    translated_name: "Numerator - No. of total public beds - ICU coronary"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI CORONARIANA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI NEONATAL":
+    translated_name: "Numerator - No. of total public beds - ICU neonatal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI NEONATAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI PEDIÁTRICA":
+    translated_name: "Numerator - No. of total public beds - ICU paediatric"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI PEDIÁTRICA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI QUEIMADOS":
+    translated_name: "Numerator - No. of total public beds - ICU burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBL - UTI QUEIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº TOTAL LEITOS PÚBLICOS":
+    translated_name: "Numerator - No. of total public beds"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº TOTAL LEITOS PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº ULTRASSOM":
+    translated_name: "Numerator - No. of ultrasound"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº ULTRASSOM'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº ULTRASSOM - PRIVADOS":
+    translated_name: "Numerator - No. of ultrasound - private"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº ULTRASSOM - PRIVADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - Nº ULTRASSOM - PÚBLICOS":
+    translated_name: "Numerator - No. of ultrasound - public"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - Nº ULTRASSOM - PÚBLICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE INTERNAÇOES CAUSAS EXTERNAS":
+    translated_name: "Numerator - number of external-cause hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE INTERNAÇOES CAUSAS EXTERNAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE NV C/ANOMALIAS CONGÊNITAS":
+    translated_name: "Numerator - number of live births with congenital anomalies"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE NV C/ANOMALIAS CONGÊNITAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE PARTURIENTES ATÉ 10 ANOS":
+    translated_name: "Numerator - number of parturient women up to 10 years"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE PARTURIENTES ATÉ 10 ANOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE PARTURIENTES DE 10 A 14 ANOS":
+    translated_name: "Numerator - number of parturient women aged 10 to 14 years"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE PARTURIENTES DE 10 A 14 ANOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE PARTURIENTES DE 15 A 19 ANOS":
+    translated_name: "Numerator - number of parturient women aged 15 to 19 years"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE PARTURIENTES DE 15 A 19 ANOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE PARTURIENTES DE 20 A 34 ANOS":
+    translated_name: "Numerator - number of parturient women aged 20 to 34 years"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE PARTURIENTES DE 20 A 34 ANOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE PARTURIENTES DE 35 A 39 ANOS":
+    translated_name: "Numerator - number of parturient women aged 35 to 39 years"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE PARTURIENTES DE 35 A 39 ANOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE PARTURIENTES DE 40 ANOS E MAIS":
+    translated_name: "Numerator - number of parturient women aged 40 years and over"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE PARTURIENTES DE 40 ANOS E MAIS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO DE PARTURIENTES DE IDADE IGNORADA":
+    translated_name: "Numerator - number of parturient women of unknown age"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO DE PARTURIENTES DE IDADE IGNORADA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INFORMADO DE ÓBITOS NO SIM":
+    translated_name: "Numerator - reported number of deaths in SIM"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INFORMADO DE ÓBITOS NO SIM'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INFORMADO NASCIDOS VIVOS SINASC":
+    translated_name: "Numerator - reported number of live births SINASC"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INFORMADO NASCIDOS VIVOS SINASC'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERN":
+    translated_name: "Numerator - number of intern…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP":
+    translated_name: "Numerator - number of CSAP hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 1":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 1"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 1'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 10":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 10"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 10'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 11":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 11"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 11'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 12":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 12"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 12'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 13":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 13"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 13'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 14":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 14"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 14'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 15":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 15"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 15'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 16":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 16"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 16'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 17":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 17"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 17'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 18":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 18"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 18'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 19":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 19"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 19'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 2":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 2"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 2'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 3":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 3"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 3'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 4":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 4"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 4'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 5":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 5"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 5'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 6":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 6"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 6'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 7":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 7"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 7'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 8":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 8"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 8'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 9":
+    translated_name: "Numerator - number of CSAP hospitalizations - group 9"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO INTERNAÇOES CSAP - GRUPO 9'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO NV BAIXO PESO":
+    translated_name: "Numerator - number of low-weight live births"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO NV BAIXO PESO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO NV BAIXO PESO - A TERMO":
+    translated_name: "Numerator - number of low-weight live births - at term"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO NV BAIXO PESO - A TERMO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO NV BAIXO PESO - DURAÇAO GEST IGN":
+    translated_name: "Numerator - number of low-weight live births - gestation duration unknown"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO NV BAIXO PESO - DURAÇAO GEST IGN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO NV BAIXO PESO - PRÉ-TERMO":
+    translated_name: "Numerator - number of low-weight live births - preterm"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO NV BAIXO PESO - PRÉ-TERMO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - NÚMERO NV BAIXO PESO - PÓS-TERMO":
+    translated_name: "Numerator - number of low-weight live births - post-term"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - NÚMERO NV BAIXO PESO - PÓS-TERMO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS - CICLISTAS":
+    translated_name: "Numerator - deaths - cyclists"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS - CICLISTAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS - MOTOCICLISTAS/OCUP":
+    translated_name: "Numerator - deaths - motorcyclists/occupants"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS - MOTOCICLISTAS/OCUP'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS - OCUP AUTOMÓVEIS/VTP/ÔNIBUS":
+    translated_name: "Numerator - deaths - occupants of cars/VTP/buses"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS - OCUP AUTOMÓVEIS/VTP/ÔNIBUS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS - OCUPANTES DE DEMAIS VEÍCULOS":
+    translated_name: "Numerator - deaths - occupants of other vehicles"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS - OCUPANTES DE DEMAIS VEÍCULOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS - OCUPANTES VEÍCULOS NAO ESPEC":
+    translated_name: "Numerator - deaths - occupants of unspecified vehicles"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS - OCUPANTES VEÍCULOS NAO ESPEC'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS - PEDESTRES":
+    translated_name: "Numerator - deaths - pedestrians"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS - PEDESTRES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS AFOGAMENTO/SUBMERSAO ACIDENTAIS":
+    translated_name: "Numerator - deaths accidental drowning/submersion"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS AFOGAMENTO/SUBMERSAO ACIDENTAIS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS ARMAS DE FOGO":
+    translated_name: "Numerator - deaths firearms"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS ARMAS DE FOGO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS CONTATO ANIMAIS/PLANTAS VENEN":
+    translated_name: "Numerator - deaths contact with animals/plants venen…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS CONTATO ANIMAIS/PLANTAS VENEN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS DEMAIS CAUSAS ACIDENTAIS":
+    translated_name: "Numerator - deaths other accidental causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS DEMAIS CAUSAS ACIDENTAIS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS EM MENORES DE 5 ANOS ESTIMADOS":
+    translated_name: "Numerator - estimated deaths in children under 5 years"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS EM MENORES DE 5 ANOS ESTIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS ENVENEN":
+    translated_name: "Numerator - deaths envenen…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS ENVENEN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS INFANTIS ESTIMADOS":
+    translated_name: "Numerator - estimated infant deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS INFANTIS ESTIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS MATERNOS":
+    translated_name: "Numerator - maternal deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS MATERNOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS MATERNOS CORRIGIDO":
+    translated_name: "Numerator - corrected maternal deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS MATERNOS CORRIGIDO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS NEONATAIS PRECOCES ESTIMADOS":
+    translated_name: "Numerator - estimated early neonatal deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS NEONATAIS PRECOCES ESTIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS NEONATAIS TARDIOS ESTIMADOS":
+    translated_name: "Numerator - estimated late neonatal deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS NEONATAIS TARDIOS ESTIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR AGRESSAO":
+    translated_name: "Numerator - deaths from assault"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR AGRESSAO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR ARMA BRANCA/PÉRFURO/CORT/CONT":
+    translated_name: "Numerator - deaths from bladed weapon/pérfuro/cort/cont…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR ARMA BRANCA/PÉRFURO/CORT/CONT'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR ARMA DE FOGO":
+    translated_name: "Numerator - deaths from firearm"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR ARMA DE FOGO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR CAUSAS ACIDENTAIS":
+    translated_name: "Numerator - deaths from accidental causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR CAUSAS ACIDENTAIS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR DCNT":
+    translated_name: "Numerator - deaths from DCNT"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR DCNT'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR DEMAIS MEIOS ESPECIFICADOS":
+    translated_name: "Numerator - deaths from other specified means"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR DEMAIS MEIOS ESPECIFICADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR DIABETE MELLITUS":
+    translated_name: "Numerator - deaths from diabetes mellitus"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR DIABETE MELLITUS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR DOENÇ":
+    translated_name: "Numerator - deaths from doenç…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR DOENÇ'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR DOENÇAS CEREBROVASC":
+    translated_name: "Numerator - deaths from cerebrovasc…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR DOENÇAS CEREBROVASC'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR DOENÇAS TRANSMISSÍVEIS":
+    translated_name: "Numerator - deaths from communicable diseases"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR DOENÇAS TRANSMISSÍVEIS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR ENFORCAMENTO":
+    translated_name: "Numerator - deaths from hanging"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR ENFORCAMENTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR ENVENENAMENTO/INTOXICAÇAO":
+    translated_name: "Numerator - deaths from poisoning/intoxication"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR ENVENENAMENTO/INTOXICAÇAO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR ESTRANGULAMENTO":
+    translated_name: "Numerator - deaths from strangulation"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR ESTRANGULAMENTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR FORÇA CORPORAL":
+    translated_name: "Numerator - deaths from bodily force"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR FORÇA CORPORAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 1":
+    translated_name: "Numerator - deaths from group 1"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 1'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 10":
+    translated_name: "Numerator - deaths from group 10"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 10'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 11":
+    translated_name: "Numerator - deaths from group 11"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 11'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 12":
+    translated_name: "Numerator - deaths from group 12"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 12'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 13":
+    translated_name: "Numerator - deaths from group 13"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 13'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 14":
+    translated_name: "Numerator - deaths from group 14"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 14'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 2":
+    translated_name: "Numerator - deaths from group 2"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 2'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 3":
+    translated_name: "Numerator - deaths from group 3"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 3'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 4":
+    translated_name: "Numerator - deaths from group 4"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 4'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 5":
+    translated_name: "Numerator - deaths from group 5"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 5'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 6":
+    translated_name: "Numerator - deaths from group 6"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 6'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 7":
+    translated_name: "Numerator - deaths from group 7"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 7'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 8":
+    translated_name: "Numerator - deaths from group 8"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 8'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR GRUPO 9":
+    translated_name: "Numerator - deaths from group 9"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR GRUPO 9'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR LESAO AUTOPROVOCADA":
+    translated_name: "Numerator - deaths from self-inflicted injury"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR LESAO AUTOPROVOCADA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR LESAO DE TRÂNSITO":
+    translated_name: "Numerator - deaths from traffic injury"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR LESAO DE TRÂNSITO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR MEIOS NAO ESPECIFICADOS":
+    translated_name: "Numerator - deaths from unspecified means"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR MEIOS NAO ESPECIFICADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR NEOPLASIAS MALIGNAS":
+    translated_name: "Numerator - deaths from malignant neoplasms"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR NEOPLASIAS MALIGNAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR OUTROS MEIOS ESPECIFICADOS":
+    translated_name: "Numerator - deaths from other specified means"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR OUTROS MEIOS ESPECIFICADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS POR PRECIPIT":
+    translated_name: "Numerator - deaths from precipit…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS POR PRECIPIT'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS PÓS-NEONATAIS ESTIMADOS":
+    translated_name: "Numerator - estimated post-neonatal deaths"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS PÓS-NEONATAIS ESTIMADOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS QUEDAS":
+    translated_name: "Numerator - deaths falls"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS QUEDAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS QUEIMADURAS":
+    translated_name: "Numerator - deaths burns"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS QUEIMADURAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OBITOS RISCOS ACIDENTAIS À RESPIRAÇAO":
+    translated_name: "Numerator - deaths accidental threats to breathing"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OBITOS RISCOS ACIDENTAIS À RESPIRAÇAO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OUTRAS CAUSAS OBSTÉTRICAS DIRETAS":
+    translated_name: "Numerator - other direct obstetric causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OUTRAS CAUSAS OBSTÉTRICAS DIRETAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OUTRAS COMPLICAÇOES DO TRABALHO DE PARTO E DO PARTO":
+    translated_name: "Numerator - other complications of labour and delivery"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OUTRAS COMPLICAÇOES DO TRABALHO DE PARTO E DO PARTO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OUTRAS COMPLICAÇOES RELACIONADAS PREDOMINANTEMENTE COM O PUERPÉRIO":
+    translated_name: "Numerator - other complications related predominantly to the puerperium"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OUTRAS COMPLICAÇOES RELACIONADAS PREDOMINANTEMENTE COM O PUERPÉRIO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OUTRAS DOENÇAS ESPECÍFICAS COMPLICADAS NA GRAVIDEZ, PARTO E PUERPÉRIO":
+    translated_name: "Numerator - other specific diseases complicating pregnancy, delivery and the puerperium"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OUTRAS DOENÇAS ESPECÍFICAS COMPLICADAS NA GRAVIDEZ, PARTO E PUERPÉRIO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OUTRAS ESPECIALIDADES":
+    translated_name: "Numerator - other specialties"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OUTRAS ESPECIALIDADES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - OUTROS TRANSTORNOS MATERNOS RELACIONADOS PREDOMINANTEMENTE COM A GRAVID":
+    translated_name: "Numerator - other maternal disorders related predominantly to the gravid…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - OUTROS TRANSTORNOS MATERNOS RELACIONADOS PREDOMINANTEMENTE COM A GRAVID'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - PARTO CESÁREOS":
+    translated_name: "Numerator - caesarean deliveries"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - PARTO CESÁREOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - POPULAÇAO MASCULINA":
+    translated_name: "Numerator - population male"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - POPULAÇAO MASCULINA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - PROF":
+    translated_name: "Numerator - prof…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - PROF'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - PSICÓLOG/PSICAN":
+    translated_name: "Numerator - psicólog/psican…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - PSICÓLOG/PSICAN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - TERAP":
+    translated_name: "Numerator - terap…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - TERAP'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - TRAB":
+    translated_name: "Numerator - trab…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - TRAB'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - TRANSTORNOS MENTAIS DO PUERPÉRIO":
+    translated_name: "Numerator - mental disorders of the puerperium"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - TRANSTORNOS MENTAIS DO PUERPÉRIO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - TÉC":
+    translated_name: "Numerator - téc…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - TÉC'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - TÉCN":
+    translated_name: "Numerator - técn…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - TÉCN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - TÉTANO OBSTÉTRICO":
+    translated_name: "Numerator - obstetric tetanus"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - TÉTANO OBSTÉTRICO'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR DE INTERNAÇOES HOSPITALARES":
+    translated_name: "Numerator - value of hospital admissions"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR DE INTERNAÇOES HOSPITALARES'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR DESPESAS ASPS - ESTADUAL":
+    translated_name: "Numerator - value expenditure ASPS - state"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR DESPESAS ASPS - ESTADUAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR DESPESAS ASPS - FEDERAL":
+    translated_name: "Numerator - value expenditure ASPS - federal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR DESPESAS ASPS - FEDERAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR DESPESAS ASPS - MUNICIPAL":
+    translated_name: "Numerator - value expenditure ASPS - municipal"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR DESPESAS ASPS - MUNICIPAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR DESPESAS ASPS - TOTAL":
+    translated_name: "Numerator - value expenditure ASPS - total"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR DESPESAS ASPS - TOTAL'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERN":
+    translated_name: "Numerator - value intern…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERNAÇOES CIRÚRGICAS":
+    translated_name: "Numerator - value surgical hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERNAÇOES CIRÚRGICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERNAÇOES CLÍNICAS":
+    translated_name: "Numerator - value clinical hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERNAÇOES CLÍNICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERNAÇOES HOSPITAL-DIA":
+    translated_name: "Numerator - value day-hospital hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERNAÇOES HOSPITAL-DIA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERNAÇOES OBSTÉTRICAS":
+    translated_name: "Numerator - value obstetric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERNAÇOES OBSTÉTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERNAÇOES PEDIÁTRICAS":
+    translated_name: "Numerator - value paediatric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERNAÇOES PEDIÁTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERNAÇOES PNEUMOLOGIA SANITÁRIA":
+    translated_name: "Numerator - value sanitary pulmonology hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERNAÇOES PNEUMOLOGIA SANITÁRIA'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERNAÇOES PSIQUIÁTRICAS":
+    translated_name: "Numerator - value psychiatric hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERNAÇOES PSIQUIÁTRICAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALOR INTERNAÇOES REABILITAÇAO/CRÔNICOS":
+    translated_name: "Numerator - value rehabilitation/chronic hospitalizations"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALOR INTERNAÇOES REABILITAÇAO/CRÔNICOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALORES PAGOS DE ALTA COMPLEXIDADE":
+    translated_name: "Numerator - values paid of high complexity"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALORES PAGOS DE ALTA COMPLEXIDADE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALORES PAGOS DE MÉDIA COMPLEXIDADE":
+    translated_name: "Numerator - values paid of medium complexity"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALORES PAGOS DE MÉDIA COMPLEXIDADE'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VALORES PAGOS PARA ATENDIMENTOS":
+    translated_name: "Numerator - values paid for care visits"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VALORES PAGOS PARA ATENDIMENTOS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR - VETERIN":
+    translated_name: "Numerator - veterin…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR - VETERIN'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR 1 - OBITOS P/DOENÇAS AP":
+    translated_name: "Numerator 1 - deaths from diseases ap…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR 1 - OBITOS P/DOENÇAS AP'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR 2 - OBITOS P/NEOPLASIAS":
+    translated_name: "Numerator 2 - deaths from neoplasms"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR 2 - OBITOS P/NEOPLASIAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR 3 - OBITOS P/DOENÇAS AP":
+    translated_name: "Numerator 3 - deaths from diseases ap…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR 3 - OBITOS P/DOENÇAS AP'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR 4 - OBITOS P/CAUSAS EXTERNAS":
+    translated_name: "Numerator 4 - deaths from external causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR 4 - OBITOS P/CAUSAS EXTERNAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR 5 - OBITOS P/DOENÇAS ENDOCR/NUTRIC/METAB":
+    translated_name: "Numerator 5 - deaths from endocrine/nutritional/metabolic diseases"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR 5 - OBITOS P/DOENÇAS ENDOCR/NUTRIC/METAB'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR 6 - OBITOS P/DOENÇAS AP":
+    translated_name: "Numerator 6 - deaths from diseases ap…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR 6 - OBITOS P/DOENÇAS AP'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR 7 - OBITOS P/ALGUMAS DOENÇ":
+    translated_name: "Numerator 7 - deaths from some doenç…"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR 7 - OBITOS P/ALGUMAS DOENÇ'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR 8 - OBITOS P/DEMAIS CAUSAS DEFINIDAS":
+    translated_name: "Numerator 8 - deaths from other defined causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR 8 - OBITOS P/DEMAIS CAUSAS DEFINIDAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"
+  "NUMERADOR CAUSAS MAL DEFINIDAS":
+    translated_name: "Numerator - ill-defined causes"
+    description: "a numerator or denominator of a RIPSA file, as its header names it: 'NUMERADOR CAUSAS MAL DEFINIDAS'"
+    code_system: none
+    source: web
+    source_ref: "Ministério da Saúde, DEMAS, valores dos indicadores (demas-dados-abertos.s3.amazonaws.com/csv/<codigo>.csv.zip)"

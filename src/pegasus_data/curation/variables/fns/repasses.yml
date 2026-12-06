@@ -6,21 +6,25 @@ asserted_by: pegasus_data
 
 variables:
   "GRUPO":
+    translated_name: "Group"
     description: "Transfer-identification group: the FNS organises transfers by financing block into groups tied to the level of care or the purpose of the health expenditure (Grupo de Identificação das Transferências relacionados ao nível de atenção ou à finalidade da despesa)."
     code_system: none
     source: web
     source_ref: "https://conasems-ava-prod.s3.sa-east-1.amazonaws.com/institucional/orientacoes/nota-tecnica-conjunta-saps-conasems-conass-novo-financiamento-aps-1-1719004840.pdf , section on FNS categorisation (Quadro 3 columns Bloco, Grupo, Ação, Ação Detalhada, Descrição)"
   "ACAO":
+    translated_name: "Action"
     description: "Action of the transfer classification (Bloco > Grupo > Ação > Ação Detalhada); in the note's Quadro 3 the Ação is the budget action, e.g. '219A - Piso da Atenção Primária à Saúde' (Ação)."
     code_system: none
     source: web
     source_ref: "https://conasems-ava-prod.s3.sa-east-1.amazonaws.com/institucional/orientacoes/nota-tecnica-conjunta-saps-conasems-conass-novo-financiamento-aps-1-1719004840.pdf , Quadro 3"
   "ACAO DETALHADA":
+    translated_name: "Detailed action"
     description: "Detailed action: a labelling derived from Ministry of Health ordinances that establish financial incentives and their conditions; set by the policy areas, it may coincide with but is not the same as the budget action, and gives transparency to how the transfers are calculated (ação detalhada)."
     code_system: none
     source: web
     source_ref: "https://conasems-ava-prod.s3.sa-east-1.amazonaws.com/institucional/orientacoes/nota-tecnica-conjunta-saps-conasems-conass-novo-financiamento-aps-1-1719004840.pdf , section on FNS categorisation"
   "COMPONENTE":
+    translated_name: "Component"
     description: "Component of a financing block: blocks (Atenção Básica; Média e Alta Complexidade Ambulatorial e Hospitalar; Vigilância em Saúde; Assistência Farmacêutica; Gestão do SUS; Investimentos) are made up of components, e.g. PAB Fixo, PAB Variável, MAC, FAEC (Componente), per Portaria GM/MS 204/2007."
     code_system: none
     source: web

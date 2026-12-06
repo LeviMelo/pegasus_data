@@ -6,101 +6,121 @@ asserted_by: pegasus_data
 
 variables:
   "SEXO":
+    translated_name: "Sex"
     description: "Sex stratum of the row, header 'Sexo' of the RIPSA/MGDI file."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_4r8.csv.zip, header of file MGDI_MS_4R8 (Razão de consultas médicas (saúde suplementar) por beneficiários); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_4R8"
   "FAIXA ETÁRIA":
+    translated_name: "Age band"
     description: "Age-band stratum of the row, header 'Faixa Etária'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_4tt.csv.zip, header of file MGDI_MS_4TT (Taxa de mortalidade específica por doenças infecciosas e parasitárias); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_4TT"
   "FAIXA ETÁRIA (ANO A ANO)":
+    translated_name: "Age band (single year)"
     description: "Single-year age stratum, header 'Faixa etária (ano a ano)'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/ripsa008dm.csv.zip, header of file RIPSA008DM (Razão de sexo); indicator text from https://apgt.saude.gov.br/api-prd/indicador/RIPSA008DM"
   "FAIXA ETÁRIA (5 EM 5 ANOS)":
+    translated_name: "Age band (5-year)"
     description: "Five-year age-band stratum, header 'Faixa etária (5 em 5 anos)'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/ripsa008dm.csv.zip, header of file RIPSA008DM (Razão de sexo); indicator text from https://apgt.saude.gov.br/api-prd/indicador/RIPSA008DM"
   "FAIXA ETÁRIA (10 EM 10 ANOS)":
+    translated_name: "Age band (10-year)"
     description: "Ten-year age-band stratum, header 'Faixa etária (10 em 10 anos)'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/ripsa008dm.csv.zip, header of file RIPSA008DM (Razão de sexo); indicator text from https://apgt.saude.gov.br/api-prd/indicador/RIPSA008DM"
   "IDADE":
+    translated_name: "Age"
     description: "Age stratum of the row, header 'idade' (beneficiary age in the supplementary-health indicators)."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_4r8.csv.zip, header of file MGDI_MS_4R8 (Razão de consultas médicas (saúde suplementar) por beneficiários); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_4R8"
   "COR OU RAÇA":
+    translated_name: "Colour or race"
     description: "Colour-or-race stratum of the row, header 'Cor ou raça'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_m96.csv.zip, header of file MGDI_MS_M96 (Mortalidade proporcional por causas); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_M96"
   "COR OU RAÇA DA PARTURIENTE":
+    translated_name: "Parturient's colour or race"
     description: "Colour or race of the parturient (woman giving birth), header 'Cor ou raça da parturiente'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_au5.csv.zip, header of file MGDI_MS_AU5 (Proporção de nascidos vivos por idade da parturiente); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_AU5"
   "ESCOLARIDADE DA PARTURIENTE":
+    translated_name: "Parturient's schooling"
     description: "Schooling of the parturient, header 'Escolaridade da parturiente'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_au5.csv.zip, header of file MGDI_MS_AU5 (Proporção de nascidos vivos por idade da parturiente); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_AU5"
   "FAIXA ETÁRIA DA PARTURIENTE":
+    translated_name: "Parturient's age band"
     description: "Age band of the parturient, header 'Faixa etária da parturiente'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_au5.csv.zip, header of file MGDI_MS_AU5 (Proporção de nascidos vivos por idade da parturiente); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_AU5"
   "INÍCIO DO PRÉ-NATAL":
+    translated_name: "Start of prenatal care"
     description: "Stratum by start of prenatal care, header 'Início do pré-natal'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/ripsa003cb.csv.zip, header of file RIPSA003CB (Proporção de nascidos vivos segundo o número de consultas de pré-natal); indicator text from https://apgt.saude.gov.br/api-prd/indicador/RIPSA003CB"
   "CLASSE DE RENDA":
+    translated_name: "Income class"
     description: "Income-class stratum, header 'Classe de renda'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/ripsa017rc.csv.zip, header of file RIPSA017RC (Despesa com saúde autorreferida como proporção da renda familiar); indicator text from https://apgt.saude.gov.br/api-prd/indicador/RIPSA017RC"
   "GRUPO DE PROCEDIMENTOS":
+    translated_name: "Procedure group"
     description: "Procedure-group stratum, header 'Grupo de procedimentos'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/ripsa018rc.csv.zip, header of file RIPSA018RC (Valor médio de referência por atendimento ambulatorial no SUS); indicator text from https://apgt.saude.gov.br/api-prd/indicador/RIPSA018RC"
   "UNIDADE DA FEDERAÇAO":
+    translated_name: "Federative unit"
     description: "Federative unit of the row, header 'Unidade da Federação' (spelled 'Federaçao' in the file)."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/ripsa017rc.csv.zip, header of file RIPSA017RC (Despesa com saúde autorreferida como proporção da renda familiar); indicator text from https://apgt.saude.gov.br/api-prd/indicador/RIPSA017RC"
   "UF":
+    translated_name: "State"
     description: "Federative unit of the row, header 'UF'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_4tt.csv.zip, header of file MGDI_MS_4TT (Taxa de mortalidade específica por doenças infecciosas e parasitárias); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_4TT"
   "NOME MUNICÍPIO":
+    translated_name: "Municipality name"
     description: "Municipality name, header 'Nome Município'."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_m96.csv.zip, header of file MGDI_MS_M96 (Mortalidade proporcional por causas); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_M96"
   "NOMW MUNICÍPIO":
+    translated_name: "Municipality name"
     description: "Municipality name; the header is misspelled 'Nomw Município' in the file."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_4tt.csv.zip, header of file MGDI_MS_4TT (Taxa de mortalidade específica por doenças infecciosas e parasitárias); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_4TT"
   "BENEFICIARIOS":
+    translated_name: "Beneficiaries with ambulatory coverage"
     description: "Number of private health-plan beneficiaries with ambulatory coverage resident in the place and year: the denominator of the ratio of medical consultations to beneficiaries (indicator text: razão entre as consultas médicas realizadas por meio de operadoras de planos privados e os beneficiários ... com cobertura ambulatorial)."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_4r8.csv.zip, header of file MGDI_MS_4R8 (Razão de consultas médicas (saúde suplementar) por beneficiários); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_4R8"
   "CONSULTAS_MEDICAS":
+    translated_name: "Medical consultations"
     description: "Number of medical consultations carried out through private health-plan operators in the place and year: the numerator of the same ratio."
     code_system: none
     source: web
     source_ref: "https://demas-dados-abertos.s3.amazonaws.com/csv/mgdi_ms_4r8.csv.zip, header of file MGDI_MS_4R8 (Razão de consultas médicas (saúde suplementar) por beneficiários); indicator text from https://apgt.saude.gov.br/api-prd/indicador/MGDI_MS_4R8"
   "DEMONINADOR - NÚMERO DE NASCIDOS VIVOS":
+    translated_name: "Denominator - number of live births"
     description: "Denominator of the indicator: number of live births (header misspelled 'Demoninador')."
     code_system: none
     source: web

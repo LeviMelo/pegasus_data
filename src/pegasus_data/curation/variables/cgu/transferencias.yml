@@ -6,157 +6,188 @@ asserted_by: pegasus_data
 
 variables:
   "CÓDIGO ELEMENTO DESPESA":
+    translated_name: "Expense element code"
     description: "Code of the expense element, which identifies the object of spending (salaries, interest, per diems, consumables, third-party services, subsidies, works, equipment, aid, etc.) (Código Elemento Despesa)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME ELEMENTO DESPESA":
+    translated_name: "Expense element name"
     description: "Description of the expense element (Descrição do Elemento de Despesa)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO FAVORECIDO":
+    translated_name: "Payee code"
     description: "Code of the payee of the payment made; payees are government entities, non-profits, other legal entities or individuals that received federal public transfers (Código do favorecido)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME FAVORECIDO":
+    translated_name: "Payee name"
     description: "Name of the payee of the payment made (Nome do favorecido do pagamento realizado)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "TIPO FAVORECIDO":
+    translated_name: "Payee type"
     description: "Type of the transfer's payee, e.g. individual, public administration, non-profit entity (Tipo do favorecido da transferência)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO FUNÇÃO":
+    translated_name: "Function code"
     description: "Code of the budget function under which the expense was classified; function is the highest level of aggregation of public-sector areas of action, e.g. culture, education, health, defence (Código da Função)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME FUNÇÃO":
+    translated_name: "Function name"
     description: "Name of the budget function under which the expense was classified (Nome da Função)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO SUBFUNÇÃO":
+    translated_name: "Subfunction code"
     description: "Code of the budget subfunction, the level of aggregation just below function, showing the nature of government action (Código da Subfunção)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME SUBFUNÇÃO":
+    translated_name: "Subfunction name"
     description: "Name of the budget subfunction under which the expense was classified (Nome da Subfunção)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO PROGRAMA":
+    translated_name: "Programme code"
     description: "Code of the programme (PPA) under which the expense was classified; either a thematic programme or a management, maintenance and State-services programme (Código do Programa)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME PROGRAMA":
+    translated_name: "Programme name"
     description: "Name of the programme under which the expense was classified (Nome do Programa)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME AÇÃO":
+    translated_name: "Action name"
     description: "Name of the budget action under which the expense was classified; a budget action is an operation producing goods or services toward a programme's objective, including transfers to other federation entities and to persons (Nome da ação orçamentária)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "LINGUAGEM CIDADÃ":
+    translated_name: "Citizen-language name"
     description: "Citizen-language name: more intuitive names under which government actions are presented to citizens, e.g. the Bolsa Família description (Linguagem Cidadã)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO GRUPO DESPESA":
+    translated_name: "Expense group code"
     description: "Code of the expense group, the class of spending (Código Grupo Despesa)."
     code_system: internal
     codes: {"1": "Pessoal e Encargos Sociais", "2": "Juros e Encargos da Dívida", "3": "Outras Despesas Correntes", "4": "Investimentos", "5": "Inversões financeiras", "6": "Amortização da Dívida"}
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME GRUPO DESPESA":
+    translated_name: "Expense group name"
     description: "Description of the expense group (dictionary entry 'GRUPO DE DESPESA'): Pessoal e Encargos Sociais, Juros e Encargos da Dívida, Outras Despesas Correntes, Investimentos, Inversões financeiras or Amortização da Dívida."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO MODALIDADE APLICAÇÃO DESPESA":
+    translated_name: "Expense application modality code"
     description: "Code indicating how the funds are applied: directly by the unit holding the budget credit, or indirectly by transfer to other government spheres or private entities, or by delegation; it is the 3rd and 4th digits of the expense-nature code and allows removing double counting of transferred funds (Código Modalidade Aplicação Despesa)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME MODALIDADE APLICAÇÃO DESPESA":
+    translated_name: "Expense application modality name"
     description: "Description of the application modality, i.e. how the funds will be applied (Nome Modalidade Aplicação Despesa)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO PLANO ORÇAMENTÁRIO":
+    translated_name: "Budget plan code"
     description: "Code of the budget plan, a managerial identifier (not in the LOA) tied to the budget action, allowing budget preparation and physical-financial monitoring at a finer level than the subtitle/locator (Código Plano Orçamentário)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME PLANO ORÇAMENTÁRIO":
+    translated_name: "Budget plan name"
     description: "Description of the budget plan (Descrição do Plano Orçamentário)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO SUBTÍTULO":
+    translated_name: "Subtitle code"
     description: "Code of the subtitle, used to specify the full or partial physical location of budget actions (Código Subtítulo)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME SUBTÍTULO":
+    translated_name: "Subtitle name"
     description: "Description of the subtitle (Descrição do Subtítulo)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO LOCALIZADOR":
+    translated_name: "Locator code"
     description: "Code of the locator, used to identify the physical location of the budget action or of its beneficiary (Código Localizador)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME LOCALIZADOR":
+    translated_name: "Locator name"
     description: "Description of the locator (Descrição do Localizador)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "SIGLA LOCALIZADOR":
+    translated_name: "Locator abbreviation"
     description: "Abbreviation of the locator (Sigla do Localizador)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "DESCRIÇÃO COMPLEMENTAR LOCALIZADOR":
+    translated_name: "Locator complementary description"
     description: "Complementary description of the locator (Descrição complementar do Localizador)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO MUNICÍPIO SIAFI":
+    translated_name: "SIAFI municipality code"
     description: "SIAFI code of the municipality of the payee of the transferred resource (Código, no SIAFI, do município do favorecido do recurso transferido)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO ÓRGÃO SIAFI":
+    translated_name: "SIAFI organ code"
     description: "SIAFI code of the organ (Código SIAFI do Órgão)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME ÓRGÃO":
+    translated_name: "Organ name"
     description: "Name of the organ (Nome do Órgão)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "CÓDIGO UNIDADE GESTORA":
+    translated_name: "Managing unit code"
     description: "Code of the budget or administrative unit that performs budget, financial and/or asset management acts (Código Unidade Gestora)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "NOME UNIDADE GESTORA":
+    translated_name: "Managing unit name"
     description: "Name of the managing unit (Nome da Unidade Gestora)."
     code_system: none
     source: layout_doc
     source_ref: "https://portaldatransparencia.gov.br/dicionario-de-dados/recursos-transferidos"
   "TIPO TRANSFERÊNCIA":
+    translated_name: "Transfer type"
     description: "Type of transfer: Constitucionais e Royalties, Legais, Voluntárias e Específicas, Direta ao Cidadão or Múltiplo (Tipo Transferência)."
     code_system: internal
     codes: {"Constitucionais e Royalties": "Constitutional transfers and royalties", "Legais": "Legal transfers", "Voluntárias e Específicas": "Voluntary and specific transfers", "Direta ao Cidadão": "Direct to the citizen", "Múltiplo": "Multiple"}

@@ -6,51 +6,61 @@ asserted_by: pegasus_data
 
 variables:
   "TITULOCOMPLETO":
+    translated_name: "Full title"
     description: "Full title of the indicator: states what is measured and the intended dimensioning (geographic space, period) (Título completo)."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Título completo com o código Ripsa'"
   "USOS":
+    translated_name: "Uses"
     description: "Main forms and reasons of use/applicability of the data an indicator presents (Usos)."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Usos'"
   "ANALISE":
+    translated_name: "Descriptive analysis"
     description: "General descriptive analysis of the indicator: a brief account of the health situation and how it is represented in the descriptive analyses (Análise descritiva do indicador)."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Análise descritiva do indicador'"
   "NOTAS":
+    translated_name: "Notes"
     description: "Open field for complementary information not covered by other fields (Notas)."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Notas'"
   "CATEGORIASANALISE":
+    translated_name: "Analysis categories"
     description: "Categories by which the indicator can be distributed, e.g. sex, age band, territory, race/colour (Categorias de análise)."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Categorias de análise'"
   "GRANULARIDADE":
+    translated_name: "Granularity"
     description: "Maximum disaggregation available for the indicator, e.g. INE, CNES, municipality, health region, macro-region, state, Brazil (Granularidade)."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Granularidade'"
   "CO_GRANULARIDADE":
+    translated_name: "Granularity code"
     description: "Code of the indicator's granularity, the maximum disaggregation available (Granularidade); the code list itself is in the registry, not in the model."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Granularidade'"
   "PERIODICIDADEATUALIZACAO":
+    translated_name: "Update frequency"
     description: "Frequency of update of the databases (daily, monthly, bimonthly, semi-annual, annual) (Periodicidade de atualização)."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Periodicidade de atualização'"
   "CO_PERIODICIDADE_ATUALIZACAO":
+    translated_name: "Update frequency code"
     description: "Code of the update frequency of the databases (Periodicidade de atualização); the registry's own response pairs 360 with 'Anual'."
     code_system: none
     source: web
     source_ref: "https://www.ripsa.org.br/fqi/ (Modelo da ficha de qualificação de indicadores), argument 'Periodicidade de atualização'"
   "RESPONSAVELGERENCIAL":
+    translated_name: "Managerial responsible"
     description: "Manager in charge of systematic, continuous follow-up of the indicator; the field names the responsible technical area (Responsabilidade gerencial)."
     code_system: none
     source: web

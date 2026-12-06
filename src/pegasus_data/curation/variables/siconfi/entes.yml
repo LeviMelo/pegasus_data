@@ -6,12 +6,14 @@ asserted_by: pegasus_data
 
 variables:
   "CAPITAL":
+    translated_name: "State capital indicator"
     description: "Whether a municipality is the capital of its state: 1 = yes, 0 = no (Atributo que indica se um município é a capital do estado ou não)."
     code_system: internal
     codes: {"1": "Sim (is the state capital)", "0": "Não"}
     source: layout_doc
     source_ref: "https://apidatalake.tesouro.gov.br/docs/siconfi.yaml (the OpenAPI file behind https://apidatalake.tesouro.gov.br/docs/siconfi/), definition Entes, property capital"
   "REGIAO":
+    translated_name: "Geographic region"
     description: "Geographic region the entity belongs to; BR when the entity is a state (Região geográfica a qual pertence o ente. Retorna BR quando se tratar de estados)."
     code_system: none
     source: layout_doc
