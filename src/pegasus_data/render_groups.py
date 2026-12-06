@@ -263,28 +263,32 @@ def render_groups(
     own dictionary; see `view.render_table`), so the groups' columns
     concatenate at any total length: a column of more than 2 GiB of characters is several chunks.
     """
+    from .lookups import one_read
     from .view import RenderReport, render_table
 
     parts: list[pa.Table] = []
     report: RenderReport | None = None
-    for chunk, family_id, year, competencia in groups:
-        rendered, part_report = render_table(
-            chunk,
-            store=store,
-            lake_root=lake_root,
-            system=system,
-            family_id=family_id,
-            profile=profile,
-            render=render,
-            companions=companions,
-            derived=derived,
-            year=year,
-            competencia=competencia,
-            strict=strict,
-            registries=registries,
-        )
-        parts.append(rendered)
-        report = merge_reports(report, part_report)
+    # the groups are one read: what depends only on the reference tables and a month's window is worked out once
+    # (`lookups.one_read`), each group still rendered against its own window
+    with one_read():
+        for chunk, family_id, year, competencia in groups:
+            rendered, part_report = render_table(
+                chunk,
+                store=store,
+                lake_root=lake_root,
+                system=system,
+                family_id=family_id,
+                profile=profile,
+                render=render,
+                companions=companions,
+                derived=derived,
+                year=year,
+                competencia=competencia,
+                strict=strict,
+                registries=registries,
+            )
+            parts.append(rendered)
+            report = merge_reports(report, part_report)
 
     if not parts:
         return pa.table({}), RenderReport()

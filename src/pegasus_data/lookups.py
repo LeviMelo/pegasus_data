@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -21,7 +23,15 @@ import pyarrow.compute as pc
 
 from ._bounded import Bounded
 from .identifiers import LABEL_PREFIX
-from .persist.decisions import unrecorded
+from .persist.decisions import (
+    _UNRECORDED,
+    borrowed_labels_allowed,
+    collecting,
+    historical_labels,
+    note_borrowed,
+    note_fallback,
+    unrecorded,
+)
 from .persist.reference import CLASSIFICATIONS, read_reference_table, reference_vintage
 from .semantics.curation import inline_codelist, inline_windows
 
@@ -58,14 +68,47 @@ def _is_registry(codelist: str) -> bool:
     return is_registry(codelist)
 
 
+#: The memo of the read in progress (`one_read`), None outside one. A ContextVar, as the reference decisions' collector
+#: is (`persist.decisions.collecting`): one box per thread and task, alive for one read and dropped with it.
+_READ: ContextVar[dict[tuple, Any] | None] = ContextVar("pegasus_one_read", default=None)
+
+
+@contextmanager
+def one_read() -> Iterator[None]:
+    """One read's groups (a year's months, a request's generations) share what depends only on the reference tables'
+    state and on a validity window (ADR-0097, ADR-0185): inside this block the tables' file times are read once and the
+    month -> window answer of a table is computed once per month, so twelve months that one window answers do the
+    filesystem and window work once and each month still gets its own window. A block inside another joins it. The
+    memo dies with the block: a long-lived process sees the next read's tables as they are then."""
+    if _READ.get() is not None:
+        yield
+        return
+    token = _READ.set({})
+    try:
+        yield
+    finally:
+        _READ.reset(token)
+
+
 def _reference_version(lake_root: Path, codelist: str, registries: Path | None = None) -> tuple[int, ...]:
     """What a reference table's content depends on, as file times.
 
     The lake's copy of the table and, for a registry, its cache files under ``registries`` (the root in use's). Shipped canonical tables change only with the
-    package, so they need no stamp. NOT cached: every map below is keyed on this stamp, and a stamp frozen at first use
+    package, so they need no stamp. NOT cached across reads: every map below is keyed on this stamp, and a stamp frozen at first use
     hid a reference rebuild by another process from a long-lived one (``serve/``) until restart, and kept a table
-    absent at first use "absent" after it was written. It is one ``stat`` (a registry adds one directory scan).
+    absent at first use "absent" after it was written. It is one ``stat`` (a registry adds one directory scan), read once
+    per read (`one_read`): a year of months asked it 2,867 times, 0.6 s of a 7-second warm read (2026-12-06).
     """
+    memo = _READ.get()
+    if memo is None:
+        return _reference_version_now(lake_root, codelist, registries)
+    key = ("version", str(lake_root), codelist, None if registries is None else str(registries))
+    if key not in memo:
+        memo[key] = _reference_version_now(lake_root, codelist, registries)
+    return memo[key]
+
+
+def _reference_version_now(lake_root: Path, codelist: str, registries: Path | None) -> tuple[int, ...]:
     stamps: list[int] = []
     try:
         stamps.append(os.stat(os.path.join(lake_root, "reference", _safe_name(codelist))).st_mtime_ns)
@@ -130,7 +173,26 @@ def _vintage_of(
     (a window that does not cover the month, a borrowed copy) recorded for the month asked, on every call."""
     if _vintage_free(codelist):
         return None, None
-    return reference_vintage(lake_root, codelist, system=system, year=year, competencia=competencia, code_width=code_width)
+    memo = _READ.get()
+    if memo is None:
+        return reference_vintage(lake_root, codelist, system=system, year=year, competencia=competencia,
+                                 code_width=code_width)
+    # Once per month and table in a read; the decisions the answer recorded (a window that does not cover the month, a
+    # borrowed copy) are kept with it and recorded again on every call, for whatever render is collecting then. The
+    # policies in force and whether recording is on are part of what the answer depends on.
+    key = ("vintage", str(lake_root), codelist, system, year, competencia, code_width,
+           borrowed_labels_allowed(), historical_labels(), _UNRECORDED.get())
+    if key not in memo:
+        with collecting() as made:
+            answer = reference_vintage(lake_root, codelist, system=system, year=year, competencia=competencia,
+                                       code_width=code_width)
+        memo[key] = (answer, frozenset(made["borrowed"]), frozenset(made["fallback"]))
+    answer, borrowed, fallback = memo[key]
+    for item in borrowed:
+        note_borrowed(*item)
+    for item in fallback:
+        note_fallback(*item)
+    return answer
 
 
 def _lookup_map(

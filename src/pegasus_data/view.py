@@ -381,9 +381,28 @@ def _label_via(
     # the rows take the answer by index (`expand` keeps only the registry's names some row takes).
     keys = keys if pa.types.is_dictionary(keys.type) else pc.cast(keys, pa.string())  # type: ignore[attr-defined]
     distinct, rows = dictionary_of(keys)
-    found = pc.index_in(pc.utf8_trim_whitespace(pc.cast(distinct, pa.string())),
-                        value_set=pc.cast(table.column("code"), pa.string()))
+    found = _first_rows(pc.utf8_trim_whitespace(pc.cast(distinct, pa.string())),
+                        pc.cast(table.column("code"), pa.string()))
     return expand(pc.cast(table.column(field_name), pa.string()), pc.take(found, rows))
+
+
+def _first_rows(wanted: pa.Array, codes: pa.Array | pa.ChunkedArray) -> pa.Array:
+    """For each of ``wanted``, the first row of ``codes`` equal to it (null where none): ``index_in(wanted,
+    value_set=codes)``, answered from the other side. ``index_in`` hashes its value set, and the value set was the whole
+    registry: 692,004 codes hashed again for every month group, 1.8 of a 7-second warm year (2026-12-06). Here the few
+    wanted codes are hashed and the registry is probed against them once."""
+    import numpy as np
+
+    distinct = pc.unique(wanted)
+    at = pc.index_in(codes, value_set=distinct)               # each registry row's place among the wanted, or null
+    at = at.combine_chunks() if isinstance(at, pa.ChunkedArray) else at
+    places = pc.fill_null(at, -1).to_numpy(zero_copy_only=False)
+    rows = np.flatnonzero(places >= 0)
+    first = np.full(len(distinct), -1, dtype=np.int64)
+    taken, where = np.unique(places[rows], return_index=True)  # the first registry row of each place
+    first[taken] = rows[where]
+    chosen = first[pc.fill_null(pc.index_in(wanted, value_set=distinct), -1).to_numpy(zero_copy_only=False)]
+    return pa.array(chosen, mask=chosen < 0)
 
 
 def _bridge_declarations() -> tuple[dict[str, str], dict[str, tuple[str, int]], float]:
