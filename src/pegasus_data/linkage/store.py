@@ -73,6 +73,26 @@ def _scope(value: object) -> str:
     return str(value)
 
 
+def run_scope(period: str, geography: str) -> dict[str, Any]:
+    """The scopes a stored run's key flattened (`_scope`), back as each side's years and place. A right side read at
+    other years is the left one padded (`engine.stored_key`), and `engine.padded_period` always gives it as a two-year
+    span: so a key of one or two years is one span read on both sides, and one of three or four is the left span then
+    the right one ("2018-2019-2017-2020": left 2018 to 2019, right 2017 to 2020). This holds for runs made under an
+    earlier ``pad_years`` as well, which the spec in force cannot re-derive. A key of another shape, or a span running
+    backwards, gives no years (None), never a guess."""
+    tokens = str(period).split("-")
+    split = {1: (tokens, tokens), 2: (tokens, tokens), 3: (tokens[:1], tokens[1:]), 4: (tokens[:2], tokens[2:])}
+    years: dict[str, int] = {}
+    if len(tokens) in split and all(t.isdigit() and len(t) == 4 for t in tokens):
+        left, right = split[len(tokens)]
+        if left[0] <= left[-1] and right[0] <= right[-1]:
+            years = {"left_year_from": int(left[0]), "left_year_to": int(left[-1]),
+                     "right_year_from": int(right[0]), "right_year_to": int(right[-1])}
+    places = str(geography).split("-")
+    return {"left_year_from": None, "left_year_to": None, "right_year_from": None, "right_year_to": None, **years,
+            "left_geography": places[0], "right_geography": places[-1]}
+
+
 @dataclass(frozen=True, slots=True)
 class RunKey:
     spec: str
@@ -262,7 +282,7 @@ def load_params(settings: Any, key: RunKey) -> dict[str, Any] | None:
 
 
 __all__ = ["LINKAGE_VERSION", "RunKey", "StoredResult", "fingerprint", "links_dir", "load", "load_params", "run_key",
-           "runs", "save", "save_params"]
+           "run_scope", "runs", "save", "save_params"]
 
 
 @contextmanager

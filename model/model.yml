@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: ae169993
+commit: 0dfc254e
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -2758,6 +2758,9 @@ functions:
 - name: unusable_roles
   in: linkage/roles.py
   does: 'Of the roles ``names``, those a link cannot use on this table: ``absent`` (no file of the scope carries the column) or ``all null`` (the col'
+- name: run_scope
+  in: linkage/store.py
+  does: The scopes a stored run's key flattened (`_scope`), back as each side's years and place. A right side read at other years is the left one pa
 - name: RunKey
   in: linkage/store.py
   does: ''

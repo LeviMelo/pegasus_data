@@ -116,23 +116,35 @@ def _link_page(q: Any, link: Any, described: Any) -> str:
 
     name = link["name"]
     passes = q("SELECT pass_order, name, keys FROM link_passes WHERE link = ? ORDER BY pass_order", (name,)).fetchall()
-    runs = q("SELECT * FROM link_runs WHERE link = ? ORDER BY method, period, geography, file", (name,)).fetchall()
-    lines = [f"# {name}: {link['left_dataset']} -> {link['right_dataset']}", "",
+    runs = q("SELECT * FROM link_runs WHERE link = ? ORDER BY method, left_year_from, left_geography, file",
+             (name,)).fetchall()
+    bands = {b["band"]: b for b in q("SELECT * FROM link_verdict_bands").fetchall()}
+    band = " ".join(f"{k} at most {b['chance_upper95_max']:g}% and at least {b['held_out_min']:g}%;"
+                    for k, b in bands.items())
+
+    def span(lo: Any, hi: Any) -> str:
+        return "" if lo is None else str(lo) if lo == hi else f"{lo}-{hi}"
+
+    empty = sum(1 for r in runs if r["selected_nothing"])
+    lines = [f"# {name}: {link['left_dataset']} -> {link['right_dataset']}", "", link["description"] or "", "",
              "One pair is " + ("the same event in both datasets." if link["same_event"] else "two events of one person."),
              "", "## Passes (exact keys, strictest first)", "",
              *_table(["#", "pass", "keys (left = right)"],
                      [[p["pass_order"], p["name"], "; ".join(f"{a} = {b}" for a, b in json.loads(p["keys"]))]
                       for p in passes]),
              "", f"## Stored runs ({len(runs)})", "",
-             "The verdict is judged on the chance rate's 95% upper bound and the strongest held-out validation "
-             "(links.yml `verdict`: viable at most 5% and at least 90%; caution 20% and 75%).", "",
-             *_table(["method", "period", "geography", "codes", "verdict", "chance %", "upper 95 %", "held-out %",
-                      "left", "right", "pairs", "linked", "current"],
-                     [[r["method"], r["period"], r["geography"],
-                       ", ".join(map(str, (json.loads(r["params"]) or {}).get("codes") or [])) if r["params"] else "",
-                       r["verdict"], r["chance_percent"], r["chance_upper95_percent"], r["held_out_percent"],
-                       r["left_records"], r["right_records"], r["pairs"], r["linked_share"],
-                       "yes" if r["current"] else "stale"] for r in runs]),
+             f"The verdict is judged on the chance rate's 95% upper bound and the strongest held-out validation "
+             f"(links.yml `verdict`: {band.rstrip(';')}). Runs whose selection read no record on a side ({empty}) are "
+             "listed last as such: they are no evidence.", "",
+             *_table(["method", "years", "partner years", "place", "partner place", "codes", "match", "verdict",
+                      "chance %", "upper 95 %", "held-out %", "left", "right", "pairs", "linked", "current"],
+                     [[r["method"], span(r["left_year_from"], r["left_year_to"]),
+                       span(r["right_year_from"], r["right_year_to"]), r["left_geography"], r["right_geography"],
+                       ", ".join(json.loads(r["codes"])) if r["codes"] else "", r["match_mode"] or "",
+                       "selected nothing" if r["selected_nothing"] else r["verdict"], r["chance_percent"],
+                       r["chance_upper95_percent"], r["held_out_percent"], r["left_records"], r["right_records"],
+                       r["pairs"], r["linked_share"], "yes" if r["current"] else "stale"]
+                      for r in sorted(runs, key=lambda r: r["selected_nothing"] or 0)]),
              "", "## As `info` describes it", "", "```text", str(described), "```"]
     return "\n".join(lines) + "\n"
 

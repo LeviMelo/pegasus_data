@@ -41,3 +41,9 @@ vintages); recomputing link figures (the stored report is the judged evidence; t
 
 **Would reverse it.** A publisher's entity register replacing `subjects.yml`; a ledger of personal identifiers in the
 home replacing the token rule.
+
+**Amended 2026-12-06 (the encyclopedia's review):** `links.description` is the reader's text and `links.parameters`
+the declared `params` (what a study chooses); `link_runs` carries each side's years and place from the run's key
+(`linkage.store.run_scope`), the run's `codes` and `match_mode`, and `selected_nothing` (a side read no record: no
+evidence, kept and marked rather than picked out by hand). `semantics.curation.parse_datasets_file` refuses a gotcha
+that is not text. Evaluation: `docs/evaluation/2026-12-06-encyclopedia-map-defects.md`.

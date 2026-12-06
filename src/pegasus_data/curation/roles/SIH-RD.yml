@@ -34,8 +34,9 @@ columns:
     - 1998
     - 2026
   CBOR:
-    missing: ['000000']
-    # every AIH 2010-2024 holds '000000', no CBO code (measured SE 2010, 2015, 2024; 2026-11-22)
+    missing: ['000000', '000']
+    # every AIH 2010-2024 holds '000000', no CBO code (measured SE 2010, 2015, 2024; 2026-11-22); the three-character
+    # files of 2002-2007 hold '000' in 194,918 of 194,921 values (2026-12-06)
     role: patient.occupation
     kind: code_tree
     model: dimension

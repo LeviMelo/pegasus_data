@@ -554,7 +554,7 @@ datasets:
       Requested for a lump or discharge, so a diagnostic population, and only the services using SISCAN; small counts are
       volatile.
     gotchas:
-      - A row is not an exam: sum QT_EXAME (2013 - 604 rows, 666 exams), which count_events does. The other SISCAN CSVs have no such column.
+      - "A row is not an exam: sum QT_EXAME (2013 - 604 rows, 666 exams), which count_events does. The other SISCAN CSVs have no such column."
       - The patient file SISCAN_CITO_MAMA_PACNT is a patient a year, never added to this one.
       - Sex M appears (5 of 604 rows in 2013).
       - 2013-2015 overlap SISCAN.CM without containing it; do not add the two.

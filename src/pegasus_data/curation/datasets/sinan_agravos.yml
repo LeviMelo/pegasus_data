@@ -1110,7 +1110,7 @@ datasets:
       run, not a population; and the same cases are listed again, one by one, in SINAN.TRAC.
     gotchas:
       - NU_CASOEXA is the people examined and NU_CASOPOS those found positive; a row is not a case, and the positives are the cases SINAN.TRAC lists one by one, so never add the two.
-      - A zero is a result: the dictionary says the numbers must differ from zero, yet 1,118 of the 2,337 batches of 2019 have no positive and 4 have no one examined.
+      - "A zero is a result: the dictionary says the numbers must differ from zero, yet 1,118 of the 2,337 batches of 2019 have no positive and 4 have no one examined."
   SINAN_SDTA:
     system: SINAN
     series: SDTA

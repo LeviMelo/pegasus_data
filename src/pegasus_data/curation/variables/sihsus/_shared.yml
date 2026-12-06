@@ -40,9 +40,10 @@ variables:
   CBOR:
     official_name: Ocupação do paciente (CBO)
     translated_name: Patient occupation (CBO)
-    description: Patient's occupation under the Brazilian Occupation Classification. Three
-      characters here, against the six-character CBO-2002 codes elsewhere, so it decodes against
-      the CBO-1994 vintage.
+    description: Patient's occupation under the Brazilian Occupation Classification (CBO-2002,
+      six digits). The files of 2002 to 2007 hold three characters, '000' in all but three of
+      194,921 values (not informed, as '000000' later); from 2008 every one of the 453 distinct
+      codes is a CBO-2002 occupation (lake, SIH-RD, 2026-12-06).
     code_system: external
     codelist: CBO2002
     source: layout_doc

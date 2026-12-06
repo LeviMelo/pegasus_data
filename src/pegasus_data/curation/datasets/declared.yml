@@ -1939,7 +1939,7 @@ datasets:
       - >-
         The same admissions as SIH.RD in another layout, not a supplementary file; never pooled with SIH.RD (twelve
         dimension tables: municipalities, establishments, procedures, ICD subcategories with CSAP groups).
-      - Not part of the monthly series: the file has no competence in its name, its competence is the column DT_COMPET.
+      - "Not part of the monthly series: the file has no competence in its name, its competence is the column DT_COMPET."
 
   # =========================================================== not datasets
   # These bind files that are not tables of rows. Leaving their unit blank made

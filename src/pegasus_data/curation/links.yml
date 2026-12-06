@@ -597,12 +597,11 @@ links:
   # Alagoas's admissions have none and the rest are nearly all "parda".
   sih_admissions_to_sim:
     description: >
-      Admissions with the caller's diagnoses (params.codes: ICD-10 prefixes on the principal diagnosis, or on every
-      diagnosis) to the death certificate of any cause that falls within a year of the admission, whether or not the
-      admission ended in death: a person discharged and dead a week or months later, or dead in another hospital, is
-      reached, which sih_deaths_to_sim (admissions that ended in death) cannot. One record stands for each person, the
-      first admission of the period, the origin of a 30-day and 1-year follow-up; a person is a birth date, sex and
-      residence.
+      Hospital admissions for the diagnoses a study chooses (ICD-10, as the principal diagnosis or as any diagnosis)
+      to the death certificate of any cause within a year of the admission, whether or not the admission ended in
+      death: a person discharged and dead a week or months later, or dead in another hospital, is reached, which
+      sih_deaths_to_sim (admissions that ended in death) cannot. Each person counts once, from the first admission of
+      the period, the origin of a 30-day and 1-year follow-up; a person is a birth date, sex and residence.
     same_event: false   # an admission and the person's death, possibly months later
     params:
       codes: {side: left, roles: {principal: admission.diagnosis, any: admission.diagnoses, procedure: admission.procedure}}
@@ -659,10 +658,10 @@ links:
   # (COBRANCA: discharge, stay, transfer) before counting.
   sih_readmissions:
     description: >
-      Admissions with the caller's codes (params.codes: ICD-10 prefixes on the principal diagnosis or on every diagnosis,
-      or SIGTAP prefixes on the procedure performed) to the same person's next SIH admission of any cause that starts
-      within a year of the discharge: a shunt revision, a cranioplasty, a reoperation or any readmission. One record
-      stands for each person, the first admission of the period; a person is a birth date, sex and residence.
+      Hospital admissions for the diagnoses or procedures a study chooses (ICD-10 as the principal or any diagnosis,
+      or SIGTAP procedures) to the same person's next SUS admission of any cause starting within a year of the
+      discharge: a shunt revision, a cranioplasty, a reoperation or any readmission. Each person counts once, from the
+      first admission of the period; a person is a birth date, sex and residence.
     same_event: false   # two admissions of one person
     params:
       codes: {side: left, roles: {principal: admission.diagnosis, any: admission.diagnoses, procedure: admission.procedure}}
@@ -696,10 +695,10 @@ links:
   # chance control and the verdict decide whether a state-year is viable; nothing is tuned here.
   sih_admissions_to_ciha:
     description: >
-      Admissions with the caller's codes (params.codes: ICD-10 prefixes on the principal diagnosis or on every diagnosis,
-      or SIGTAP prefixes on the procedure performed) to the same person's next non-SUS hospital admission (CIHA) that
-      starts within a year of the discharge: a private reoperation (shunt revision, cranioplasty) or readmission after an
-      SUS operation. One record stands for each person (birth date, sex, residence), the first admission of the period.
+      SUS hospital admissions for the diagnoses or procedures a study chooses (ICD-10 as the principal or any
+      diagnosis, or SIGTAP procedures) to the same person's next non-SUS admission (CIHA) starting within a year of the
+      discharge: a private reoperation (shunt revision, cranioplasty) or readmission after an SUS operation. Each
+      person (birth date, sex, residence) counts once, from the first admission of the period.
     same_event: false   # two admissions of one person, in two payers
     params:
       codes: {side: left, roles: {principal: admission.diagnosis, any: admission.diagnoses, procedure: admission.procedure}}
@@ -733,10 +732,10 @@ links:
   # course of a token is the APAC side's record.
   sih_admissions_to_radiotherapy:
     description: >
-      Admissions with the caller's codes (params.codes: ICD-10 prefixes on the principal diagnosis or on every diagnosis,
-      or SIGTAP prefixes on the procedure) to the patient's first radiotherapy APAC (SIA-AR) whose pathology date falls
-      within 60 days of the admission: the surgery-to-radiotherapy interval of a tumour. One record stands for each
-      person (birth date, sex, residence) and, on the APAC side, for each patient token's first course.
+      Hospital admissions for the diagnoses or procedures a study chooses (ICD-10 as the principal or any diagnosis,
+      or SIGTAP procedures) to the patient's first radiotherapy authorisation (APAC, SIA-AR) whose pathology date falls
+      within 60 days of the admission: the interval from surgery to radiotherapy of a tumour. Each person (birth date,
+      sex, residence) counts once, and on the radiotherapy side each patient's first course.
     same_event: false   # an operation and the radiotherapy after it
     params:
       # the diagnosis codes filter the APAC's treated topography too: a glioma's surgery meets a glioma's radiotherapy
@@ -781,11 +780,11 @@ links:
   # (`sih_admissions_to_radiotherapy`, then `sih_admissions_to_sim`).
   sia_radiotherapy_to_sim:
     description: >
-      Radiotherapy patients with the caller's tumour codes (params.codes: ICD-10 prefixes on the treated topography of
-      SIA-AR) to the death certificate within a year of the first course's start. One record stands for each patient
-      token's first course. Keys: sex, municipality of residence and the day of death; with match "principal" the
-      certificate's underlying cause carries the same codes, with "any" a death of any cause is a candidate. The APAC
-      has no birth date, so the age is a held-out check, not a key.
+      Radiotherapy patients treated for the tumours a study chooses (ICD-10 topography of the course) to the death
+      certificate within a year of the first course's start, each patient counted once from the first course. The keys
+      are sex, municipality of residence and the day of death; a study either requires the certificate's underlying
+      cause to be one of the same tumours or accepts a death of any cause. The authorisation records no birth date,
+      so the age serves as a check, not a key.
     same_event: false   # a course of radiotherapy and the patient's death, possibly months later
     params:
       codes: {side: left, roles: {principal: authorisation.tumour_topography, any: authorisation.tumour_topography},
@@ -817,10 +816,10 @@ links:
   # so a key of birth date, sex and residence cannot tell them apart (docs/evaluation/2026-10-14-admission-death-link.md).
   sinan_toxc_cases_to_sim:
     description: >
-      Congenital toxoplasmosis notifications of the caller's agravo codes (params.codes on ID_AGRAVO) to the child's
-      death certificate of any cause within a year of the notification, whether or not SINAN closed the case as a
-      death. One record stands for each child, the first notification (a child is a birth date, sex and residence); a
-      notification aged in months or years has no birth date and is not linked.
+      Congenital toxoplasmosis notifications of the conditions a study chooses to the child's death certificate of any
+      cause within a year of the notification, whether or not the notification was closed as a death. Each child
+      (birth date, sex, residence) counts once, from the first notification; a notification giving the age in months
+      or years has no birth date and is not linked.
     same_event: false   # a notification and the person's death
     params:
       codes: {side: left, role: case.disease}

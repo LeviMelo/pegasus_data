@@ -330,7 +330,9 @@ CREATE TABLE events (
 -- Record linkage across datasets (curation/links.yml), and the runs held.
 CREATE TABLE links (
   name        TEXT PRIMARY KEY,
-  description TEXT,
+  description TEXT,                   -- what is linked and how, in a reader's words (links.yml `description`)
+  parameters  TEXT,                   -- JSON: what a study chooses for a per-codes link (links.yml `params`: the side,
+                                      -- and the role its codes filter for each match mode); NULL: run as declared
   left_dataset  TEXT,
   right_dataset TEXT,
   same_event  INTEGER,                -- 1: one event in both (a death in hospital); 0: two events of one person
@@ -365,9 +367,17 @@ CREATE TABLE link_runs (
   link        TEXT REFERENCES links(name),
   file        TEXT,                   -- the run's report under lake/links/<link>/
   method      TEXT,                   -- deterministic | probabilistic
-  period      TEXT,
+  period      TEXT,                   -- the run's key, flattened (store._scope); the years are below
   geography   TEXT,
-  params      TEXT,                   -- JSON: the codes a per-codes run was made for
+  left_year_from  INTEGER,            -- each side's years and place, from the run's key (store.run_scope: a padded
+  left_year_to    INTEGER,            -- right side is a two-year span after the left one); NULL: a key of no such shape
+  right_year_from INTEGER,
+  right_year_to   INTEGER,
+  left_geography  TEXT,               -- a state's code or BR
+  right_geography TEXT,
+  codes       TEXT,                   -- JSON: the codes a per-codes run was made for; NULL for a link run as declared
+  match_mode  TEXT,                   -- which role those codes filter (principal | any | procedure, links.yml `params`)
+  selected_nothing INTEGER,           -- 1: a side read no record (an empty selection: no evidence, not a verdict)
   current     INTEGER,                -- 1: made under the spec and inputs in force; 0: stale, link() recomputes it
   verdict     TEXT,                   -- viable | use with caution | not viable
   verdict_reasons TEXT,               -- JSON
@@ -2022,10 +2032,10 @@ def _write_links(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport
     """Each declared link with its sides, persons, control, held-out checks and passes (``links.yml`` through
     ``load_links``), and every stored run (``linkage.store.runs``) with the figures its verdict was judged on."""
     from .linkage.engine import load_links, min_compared, raw_links, strongest_held_out, verdict_bands
-    from .linkage.store import links_dir
+    from .linkage.store import links_dir, run_scope
     from .linkage.store import runs as stored_runs
 
-    specs, raw = load_links(), raw_links()
+    specs, raw = load_links(), raw_links().get("links") or {}
     rows, passes = [], []
     for name, spec in sorted(specs.items()):
         body = raw.get(name) or {}
@@ -2033,13 +2043,15 @@ def _write_links(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport
         n_runs = sum(1 for _ in held_dir.rglob("*.parquet")) if held_dir.is_dir() else 0
         person = list(body.get("person") or [None, None])
         compared = [list(c[:2]) for c in ((body.get("probabilistic") or {}).get("compare") or [])]
-        rows.append((name, (spec.description or "").strip() or None, spec.left.dataset, spec.right.dataset,
+        rows.append((name, (spec.description or "").strip() or None,
+                     json.dumps(body.get("params"), ensure_ascii=False) if body.get("params") else None,
+                     spec.left.dataset, spec.right.dataset,
                      1 if spec.same_event else 0, n_runs, spec.left.where or None, spec.right.where or None,
                      person[0], person[1] if len(person) > 1 else None, spec.control_role, spec.control_shift_days,
                      json.dumps([v.name for v in spec.validations], ensure_ascii=False),
                      json.dumps(compared) if compared else None, 1 if spec.params else 0))
         passes += [(name, i, p.name, json.dumps([list(k) for k in p.keys])) for i, p in enumerate(spec.passes, 1)]
-    db.executemany(f"INSERT INTO links VALUES ({','.join('?' * 15)})", rows)
+    db.executemany(f"INSERT INTO links VALUES ({','.join('?' * 16)})", rows)
     db.executemany("INSERT INTO link_passes VALUES (?,?,?,?)", passes)
 
     run_rows = []
@@ -2050,14 +2062,19 @@ def _write_links(db: sqlite3.Connection, cfg: Settings, report: CompendiumReport
         chance = body.get("chance_percent", body.get("estimated_fdr_percent"))
         upper = body.get("chance_upper95_percent", body.get("fdr_upper95_percent"))
         validations = body.get("validations") or {}
+        scope = run_scope(str(run.get("period", "")), str(run.get("geography", "")))
+        params = body.get("params") if isinstance(body.get("params"), dict) else {}
+        empty = 1 if 0 in (body.get("left_records"), body.get("right_records")) else 0
         run_rows.append((run["spec"], run.get("file"), run.get("method") or body.get("method"), run.get("period"),
-                         run.get("geography"), json.dumps(body.get("params")) if body.get("params") else None,
+                         run.get("geography"), *scope.values(),
+                         json.dumps(params["codes"], ensure_ascii=False) if params.get("codes") else None,
+                         params.get("match"), empty,
                          1 if run.get("current") and run.get("fingerprint_current") else 0, body.get("verdict"),
                          json.dumps(body.get("verdict_reasons") or [], ensure_ascii=False), chance, upper,
                          strongest_held_out(validations) if validations else None,
                          json.dumps(validations, ensure_ascii=False, default=str) if validations else None,
                          body.get("left_records"), body.get("right_records"), body.get("pairs"), body.get("linked_share")))
-    db.executemany(f"INSERT OR REPLACE INTO link_runs VALUES ({','.join('?' * 17)})", run_rows)
+    db.executemany(f"INSERT OR REPLACE INTO link_runs VALUES ({','.join('?' * 25)})", run_rows)
     floor = min_compared()
     db.executemany("INSERT INTO link_verdict_bands VALUES (?,?,?,?)",
                    [(band, chance, held, floor) for band, (chance, held) in zip(("viable", "caution"), verdict_bands(), strict=True)])

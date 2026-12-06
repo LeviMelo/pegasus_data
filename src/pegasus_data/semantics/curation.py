@@ -666,6 +666,11 @@ def parse_datasets_file(path: Path, data: dict[str, Any]) -> list[DatasetDoc]:
         gotchas = body.get("gotchas") or []
         if isinstance(gotchas, str):
             gotchas = [gotchas]
+        # an unquoted item holding ": " is read by YAML as a mapping, and was stored as a printed dict (2026-12-06:
+        # four gotchas, SIH-RD's VAL_TOT among them): a gotcha is prose, and anything else is refused here
+        for g in gotchas:
+            if not isinstance(g, str):
+                raise ValueError(f"{path}: {dataset_id}: a gotcha must be text; quote it ({str(g)[:80]})")
         out.append(
             DatasetDoc(
                 dataset_id=str(dataset_id).upper(),
