@@ -19,3 +19,8 @@ compared pairs.
 The site's second note added section references in reader prose: SIH.RD's eight "(§19)" pointed at this
 repository's `DATA_SOURCES.md` and are removed (the comment above the gotchas keeps the pointer); SNGPC's "§3.7"
 cites ANVISA's published data dictionary, a source a reader can open, and stays.
+
+The site's third note: the facility subject listed no CNES dataset. The roles call the same establishment `facility`
+where a record names it (151 columns state it, 87 name one, 77 datasets) and `establishment` where CNES describes it
+(731 columns, 13 CNES datasets). `subjects.yml` `same_as` now declares the pair; on a test map from the branch both
+subjects' rows carry it (`subjects.same_as`), and the facility page links to establishment with its counts.

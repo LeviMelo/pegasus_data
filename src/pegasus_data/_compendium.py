@@ -486,6 +486,8 @@ CREATE TABLE subjects (
   subject   TEXT PRIMARY KEY,         -- patient, admission, facility, municipality
   kind      TEXT,                     -- person | event | institution | place | thing | aggregate
   what      TEXT,
+  same_as   TEXT,                     -- the same thing under another subject's name (subjects.yml `same_as`,
+                                      -- shown on both rows): a facility a record names is the establishment CNES describes
   columns   INTEGER,                  -- member rows that state a property of it (relation 'states')
   named_by  INTEGER,                  -- member rows of other entities whose value names one (relation 'names')
   datasets  INTEGER                   -- distinct datasets with a member of either relation
@@ -2161,14 +2163,18 @@ def _write_subjects(db: sqlite3.Connection, onto: Ontology, declared: dict[str, 
             if c.property in entities and c.property != c.entity:
                 rows.append((c.property, "names", *base))
     db.executemany(f"INSERT INTO subject_members VALUES ({','.join('?' * 15)})", rows)
+    same: dict[str, str] = {}
+    for name, spec in defined.items():
+        if spec.get("same_as"):
+            same[name], same[spec["same_as"]] = spec["same_as"], name
     subjects = []
     for name in sorted(entities):
         spec = defined.get(name) or {}
         n_states, n_names, n_sets = db.execute(
             "SELECT SUM(relation = 'states'), SUM(relation = 'names'), COUNT(DISTINCT dataset) FROM subject_members"
             " WHERE subject = ?", (name,)).fetchone()
-        subjects.append((name, spec.get("kind"), spec.get("what"), n_states or 0, n_names or 0, n_sets))
-    db.executemany("INSERT INTO subjects VALUES (?,?,?,?,?,?)", subjects)
+        subjects.append((name, spec.get("kind"), spec.get("what"), same.get(name), n_states or 0, n_names or 0, n_sets))
+    db.executemany("INSERT INTO subjects VALUES (?,?,?,?,?,?,?)", subjects)
     report.rows.update(subjects=len(subjects), subject_members=len(rows))
     undefined = [s[0] for s in subjects if s[1] is None]
     if undefined:
@@ -2527,8 +2533,9 @@ def _write_entries(db: sqlite3.Connection, report: CompendiumReport) -> None:
         add("event", None, f"{r[0]}:{r[1]}", r[2], r[3], f'count_events("{r[0]}", ...)')
     for r in db.execute("SELECT name, description, left_dataset, right_dataset, runs_held FROM links"):
         add("link", None, r[0], f"{r[2]} -> {r[3]}", f"{r[1] or ''} [{r[4]} runs held]", f"pegasus-data link {r[0]}")
-    for r in db.execute("SELECT subject, kind, what, columns, named_by, datasets FROM subjects"):
-        add("subject", r[1], r[0], r[2], f"[{r[3]} columns state it, {r[4]} name it, in {r[5]} datasets]",
+    for r in db.execute("SELECT subject, kind, what, columns, named_by, datasets, same_as FROM subjects"):
+        also = f"; the same thing as {r[6]}" if r[6] else ""
+        add("subject", r[1], r[0], r[2], f"[{r[3]} columns state it, {r[4]} name it, in {r[5]} datasets{also}]",
             f"manual/subjects/{r[0]}.md")
     for r in db.execute("SELECT vocabulary, kind, authority, what, members, datasets FROM vocabularies"
                         " WHERE scope = 'canonical' OR members > 0"):

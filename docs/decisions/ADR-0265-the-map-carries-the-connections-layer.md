@@ -47,3 +47,9 @@ the declared `params` (what a study chooses); `link_runs` carries each side's ye
 (`linkage.store.run_scope`), the run's `codes` and `match_mode`, and `selected_nothing` (a side read no record: no
 evidence, kept and marked rather than picked out by hand). `semantics.curation.parse_datasets_file` refuses a gotcha
 that is not text. Evaluation: `docs/evaluation/2026-12-06-encyclopedia-map-defects.md`.
+
+**Amended 2026-12-06 (one thing under two names):** the roles spell a health establishment `facility` where a record
+names it and `establishment` where CNES describes it, so the facility subject listed no CNES dataset.
+`subjects.yml` `same_as` declares the pair and `subjects.same_as` shows it on both rows, and each subject's page
+links to the other. Renaming about 2,000 CNES roles was rejected: `registry.py` and `crosswalk.py` read
+`establishment.*`, and the two names keep apart a reference (which facility) from the register's facts about it.

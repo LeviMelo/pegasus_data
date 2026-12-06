@@ -285,7 +285,7 @@ KINDS: tuple[tuple[str, Any], ...] = (
             "settled": free(obj("area question resolution", required="area question resolution"))})),
         ("subjects.yml", obj("personal_identifiers subjects", required="personal_identifiers subjects", sub={
             "personal_identifiers": obj("person_only properties tokens", required="properties tokens"),
-            "subjects": free(obj("kind what", required="kind what",
+            "subjects": free(obj("kind same_as what", required="kind what",
                                  sub={"kind": enum("aggregate", "event", "institution", "person", "place", "thing")}))})),
         ("snapshots.yml", obj("snapshots", sub={"snapshots": free(obj("directories months pattern ufs what"))})),
         ("editions.yml", obj("default editions", required="default editions", sub={"editions": free(obj(

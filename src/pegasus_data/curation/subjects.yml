@@ -10,6 +10,10 @@
 #          thing        an object or document with its own identity (a sample, a medicine, a water supply)
 #          aggregate    a count or rate for a place and period, not a record of one thing
 #
+# same_as: the same thing under another name: the roles spell it one way where a record names it and another where
+# its own register describes it (a facility an admission names is the establishment CNES describes, by the same CNES
+# code). The map shows the pair on both subjects' rows; each keeps its own columns.
+#
 # personal_identifiers: which columns identify a natural person, so they stay flagged (CLAUDE.md §6). A column is a
 # personal identifier when its role's kind is identifier, institution or text and either one of its property's
 # `_`-separated words is in `tokens` (a CNS, a CPF, a council registration, a NIS, a pseudonymous patient code: each a
@@ -34,7 +38,7 @@ subjects:
   mother: {kind: person, what: "The mother of a child whose birth or death is recorded, or of a pregnancy."}
   pregnancy: {kind: event, what: "A pregnancy: its gestational age, prenatal care, obstetric history and tests, as a birth, death, admission or notification records it."}
   exam: {kind: event, what: "A cancer screening or diagnostic exam (SISCAN, SISCOLO, SISMAMA): cytology, histopathology or mammography, and its result."}
-  establishment: {kind: institution, what: "A health establishment as the CNES register describes it: its identity, services, beds, equipment, staff links and management."}
+  establishment: {kind: institution, same_as: facility, what: "A health establishment as the CNES register describes it: its identity, services, beds, equipment, staff links and management."}
   birth: {kind: event, what: "A birth (SINASC's live-birth declaration), or the birth facts a death certificate records about the deceased: weight, gestation, delivery, Apgar."}
   admission: {kind: event, what: "A hospital admission (an AIH in SIH, a stay in CIH/CIHA, a private hospitalisation in TISS): its dates, diagnoses, procedures and amounts."}
   deceased: {kind: person, what: "The person a death certificate (or a census mortality record) is about."}

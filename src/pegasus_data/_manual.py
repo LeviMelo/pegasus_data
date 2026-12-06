@@ -161,6 +161,11 @@ def _write_subjects(staged: Path, q: Any) -> int:
                  "datasets. A column with a join key joins records at that key's grain; `as of` marks a key whose "
                  "target is versioned in time (joined at another month, it answers what the target is then). A "
                  "personal identifier names one person: it passes through unmodified.", ""]
+        if s["same_as"]:
+            other = q("SELECT columns, named_by, datasets FROM subjects WHERE subject = ?", (s["same_as"],)).fetchone()
+            lines += [f"The same thing is also observed as [{s['same_as']}]({s['same_as']}.md)"
+                      + (f": {other['columns']} columns state a property of it and {other['named_by']} name one, in "
+                         f"{other['datasets']} datasets." if other else "."), ""]
         for relation, title in (("states", "Columns stating its properties"), ("names", "Columns naming one")):
             part = [r for r in rows if r["relation"] == relation]
             if part:
