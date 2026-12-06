@@ -1028,6 +1028,18 @@ def _sweep_spill(base: Path) -> int:
     return freed
 
 
+def _reencode_batch(items: Sequence[tuple[Any, ...]], dry_run: bool, compression: str) -> list[dict[str, Any]]:
+    """The files of one worker's task, each by `_reencode_file` (``items``: its path, closed, order, dictionary and
+    spill), answered in order. One file's failure is its own state and the rest go on."""
+    done: list[dict[str, Any]] = []
+    for path_text, closed, order, dictionary, spill_gb in items:
+        try:
+            done.append(_reencode_file(path_text, dry_run, compression, closed, order, dictionary, spill_gb))
+        except Exception as error:            # one file's failure never ends the lake's re-encode
+            done.append({"state": "failed", "why": f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"})
+    return done
+
+
 def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool = False,
                    order: Sequence[str] | None = None, dictionary: Sequence[str] | None = None,
                    spill_gb: int = 16) -> dict[str, Any]:
@@ -1278,6 +1290,9 @@ WORKER_GROUP_FACTOR = 1.5
 #: disk left free while sorts are admitted, and a sort's spill as a multiple of its rows' size in memory
 REENCODE_DISK_RESERVE_BYTES = 10 * 2**30
 SORT_SPILL_FACTOR = 1.2
+#: a worker's task: files up to this size together, and at most this many (a large file is a task alone)
+REENCODE_BATCH_BYTES = 32 * 2**20
+REENCODE_BATCH_FILES = 200
 #: memory left free for the rest of the machine while workers are admitted
 REENCODE_RESERVE_BYTES = 6 * 2**30      # above the machine guard's floors (4 GB of commit, 6% of the RAM), which kill
 
@@ -1369,7 +1384,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
     budget = available_memory() - REENCODE_RESERVE_BYTES
     by_rel = {str(r["relative_path"]): r for r in listed}
     pending = list(listed)
-    running: dict[Any, tuple[str, int, int]] = {}       # the file, the memory and the disk its worker was admitted for
+    running: dict[Any, tuple[list[str], int, int]] = {}  # the files, the memory and the disk a worker was admitted for
     tries: dict[str, int] = {}
     out["peak_workers"] = 0
     started = time.monotonic()
@@ -1401,22 +1416,41 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                     out.setdefault("no_disk_for_sort", []).append(rel)
                     continue
                 pending.pop(0)
-                running[pool.submit(_reencode_file, str(root / rel), dry_run, compression, rel in closing,
-                                    choice.get("order"), choice.get("dictionary"),
-                                    max(1, -(-disk // 2**30)))] = (rel, n, disk)
+                rels = [rel]
+                items = [(str(root / rel), rel in closing, choice.get("order"), choice.get("dictionary"),
+                          max(1, -(-disk // 2**30)))]
+                # small files go to one worker as a batch: a worker costs a second to start, and the lake holds
+                # thousands of files a worker rewrites in less (one process a file did one file a second, 2026-12-06)
+                size = int(r["byte_size"] or 0)
+                while pending and size < REENCODE_BATCH_BYTES and len(rels) < REENCODE_BATCH_FILES:
+                    more = pending[0]
+                    more_rel = str(more["relative_path"])
+                    more_disk = sort_disk(more)
+                    if need(more) > n or disk + more_disk > room:
+                        break
+                    pending.pop(0)
+                    more_choice = choices.get(_family_of(root / more_rel), {}) if more_rel in closing else {}
+                    rels.append(more_rel)
+                    items.append((str(root / more_rel), more_rel in closing, more_choice.get("order"),
+                                  more_choice.get("dictionary"), max(1, -(-more_disk // 2**30))))
+                    size += int(more["byte_size"] or 0)
+                    disk += more_disk
+                running[pool.submit(_reencode_batch, items, dry_run, compression)] = (rels, n, disk)
             out["peak_workers"] = max(out["peak_workers"], len(running))
             finished, _ = wait(list(running), timeout=30, return_when=FIRST_COMPLETED)
             broken = False
+            results: list[tuple[str, dict[str, Any]]] = []
             for future in finished:
-                rel, _, _ = running.pop(future)
+                rels, _, _ = running.pop(future)
                 try:
-                    done = future.result()
+                    results.extend(zip(rels, future.result(), strict=True))
                 except BrokenProcessPool:
                     broken = True
-                    running[future] = (rel, 0, 0)     # handled with the others the dead worker took down
-                    continue
-                except Exception as error:            # one file's failure never ends the lake's re-encode
-                    done = {"state": "failed", "why": f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"}
+                    running[future] = (rels, 0, 0)    # handled with the others the dead worker took down
+                except Exception as error:            # a batch that could not answer: each of its files failed
+                    why = f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"
+                    results.extend((rel, {"state": "failed", "why": why}) for rel in rels)
+            for rel, done in results:
                 state = done["state"]
                 if state == "failed":
                     out["files"] += 1
@@ -1447,7 +1481,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
             if broken:
                 # a worker that dies (a native crash, memory) breaks the pool: the files it held are asked again on a
                 # fresh pool, and one that has died twice is left as it was and named
-                lost = [rel for rel, _, _ in running.values()]
+                lost = [rel for rels, _, _ in running.values() for rel in rels]
                 running.clear()
                 died = sorted({p.exitcode for p in getattr(pool, "_processes", {}).values() if p.exitcode not in (None, 0)})
                 pool.shutdown(wait=True, cancel_futures=True)

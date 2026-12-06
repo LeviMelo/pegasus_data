@@ -82,3 +82,7 @@ used the processor and the rest sat idle at 0.6-1.3 GB each. A pool worker kept 
 of its last one; the admission read that as memory taken (physical available 5.7 GB against a 6 GiB reserve) and
 admitted a file only when nothing ran. Each worker now ends with its file (`max_tasks_per_child=1`; a fresh worker
 starts in 0.9 s). The run was stopped and relaunched on the fix.
+
+Run 5 (`640024cb`) then did one file a second on the small files: a process a file costs 0.9 s to start, started one
+at a time, and the antivirus held three cores scanning them. A worker now takes a batch (files up to 32 MiB together,
+at most 200; a large file alone) and ends with its batch.
