@@ -193,8 +193,12 @@ def _materialise(con: duckdb.DuckDBPyConnection, name: str) -> pa.Array:
     con.execute(f"""CREATE TEMP TABLE {name}_t AS
         SELECT * EXCLUDE (_id), _id AS _sid, CAST(row_number() OVER (ORDER BY _id) - 1 AS BIGINT) AS _id
         FROM (SELECT DISTINCT ON (_id) * FROM {name})""")
+    ids = con.execute(f"SELECT _sid FROM {name}_t ORDER BY _id").to_arrow_table().column("_sid").combine_chunks()
+    # the string ids are kept here, in order, and nothing reads them from the table again
+    con.execute(f"ALTER TABLE {name}_t DROP COLUMN _sid")
     con.execute(f"CREATE OR REPLACE TEMP VIEW {name} AS SELECT * FROM {name}_t")
-    return con.execute(f"SELECT _sid FROM {name}_t ORDER BY _id").to_arrow_table().column("_sid").combine_chunks()
+    con.unregister(f"{name}_raw")           # the table holds the rows (`engine._prepare`'s view read them)
+    return ids
 
 
 def _condition(a: str, b: str) -> str:
@@ -248,16 +252,20 @@ def _select_values(left_view: str, pairs_sql: str, compare, setting: bool = Fals
         JOIN R r ON r._id = p.r"""
 
 
+def _inputs(i: int, c: Comparison) -> list[str]:
+    """The columns of `_select_values` that comparison ``i``'s level is a function of."""
+    return [f"v{i}_l", *(f"v{i}_r{j}" for j in range(len(c.right_roles))), *([f"v{i}_g"] if c.given else [])]
+
+
+def _comparison_levels(batch: pa.RecordBatch, i: int, c: Comparison) -> Levels:
+    a = batch.column(f"v{i}_l")
+    if c.kind == "interval":
+        return levels(c.kind, a, (batch.column(f"v{i}_r0"), batch.column(f"v{i}_r1")))
+    return levels(c.kind, a, batch.column(f"v{i}_r0"), batch.column(f"v{i}_g") if c.given else None, c.given_side)
+
+
 def _batch_levels(batch: pa.RecordBatch, compare) -> list[Levels]:
-    out: list[Levels] = []
-    for i, c in enumerate(compare):
-        a = batch.column(f"v{i}_l")
-        if c.kind == "interval":
-            out.append(levels(c.kind, a, (batch.column(f"v{i}_r0"), batch.column(f"v{i}_r1"))))
-        else:
-            out.append(levels(c.kind, a, batch.column(f"v{i}_r0"),
-                              batch.column(f"v{i}_g") if c.given else None, c.given_side))
-    return out
+    return [_comparison_levels(batch, i, c) for i, c in enumerate(compare)]
 
 
 def _factorize(values: np.ndarray | Levels) -> tuple[np.ndarray, np.ndarray]:
@@ -280,15 +288,27 @@ def _distributions_stream(con, sql: str, compare) -> list[tuple[dict[str, float]
     """Each comparison's level distribution over every row of ``sql``, counted
     batch by batch. The real candidates of the newborn link are tens of
     millions of rows with diagnosis lists; materialising them took the process
-    past 40 GB on a 32 GB machine (2026-10-03). Counting is exact and bounded."""
+    past 40 GB on a 32 GB machine (2026-10-03). Counting is exact and bounded.
+
+    A level is a function of its comparison's values alone (`levels`), so in each batch it is computed once per
+    distinct combination of them (Arrow's group-by) and counted with that combination's rows: a sex's few, a residence
+    against the place of care's thousands, two birth dates' many (BA 2019: the random pairs' levels 12.3 s to 9.1 s,
+    2026-12-06). One DuckDB GROUPING SETS pass over all comparisons was slower and held 1.2 GB more, for the hash table
+    of ten million distinct birth-date pairs."""
     from collections import Counter
 
     counts: list[Counter[str]] = [Counter() for _ in compare]
     for batch in con.execute(sql).fetch_record_batch(1_000_000):
         if not batch.num_rows:
             continue
-        for k, lv in enumerate(_batch_levels(batch, compare)):
-            counts[k].update(_counts(lv))
+        for k, c in enumerate(compare):
+            inputs = _inputs(k, c)
+            distinct = (pa.Table.from_batches([batch.select(inputs)]).group_by(inputs, use_threads=False)
+                        .aggregate([([], "count_all")]).combine_chunks())
+            lv = _comparison_levels(distinct.to_batches()[0], k, c)
+            n = np.zeros(len(lv.names), dtype=np.int64)
+            np.add.at(n, lv.codes, distinct.column("count_all").to_numpy().astype(np.int64))
+            counts[k].update({name: int(v) for name, v in zip(lv.names, n, strict=True) if v and name != MISSING})
     out = []
     for c in counts:
         c.pop(MISSING, None)
@@ -631,8 +651,17 @@ def _anchor_channel(con: duckdb.DuckDBPyConnection, comp: Comparison, anchors: p
 
 def run_probabilistic(spec: LinkSpec, prob: ProbabilisticSpec, left: pa.Table, right: pa.Table,
                       national: dict[str, Any] | None = None) -> ProbabilisticResult:
+    return _run_probabilistic(spec, prob, [left, right], national)
+
+
+def _run_probabilistic(spec: LinkSpec, prob: ProbabilisticSpec, tables: list[pa.Table],
+                       national: dict[str, Any] | None = None) -> ProbabilisticResult:
+    """`run_probabilistic` over ``[left, right]``, which it empties: the Arrow tables are let go once DuckDB holds
+    their rows (`engine._run`)."""
     from dataclasses import replace as _replace
 
+    left, right = tables
+    tables.clear()
     prob, skipped = _usable(prob, left, right)
     con = connect()
     setting_role = dataset_roles(spec.left.dataset).setting
@@ -648,13 +677,16 @@ def run_probabilistic(spec: LinkSpec, prob: ProbabilisticSpec, left: pa.Table, r
     # 32-character ids and re-deduplicated the whole view (57% of a link's
     # time was SQL, profile 2026-10-03). The record ids come back at the end.
     ids = {name: _materialise(con, name) for name in ("L", "R")}
+    gaps, left_schema = {"left": role_gaps(left), "right": role_gaps(right)}, left.schema
+    del left, right
     # u: RANDOM_PAIRS pairs drawn uniformly over both whole sides by hashing
     # an index into the integer ids (0..n-1, ordered by record id): a function
     # of the record sets alone, not of the order rows were scanned in, and
     # counted batch by batch. It replaces 50,000-record reservoirs paired by a
-    # stride, whose draw moved with the row order.
+    # stride, whose draw moved with the row order. The counts are taken as UBIGINT, the hash's own type: against a
+    # BIGINT count the remainder was computed in HUGEINT, the same numbers 60 times slower (16 s of a run, 2026-12-06).
     random_pairs = f"""
-        WITH n AS (SELECT (SELECT count(*) FROM L) AS nl, (SELECT count(*) FROM R) AS nr)
+        WITH n AS (SELECT CAST((SELECT count(*) FROM L) AS UBIGINT) AS nl, CAST((SELECT count(*) FROM R) AS UBIGINT) AS nr)
         SELECT CAST(hash(k, 1) % n.nl AS BIGINT) AS l, CAST(hash(k, 2) % n.nr AS BIGINT) AS r
         FROM range({RANDOM_PAIRS}) t(k), n"""
     # A slice decides with the nation's u (``_pool``): drawing its own is waste.
@@ -673,9 +705,9 @@ def run_probabilistic(spec: LinkSpec, prob: ProbabilisticSpec, left: pa.Table, r
     # either: AIH proximity depends on the day the placebo moves (2026-10-03).
     block_roles = {k[0] for block in prob.blocks for k in block}
     left_dates = sorted({c.left for c in prob.compare if c.kind in ("date", "interval")
-                         or (c.kind == "order" and pa.types.is_date(left.schema.field(c.left).type))}
-                        | {r for r in block_roles if r in left.column_names
-                           and pa.types.is_date(left.schema.field(r).type)}
+                         or (c.kind == "order" and pa.types.is_date(left_schema.field(c.left).type))}
+                        | {r for r in block_roles if r in left_schema.names
+                           and pa.types.is_date(left_schema.field(r).type)}
                         | {prob.control_role})
     ranges = _placebo_ranges(con, prob, left_dates)
     con.execute("CREATE OR REPLACE TEMP TABLE LS AS " + placebo.moved_sql("L", {
@@ -755,7 +787,7 @@ def run_probabilistic(spec: LinkSpec, prob: ProbabilisticSpec, left: pa.Table, r
     control_kept = int((control_scores >= t).sum()) if t is not None else 0
     upper = upper95(control_kept, len(kl))
     result = ProbabilisticResult(
-        spec.name, n_left, n_right, pairs, validations, role_gaps={"left": role_gaps(left), "right": role_gaps(right)},
+        spec.name, n_left, n_right, pairs, validations, role_gaps=gaps,
         models=models, candidates=len(rscore), control_candidates=len(cscore),
         threshold_bits=round(t, 2) if t is not None else None, estimated_fdr_percent=fdr_percent,
         control_above_threshold=control_kept, fdr_upper95_percent=upper, threshold_source=threshold_source,
@@ -867,7 +899,9 @@ def link_probabilistic(name: str, *, period: object, geography: object, right_pe
         national = load_params(settings, key)
         if national is None:
             reference = f"no current national reference for {key.period}: decided on the slice's own placebo"
-    result = run_probabilistic(spec, prob, left, right, national)
+    sides = [left, right]
+    del left, right                         # handed over: `_run_probabilistic` lets them go once DuckDB holds the rows
+    result = _run_probabilistic(spec, prob, sides, national)
     result.reference = reference
     return result
 
