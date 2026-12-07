@@ -60,3 +60,11 @@ Evaluation 2026-10-24-one-data-home. In summary:
 * A fresh-install check still needs its own empty home: `scripts/live.py` sets one.
 * Every copy it downloads is a second copy, until adopted.
 * A stray home found later is cleared with `adopt --apply` followed by deleting the folder.
+
+**Amended 2026-12-07:** on Windows the per-user config has a second place, `~/.config/pegasus-data/config.toml`
+(`locate.user_config_copy_path`); `config set --user` writes both and every process reads both, the roaming one
+first. The config of 2026-10-24 was written from inside the Claude desktop app, a packaged application whose writes
+under `AppData/Roaming` Windows redirects to a private copy: every Claude session read the one home and nothing else
+did. nees-gt-ms's daily task filled `%LOCALAPPDATA%/pegasus-data` from 2026-11-28 to 12-06 (1.19 GB, its reads
+failing there). Shown by a one-off task with the daily task's principal: the roaming file absent before, the root
+read from the profile copy after (`data/probes/disk/where_probe.out`); the stray home was adopted and removed.

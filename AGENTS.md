@@ -60,7 +60,8 @@ $PY scripts/live.py --list                        # the live scenarios (§5)
 - **Encoding.** Set `PYTHONUTF8=1`: labels are Portuguese.
 - **One data home** (ADR-0200, ADR-0208). Every process of this user, PegaSUS
   and other projects included, uses `C:\Users\Galaxy\pegasus_core_data`, named
-  once in `%APPDATA%\pegasus-data\config.toml`. Nothing is derived from the
+  once in `%APPDATA%\pegasus-data\config.toml` and its copy `~/.config/pegasus-data/config.toml` (ADR-0200:
+  a packaged app's roaming folder is private to it). Nothing is derived from the
   working directory, and no folder outside it holds pegasus data: the label
   pack's build catalog is `config.label_build_catalog()`, in the home. A build
   keeps the Parquet and releases the downloads it holds. A stray home is

@@ -65,6 +65,7 @@ __all__ = [
     "resolve_placement",
     "scratch_dir",
     "use_scratch",
+    "user_config_copy_path",
     "user_config_path",
     "write_config_file",
 ]
@@ -157,6 +158,19 @@ def user_config_path() -> Path:
     return base_dir / "pegasus-data" / "config.toml"
 
 
+def user_config_copy_path() -> Path | None:
+    """The per-user config's second place on Windows, under the profile itself: ``~/.config/pegasus-data/config.toml``.
+
+    A packaged application (the Claude desktop app is one) has its writes under ``AppData/Roaming`` redirected to a
+    private copy only it can see: the config a session wrote there on 2026-10-24 named the one home for every Claude
+    session and for nothing else, and nees-gt-ms's daily task filled the default home from 2026-11-28 to 12-06. The
+    profile folder is not redirected, so `config set --user` writes both and every process reads both (the roaming
+    one first). None where there is one place only (other platforms, ``PEGASUS_CONFIG``)."""
+    if sys.platform != "win32" or os.environ.get("PEGASUS_CONFIG"):
+        return None
+    return Path.home() / ".config" / "pegasus-data" / "config.toml"
+
+
 def find_project_config(start: Path | None = None) -> Path | None:
     """The nearest config file at or above ``start``.
 
@@ -187,6 +201,9 @@ def config_search_path(start: Path | None = None) -> list[tuple[str, Path, bool]
         found.append(("project", here / CONFIG_FILENAMES[0], False))
     user = user_config_path()
     found.append(("user", user, user.is_file()))
+    copy = user_config_copy_path()
+    if copy is not None and copy != user:
+        found.append(("user (profile)", copy, copy.is_file()))
     return found
 
 

@@ -233,5 +233,15 @@ class TestAMissingEnvironment:
         stray = profile / ".config" / "pegasus-data" / "config.toml"
         write_config_file(stray, {"root": str(profile / "home")})
         monkeypatch.setattr(locate, "user_config_path", lambda: profile / "nowhere" / "config.toml")
+        monkeypatch.setattr(locate, "user_config_copy_path", lambda: None)
         with pytest.raises(locate.UnreadUserConfig, match="sets one"):
             resolve_placement({}, start=profile)
+
+    @pytest.mark.skipif(__import__("sys").platform != "win32", reason="the redirected roaming profile is Windows'")
+    def test_the_profile_copy_places_the_home_when_the_roaming_config_is_hidden(self, profile, monkeypatch):
+        """A packaged app's `config set` lands in a roaming folder only it sees; the profile copy is read by all."""
+        from pegasus_data import locate
+
+        write_config_file(profile / ".config" / "pegasus-data" / "config.toml", {"root": str(profile / "home")})
+        monkeypatch.setattr(locate, "user_config_path", lambda: profile / "hidden" / "config.toml")
+        assert str(resolve_placement({}, start=profile)["root"].value) == str(profile / "home")

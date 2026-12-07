@@ -1,6 +1,6 @@
 project: pegasus_data
 repo: C:/Users/Galaxy/LEVI/projects/pegasus_data
-commit: f6c669cc
+commit: 8d58f063
 parts:
 - name: pegasus_data
   root: src/pegasus_data
@@ -1794,7 +1794,7 @@ functions:
   does: ''
 - name: available_memory
   in: decode/admission.py
-  does: 'Bytes of physical memory the OS can give now (psutil''s ``available``): the one question every floor asks.'
+  does: 'Bytes of memory a process can take now: the one question every floor asks. The lesser of the physical memory the OS can give (psutil''s ``ava'
 - name: total_memory
   in: decode/admission.py
   does: Bytes of physical memory the machine has.
@@ -2836,6 +2836,9 @@ functions:
 - name: user_config_path
   in: locate.py
   does: The per-user config file, at the place each platform expects.
+- name: user_config_copy_path
+  in: locate.py
+  does: 'The per-user config''s second place on Windows, under the profile itself: ``~/.config/pegasus-data/config.toml``.'
 - name: find_project_config
   in: locate.py
   does: The nearest config file at or above ``start``.
@@ -3163,6 +3166,12 @@ functions:
 - name: keep_order
   in: persist/cluster.py
   does: ''
+- name: first_key_parts
+  in: persist/cluster.py
+  does: The values of the order's first key in their sorted place, each with its rows; empty when they are too many for a sort by parts (`PARTS_LIMI
+- name: largest_part_share
+  in: persist/cluster.py
+  does: The share of the file's rows its largest sort holds at once (1.0 when the file is sorted whole).
 - name: ordered_batches
   in: persist/cluster.py
   does: The file's rows in ``order`` (then `_row`), streamed by DuckDB, which sorts beyond its memory limit on disk.

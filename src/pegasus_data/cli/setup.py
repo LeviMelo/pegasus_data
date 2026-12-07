@@ -235,7 +235,13 @@ def config_set(
     are relocating existing data, move it yourself first — this package will not
     quietly relocate gigabytes on your behalf.
     """
-    from ..locate import CONFIG_FILENAMES, read_config_file, user_config_path, write_config_file
+    from ..locate import (
+        CONFIG_FILENAMES,
+        read_config_file,
+        user_config_copy_path,
+        user_config_path,
+        write_config_file,
+    )
 
     wanted = {
         "root": root, "blobs": blobs, "lake": lake,
@@ -248,7 +254,11 @@ def config_set(
     target = user_config_path() if user else Path.cwd() / CONFIG_FILENAMES[0]
     merged = {**read_config_file(target), **chosen}
     write_config_file(target, merged)
-    _emit({"wrote": str(target), **chosen}, as_json, "config set")
+    copy = user_config_copy_path() if user else None
+    if copy is not None and copy != target:      # the place a packaged app's redirected profile does not hide
+        write_config_file(copy, {**read_config_file(copy), **chosen})
+    _emit({"wrote": str(target), **({"and": str(copy)} if copy is not None and copy != target else {}), **chosen},
+          as_json, "config set")
     if not as_json:
         console.print(
             "[dim]Nothing was moved. Run `pegasus-data where` to confirm what is now in effect.[/dim]"
@@ -267,6 +277,7 @@ def config_unset(
         PLACEMENT_KEYS,
         find_project_config,
         read_config_file,
+        user_config_copy_path,
         user_config_path,
         write_config_file,
     )
@@ -282,6 +293,9 @@ def config_unset(
     for key in removed:
         values.pop(key)
     write_config_file(target, values)
+    copy = user_config_copy_path() if user else None
+    if copy is not None and copy != target and copy.is_file():
+        write_config_file(copy, {k: v for k, v in read_config_file(copy).items() if k not in keys})
     _emit({"file": str(target), "removed": removed or "nothing"}, as_json, "config unset")
 
 
