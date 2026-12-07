@@ -93,6 +93,7 @@ def test_a_register_is_ordered_by_its_found_key_and_keeps_every_row(tmp_path):
     assert key(back) == key(original)                         # the same rows, as a multiset
     assert _reencode_file(str(path), False, "zstd", True, choice["order"])["state"] == "current"
     assert _reencode_file(str(path), False, "zstd", True, None)["state"] == "rewritten"   # order dropped: rewritten
+    assert _reencode_file(str(path), False, "zstd", True, None)["state"] == "current"     # once: its stamp went with it
 
 
 def test_event_records_keep_their_file_order(tmp_path):

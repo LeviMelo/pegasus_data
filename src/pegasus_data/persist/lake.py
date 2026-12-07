@@ -1081,7 +1081,7 @@ def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool
     raw_whole = META_KEY not in meta and any(n.endswith("__RAW") and n.removesuffix("__RAW") in names for n in names)
     if not keyed and encoded and not raw_whole:
         source.close()
-        return {"state": "current"}
+        return {"state": "current", "size": path.stat().st_size}
     con = duck_connect(memory_gb=1, threads=1)
     spill = None
     if order:            # a sort beyond memory spills under the lake's staging directory, never the caller's folder
@@ -1108,6 +1108,9 @@ def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool
             types = {n.removesuffix("__RAW"): str(described[n.removesuffix("__RAW")]) for n in names
                      if n.endswith("__RAW") and n.removesuffix("__RAW") in described and not n.startswith("_")}
             renders = choose(con, relation, types, quote)
+            if not renders and encoded and not keyed:      # no raw column can be stored by render: the file is current
+                source.close()
+                return {"state": "current", "size": before}
             if renders:
                 schema = schema.with_metadata({**(schema.metadata or {}), META_KEY: json.dumps(
                     {n: {"render": r, "type": types[n]} for n, r in renders.items()}, sort_keys=True).encode()})
@@ -1115,6 +1118,10 @@ def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool
         temporary = path.with_name(f".{path.name}.reencode")
         if order_stamp:
             schema = schema.with_metadata({**(schema.metadata or {}), ORDER_META: order_stamp})
+        elif ORDER_META in (schema.metadata or {}):
+            # the family has no order now: the stamp of its old one goes, or the file is rewritten at every run (270
+            # SIA files whose family lost its order under ADR-0263 were, 2026-12-06)
+            schema = schema.with_metadata({k: v for k, v in (schema.metadata or {}).items() if k != ORDER_META})
         if closed:
             chosen = ([c for c in dictionary if c in keep] if dictionary is not None
                       else probe_dictionary(source, keep))    # the family's choice (`_family_orders`), else this file's
@@ -1484,6 +1491,13 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                     out.setdefault("failed", []).append([rel, done.get("why")])
                     print(f"failed, left as it was: {rel}: {done.get('why')}", file=sys.stderr, flush=True)
                     continue
+                if state == "current" and not dry_run and int(done.get("size") or 0) != int(by_rel[rel]["byte_size"] or 0):
+                    # a run that was stopped rewrote the file and never recorded it: the catalog takes the file's size
+                    # (870 files after the runs stopped on 2026-12-06)
+                    with catalog.write() as conn:
+                        conn.execute("UPDATE lake_partitions SET byte_size = ? WHERE relative_path = ?",
+                                     (int(done["size"]), rel))
+                    out["sizes_corrected"] = out.get("sizes_corrected", 0) + 1
                 if state in ("absent", "current"):
                     continue
                 out["files"] += 1

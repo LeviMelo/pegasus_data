@@ -90,3 +90,25 @@ at most 200; a large file alone) and ends with its batch.
 Run 6 (`9bd9b904`) held 3-4 workers on 14 cores with 10 GB free: the need a file is admitted for is an upper bound,
 and 6 GiB was kept aside for the old guard. The driver now learns the need (each task answers its peak; the next
 files are admitted for the largest share of the estimate the last 30 tasks held, times 1.25) and keeps 3 GiB aside.
+
+### The re-encode's result
+
+Run 7 (`c3ffdb6d`) finished the lake in 20 minutes with up to 12 workers; the learned need was 0.34-0.57 of the
+estimate. Checked after it (`data/probes/migration/verify_lake.py`, every catalogued file opened):
+
+| | Before the migration | After |
+|---|---|---|
+| Files in the catalog | 30,362 | 30,362 |
+| Rows | 6,863,565,527 | 6,863,565,527 |
+| Bytes | 59.31 GB | 58.04 GB (0.979) |
+| Files unreadable, or with rows other than the catalog's | | 0 |
+
+The saving is 1.27 GB: the large SIA and CIHA files, most of the bytes, gained nothing from the closed encoding or
+the order; the small families gained 15-36%. Three defects the last passes showed, fixed in the same commit:
+- 870 files rewritten by stopped runs kept their old size in the catalog; a pass now corrects a size it finds stale.
+- 443 SIA files whose family lost its order (ADR-0263) carried the old stamp forward and were rewritten at every
+  pass; a rewrite without an order drops the stamp (`tests/test_reencode_closed.py`).
+- 52 census files with raw columns no render fits were rewritten at every pass; they are now current.
+
+Left as they were: one SIA-PA file (MG 2016, 262 MB, 38.4 million rows) whose sort does not fit the free disk, and
+12 files a reader held open through three passes (not identified).
