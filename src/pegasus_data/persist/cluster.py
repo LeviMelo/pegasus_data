@@ -201,10 +201,42 @@ def keep_order(family: Path, choice: dict[str, Any]) -> None:
     write_json_atomic(choice, family / ORDER_FILE)
 
 
+#: a first key of at most this many values is sorted one value at a time
+PARTS_LIMIT = 512
+
+
+def first_key_parts(con: Any, path: Path, order: Sequence[str]) -> list[tuple[Any, int]]:
+    """The values of the order's first key in their sorted place, each with its rows; empty when they are too many
+    for a sort by parts (`PARTS_LIMIT`) or there is one."""
+    parts = con.execute(f"SELECT {_q(order[0])}, count(*) FROM read_parquet('{Path(path).as_posix()}', "
+                        "hive_partitioning=false) GROUP BY 1 ORDER BY 1").fetchall()
+    return [(v, int(n)) for v, n in parts] if 1 < len(parts) <= PARTS_LIMIT else []
+
+
+def largest_part_share(con: Any, path: Path, order: Sequence[str]) -> float:
+    """The share of the file's rows its largest sort holds at once (1.0 when the file is sorted whole)."""
+    parts = first_key_parts(con, path, order)
+    return max(n for _, n in parts) / sum(n for _, n in parts) if parts else 1.0
+
+
 def ordered_batches(con: Any, path: Path, columns: Sequence[str], order: Sequence[str], batch_size: int = 65_536):
-    """The file's rows in ``order`` (then `_row`), streamed by DuckDB, which sorts beyond its memory limit on disk."""
+    """The file's rows in ``order`` (then `_row`), streamed by DuckDB, which sorts beyond its memory limit on disk.
+
+    A first key of few values (the publication, twelve months of a year) is sorted one value at a time, in the
+    values' order: the same rows in the same order, and the sort's spill is the largest value's and not the file's
+    (a 262 MB SIA file of 38 million rows asked 29 GB of disk whole, 2026-12-07)."""
     cols = ", ".join(_q(c) for c in columns)
-    by = ", ".join(_q(c) for c in [*order, *(["_row"] if "_row" in columns else [])])
-    reader = con.execute(f"SELECT {cols} FROM read_parquet('{Path(path).as_posix()}', hive_partitioning=false) "
-                         f"ORDER BY {by}").fetch_record_batch(batch_size)
-    yield from reader
+    source = f"read_parquet('{Path(path).as_posix()}', hive_partitioning=false)"
+    last = ["_row"] if "_row" in columns else []
+    parts = first_key_parts(con, path, order)
+    if not parts or not [*order[1:], *last]:
+        by = ", ".join(_q(c) for c in [*order, *last])
+        yield from con.execute(f"SELECT {cols} FROM {source} ORDER BY {by}").fetch_record_batch(batch_size)
+        return
+    by = ", ".join(_q(c) for c in [*order[1:], *last])
+    for value, _rows in parts:
+        if value is None:
+            reader = con.execute(f"SELECT {cols} FROM {source} WHERE {_q(order[0])} IS NULL ORDER BY {by}")
+        else:
+            reader = con.execute(f"SELECT {cols} FROM {source} WHERE {_q(order[0])} = ? ORDER BY {by}", [value])
+        yield from reader.fetch_record_batch(batch_size)

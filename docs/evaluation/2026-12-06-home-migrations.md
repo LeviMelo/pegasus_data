@@ -112,3 +112,21 @@ the order; the small families gained 15-36%. Three defects the last passes showe
 
 Left as they were: one SIA-PA file (MG 2016, 262 MB, 38.4 million rows) whose sort does not fit the free disk, and
 12 files a reader held open through three passes (not identified).
+
+**Corrected 2026-12-07: both were the re-encode's own defects, and nothing is left.**
+- The 12 "locked" files (eleven 2010 census household files, one CGU file; the pass now names them) were held by
+  the worker's own DuckDB connection, which had read the file to choose its raw columns' renders. The connection is
+  closed before the swap: 12 of 12 rewritten.
+- The MG 2016 file had been sorted since run 4. The driver refused it on its disk estimate (28.8 GB) before a worker
+  could answer "current"; a file that carries its order's stamp now asks no disk.
+- A sort is done one value of the order's first key at a time when that key has few values (a year's twelve
+  publications), so its spill is the largest month's and not the file's. On SIA-PA AC 2016 (827,701 rows, 12
+  parts) the rows and their order equal the whole sort's (`data/probes/migration/parts_equal.py`).
+
+What the order buys a read, from the Parquet statistics of the 38 ordered files over 50 MB
+(`data/probes/migration/order_gain.py`): one value of the first key touches 1.8 to 2.4 of 8 to 17 row groups.
+
+`prune` (2026-12-07, run without `--dry-run` by mistake; it did what it is for): 217 downloads released (1.38 GB)
+and 171 lake partitions dropped (28,890,696 rows, 0.71 GB), each contained in another catalogued reading of its
+dataset and year: SIM-DO and SINASC-DN state files beside the national one, or the reverse. The lake is 30,191
+files, 6,834,674,831 rows. SIM-DO 2016 read for the country gives 1,309,774 deaths, the published total.

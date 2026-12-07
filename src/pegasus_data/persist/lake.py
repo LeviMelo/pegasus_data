@@ -1163,6 +1163,9 @@ def _reencode_file(path_text: str, dry_run: bool, compression: str, closed: bool
         # A reader holding the file open (another session's analysis) makes Windows refuse the rename: the rewrite of
         # 2026-11-22 stopped on its 13,040th file. Tried again for half a minute, then left as it was and counted; the
         # next run takes it.
+        # this worker's own connection read the file (the raw columns' renders) and keeps it open: eleven census files
+        # and one CGU file were "locked" through five passes by nobody else (2026-12-07)
+        con.close()
         try:
             publish(temporary, path, pauses=(2,) * 14)
         except PermissionError:
@@ -1437,6 +1440,17 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                 # disk is left as it is and named, never rewritten unsorted (its next run would write it twice)
                 disk = sort_disk(r)
                 room = shutil.disk_usage(root).free - REENCODE_DISK_RESERVE_BYTES - sum(d for _, _, d in running.values())
+                if disk and disk > room:        # counted exactly only now: the sort holds its largest part, not the file
+                    from .cluster import ORDER_META, largest_part_share
+
+                    stamped = (pq.read_schema(root / rel).metadata or {}).get(ORDER_META)
+                    if stamped == json.dumps(list(choice["order"])).encode():
+                        # already in this order: nothing to sort. One such file was named "no disk for its sort" by
+                        # every pass after the one that sorted it (SIA-PA MG 2016, 2026-12-06)
+                        disk = 0
+                    else:
+                        with duck_connect(memory_gb=1, threads=2) as probe:
+                            disk = int(disk * largest_part_share(probe, root / rel, choice["order"]))
                 if disk and disk > room:
                     if running:
                         break
@@ -1512,6 +1526,7 @@ def reencode_lake(catalog: CatalogStore, lake_dir: str | Path, *, dry_run: bool 
                 out["bytes_before"] += int(done.get("before") or 0)
                 if state == "locked":
                     out["locked"] = out.get("locked", 0) + 1
+                    out.setdefault("locked_files", []).append(rel)      # named: a count alone finds no reader
                     continue
                 if state != "rewritten":
                     continue

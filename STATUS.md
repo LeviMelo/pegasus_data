@@ -44,11 +44,12 @@ generates (second implementations owed, elements no check covers, names other pr
    dictionaries, the publication first in the cluster order, the DBC inflate in chunks, linkage levels, rates. Left:
    a year's read still spends about 12 s on
    codelist selection and per-group lookups; a link peaks above 3 GB for one small state and most probabilistic
-   time is `probabilistic._distributions_stream`; closed lake files re-sort to the new order only at a re-encode.
-3. **Stronger guards**: 15 of 21 principle guards passed a broken rule
-   (`docs/evaluation/2026-12-06-consolidation-2.md`); seven rules now have a test seen to fail under mutation
-   (`tests/test_guard_principles.py`), eight are left, with what the seven do not cover. `scripts/` holds 56 copies of a
-   job listed as debts by file. The 25 modules under `sources/` are the seam's baseline, surveyed
+   time is `probabilistic._distributions_stream`. The whole lake was re-encoded to the new order on 2026-12-06
+   (`docs/evaluation/2026-12-06-home-migrations.md`).
+3. **Stronger guards.** Every principle and invariant but one now has a test, those of rounds 4 and 5 seen to fail under the edit they are for
+   (`tests/test_guard_principles.py`, `tests/test_guard_meaning.py`; rounds 4 and 5); `PRIN-data-facts-are-declared`
+   is held by a pattern alone, and 246 of 257 binding decisions name no test (`model/STATUS.generated.md`). Six
+   copies of a job are left as debts, five of them in `scripts/`. The 25 modules under `sources/` are the seam's baseline, surveyed
    2026-12-06: eight read one tabular file and can be intake declarations (`anac_air`'s legs, whose records are not
    kept today, `pes`, `bcb_sgs`, `ibge_biomas`, `ibge_arranjos`, `ibge_dtb`, `ibge_links`, `road_matrix`); the others
    build what a declaration cannot say yet (grids and geometry: `cptec`, `brdwgd`, `inmet`, `ibge_grade`,
@@ -66,6 +67,8 @@ Each is a call that answers wrong or a gap in a built mechanism; questions about
 | defect | what happens | wanted |
 |---|---|---|
 | the older doors write a municipality their own way | measured 2026-12-06: every cube adapter (records, population, sidra, series, climate) gives `place` as int64, seven digits; `load_population` gives `municipality` int64 seven digits, `load_field` and `field_rate` a six-digit string (`load_field` with `municipality7` beside it), a record the six digits as filed | nothing in the cube; the old doors answer as before for PegaSUS until the cube replaces them (ADR-0217) |
+| a state read of a year held only as the national file | `prune` drops a state file its national file contains (SIM-DO, SINASC-DN); `query(..., geography="MS")` then asks to download the state file again (a few MB), and the next prune drops it | the state's records read from the national file held, or prune keeps what a read asks for |
+| a second home at `%LOCALAPPDATA%\pegasus-data` (1.1 GB) | written at 05:00 by nees-gt-ms's daily task on 2026-11-28, 12-05 and 12-06, though the user config names the one home and the same call resolves it from a shell; the task's reads fail there (`uf` not in SIH-RD). The cause in the task's environment is not found | every process resolves the one home (ADR-0200); then `adopt --apply --remove` |
 | a month-named date role not in the lake | 86 such roles declare no `precision` (read correctly by measured layout) | declared when their files are read |
 | three build functions over 200 lines (`labelpack.build_label_pack`, `Builder._materialise_partition`, `Builder.build`) | left: a split is verified only by a label-pack or lake build of hours | split with that verification |
 
